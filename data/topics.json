@@ -718,6 +718,26 @@
       "source": "analyse",
       "video": "T004",
       "angle": "kann nicht brüllen, Schwanz, Sprung; erstes echtes Bild"
+    },
+    {
+      "title": "Deutschlandticket ab 1.1.2027: 66,80 Euro",
+      "signal": "Preisbeschluss Ende September 2026, Preis gilt ab 1.1.2027 (Termin in 32 Tagen)",
+      "kind": "termin",
+      "added": "2026-11-30",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N023",
+      "angle": "66,80 statt 63 Euro, erstmals Preisformel, Jobticket 63,46, Semesterticket 40,08"
+    },
+    {
+      "title": "Weihnachtsgeld 2026: 52 Prozent",
+      "signal": "Böckler/WSI-Pressemitteilung 13.11.2026, 36 026 Befragte",
+      "kind": "saison",
+      "added": "2026-11-30",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N024",
+      "angle": "nur jeder Zweite bekommt Sonderzahlung, 48 % Rechnung, Tarifvertrag öfter"
     }
   ]
 }
