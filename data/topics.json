@@ -1,0 +1,723 @@
+{
+  "date": "2026-11-29",
+  "test_share": 0.3,
+  "slots_14d": {
+    "proven": 20,
+    "test": 8
+  },
+  "groups": [
+    {
+      "group": "wissen",
+      "n": 2,
+      "avg": 870
+    },
+    {
+      "group": "gta-news",
+      "n": 2,
+      "avg": 578
+    },
+    {
+      "group": "mythos",
+      "n": 6,
+      "avg": 536
+    },
+    {
+      "group": "3d-mythos",
+      "n": 2,
+      "avg": 490
+    },
+    {
+      "group": "kin-gaming",
+      "n": 2,
+      "avg": 456
+    },
+    {
+      "group": "horror",
+      "n": 2,
+      "avg": 446
+    },
+    {
+      "group": "waswaerewenn",
+      "n": 2,
+      "avg": 422
+    },
+    {
+      "group": "koerper",
+      "n": 2,
+      "avg": 407
+    },
+    {
+      "group": "kin-tech",
+      "n": 2,
+      "avg": 348
+    },
+    {
+      "group": "physik-test",
+      "n": 1,
+      "avg": 329
+    },
+    {
+      "group": "kin-space",
+      "n": 2,
+      "avg": 306
+    },
+    {
+      "group": "was-waere-wenn-test",
+      "n": 4,
+      "avg": 295
+    },
+    {
+      "group": "3d-wissen",
+      "n": 6,
+      "avg": 242
+    },
+    {
+      "group": "winter",
+      "n": 2,
+      "avg": 226
+    },
+    {
+      "group": "kin-saison",
+      "n": 4,
+      "avg": 152
+    },
+    {
+      "group": "kin-spar",
+      "n": 2,
+      "avg": 138
+    }
+  ],
+  "open": 50,
+  "items": [
+    {
+      "title": "Blühende Kastanienbäume",
+      "signal": "neu in den Top 1000 mit 10963 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-20",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "gut"
+    },
+    {
+      "title": "Sojus (Rakete)",
+      "signal": "neu in den Top 1000 mit 13150 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "gut"
+    },
+    {
+      "title": "Figuren der Harry-Potter-Romane",
+      "signal": "Wikipedia-Aufrufe 10073 gestern, Faktor 2.9 gegen Schnitt 3490",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Atopisches Ekzem",
+      "signal": "neu in den Top 1000 mit 12948 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Rockstar Games",
+      "signal": "Wikipedia-Aufrufe 6946 gestern, Faktor 3.1 gegen Schnitt 2236",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Woolworth Building",
+      "signal": "neu in den Top 1000 mit 24393 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "PlayStation 5",
+      "signal": "Wikipedia-Aufrufe 7039 gestern, Faktor 2.8 gegen Schnitt 2503",
+      "kind": "steigend",
+      "added": "2026-11-20",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Eisenerzer Höhe",
+      "signal": "neu in den Top 1000 mit 18772 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-20",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Diplodia sapinea",
+      "signal": "neu in den Top 1000 mit 11252 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-20",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Stiefelknecht (Münze)",
+      "signal": "neu in den Top 1000 mit 13690 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-21",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sang an Aegir",
+      "signal": "neu in den Top 1000 mit 10330 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-22",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Totensonntag",
+      "signal": "Wikipedia-Aufrufe 15204 gestern, Faktor 7.0 gegen Schnitt 2184",
+      "kind": "steigend",
+      "added": "2026-11-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Fidèle",
+      "signal": "neu in den Top 1000 mit 17473 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Bangkok",
+      "signal": "neu in den Top 1000 mit 11837 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Zwergohreule",
+      "signal": "neu in den Top 1000 mit 11098 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Merkuri",
+      "signal": "neu in den Top 1000 mit 10575 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Hodgkin-Lymphom",
+      "signal": "neu in den Top 1000 mit 28059 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Mama ist die Best(i)e",
+      "signal": "neu in den Top 1000 mit 18022 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Bischofsbasilika von Philippopolis",
+      "signal": "neu in den Top 1000 mit 10657 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Projekt 20380",
+      "signal": "neu in den Top 1000 mit 10511 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Der talentierte Mr. F.",
+      "signal": "neu in den Top 1000 mit 17972 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Molybdän",
+      "signal": "neu in den Top 1000 mit 17657 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "St. Kilda (Schottland)",
+      "signal": "neu in den Top 1000 mit 17546 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Reichsverweser (Ungarn)",
+      "signal": "neu in den Top 1000 mit 13915 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Thanksgiving",
+      "signal": "Wikipedia-Aufrufe 5849 gestern, Faktor 3.9 gegen Schnitt 1483",
+      "kind": "steigend",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Chamäleon (2026)",
+      "signal": "neu in den Top 1000 mit 42416 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Wieslauftalbahn",
+      "signal": "neu in den Top 1000 mit 15081 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "The Band",
+      "signal": "neu in den Top 1000 mit 10674 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Kasachstan",
+      "signal": "Wikipedia-Aufrufe 5555 gestern, Faktor 5.3 gegen Schnitt 1054",
+      "kind": "steigend",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Azadi und Kulina",
+      "signal": "Wikipedia-Schnitt 5270 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Duran Duran",
+      "signal": "neu in den Top 1000 mit 21344 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Dianjunus rex",
+      "signal": "neu in den Top 1000 mit 11799 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "24 Türchen zu dir",
+      "signal": "neu in den Top 1000 mit 22727 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-28",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Frauenstraflager Flußbach",
+      "signal": "neu in den Top 1000 mit 13692 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-28",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Atze Schröder",
+      "signal": "neu in den Top 1000 mit 13250 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-28",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Crossair-Flug 3597",
+      "signal": "Wikipedia-Schnitt 7183 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Suhl",
+      "signal": "neu in den Top 1000 mit 16822 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Single Bells",
+      "signal": "neu in den Top 1000 mit 10367 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "James Bond",
+      "signal": "Wikipedia-Aufrufe 29972 gestern, Faktor 5.2 gegen Schnitt 5744",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Berlin",
+      "signal": "Wikipedia-Aufrufe 8269 gestern, Faktor 3.1 gegen Schnitt 2694",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "UEFA Nations League 2026/27",
+      "signal": "Wikipedia-Aufrufe 15664 gestern, Faktor 2.0 gegen Schnitt 7765",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "ChatGPT",
+      "signal": "Wikipedia-Aufrufe 9939 gestern, Faktor 2.0 gegen Schnitt 4922",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Nvidia",
+      "signal": "Wikipedia-Schnitt 17219 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Deutschland",
+      "signal": "Wikipedia-Schnitt 8252 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Grand Theft Auto",
+      "signal": "Wikipedia-Schnitt 5853 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "ZDF",
+      "signal": "Wikipedia-Schnitt 4493 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "UEFA Nations League",
+      "signal": "Wikipedia-Schnitt 10843 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-19",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Anthropic",
+      "signal": "Wikipedia-Aufrufe 25551 gestern, Faktor 8.3 gegen Schnitt 3060",
+      "kind": "steigend",
+      "added": "2026-11-20",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Generation Z",
+      "signal": "Wikipedia-Aufrufe 15408 gestern, Faktor 4.0 gegen Schnitt 3811",
+      "kind": "steigend",
+      "added": "2026-11-21",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Black Friday",
+      "signal": "Wikipedia-Aufrufe 5116 gestern, Faktor 2.1 gegen Schnitt 2430",
+      "kind": "steigend",
+      "added": "2026-11-21",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Riemannsche Vermutung",
+      "signal": "neu in den Top 1000 mit 30852 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-21",
+      "status": "produced",
+      "source": "radar",
+      "fit": "gut",
+      "video": "Q002"
+    },
+    {
+      "title": "Fiona (Flusspferd)",
+      "signal": "neu in den Top 1000 mit 17723 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-21",
+      "status": "produced",
+      "source": "radar",
+      "fit": "gut",
+      "video": "V001"
+    },
+    {
+      "title": "Artemis III: Landung auf 2028 verschoben",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N012",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Black Friday und Cyber Monday 2026: HDE-Prognose",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N013",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Spotify Wrapped 2026: Termin und Zahlen",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N014",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Gemini und ChatGPT: je 1 Mrd. Nutzer, andere Messung",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N015",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Weiße Weihnachten: DWD-Chancen nach Stadt",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N016",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr -37,4 %",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N017",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Nikolaus: Schokolade pro Kopf (Destatis)",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N018",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Bahn: Fahrplanwechsel 13.12., keine Preiserhöhung im Fernverkehr",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N019",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "KI-Chatbots in Zahlen (Langvideo)",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "E004",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Dezember 2026: fünf Termine",
+      "signal": "Nachrichtenlage 28.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-28",
+      "status": "produced",
+      "video": "N020",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Geminiden 13./14.12.2026",
+      "signal": "Nachrichtenlage 28.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-28",
+      "status": "produced",
+      "video": "N021",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "GTA 6: Verkaufszahlen nur geschätzt",
+      "signal": "Nachrichtenlage 28.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-28",
+      "status": "produced",
+      "video": "N022",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Periodensystem",
+      "signal": "Wikipedia-Schnitt 4177 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-19",
+      "status": "produced",
+      "source": "radar",
+      "video": "T002",
+      "angle": "Gallium schmilzt in der Hand, Mendelejews Vorhersage (1869, 1875)"
+    },
+    {
+      "title": "Voyager 1",
+      "signal": "Wikipedia-Aufrufe 17276 gestern, Faktor 7.9 gegen Schnitt 2199",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "produced",
+      "source": "radar",
+      "video": "T003",
+      "angle": "Lichttag-Meilenstein am 18.11.2026"
+    },
+    {
+      "title": "Alicella gigantea",
+      "signal": "neu in den Top 1000 mit 14224 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-19",
+      "status": "produced",
+      "source": "radar",
+      "video": "T005",
+      "angle": "größter Flohkrebs, 34 cm, 3 Ozeane, 60 % der Weltmeere"
+    },
+    {
+      "title": "Schneeleopard",
+      "signal": "neu in den Top 1000 mit 7766 Aufrufen (Radar 18.11., unter der Listenschwelle)",
+      "kind": "neu",
+      "added": "2026-11-22",
+      "status": "produced",
+      "source": "analyse",
+      "video": "T004",
+      "angle": "kann nicht brüllen, Schwanz, Sprung; erstes echtes Bild"
+    }
+  ]
+}
