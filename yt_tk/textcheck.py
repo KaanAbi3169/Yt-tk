@@ -57,8 +57,9 @@ def check(t: dict) -> list:
         if new_standard(t):  # Vorlage des Inhabers 30.11.2026: 70 bis 75 s Sprechzeit (das Mass), Hook hoechstens 10 Woerter
             if n_hook > 10:
                 errs.append(f"Hook {n_hook} Woerter (max 10)")
-            if t.get("id") != "N025" and not 140 <= n <= 175:  # N025 (198 Woerter, 95,6 s) bleibt wie gebaut  # gemessen: 198 Woerter = 95,6 s (Stimme Marco, 124 Woerter/min); 150 Woerter = rund 72 s
-                errs.append(f"Skript {n} Woerter (140 bis 175, Ziel 150 fuer 70 bis 75 s)")
+            lo, hi, ziel = (165, 200, 180) if t.get("tts") == "piper" else (140, 175, 150)  # Piper 150 Woerter/min, ElevenLabs Marco 124
+            if t.get("id") != "N025" and not lo <= n <= hi:  # N025 (198 Woerter, 95,6 s) bleibt wie gebaut
+                errs.append(f"Skript {n} Woerter ({lo} bis {hi}, Ziel {ziel} fuer 70 bis 75 s)")
             if "?" not in re.split(r"(?<=[.!?])\s", sc)[-1]:
                 errs.append("letzter Satz des Skripts muss die Kommentarfrage sein")
         else:
