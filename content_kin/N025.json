@@ -6,7 +6,7 @@
  "theme": "mono",
  "music": "wissen",
  "hl": "euro|prozent|\\d",
- "script": "Dein Lohn steigt zum Jahreswechsel, aber um wie viel? Am Ende rechne ich dir den Betrag pro Monat aus. Zuerst die Zahl: vierzehn Komma sechs null Euro. So hoch ist der gesetzliche Mindestlohn ab dem ersten Januar zweitausendsiebenundzwanzig. Brutto, pro Stunde. Heute sind es dreizehn Komma neun null Euro. Das sind siebzig Cent mehr je Stunde. In Prozent ist das ein Plus von rund fünf Prozent. Beschlossen hat das die Mindestlohnkommission am siebenundzwanzigsten Juni zweitausendfünfundzwanzig. Sie empfahl zwei Schritte: erst dreizehn Komma neun null, dann vierzehn Komma sechs null. Die Bundesregierung hat das per Verordnung umgesetzt. Die Kommission entscheidet alle zwei Jahre über neue Werte. Laut Deutschem Gewerkschaftsbund erreicht der Mindestlohn damit erstmals sechzig Prozent des mittleren Einkommens. Wie es danach weitergeht, steht noch nicht fest. Über die Höhe für zweitausendachtundzwanzig entscheidet die Kommission im Sommer zweitausendsiebenundzwanzig. Jetzt die versprochene Rechnung. Bei vierzig Stunden pro Woche sind das im Monat rund hundertdreiundsiebzig Arbeitsstunden. Siebzig Cent mal hundertdreiundsiebzig ergibt rund einhunderteinundzwanzig Euro brutto mehr. Das ist meine Rechnung und kein offizieller Wert. Netto bleibt davon weniger, wie viel genau, hängt von deinen Abzügen ab. Schreib es in die Kommentare: Wie viel mehr Geld wünschst du dir im neuen Jahr?",
+ "script": "Dein Lohn steigt zum Jahreswechsel, aber um wie viel? Am Ende rechne ich dir den Betrag pro Monat aus. Zuerst die Zahl: vierzehn Komma sechs null Euro. So hoch ist der Mindestlohn ab dem ersten Januar zweitausendsiebenundzwanzig, brutto pro Stunde. Heute sind es dreizehn Komma neun null Euro. Das sind siebzig Cent mehr, rund fünf Prozent. Beschlossen hat das die Mindestlohnkommission im Juni zweitausendfünfundzwanzig. Zwei Schritte: dreizehn Komma neun null, dann vierzehn Komma sechs null. Laut Deutschem Gewerkschaftsbund erreicht der Mindestlohn damit erstmals sechzig Prozent des mittleren Einkommens. Über die Höhe für zweitausendachtundzwanzig entscheidet die Kommission im Sommer zweitausendsiebenundzwanzig. Jetzt die versprochene Rechnung. Bei vierzig Stunden pro Woche sind das rund hundertdreiundsiebzig Stunden im Monat. Siebzig Cent mal hundertdreiundsiebzig ergibt rund hundertzwanzig Euro brutto mehr. Das ist meine Rechnung, kein offizieller Wert. Netto bleibt weniger übrig, das hängt von deinen Abzügen ab. Schreib es in die Kommentare: Wie viel mehr Geld wünschst du dir im neuen Jahr?",
  "scenes": [
   {
    "type": "hook",
@@ -17,7 +17,7 @@
   {
    "type": "karten",
    "at": "^am$",
-   "fallback": 0.08,
+   "fallback": 0.07,
    "title": "VERSPROCHEN:",
    "items": [
     "Am Ende: das Plus pro Monat",
@@ -27,7 +27,7 @@
   {
    "type": "zahl",
    "at": "^zuerst$",
-   "fallback": 0.14,
+   "fallback": 0.12,
    "value": 14.6,
    "decimals": 2,
    "static": true,
@@ -36,9 +36,17 @@
    "label": "Mindestlohn ab 1.1.2027 (brutto)"
   },
   {
+   "type": "hook",
+   "text": "BRUTTO = VOR ABZÜGEN",
+   "emoji": "🧾",
+   "hl": "BRUTTO",
+   "at": "^brutto$",
+   "fallback": 0.2
+  },
+  {
    "type": "vs",
    "at": "^heute$",
-   "fallback": 0.26,
+   "fallback": 0.27,
    "title": "MINDESTLOHN PRO STUNDE",
    "a": {
     "name": "heute",
@@ -54,8 +62,8 @@
   },
   {
    "type": "zahl",
-   "at": "^siebzig$",
-   "fallback": 0.31,
+   "at": "^cent$",
+   "fallback": 0.33,
    "value": 0.7,
    "decimals": 2,
    "static": true,
@@ -66,7 +74,7 @@
   {
    "type": "zahl",
    "at": "^prozent$",
-   "fallback": 0.36,
+   "fallback": 0.38,
    "value": 5,
    "decimals": 0,
    "static": true,
@@ -77,10 +85,10 @@
   {
    "type": "karten",
    "at": "^beschlossen$",
-   "fallback": 0.42,
+   "fallback": 0.44,
    "title": "DER WEG ZUM MINDESTLOHN",
    "items": [
-    "27.6.2025: Kommission empfiehlt",
+    "Juni 2025: Kommission empfiehlt",
     "1.1.2026: 13,90 €",
     "1.1.2027: 14,60 €",
     "Sommer 2027: Entscheidung für 2028"
@@ -88,16 +96,16 @@
   },
   {
    "type": "hook",
-   "text": "PER VERORDNUNG UMGESETZT",
-   "emoji": "📜",
-   "hl": "VERORDNUNG",
-   "at": "^bundesregierung$",
-   "fallback": 0.55
+   "text": "ZWEI SCHRITTE",
+   "emoji": "🪜",
+   "hl": "SCHRITTE",
+   "at": "^schritte$",
+   "fallback": 0.5
   },
   {
    "type": "zahl",
    "at": "^gewerkschaftsbund$",
-   "fallback": 0.62,
+   "fallback": 0.58,
    "value": 60,
    "decimals": 0,
    "static": true,
@@ -110,13 +118,13 @@
    "text": "2028: NOCH OFFEN",
    "emoji": "❓",
    "hl": "OFFEN",
-   "at": "^danach$",
-   "fallback": 0.71
+   "at": "^(zweitausendachtundzwanzig|2028)$",
+   "fallback": 0.68
   },
   {
    "type": "karten",
    "at": "^jetzt$",
-   "fallback": 0.8,
+   "fallback": 0.77,
    "title": "DIE RECHNUNG",
    "items": [
     "40 Stunden pro Woche",
@@ -126,12 +134,12 @@
   },
   {
    "type": "zahl",
-   "at": "^einhunderteinundzwanzig$",
+   "at": "^(hundertzwanzig|einhundertzwanzig|120)$",
    "fallback": 0.87,
-   "value": 121,
+   "value": 120,
    "decimals": 0,
    "static": true,
-   "text": "121",
+   "text": "120",
    "unit": "EURO BRUTTO MEHR PRO MONAT",
    "label": "Eigene Rechnung, kein offizieller Wert"
   },
@@ -146,7 +154,7 @@
   {
    "type": "frage",
    "at": "^wünschst$",
-   "fallback": 0.96,
+   "fallback": 0.97,
    "text": "WIE VIEL MEHR WÜNSCHST DU DIR?",
    "options": [
     "50 €",
@@ -158,7 +166,7 @@
  "title_tiktok": "Mindestlohn 2027: So viel mehr Geld bekommst du 💶",
  "title_youtube": "Mindestlohn 2027: 14,60 Euro und was das im Monat bedeutet #shorts",
  "text_tiktok": "Wie viel mehr Geld wünschst du dir im neuen Jahr? Schreib es in die Kommentare 👇 #mindestlohn #geld #arbeit #2027 #fürdich",
- "text_youtube": "Der gesetzliche Mindestlohn steigt am 1. Januar 2027 von 13,90 Euro auf 14,60 Euro brutto pro Stunde (Empfehlung der Mindestlohnkommission vom 27. Juni 2025, per Verordnung umgesetzt). Das sind 0,70 Euro mehr, rund 5 Prozent. Die Monatszahl (rund 121 Euro brutto bei 40 Wochenstunden) ist meine eigene Rechnung, kein offizieller Wert. Wie viel mehr Geld wünschst du dir im neuen Jahr? 👇\n\nQuellen: ZDFheute, Ärzteblatt, Tagesspiegel, DGB. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mindestlohn #geld #arbeit #wusstestdu",
+ "text_youtube": "Der gesetzliche Mindestlohn steigt am 1. Januar 2027 von 13,90 Euro auf 14,60 Euro brutto pro Stunde (Empfehlung der Mindestlohnkommission vom Juni 2025). Das sind 0,70 Euro mehr, rund 5 Prozent. Die Monatszahl (rund 120 Euro brutto bei 40 Wochenstunden) ist meine eigene Rechnung, kein offizieller Wert. Wie viel mehr Geld wünschst du dir im neuen Jahr? 👇\n\nQuellen: ZDFheute, Ärzteblatt, Tagesspiegel, DGB. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mindestlohn #geld #arbeit #wusstestdu",
  "sources": [
   "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
   "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
