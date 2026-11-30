@@ -70,6 +70,24 @@ def candidates(th: dict) -> list:
     return out
 
 
+def winners() -> list:
+    """Fortsetzungen eigener Bestleister (Auftrag 01.12.2026, Eigenanalyse): Die Videos mit den meisten Aufrufen (mindestens 400) sind
+    Kandidaten fuer 'Teil 2' mit neuem Winkel. Beleg: 'Teil 2'-Videos gehoeren zu den staerksten YouTube-Werten (919 und 378 Aufrufe,
+    Retention-Bericht 29.11.), n klein."""
+    inv = {v["id"]: v for v in inventory._load("inventory.json", {"videos": []})["videos"]}
+    best = {}
+    for p in inventory._load("performance.json", {"posts": []})["posts"]:
+        m = p.get("7d") or p.get("24h")
+        if m and m.get("views", 0) >= 400:
+            best[p["id"]] = max(best.get(p["id"], 0), m["views"])
+    out = []
+    for vid, views in sorted(best.items(), key=lambda kv: -kv[1])[:3]:
+        t = (inv.get(vid) or {}).get("topic") or ""
+        if t and "teil" not in t.lower():
+            out.append({"title": f"Teil 2 zu: {t[:70]}", "signal": f"eigener Bestwert {views} Aufrufe ({vid})", "kind": "fortsetzung"})
+    return out
+
+
 def build(today: datetime) -> dict:
     old = inventory._load("topics.json", {"items": []})
     day = today.date().isoformat()
@@ -79,6 +97,10 @@ def build(today: datetime) -> dict:
         if it.get("status") in ("chosen", "produced", "rejected") or it.get("added", day) >= cutoff:
             keep.append(it)
     known = {it["title"].lower() for it in keep}
+    for w in winners():
+        if w["title"].lower() not in known:
+            keep.append({**w, "added": day, "status": "candidate", "source": "eigene-zahlen", "fit": "gut"})
+            known.add(w["title"].lower())
     for c in candidates(inventory._load("themen.json", {})):
         e = eignung(c["title"])
         if e == "gesperrt":
@@ -87,7 +109,7 @@ def build(today: datetime) -> dict:
             keep.append({**c, "added": day, "status": "candidate", "source": "radar", "fit": e})
             known.add(c["title"].lower())
     for it in keep:  # alte Eintraege neu bewerten (Filter wurde nachgeschaerft)
-        if it.get("status") == "candidate":
+        if it.get("status") == "candidate" and it.get("source") != "eigene-zahlen":
             it["fit"] = eignung(it["title"])
     keep = [it for it in keep if not (it.get("status") == "candidate" and it["fit"] == "gesperrt")]
     rank = {"gut": 0, "pruefen": 1, "zu breit": 2}
