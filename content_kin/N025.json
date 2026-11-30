@@ -37,6 +37,14 @@
   },
   {
    "type": "hook",
+   "text": "AB 1. JANUAR 2027",
+   "emoji": "📅",
+   "hl": "2027",
+   "at": "^ersten$",
+   "fallback": 0.15
+  },
+  {
+   "type": "hook",
    "text": "BRUTTO = VOR ABZÜGEN",
    "emoji": "🧾",
    "hl": "BRUTTO",
