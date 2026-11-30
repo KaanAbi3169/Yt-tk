@@ -1,0 +1,7 @@
+# Pinned, audited versions (tested 2026-11-30 with Python 3.13)
+numpy==2.5.3
+pandas==3.0.5
+fastapi==0.165.0
+starlette==1.7.0
+uvicorn==0.54.0
+anthropic==2.14.0

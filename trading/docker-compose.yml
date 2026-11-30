@@ -1,0 +1,25 @@
+# Two isolated services sharing only the data volume. Restart policy = automatic restarts.
+services:
+  engine:
+    build: .
+    command: ["python", "-m", "ats.cli", "run"]
+    env_file: .env
+    volumes: ["ats-data:/app/data", "./reports:/app/reports"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "5" } }   # log rotation
+  dashboard:
+    build: .
+    command: ["python", "-m", "ats.cli", "dashboard", "--host", "0.0.0.0", "--port", "8080"]
+    env_file: .env
+    volumes: ["ats-data:/app/data"]
+    ports: ["127.0.0.1:8080:8080"]      # local only – use a VPN / reverse proxy with TLS for remote access
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+volumes:
+  ats-data:

@@ -65,6 +65,7 @@ def overview(db: Database, now: datetime, quote_fn=None, usd_chf: Decimal = Deci
     net = equity - start - deposits + withdrawals - ai_chf - infra
     return {
         "origin": origin, "currency": "CHF", "as_of": to_zurich(now).isoformat(),
+        "data_as_of": snap[0]["ts"] if snap else None,
         "start_capital": str(start), "equity": str(equity), "cash": str(cash), "invested": str(equity - cash),
         "pnl_today": str(pnl_since(db, equity, starts["day"])), "pnl_week": str(pnl_since(db, equity, starts["week"])),
         "pnl_month": str(pnl_since(db, equity, starts["month"])), "pnl_year": str(pnl_since(db, equity, starts["year"])),
@@ -105,7 +106,10 @@ def daily_report(db: Database, now: datetime, quote_fn=None) -> str:
           "## Performance (gesamt)", *[f"- {k}: {v}" for k, v in perf.items()], "",
           "## Fehler / Incidents", *([f"- {r['component']} {r['severity']} {r['kind']} → {r['status']}" for r in inc] or ["- keine"]), "",
           "## KI-Nutzung", *([f"- {r['model']}: {r['n']} Aufrufe, {r['c']:.4f} USD" for r in ai] or ["- keine KI-Aufrufe"]), "",
-          f"## Systemzustand\n- Modus: {ov['mode']}"]
+          "## Strategien", *([f"- {r['name']}: {r['status']}" for r in db.q("SELECT name, status FROM strategy_registry")] or ["- keine validiert"]), "",
+          "## Offene Risiken (Positionen)", *([f"- {s}: {p.qty} @ {p.avg_cost:.4f}" for s, p in book.positions.items()] or ["- keine offenen Positionen"]), "",
+          "## Verbesserungen / Auto-Fixes", *([f"- {r['component']} {r['kind']}: {r['resolution']}" for r in db.q("SELECT component, kind, resolution FROM incidents WHERE status='RESOLVED' AND ts >= ?", (day,))] or ["- keine"]), "",
+          f"## Systemzustand\n- Modus: {ov['mode']}\n- Audit-Kette intakt: {db.verify_audit_chain()}"]
     return "\n".join(L)
 
 

@@ -1,4 +1,4 @@
-# Strategie-Validierung 2026-11-30 08:29 UTC
+# Strategie-Validierung 2026-11-30 08:41 UTC
 
 Datenquelle: **SIMULATED** (synthetic-gbm). Ergebnisse auf synthetischen Daten sagen NICHTS über reale Märkte aus.
 
