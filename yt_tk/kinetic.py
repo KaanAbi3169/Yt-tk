@@ -148,7 +148,8 @@ def build(vid: str, dry: bool, fake: bool) -> int:
             scenes.append(sc)
         longest = max(s["len"] for s in scenes)
         if longest > 7.5:
-            log(f"Warnung: laengste Szene {longest:.1f} s (Ziel unter 6 s, mehr Szenen einbauen)")
+            k = max(range(len(scenes)), key=lambda j: scenes[j]["len"])
+            log(f"Warnung: laengste Szene {longest:.1f} s = Szene {k} ({cfg['scenes'][k]['type']}, Anker {cfg['scenes'][k].get('at')!r}, Start {starts[k]:.1f} s; Ziel unter 6 s, mehr Szenen einbauen)")
         log(f"{len(words)} Woerter, {dur:.1f} s, {len(scenes)} Szenen, Schnitt alle {dur / len(scenes):.1f} s")
         job = {"theme": cfg.get("theme", "neon"), "tag": cfg.get("tag", ""), "hl": cfg.get("hl", ""), "dur": dur, "scenes": scenes, "words": words,
                "raw": raw}
