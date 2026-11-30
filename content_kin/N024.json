@@ -62,6 +62,17 @@
    "fallback": 0.78
   },
   {
+   "type": "karten",
+   "at": "^wenn$",
+   "fallback": 0.86,
+   "title": "KEIN EXTRAGELD? PRÜFE:",
+   "items": [
+    "Arbeitsvertrag",
+    "Tarifvertrag",
+    "Gespräch mit dem Arbeitgeber"
+   ]
+  },
+  {
    "type": "frage",
    "at": "^bekommst$",
    "fallback": 0.94,
