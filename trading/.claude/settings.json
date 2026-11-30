@@ -24,7 +24,15 @@
       "Read(.env.*)",
       "Bash(cat .env*)",
       "Bash(git push --force:*)",
-      "Bash(rm -rf:*)"
+      "Bash(rm -rf:*)",
+      "Bash(python -m ats.cli ai approve-budget:*)",
+      "Bash(python3 -m ats.cli ai approve-budget:*)",
+      "Bash(python -m ats.cli ai mode:*)",
+      "Bash(python3 -m ats.cli ai mode:*)",
+      "Bash(python3 -m ats.cli set-strategy-status:*)",
+      "Bash(python3 -m ats.cli set-mode RUNNING:*)",
+      "Edit(configs/models.toml)",
+      "Write(configs/models.toml)"
     ]
   }
 }

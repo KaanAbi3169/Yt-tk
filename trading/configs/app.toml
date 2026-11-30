@@ -31,6 +31,13 @@ slippage_bps = "5"
 spread_bps = "2"                   # typical XBT/ETH/SOL/XRP-USD spread measured 30.11.2026 (0.02–1.5 bp) + margin
 fx_bps = "20"                      # ESTIMATE for CHF<->USD conversion cost per direction
 
+[tax_guard]
+# Optional (owner decision, see docs/STEUERN_REGULATORIK.md): stop NEW entries once the calendar-year
+# turnover (buys + sells, CHF) exceeds `max_turnover_multiple` x the equity at the start of the year
+# (KS-36 volume indicator). Exits are never blocked.
+enabled = false
+max_turnover_multiple = 5
+
 [strategies]
 enabled = ["trend_sma", "momentum_roc", "meanrev_rsi", "breakout_donchian", "voltrend"]
 # A strategy only sends (paper) orders when its registry status is PAPER or LIVE.

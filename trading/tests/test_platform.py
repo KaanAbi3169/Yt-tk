@@ -21,20 +21,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # ---------------------------------------------------------------- fake Anthropic client
 class FakeClient:
-    def __init__(self, replies_by_model, models=("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5")):
-        self.replies, self.calls = replies_by_model, []
+    def __init__(self, replies_by_model, models=("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"), raise_exc=None):
+        self.replies, self.calls, self.raise_exc = replies_by_model, [], raise_exc
         self.models = SimpleNamespace(list=lambda: [SimpleNamespace(id=m) for m in models])
         self.messages = SimpleNamespace(create=self._create)
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self._create))
 
     def _create(self, **kw):
+        if self.raise_exc:
+            raise self.raise_exc
         self.calls.append(kw)
         text = self.replies[kw["model"]]
         return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)],
                                usage=SimpleNamespace(input_tokens=1000, output_tokens=100, cache_read_input_tokens=800))
 
 
-def router(db, client, daily="3"):
-    return ModelRouter(db, Decimal(daily), Decimal("50"), client=client)
+def router(db, client, daily="3", profile="BALANCED"):
+    db.set_state("ai_budget_approval", {"daily_chf": daily, "monthly_chf": "50", "by": "test"})
+    return ModelRouter(db, Decimal(daily), Decimal("50"), client=client, ai_mode="AI_ASSISTED", profile=profile)
 
 
 def test_router_uses_cheapest_tier_and_caches_system_prompt(db):
@@ -66,7 +70,7 @@ def test_router_budget_hard_stop(db):
     r = router(db, c, daily="0.000001")
     r.run("da", "devils_advocate", "s", {}, ["verdict", "reasons"])
     with pytest.raises(BudgetExceeded):
-        r.run("da", "devils_advocate", "s", {}, ["verdict", "reasons"])
+        r.run("da", "devils_advocate", "s", {"new": "input"}, ["verdict", "reasons"])   # not cached
 
 
 def test_router_discovery_disables_unavailable_models(db):
@@ -79,6 +83,83 @@ def test_router_discovery_disables_unavailable_models(db):
 def test_router_without_client_is_unavailable(db):
     with pytest.raises(ModelUnavailable):
         ModelRouter(db, Decimal("3"), Decimal("50"), client=None).run("n", "news_classification", "s", {}, ["risk"])
+
+
+def test_algorithm_only_is_default_and_never_calls(db):
+    c = FakeClient({"claude-haiku-5-5": '{"risk":"low","reason":"x"}'})
+    r = ModelRouter(db, Decimal("3"), Decimal("50"), client=c)          # no ai_mode -> ALGORITHM_ONLY
+    assert r.ai_mode == "ALGORITHM_ONLY" and r.profile == "ECO"
+    with pytest.raises(ModelUnavailable):
+        r.run("news", "news_classification", "s", {}, ["risk"])
+    assert c.calls == []
+
+
+def test_paid_calls_need_owner_budget_approval(db):
+    c = FakeClient({"claude-haiku-5-5": '{"risk":"low","reason":"x"}'})
+    r = ModelRouter(db, Decimal("3"), Decimal("50"), client=c, ai_mode="AI_ASSISTED")
+    with pytest.raises(ModelUnavailable, match="approved"):
+        r.run("news", "news_classification", "s", {}, ["risk"])
+    assert c.calls == []
+
+
+def test_eco_profile_steps_down_but_respects_floors(db):
+    r = router(db, FakeClient({}), profile="ECO")
+    assert r.tier_for("devils_advocate") == "haiku"        # sonnet -> haiku in ECO
+    assert r.tier_for("security_review") == "sonnet"        # opus -> floor sonnet
+    assert r.tier_for("risk_decision") == "code"
+    db.set_state("router_profile", "PERFORMANCE")
+    assert r.tier_for("security_review") == "opus"
+
+
+def test_result_cache_avoids_second_call(db):
+    c = FakeClient({"claude-sonnet-5-5": '{"verdict":"OK","reasons":[]}'})
+    r = router(db, c)
+    a = r.run("da", "devils_advocate", "s", {"x": 1.123456789}, ["verdict", "reasons"])
+    b = r.run("da", "devils_advocate", "s", {"x": 1.123456789}, ["verdict", "reasons"])
+    assert len(c.calls) == 1 and b.cached and b.cost_usd == 0 and a.data == b.data
+
+
+def test_context_compression():
+    from ats.model_router.router import compress
+    out = compress({"long": "x" * 2000, "list": list(range(50)), "f": 1.23456789, "none": None})
+    assert len(out["long"]) < 700 and len(out["list"]) == 21 and out["f"] == 1.2346 and "none" not in out
+
+
+def test_rate_limit_triggers_cooldown_without_retry_storm(db):
+    exc = Exception("429"); exc.status_code = 429; exc.response = SimpleNamespace(headers={"retry-after": "12"})
+    c = FakeClient({}, raise_exc=exc)
+    t = {"now": 1000.0}
+    r = router(db, c); r.clock = lambda: t["now"]
+    with pytest.raises(ModelUnavailable, match="rate limited"):
+        r.run("n", "news_classification", "s", {}, ["risk"])
+    with pytest.raises(ModelUnavailable, match="cooldown"):
+        r.run("n", "news_classification", "s", {"other": 1}, ["risk"])
+    assert len(c.calls) == 0 or len(c.calls) == 1
+
+
+def test_loop_protection_caps_calls_per_agent(db):
+    c = FakeClient({"claude-haiku-5-5": '{"risk":"low","reason":"x"}'})
+    r = router(db, c)
+    r.limits["max_calls_per_agent_per_hour"] = 3
+    for i in range(3):
+        r.run("bot", "news_classification", "s", {"i": i}, ["risk"])
+    with pytest.raises(ModelUnavailable, match="loop protection"):
+        r.run("bot", "news_classification", "s", {"i": 99}, ["risk"])
+
+
+def test_self_evaluation_only_applies_evidenced_cheaper_routes(db):
+    from datetime import datetime, timezone
+    r = router(db, FakeClient({}))
+    now = datetime.now(timezone.utc).isoformat()
+    for i in range(40):     # haiku succeeded 40/40 on signal_review (configured sonnet)
+        db.x("INSERT INTO ai_usage(ts,agent,task,model,input_tokens,output_tokens,cache_read_tokens,cost_usd,success) VALUES(?,?,?,?,?,?,?,?,?)",
+             (now, "a", "signal_review", "claude-haiku-5-5", 100, 10, 0, "0.0001", 1))
+    for i in range(5):      # too little evidence for strategy_evaluation
+        db.x("INSERT INTO ai_usage(ts,agent,task,model,input_tokens,output_tokens,cache_read_tokens,cost_usd,success) VALUES(?,?,?,?,?,?,?,?,?)",
+             (now, "a", "strategy_evaluation", "claude-haiku-5-5", 100, 10, 0, "0.0001", 1))
+    out = r.self_evaluate()
+    assert out["overrides"] == {"signal_review": "haiku"}
+    assert db.q("SELECT COUNT(*) n FROM self_checks")[0]["n"] == 1
 
 
 def test_validator_failure_exhausts_ladder(db):

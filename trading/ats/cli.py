@@ -151,7 +151,9 @@ def _paper_system(clock, live: bool | None = None):
                              Decimal(cfg["paper_broker"]["fee_bps"]), Decimal(cfg["paper_broker"]["min_fee"]),
                              Decimal(cfg["paper_broker"]["slippage_bps"]))
     restore_paper_broker(broker, db, policy.dec("capital.start_capital"))
-    return TradingSystem(db, md, broker, clock, policy, cfg, ROOT / cfg["runtime"]["data_dir"]), md, db, broker
+    from ats.model_router.router import build_router
+    router = build_router(db, cfg, policy)
+    return TradingSystem(db, md, broker, clock, policy, cfg, ROOT / cfg["runtime"]["data_dir"], router=router), md, db, broker
 
 
 def restore_paper_broker(broker, db, start_capital: Decimal) -> None:
@@ -325,6 +327,50 @@ def cmd_data(a):
         print("\n".join(rows)); print("report:", out)
 
 
+def cmd_ai(a):
+    """AI settings. Mode/profile changes are reversible; budget approval is an OWNER action."""
+    from ats.model_router.router import AI_MODES, PROFILES, build_router
+    db, cfg = _db(), _cfg()
+    if a.action == "mode":
+        if a.value not in AI_MODES:
+            sys.exit(f"choose one of {AI_MODES}")
+        db.set_state("ai_mode", a.value); db.audit("owner:cli", "ai_mode", {"mode": a.value})
+    elif a.action == "profile":
+        if a.value not in PROFILES:
+            sys.exit(f"choose one of {list(PROFILES)}")
+        db.set_state("router_profile", a.value); db.audit("owner:cli", "router_profile", {"profile": a.value})
+    elif a.action == "approve-budget":
+        if input(f"Kostenpflichtige KI-Aufrufe bis {a.daily} CHF/Tag und {a.monthly} CHF/Monat freigeben? Tippe FREIGABE: ").strip() != "FREIGABE":
+            sys.exit("abgebrochen")
+        db.set_state("ai_budget_approval", {"daily_chf": str(a.daily), "monthly_chf": str(a.monthly), "by": "owner:cli",
+                                             "at": datetime.now(timezone.utc).isoformat()})
+        db.audit("owner:cli", "ai_budget_approved", {"daily": str(a.daily), "monthly": str(a.monthly)})
+    elif a.action == "revoke-budget":
+        db.set_state("ai_budget_approval", None); db.audit("owner:cli", "ai_budget_revoked", {})
+    elif a.action == "self-evaluate":
+        print(json.dumps(build_router(db, cfg, _policy()).self_evaluate(), indent=1, default=str)); return
+    r = build_router(db, cfg, _policy())
+    print(json.dumps({**r.budget_status(), "api_key_present": bool(os.environ.get("ANTHROPIC_API_KEY")),
+                      "client_created": r.client is not None, "overrides": db.get_state("router_overrides", {})},
+                     indent=1, default=str))
+
+
+def cmd_tax(a):
+    """Tax documentation export (CHF) – no tax assessment."""
+    from ats.reporting.tax import export_year
+    db = _db()
+    price_fn = None
+    try:
+        md = _provider(live=False)
+        if hasattr(md, "fx_to_chf") and hasattr(md, "data"):
+            price_fn = lambda s, t: Decimal(str(md.bars(s, t, 1)["close"].iloc[-1])) * md.fx_to_chf(s, t)
+    except Exception as e:
+        print(f"WARNING: no price source for year-end values ({e})", file=sys.stderr)
+    start = Decimal(a.start_portfolio) if a.start_portfolio else None
+    for p in export_year(db, a.year, ROOT / "reports" / "tax" / str(a.year), price_fn, start):
+        print(p)
+
+
 def cmd_set_strategy_status(a):
     """Owner action. PAPER_EXPERIMENT lets a rejected strategy trade SIMULATED money only, to
     exercise the pipeline; it is labeled everywhere. LIVE requires a passed validation."""
@@ -387,6 +433,12 @@ def main(argv=None):
     ar = sp.add_parser("approve-risk"); ar.add_argument("--owner", required=True); ar.set_defaults(f=cmd_approve_risk)
     k = sp.add_parser("kill"); k.add_argument("--reason", default="manual"); k.set_defaults(f=cmd_kill)
     m = sp.add_parser("set-mode"); m.add_argument("mode"); m.add_argument("--reason", default="owner cli"); m.set_defaults(f=cmd_set_mode)
+    ai = sp.add_parser("ai"); ai.add_argument("action", choices=["status", "mode", "profile", "approve-budget", "revoke-budget", "self-evaluate"])
+    ai.add_argument("value", nargs="?"); ai.add_argument("--daily", type=Decimal, default=Decimal("0")); ai.add_argument("--monthly", type=Decimal, default=Decimal("0"))
+    ai.set_defaults(f=cmd_ai)
+    tx = sp.add_parser("tax"); tx.add_argument("action", choices=["export"]); tx.add_argument("--year", type=int, required=True)
+    tx.add_argument("--start-portfolio", help="CHF value of crypto holdings on 1 Jan (for the KS-36 volume indicator)")
+    tx.set_defaults(f=cmd_tax)
     dt = sp.add_parser("data"); dt.add_argument("action", choices=["download", "universe", "quality"])
     dt.add_argument("--pairs"); dt.add_argument("--intervals", default="1440,240,60"); dt.set_defaults(f=cmd_data)
     ss = sp.add_parser("set-strategy-status"); ss.add_argument("name"); ss.add_argument("status")

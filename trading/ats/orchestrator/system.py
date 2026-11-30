@@ -62,8 +62,10 @@ class TradingSystem:
                                    entry_guard=lambda: self.modes.can_open_positions())
         self.router = router
         ag = self.cfg["agents"]
-        self.advocate = DevilsAdvocate(router, ag.get("use_llm_devils_advocate", False))
-        self.news = NewsSentimentAgent(router if ag.get("use_llm_news") else None, news_source)
+        # LLM agents are consulted only in AI_ASSISTED mode; in ALGORITHM_ONLY everything is deterministic
+        ai_on = router is not None and router.ai_mode == "AI_ASSISTED"
+        self.advocate = DevilsAdvocate(router, ai_on and ag.get("use_llm_devils_advocate", False))
+        self.news = NewsSentimentAgent(router if (ai_on and ag.get("use_llm_news")) else None, news_source)
         if db.get_state("mode") is None:
             db.set_state("mode", self.cfg["runtime"]["initial_mode"])
         if db.get_state("start_capital") is None:
@@ -201,7 +203,7 @@ class TradingSystem:
             rep.actions.append(f"EMERGENCY_STOP: {why}")
         elif target == "PAUSED":
             self._safer(M.PAUSED, why, rep)
-        if self.router is not None and self.router.budget_status(now)["exhausted"]:
+        if self.router is not None and self.router.budget_status(now)["exhausted"]:   # only in AI_ASSISTED
             self._safer(M.PAUSED, "AI budget exhausted", rep)
 
         # 5. protective exits – in EVERY mode (SHADOW only means: no new entries)
@@ -302,8 +304,22 @@ class TradingSystem:
         self.db.set_state("position_meta", meta)
 
     # ------------------------------------------------------------ entries
+    def turnover_ytd_chf(self, now: datetime) -> tuple[Decimal, Decimal]:
+        y0 = to_zurich(now).replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+        rows = self.db.q("SELECT qty, price, fx_to_chf FROM fills WHERE ts >= ?", (y0.isoformat(),))
+        vol = sum((D(r["qty"]) * D(r["price"]) * D(r["fx_to_chf"]) for r in rows), Decimal(0))
+        base_row = self.db.q("SELECT equity FROM equity_snapshots WHERE ts >= ? ORDER BY ts LIMIT 1", (y0.isoformat(),))
+        base = D(base_row[0]["equity"]) if base_row else self.policy.dec("capital.start_capital")
+        return vol, base
+
     def scan_and_trade(self, now: datetime, acct: AccountState, rep: CycleReport, execute: bool) -> None:
         p = self.policy
+        tg = self.cfg.get("tax_guard", {})
+        if tg.get("enabled"):
+            vol, base = self.turnover_ytd_chf(now)
+            if vol >= base * D(str(tg.get("max_turnover_multiple", 5))):
+                rep.actions.append(f"tax guard: turnover {vol:.0f} CHF >= {tg.get('max_turnover_multiple')}x {base:.0f} CHF – no new entries")
+                return
         closes, candidates = {}, []
         for sym in p.approved_symbols:
             try:

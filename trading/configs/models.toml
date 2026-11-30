@@ -67,6 +67,9 @@ risk_decision = "code"      # risk is ALWAYS deterministic
 order_execution = "code"    # never a model
 
 [limits]
-max_escalations_per_task = 2
+max_escalations_per_task = 2          # profile may lower it (ECO: 1)
 max_output_tokens = { haiku = 1024, sonnet = 4096, opus = 8192, frontier = 8192 }
-max_concurrent_calls = 3
+max_concurrent_calls = 2              # maximum parallel agents/model calls
+max_calls_per_agent_per_hour = 30     # loop protection
+default_agent_daily_tokens = 200000
+agent_daily_tokens = { news_sentiment = 100000, devils_advocate = 150000, reporting = 50000 }
