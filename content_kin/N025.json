@@ -73,7 +73,7 @@
   },
   {
    "type": "zahl",
-   "at": "^prozent$",
+   "at": "^rund$",
    "fallback": 0.38,
    "value": 5,
    "decimals": 0,
