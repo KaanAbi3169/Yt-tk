@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -69,7 +69,7 @@
     {
       "group": "3d-wissen",
       "n": 6,
-      "avg": 242
+      "avg": 243
     },
     {
       "group": "winter",
@@ -85,9 +85,14 @@
       "group": "kin-spar",
       "n": 2,
       "avg": 138
+    },
+    {
+      "group": "kin-news",
+      "n": 2,
+      "avg": 138
     }
   ],
-  "open": 50,
+  "open": 54,
   "items": [
     {
       "title": "Blühende Kastanienbäume",
@@ -427,6 +432,42 @@
       "signal": "neu in den Top 1000 mit 10367 Aufrufen",
       "kind": "neu",
       "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Parlamentswahl in Spanien 2026",
+      "signal": "Wikipedia-Aufrufe 27388 gestern, Faktor 22.2 gegen Schnitt 1233",
+      "kind": "steigend",
+      "added": "2026-11-30",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "The Beach Boys",
+      "signal": "neu in den Top 1000 mit 26390 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-30",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Wenn das Licht gefriert",
+      "signal": "neu in den Top 1000 mit 12887 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-30",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sausage Dog Walk",
+      "signal": "neu in den Top 1000 mit 10291 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-30",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
