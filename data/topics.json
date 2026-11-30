@@ -779,6 +779,16 @@
       "source": "tageszyklus",
       "video": "N024",
       "angle": "nur jeder Zweite bekommt Sonderzahlung, 48 % Rechnung, Tarifvertrag öfter"
+    },
+    {
+      "title": "Mindestlohn ab 1.1.2027: 14,60 Euro",
+      "signal": "Termin in 32 Tagen (Mindestlohnkommission Juni 2025, Verordnung), ZDFheute, Ärzteblatt, Tagesspiegel, DGB",
+      "kind": "termin",
+      "added": "2026-11-30",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N025",
+      "angle": "+0,70 Euro, rund 5 Prozent, Monatsrechnung 120 Euro brutto (eigene Rechnung)"
     }
   ]
 }
