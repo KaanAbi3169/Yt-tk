@@ -1,292 +1,295 @@
 {
-  "date": "2026-11-29",
-  "rising": [],
+  "date": "2026-11-30",
+  "rising": [
+    {
+      "title": "Parlamentswahl in Spanien 2026",
+      "views": 27388,
+      "avg_before": 1233,
+      "ratio": 22.2
+    }
+  ],
   "new": [
     {
-      "title": "Simone Sommerland, Karsten Glück und die Kita-Frösche",
-      "views": 16936
+      "title": "The Beach Boys",
+      "views": 26390
     },
     {
-      "title": "Suhl",
-      "views": 16822
+      "title": "Wenn das Licht gefriert",
+      "views": 12887
     },
     {
-      "title": "Sojus (Rakete)",
-      "views": 13150
+      "title": "Sausage Dog Walk",
+      "views": 10291
     },
     {
-      "title": "Single Bells",
-      "views": 10367
+      "title": "Polizeiruf 110 (Świecko)",
+      "views": 8136
     },
     {
-      "title": "Die Toten Hosen",
-      "views": 8734
+      "title": "Copper Mountain (Colorado)",
+      "views": 6233
     },
     {
-      "title": "24 Türchen zu dir",
-      "views": 8000
+      "title": "Der Eisenhans (2011)",
+      "views": 6220
     },
     {
-      "title": "Eisenbahnbrücke von Mahina",
-      "views": 6488
+      "title": "Vox (Partei)",
+      "views": 5937
     },
     {
-      "title": "O Palmenbaum",
-      "views": 5428
-    },
-    {
-      "title": "VoXXclub",
-      "views": 5027
+      "title": "Killington (Vermont)",
+      "views": 5406
     }
   ],
   "evergreen": [
     {
       "title": "Riemannsche Vermutung",
-      "avg": 35088
+      "avg": 25280
     },
     {
       "title": "Berlin",
-      "avg": 24648
+      "avg": 24700
     },
     {
       "title": "ChatGPT",
-      "avg": 7258
+      "avg": 7423
     },
     {
-      "title": "Crossair-Flug 3597",
-      "avg": 7183
+      "title": "Der talentierte Mr. F.",
+      "avg": 7193
     },
     {
       "title": "Deutschland",
-      "avg": 7002
+      "avg": 7166
     },
     {
-      "title": "Grand Theft Auto",
-      "avg": 6825
+      "title": "Crossair-Flug 3597",
+      "avg": 6608
     },
     {
       "title": "Thanksgiving",
-      "avg": 6029
+      "avg": 6308
+    },
+    {
+      "title": "Grand Theft Auto",
+      "avg": 5427
+    },
+    {
+      "title": "Parlamentswahl in Spanien 2026",
+      "avg": 4970
     },
     {
       "title": "ZDF",
-      "avg": 4694
+      "avg": 4566
     },
     {
       "title": "James Bond",
-      "avg": 4369
+      "avg": 3827
     },
     {
-      "title": "Nvidia",
-      "avg": 4069
-    },
-    {
-      "title": "Black Friday",
-      "avg": 3904
+      "title": "Schachweltmeisterschaft 2026",
+      "avg": 3756
     },
     {
       "title": "Die Tribute von Panem",
-      "avg": 3607
+      "avg": 3720
     },
     {
-      "title": "Generation Z",
-      "avg": 3404
+      "title": "Black Friday",
+      "avg": 3661
     },
     {
       "title": "Periodensystem",
-      "avg": 3110
-    },
-    {
-      "title": "Rockstar Games",
-      "avg": 3063
+      "avg": 3222
     },
     {
       "title": "Kalte Progression",
       "avg": 2999
     },
     {
-      "title": "Lean (Beweisassistent)",
-      "avg": 2888
-    },
-    {
       "title": "Vereinigte Staaten",
-      "avg": 2826
+      "avg": 2844
     },
     {
-      "title": "Anthropic",
-      "avg": 2787
-    },
-    {
-      "title": "Tokio Hotel",
-      "avg": 2728
+      "title": "Generation Z",
+      "avg": 2795
     },
     {
       "title": "Figuren in Tolkiens Welt",
-      "avg": 2679
+      "avg": 2738
     },
     {
       "title": "YouTube",
-      "avg": 2677
-    },
-    {
-      "title": "ARD",
-      "avg": 2670
+      "avg": 2675
     },
     {
       "title": "Russland",
-      "avg": 2610
+      "avg": 2652
     },
     {
-      "title": "PlayStation 5",
-      "avg": 2592
+      "title": "ARD",
+      "avg": 2642
+    },
+    {
+      "title": "Rockstar Games",
+      "avg": 2518
+    },
+    {
+      "title": "Tokio Hotel",
+      "avg": 2492
+    },
+    {
+      "title": "Österreich",
+      "avg": 2360
     }
   ],
-  "blocked": 10,
+  "blocked": 9,
   "days": 8,
-  "people_removed": 164,
+  "people_removed": 161,
   "youtube": [
     {
       "title": "Bujar Mustafa - Zinxhiri",
       "channel": "BM Official",
-      "views": 1219883,
+      "views": 1430675,
       "category": "10"
     },
     {
       "title": "Avengers: Doomsday | Final Trailer | In Theaters December 18",
       "channel": "Marvel Entertainment",
-      "views": 75141976,
+      "views": 78734977,
       "category": "24"
     },
     {
       "title": "50,000 Player Minecraft War: Nether VS Overworld",
       "channel": "Parrot",
-      "views": 5428560,
+      "views": 8415690,
       "category": "20"
     },
     {
       "title": "Durim Malaj - SHEQERE (Official Music Video)",
       "channel": "Durim Malaj",
-      "views": 4579713,
+      "views": 4817330,
       "category": "10"
     },
     {
       "title": "Hollow Knight: Silksong - Sea of Sorrow - Launch Trailer",
       "channel": "Team Cherry",
-      "views": 3045628,
+      "views": 3514408,
       "category": "20"
     },
     {
-      "title": "GTA 6 ist einfach zu krass! - Test / Review ohne Story-Spoiler",
-      "channel": "GameStar",
-      "views": 3823221,
+      "title": "IHR ENTSCHEIDET WIE LANG ICH MINECRAFT SPIELEN MUSS (24 STUNDEN...)",
+      "channel": "BastiGHG",
+      "views": 518674,
       "category": "20"
     },
     {
       "title": "Lagui - ROULETTE RUSSE (Clip Officiel)",
       "channel": "Lagui",
-      "views": 1740882,
+      "views": 2094477,
       "category": "10"
     },
     {
       "title": "ICE AGE 6: Am Siedepunkt Trailer German Deutsch (2027) Otto Waalkes",
       "channel": "KinoCheck",
-      "views": 855537,
+      "views": 886731,
       "category": "24"
     },
     {
-      "title": "Fifi x Fero - U Katritha",
-      "channel": "FIFI OFFICIAL",
-      "views": 3494963,
-      "category": "10"
-    },
-    {
-      "title": "Avengers Doomsday | Magneto vs Doom | Get Your Tickets at TGV Now",
-      "channel": "TGV Cinemas",
-      "views": 3193992,
-      "category": "22"
-    },
-    {
-      "title": "IHR ENTSCHEIDET WIE LANG ICH MINECRAFT SPIELEN MUSS (24 STUNDEN...)",
-      "channel": "BastiGHG",
-      "views": 398015,
+      "title": "Deutsche INGENIEURSKUNST trifft auf ägyptische PYRAMIDE | How They Built the Pyramids",
+      "channel": "HandOfUncut",
+      "views": 540546,
       "category": "20"
     },
     {
       "title": "Džejla Ramović & Jakov Jozinović - Suze (Official video)",
       "channel": "Jakov Jozinovic",
-      "views": 3510768,
+      "views": 3860936,
+      "category": "10"
+    },
+    {
+      "title": "Avengers Doomsday | Magneto vs Doom | Get Your Tickets at TGV Now",
+      "channel": "TGV Cinemas",
+      "views": 3305108,
+      "category": "22"
+    },
+    {
+      "title": "GTA 6 ist einfach zu krass! - Test / Review ohne Story-Spoiler",
+      "channel": "GameStar",
+      "views": 3839292,
+      "category": "20"
+    },
+    {
+      "title": "Fifi x Fero - U Katritha",
+      "channel": "FIFI OFFICIAL",
+      "views": 3632672,
       "category": "10"
     },
     {
       "title": "AVENGERS DOOMSDAY: FINALER TRAILER | Meine Gedanken",
       "channel": "BelYves",
-      "views": 170464,
+      "views": 173544,
       "category": "1"
     },
     {
-      "title": "Ich habe eine MrBeast Challenge gewonnen",
-      "channel": "ein Holzkopf",
-      "views": 896798,
+      "title": "Aida Doci & Ermal Fejzullahu - Oj Shoqni (Official Music Video)",
+      "channel": "AINA Entertainment",
+      "views": 1066443,
+      "category": "24"
+    },
+    {
+      "title": "Fortnite Out of Time | End Event Teaser Trailer",
+      "channel": "Fortnite",
+      "views": 769307,
+      "category": "20"
+    },
+    {
+      "title": "ICH CHEATE IN GEOGUESSR",
+      "channel": "LUCREW",
+      "views": 314377,
       "category": "24"
     },
     {
       "title": "Gold AG x Meda - Krenat e Shqipes #28Nëntor",
       "channel": "Gold AG",
-      "views": 624879,
-      "category": "10"
-    },
-    {
-      "title": "Fortnite Out of Time | End Event Teaser Trailer",
-      "channel": "Fortnite",
-      "views": 603068,
-      "category": "20"
-    },
-    {
-      "title": "💰😍1 Millionen Münzen Sammeln! - DAGOBERT Macs SCHLÄGT zu! | One Million Coins!",
-      "channel": "Trymacs",
-      "views": 688099,
-      "category": "20"
-    },
-    {
-      "title": "Levant - Forever (Official Music Video)",
-      "channel": "Levant",
-      "views": 6143180,
+      "views": 762530,
       "category": "10"
     },
     {
       "title": "Dune: Part Three - Exclusive Teaser Trailer (2026) Timothée Chalamet, Zendaya, Robert Pattinson",
       "channel": "IGN",
-      "views": 2257190,
+      "views": 2281011,
       "category": "24"
     },
     {
-      "title": "VTECH : GTA est un jeu de voiture ( je vous jure )",
-      "channel": "Sylvain Lyve",
-      "views": 3095571,
-      "category": "2"
+      "title": "Ich habe eine MrBeast Challenge gewonnen",
+      "channel": "ein Holzkopf",
+      "views": 1026624,
+      "category": "24"
     },
     {
-      "title": "KIDDA - AKUZA",
-      "channel": "KIDDA",
-      "views": 574409,
+      "title": "FOREVER | UNTIL THE END ❤️ Kaelvar ft. Eira | Live Show Version | Nordic Love Anthem",
+      "channel": "Kaelvar Ironvoice",
+      "views": 2205223,
       "category": "10"
     },
     {
       "title": "Avengers: Doomsday | TV SPOT “REDEMPTION” CONCEPT | Marvel Studios",
       "channel": "MovieTrailers Entertainment",
-      "views": 3365098,
+      "views": 4011287,
       "category": "24"
     },
     {
-      "title": "10,000 Players Simulate WORLD WAR in Minecraft",
-      "channel": "Spoke",
-      "views": 9328960,
+      "title": "Kann man die Pyramiden wirklich von HAND bauen?! | How They Built the Pyramids feat. @Trymacs",
+      "channel": "Rumathandrial the 3rd",
+      "views": 322099,
       "category": "20"
     },
     {
-      "title": "CAPITAL BRA x SAMRA - FERRARI F8 [Official Video]",
-      "channel": "Capital Bra",
-      "views": 405306,
+      "title": "Levant - Forever (Official Music Video)",
+      "channel": "Levant",
+      "views": 6609960,
       "category": "10"
     }
   ]
