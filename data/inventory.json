@@ -2879,6 +2879,31 @@
         "https://web.de/magazine/reise/deutschlandticket-kostet-januar-2027-67-euro-42785632",
         "https://www.stuttgarter-zeitung.de/politik/oeffentlicher-nahverkehr-deutschlandticket-wird-ab-januar-teurer-79518738.html"
       ]
+    },
+    {
+      "id": "N024",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-11-30T07:25:10.169925+01:00",
+      "source": "kinetic",
+      "topic": "Weihnachtsgeld 2026: 52 Prozent bekommen eine Sonderzahlung (Böckler/WSI)",
+      "hook_type": "Zahl-Schock",
+      "series": null,
+      "episode": null,
+      "duration": 48.3,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N024.mp4",
+      "title_tiktok": "Weihnachtsgeld: Nur jeder Zweite bekommt es 🎄",
+      "title_youtube": "Weihnachtsgeld 2026: Nur 52 Prozent bekommen eine Sonderzahlung #shorts",
+      "text_tiktok": "Bekommst du Weihnachtsgeld? Schreib es in die Kommentare 👇 #weihnachtsgeld #geld #arbeit #zahlen #fürdich",
+      "text_youtube": "Laut Hans-Böckler-Stiftung (Pressemitteilung 13.11.2026, Befragung von 36 026 Beschäftigten) erhalten 52 Prozent eine Jahressonderzahlung wie Weihnachtsgeld. Die 48 Prozent ohne sind eine Rechnung aus der Gegenzahl. Mit Tarifvertrag gibt es Weihnachtsgeld öfter, eine genaue Zahl dafür für 2026 habe ich nicht gefunden. Bekommst du Weihnachtsgeld? 👇\n\nQuellen: Hans-Böckler-Stiftung / WSI (13.11.2026), idw, chemie.de. Stimme und Grafiken mit KI erstellt.\n\n#shorts #weihnachtsgeld #geld #arbeit #wusstestdu",
+      "scenes": 6,
+      "buffer": {},
+      "group": "kin-saison",
+      "sources": [
+        "https://www.boeckler.de/data/pm_wsi_2026_11_13.pdf",
+        "https://idw-online.de/de/news880820",
+        "https://www.chemie.de/news/1190346/nur-gut-jeder-zweite-beschaeftigte-erhaelt-in-diesem-jahr-weihnachtsgeld.html"
+      ]
     }
   ]
 }
