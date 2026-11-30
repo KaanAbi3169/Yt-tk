@@ -1,0 +1,309 @@
+"""Master orchestrator: one deterministic trading cycle.
+
+Order of operations each cycle (protective work first):
+  1. kill switch / mode       2. broker health + order reconciliation + position check
+  3. account state, snapshot  4. circuit breakers (may PAUSE / EMERGENCY_STOP)
+  5. protective exits (stops, strategy exits) – run in every mode except SHADOW
+  6. new opportunities (only if mode allows): scan -> analyse -> rank -> 17-step gate -> execute
+LLM agents are consulted only inside step 6 and can only tighten decisions.
+"""
+from __future__ import annotations
+
+import json
+import tomllib
+from dataclasses import dataclass, field
+from datetime import datetime, time
+from decimal import Decimal
+from pathlib import Path
+
+from ats.agents.analysts import DevilsAdvocate, NewsSentimentAgent, rank_opportunities, technical_snapshot
+from ats.clients.broker import BrokerClient, BrokerError, PaperBroker
+from ats.core.clock import Clock, to_zurich
+from ats.core.money import D, money
+from ats.core.types import (DataOrigin, Decision, Instrument, OperatingMode as M, OrderRequest, Side, Signal)
+from ats.database.db import Database
+from ats.execution.engine import ExecutionEngine, ExecutionError, client_order_id_for
+from ats.market_data.providers import MarketDataProvider, SyntheticProvider
+from ats.market_data.quality import check_bars, check_quote
+from ats.orchestrator.gate import GateInputs, make_decision_id, run_gate
+from ats.portfolio.accounting import (build_book, consecutive_losses, correlated_exposure, correlation_matrix,
+                                      period_starts, pnl_since)
+from ats.risk_management.capital import risk_capital
+from ats.risk_management.engine import AccountState, RiskEngine
+from ats.risk_management.kill_switch import ModeManager
+from ats.risk_management.policy import RiskPolicy, is_policy_approved, load_policy
+from ats.strategies.library import build
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@dataclass
+class CycleReport:
+    ts: str
+    mode: str
+    actions: list[str] = field(default_factory=list)
+    decisions: list[dict] = field(default_factory=list)
+    issues: list[str] = field(default_factory=list)
+
+
+class TradingSystem:
+    def __init__(self, db: Database, provider: MarketDataProvider, broker: BrokerClient, clock: Clock,
+                 policy: RiskPolicy | None = None, app_cfg: dict | None = None, data_dir: Path | None = None,
+                 router=None, news_source=None):
+        self.db, self.md, self.broker, self.clock = db, provider, broker, clock
+        self.policy = policy or load_policy()
+        self.cfg = app_cfg or tomllib.loads((ROOT / "configs" / "app.toml").read_text())
+        self.data_dir = Path(data_dir or ROOT / self.cfg["runtime"]["data_dir"])
+        self.modes = ModeManager(db, self.data_dir)
+        self.risk = RiskEngine(self.policy)
+        p = self.policy
+        self.exe = ExecutionEngine(db, broker, clock, int(p.get("orders.max_orders_per_minute")),
+                                   int(p.get("orders.max_order_retries")))
+        self.router = router
+        ag = self.cfg["agents"]
+        self.advocate = DevilsAdvocate(router, ag.get("use_llm_devils_advocate", False))
+        self.news = NewsSentimentAgent(router if ag.get("use_llm_news") else None, news_source)
+        if db.get_state("mode") is None:
+            db.set_state("mode", self.cfg["runtime"]["initial_mode"])
+        if db.get_state("start_capital") is None:
+            db.set_state("start_capital", str(p.dec("capital.start_capital")))
+
+    # ------------------------------------------------------------ helpers
+    def instrument(self, symbol: str) -> Instrument:
+        ac = SyntheticProvider.CLASSES.get(symbol, "equity_etf") if isinstance(self.md, SyntheticProvider) else "equity_etf"
+        return Instrument(symbol, ac, "CHF")
+
+    def is_live(self) -> bool:
+        return self.modes.mode == M.RUNNING and self.broker.origin == DataOrigin.LIVE
+
+    def strategy_status(self, name: str) -> tuple[str, dict]:
+        rows = self.db.q("SELECT status, metrics FROM strategy_registry WHERE name=? ORDER BY updated_at DESC LIMIT 1", (name,))
+        if not rows:
+            return "UNVALIDATED", {}
+        return rows[0]["status"], json.loads(rows[0]["metrics"] or "{}")
+
+    def within_hours(self, now: datetime) -> bool:
+        if isinstance(self.md, SyntheticProvider):
+            return True  # simulated market has no session
+        th = self.policy.get("markets.trading_hours")
+        z = to_zurich(now)
+        s, e = (time.fromisoformat(th["start"]), time.fromisoformat(th["end"]))
+        return z.isoweekday() in th["days"] and s <= z.time() <= e
+
+    def cost_bps(self) -> Decimal:
+        pb = self.cfg["paper_broker"]
+        return D(pb["fee_bps"]) * 2 + D(pb["slippage_bps"]) * 2 + Decimal(4)  # round trip + spread estimate
+
+    # ------------------------------------------------------------ account
+    def account_state(self, now: datetime) -> AccountState:
+        book = build_book(self.db)
+        cash = money(self.broker.get_cash())
+        pos_vals, unreal = {}, Decimal(0)
+        for s, p in book.positions.items():
+            px = self.md.quote(s, now).bid
+            pos_vals[s] = {"value": money(p.qty * px), "asset_class": self.instrument(s).asset_class}
+            unreal += (px - p.avg_cost) * p.qty
+        invested = sum((v["value"] for v in pos_vals.values()), Decimal(0))
+        equity = money(cash + invested)
+        peak = max(D(self.db.get_state("peak_equity", str(equity))), equity)
+        self.db.set_state("peak_equity", str(peak))
+        starts = period_starts(now)
+        ai_chf = self.ai_costs_chf()
+        rc = risk_capital(self.policy, book.realized, book.fees, ai_chf, Decimal(0), unreal)
+        return AccountState(equity, cash, self.exe.reserved_cash(), peak,
+                            pnl_since(self.db, equity, starts["day"]), pnl_since(self.db, equity, starts["week"]),
+                            pnl_since(self.db, equity, starts["month"]), consecutive_losses(book), pos_vals,
+                            {r["symbol"] for r in self.exe.open_orders()},
+                            len(self.db.q("SELECT 1 FROM orders WHERE created_at >= ?", (starts["day"].isoformat(),))),
+                            risk_capital=rc)
+
+    def ai_costs_chf(self) -> Decimal:
+        rows = self.db.q("SELECT cost_usd FROM ai_usage")
+        rate = self.router.usd_chf if self.router else Decimal("0.80")
+        return sum((D(r["cost_usd"]) for r in rows), Decimal(0)) * rate
+
+    def snapshot(self, now: datetime, acct: AccountState) -> None:
+        invested = sum((v["value"] for v in acct.positions.values()), Decimal(0))
+        self.db.x("INSERT OR REPLACE INTO equity_snapshots(ts,equity,cash,invested,origin) VALUES(?,?,?,?,?)",
+                  (now.isoformat(), str(acct.equity), str(acct.cash), str(invested), self.broker.origin.value))
+
+    # ------------------------------------------------------------ cycle
+    def run_cycle(self) -> CycleReport:
+        now = self.clock.now()
+        rep = CycleReport(now.isoformat(), self.modes.mode.value)
+        self.db.heartbeat("orchestrator", "OK", rep.mode)
+
+        # 2. broker + reconciliation
+        try:
+            if not self.broker.is_healthy():
+                raise BrokerError("health check failed")
+            rep.issues += self.exe.reconcile_all()
+            mism = self.exe.position_mismatches()
+            if mism:
+                rep.issues.append(f"position mismatch {mism}")
+                self._incident("reconciliation", "CRITICAL", "position_mismatch", str(mism))
+                self._safer(M.SAFE_MODE, "position mismatch with broker", rep)
+        except BrokerError as e:
+            rep.issues.append(f"broker: {e}")
+            self._incident("broker", "HIGH", "broker_unavailable", str(e))
+            self._safer(M.SAFE_MODE, f"broker unavailable: {e}", rep)
+            return rep
+
+        # 3 + 4. account & circuit breakers
+        acct = self.account_state(now)
+        self.snapshot(now, acct)
+        target, why = self.risk.circuit_breakers(acct)
+        if target == "EMERGENCY_STOP":
+            self.modes.emergency_stop(why)
+            rep.actions.append(f"EMERGENCY_STOP: {why}")
+        elif target == "PAUSED":
+            self._safer(M.PAUSED, why, rep)
+        if self.router is not None and self.router.budget_status(now)["exhausted"]:
+            self._safer(M.PAUSED, "AI budget exhausted", rep)
+
+        # 5. protective exits
+        if self.modes.mode != M.SHADOW_TRADING:
+            self.manage_positions(now, rep)
+
+        # 6. new positions
+        mode = self.modes.mode
+        rep.mode = mode.value
+        if mode in (M.RUNNING, M.PAPER_TRADING, M.SHADOW_TRADING):
+            self.scan_and_trade(now, acct, rep, execute=mode != M.SHADOW_TRADING)
+        else:
+            rep.actions.append(f"no new positions (mode {mode.value})")
+        self.db.heartbeat("orchestrator", "OK", f"cycle done {rep.mode}")
+        return rep
+
+    def _safer(self, target: M, why: str, rep: CycleReport) -> None:
+        try:
+            self.modes.system_transition(target, why)
+            rep.actions.append(f"mode -> {target.value}: {why}")
+        except Exception:
+            pass  # already in an equal/safer mode
+
+    def _incident(self, comp, sev, kind, msg):
+        self.db.x("INSERT INTO incidents(ts,component,severity,kind,message) VALUES(?,?,?,?,?)",
+                  (self.clock.now().isoformat(), comp, sev, kind, msg))
+
+    # ------------------------------------------------------------ exits
+    def manage_positions(self, now: datetime, rep: CycleReport) -> None:
+        book = build_book(self.db)
+        meta = self.db.get_state("position_meta", {})
+        slip = self.policy.dec("instruments.max_limit_slippage_bps") / Decimal(10000)
+        for sym, pos in book.positions.items():
+            m = meta.get(sym, {})
+            q = self.md.quote(sym, now)
+            reason = None
+            if m.get("stop") and q.bid <= D(m["stop"]):
+                reason = "stop_loss"
+            elif m.get("strategy"):
+                df = self.md.bars(sym, now, 400)
+                if bool(build(m["strategy"]).generate(df)["exit"].iloc[-1]):
+                    reason = "strategy_exit"
+            if reason and sym not in {r["symbol"] for r in self.exe.open_orders()}:
+                cid = client_order_id_for(f"{sym}|{m.get('entry_decision', 'manual')}", f"exit:{now.date()}")
+                req = OrderRequest(cid, sym, Side.SELL, pos.qty, "limit", (q.bid * (1 - slip)).quantize(Decimal("0.0001")),
+                                   decision_id=m.get("entry_decision"), reduce_only=True)
+                try:
+                    st = self.exe.submit(req, self.broker.get_cash())
+                    rep.actions.append(f"EXIT {sym} {pos.qty} ({reason}) -> {st.value}")
+                    if st.value == "FILLED":
+                        meta.pop(sym, None)
+                except ExecutionError as e:
+                    rep.issues.append(f"exit {sym}: {e}")
+        self.db.set_state("position_meta", meta)
+
+    # ------------------------------------------------------------ entries
+    def scan_and_trade(self, now: datetime, acct: AccountState, rep: CycleReport, execute: bool) -> None:
+        p = self.policy
+        closes, candidates = {}, []
+        for sym in p.approved_symbols:
+            try:
+                df = self.md.bars(sym, now, 400)
+            except Exception as e:
+                rep.issues.append(f"data {sym}: {e}")
+                continue
+            closes[sym] = df["close"]
+            bq = check_bars(df, now, int(p.get("per_trade.max_bar_age_days")))
+            snap = technical_snapshot(df) if len(df) >= 210 else None
+            for strat_name in self.cfg["strategies"]["enabled"]:
+                strat = build(strat_name)
+                sig_df = strat.generate(df)
+                if not bool(sig_df["entry"].iloc[-1]) or snap is None:
+                    continue
+                status, stats = self.strategy_status(strat_name)
+                stop_dist = float(sig_df["stop_dist"].iloc[-1])
+                last = float(df["close"].iloc[-1])
+                sig = Signal(sym, strat_name, Side.BUY, min(1.0, max(0.0, snap["efficiency"])),
+                             D(round(last, 4)), D(round(last - stop_dist, 4)), None,
+                             float(stats.get("expectancy_ret", 0.0)), float(stats.get("win_rate", 0.0)),
+                             str(sig_df["regime"].iloc[-1]), f"{strat_name} entry on {df.index[-1].date()}",
+                             df.index[-1].to_pydatetime(), self.md.origin, snap)
+                candidates.append({"sig": sig, "df": df, "snap": snap, "bq": bq, "status": status, "stats": stats,
+                                   "strat": strat, "strength": sig.strength,
+                                   "stop_dist_bps": stop_dist / last * 1e4,
+                                   "net_edge_bps": sig.expected_return * 1e4 - float(self.cost_bps())})
+        if not candidates:
+            rep.actions.append("scan: no qualified signals -> NO_TRADE")
+            return
+        corr = correlation_matrix(closes) if len(closes) > 1 else None
+        for c in candidates:
+            c["max_corr"] = max([float(corr.loc[c["sig"].symbol, s]) for s in acct.positions if corr is not None and s in corr.columns] or [0.0])
+        ranked = rank_opportunities(candidates)
+        seen_symbols = set()
+        for rank, c in enumerate(ranked, start=1):
+            sig: Signal = c["sig"]
+            inst = self.instrument(sig.symbol)
+            q = self.md.quote(sig.symbol, now)
+            qq = check_quote(q, now, float(p.get("per_trade.max_data_age_seconds")), float(c["df"]["close"].iloc[-1]),
+                             intraday=self.cfg["data"].get("intraday", False))
+            snap = c["snap"]
+            pos_vals = {s: v["value"] for s, v in acct.positions.items()}
+            corr_exp = correlated_exposure(sig.symbol, corr, pos_vals, float(p.get("portfolio.correlation_threshold"))) if corr is not None else Decimal(0)
+            verdict = self.risk.evaluate(sig, inst, q, acct, D(round(snap["adv_value"], 2)), D(round(snap["adv_volume"])),
+                                         self.cost_bps(), corr_exp)
+            gap_loss = money(verdict.qty * (q.ask - sig.stop_loss) * 2) if verdict.qty else Decimal(0)
+            adv = self.advocate.review(sig, c["df"], snap, {"oos_trades": c["stats"].get("trades", 0)})
+            news = self.news.assess(sig.symbol)
+            first_for_symbol = sig.symbol not in seen_symbols
+            seen_symbols.add(sig.symbol)
+            gi = GateInputs(sig, inst, q, c["bq"], qq, c["status"], c["stats"], snap["regime"], c["strat"].allowed_regimes,
+                            self.cost_bps(), {"stop_loss_chf": verdict.risk_amount, "gap_through_stop_chf": gap_loss},
+                            rank, c["beats_no_trade"] and first_for_symbol, news, adv, acct, verdict,
+                            self.broker.is_healthy(), self.within_hours(now), self.modes.can_open_positions(),
+                            self.is_live(), self.cfg["agents"].get("news_unknown_policy", "allow_sim"))
+            rec = run_gate(gi, now)
+            if rec.decision == Decision.APPROVED:
+                slip = p.dec("instruments.max_limit_slippage_bps") / Decimal(10000)
+                rec.limit_price = str((q.ask * (1 + slip)).quantize(Decimal("0.0001")))
+            self.db.x("INSERT OR IGNORE INTO decisions(decision_id,ts,symbol,strategy,decision,reasons,record) VALUES(?,?,?,?,?,?,?)",
+                      (rec.decision_id, rec.ts, rec.symbol, rec.strategy, rec.decision.value, json.dumps(rec.reasons), rec.to_json()))
+            rep.decisions.append({"symbol": rec.symbol, "strategy": rec.strategy, "decision": rec.decision.value,
+                                  "reasons": rec.reasons[:4]})
+            if rec.decision == Decision.APPROVED and execute:
+                req = OrderRequest(client_order_id_for(rec.decision_id), sig.symbol, Side.BUY, D(rec.qty), "limit",
+                                   D(rec.limit_price), sig.stop_loss, rec.decision_id)
+                try:
+                    st = self.exe.submit(req, self.broker.get_cash(), est_fee=D(self.cfg["paper_broker"]["min_fee"]) * 3)
+                    rep.actions.append(f"ENTRY {sig.symbol} {rec.qty} @<= {rec.limit_price} [{sig.strategy}] -> {st.value}")
+                    meta = self.db.get_state("position_meta", {})
+                    meta[sig.symbol] = {"stop": str(sig.stop_loss), "strategy": sig.strategy, "entry_decision": rec.decision_id}
+                    self.db.set_state("position_meta", meta)
+                    acct = self.account_state(now)   # refresh exposures before next candidate
+                except ExecutionError as e:
+                    rep.issues.append(f"entry {sig.symbol}: {e}")
+
+
+def build_paper_system(db_path: str = ":memory:", start_offset_days: int = 1500, data_dir: Path | None = None,
+                       seed: int = 42):
+    """Convenience factory: synthetic data + paper broker, clock positioned inside the data."""
+    from ats.core.clock import FixedClock
+    md = SyntheticProvider(seed=seed)
+    first = md.data[md.symbols()[0]].index
+    clock = FixedClock(first[start_offset_days].to_pydatetime())
+    policy = load_policy()
+    db = Database(db_path)
+    broker = PaperBroker(policy.dec("capital.start_capital"), lambda s: md.quote(s, clock.now()), clock)
+    sysm = TradingSystem(db, md, broker, clock, policy, data_dir=data_dir)
+    return sysm, md, clock

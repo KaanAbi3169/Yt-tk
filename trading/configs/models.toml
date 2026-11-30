@@ -1,0 +1,72 @@
+# Model registry for the Intelligent Model Router.
+# Source: Anthropic model table (Claude API skill, cached 2026-11-03). Prices USD per 1M tokens.
+# At startup the router calls GET /v1/models (if a key is configured) and DISABLES every
+# entry that the account cannot access. IDs are never invented: only IDs listed here AND
+# returned by the Models API are used.
+
+usd_to_chf = "0.80"   # ESTIMATE – update from a real FX source; costs are shown as estimates
+
+[tiers.haiku]
+model = "claude-haiku-5-5"
+input_usd = "0.10"
+output_usd = "0.50"
+cache_read_usd = "0.01"
+context = 1000000
+default_effort = "low"
+
+[tiers.sonnet]
+model = "claude-sonnet-5-5"
+input_usd = "2.00"
+output_usd = "10.00"
+cache_read_usd = "0.10"
+context = 1000000
+default_effort = "medium"
+
+[tiers.opus]
+model = "claude-opus-5-5"
+input_usd = "4.00"
+output_usd = "20.00"
+cache_read_usd = "0.20"
+context = 1000000
+default_effort = "high"
+
+[tiers.frontier]
+model = "claude-fable-5-2"
+input_usd = "8.00"
+output_usd = "40.00"
+cache_read_usd = "0.20"
+context = 1000000
+default_effort = "high"
+enabled = false        # only for exceptional tasks; must be enabled explicitly by the owner
+
+# task -> starting tier ("code" = no model, deterministic program)
+[tasks]
+news_classification = "haiku"
+market_summary = "haiku"
+data_validation = "code"
+log_triage = "haiku"
+error_classification = "haiku"
+standard_report = "haiku"
+data_extraction = "haiku"
+task_routing = "code"
+routine_check = "code"
+anomaly_detection = "code"
+orchestration = "sonnet"
+technical_analysis = "sonnet"
+fundamental_analysis = "sonnet"
+portfolio_analysis = "sonnet"
+signal_review = "sonnet"
+strategy_evaluation = "sonnet"
+devils_advocate = "sonnet"
+devils_advocate_high_risk = "opus"
+strategy_research = "opus"
+root_cause_analysis = "opus"
+security_review = "opus"
+architecture_decision = "opus"
+risk_decision = "code"      # risk is ALWAYS deterministic
+order_execution = "code"    # never a model
+
+[limits]
+max_escalations_per_task = 2
+max_output_tokens = { haiku = 1024, sonnet = 4096, opus = 8192, frontier = 8192 }
+max_concurrent_calls = 3

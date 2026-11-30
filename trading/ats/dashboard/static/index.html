@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATS Leitstand</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#14171c;--muted:#5d6673;--line:#e3e6eb;--accent:#2f6fde;--pos:#1f8a4c;--neg:#c23b30;--warn:#b7791f;--sim:#7a4fd1}
+:root[data-theme="dark"]{--bg:#0f1216;--panel:#171b21;--ink:#e7eaee;--muted:#9099a6;--line:#262c35;--accent:#6aa0ff;--pos:#4cc27f;--neg:#ff6b5e;--warn:#e0a84a;--sim:#b195ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+h1{font-size:16px;margin:0;letter-spacing:.2px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.b-sim{color:var(--sim)}.b-live{color:var(--neg)}.b-ok{color:var(--pos)}.b-warn{color:var(--warn)}.b-bad{color:var(--neg)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}
+nav button.on{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+main{padding:16px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.card .k{color:var(--muted);font-size:12px}.card .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+section{margin-top:16px}h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px}td.wrap{white-space:normal;min-width:240px}
+svg{width:100%;height:220px;display:block}.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}
+.btn.danger{border-color:var(--neg);color:var(--neg);font-weight:650}.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--muted);font-size:12px}.hidden{display:none}
+@media (max-width:600px){.card .v{font-size:17px}main{padding:12px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Autonomes Trading-System · Leitstand</h1><div class="note" id="asof">–</div></div>
+  <div class="btns" style="align-items:center">
+    <span class="badge" id="originBadge">–</span>
+    <span class="badge" id="modeBadge">–</span>
+    <span class="badge" id="policyBadge">–</span>
+    <button class="btn" id="theme" aria-label="Farbschema wechseln">◐</button>
+  </div>
+</header>
+<nav id="tabs">
+  <button data-t="ov" class="on">Finanzen</button><button data-t="perf">Performance</button>
+  <button data-t="live">Trading</button><button data-t="agents">Agenten</button><button data-t="ctl">Steuerung</button>
+</nav>
+<main>
+<div id="t-ov">
+  <div class="grid" id="kpis"></div>
+  <section><h2>Equity &amp; Drawdown</h2><div class="chart"><svg id="eqchart" role="img" aria-label="Equity-Kurve"></svg></div>
+  <p class="note">Alle Beträge in CHF. KI-Kosten sind Schätzungen (USD→CHF-Kurs aus Konfiguration).</p></section>
+</div>
+<div id="t-perf" class="hidden"><div class="grid" id="perfk"></div>
+  <section><h2>Strategien</h2><div class="tbl"><table id="strat"></table></div></section></div>
+<div id="t-live" class="hidden">
+  <section><h2>Offene Positionen</h2><div class="tbl"><table id="pos"></table></div></section>
+  <section><h2>Orders</h2><div class="tbl"><table id="ord"></table></div></section>
+  <section><h2>Entscheidungen (inkl. Ablehnungen)</h2><div class="tbl"><table id="dec"></table></div></section>
+</div>
+<div id="t-agents" class="hidden">
+  <section><h2>Agenten-Katalog</h2><div class="tbl"><table id="cat"></table></div></section>
+  <section><h2>KI-Nutzung &amp; Kosten</h2><div class="tbl"><table id="use"></table></div></section>
+  <section><h2>Heartbeats</h2><div class="tbl"><table id="hb"></table></div></section>
+  <section><h2>Incidents</h2><div class="tbl"><table id="inc"></table></div></section>
+</div>
+<div id="t-ctl" class="hidden">
+  <section><h2>Betriebsmodus</h2><div class="btns">
+    <button class="btn" data-mode="PAPER_TRADING">Paper Trading</button>
+    <button class="btn" data-mode="SHADOW_TRADING">Shadow Trading</button>
+    <button class="btn" id="pause">Pausieren</button>
+    <button class="btn" disabled title="Live-Betrieb erst nach Eigentümerfreigabe">Live (gesperrt)</button>
+    <button class="btn danger" id="estop">NOTFALLSTOPP</button>
+  </div><p class="note" id="ctlmsg"></p></section>
+  <section><h2>Export (CSV)</h2><div class="btns" id="exports"></div></section>
+  <section><h2>Risikokonfiguration (nur lesen)</h2><div class="tbl"><table id="pol"></table></div>
+  <p class="note">Änderungen nur über configs/risk_policy.toml + Eigentümer-Signatur (CLI).</p></section>
+</div>
+</main>
+<script>
+const CSRF="__CSRF__";
+const $=id=>document.getElementById(id);
+const fmt=v=>v==null||v===""?"–":(isNaN(+v)?v:(+v).toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2}));
+const cls=v=>+v>0?"pos":(+v<0?"neg":"");
+const esc=s=>String(s??"–").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status+" "+await r.text());return r.json()}
+function table(el,rows,cols){if(!rows.length){el.innerHTML="<tr><td>Keine Daten</td></tr>";return}
+ cols=cols||Object.keys(rows[0]);el.innerHTML="<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>"+
+ rows.map(r=>"<tr>"+cols.map(c=>{let v=r[c];if(Array.isArray(v))return`<td class="wrap">${esc(v.join(" · "))}</td>`;return`<td>${esc(v)}</td>`}).join("")+"</tr>").join("")}
+function chart(pts){const s=$("eqchart");if(!pts.length){s.innerHTML='<text x="10" y="30" fill="currentColor">Noch keine Equity-Daten</text>';return}
+ const W=s.clientWidth||600,H=220,p=28;const e=pts.map(x=>x.equity),mn=Math.min(...e),mx=Math.max(...e)||1;
+ const X=i=>p+(W-2*p)*i/Math.max(1,pts.length-1),Y=v=>H-p-(H-2*p)*(v-mn)/((mx-mn)||1);
+ const d=pts.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(x.equity).toFixed(1)).join("");
+ const dd=pts.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+(H-p- x.dd*-1*(H-2*p)*2).toFixed(1)).join("");
+ s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ s.innerHTML=`<path d="${dd}" fill="none" stroke="var(--neg)" stroke-opacity=".5" stroke-width="1"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+ <text x="${p}" y="14" fill="var(--muted)" font-size="11">max ${fmt(mx)} · min ${fmt(mn)} CHF · rot: Drawdown</text>`}
+const LBL={start_capital:"Startkapital",equity:"Kontowert",cash:"Verfügbar",invested:"Investiert",pnl_today:"Heute",pnl_week:"Woche",pnl_month:"Monat",pnl_year:"Jahr",
+ realized_total:"Realisiert gesamt",unrealized:"Unrealisiert",total_return_pct:"Gesamtrendite %",deposits:"Einzahlungen",withdrawals:"Auszahlungen",
+ broker_fees:"Brokergebühren",ai_costs_chf_estimate:"KI-Kosten (Schätzung)",infra_costs_chf:"Infrastruktur",slippage_estimate:"Slippage (Schätzung)",net_profit_after_costs:"Nettogewinn n. Kosten"};
+async function load(){
+ try{
+ const [ov,sys]=await Promise.all([j("/api/overview"),j("/api/system")]);
+ $("asof").textContent="Stand "+new Date(ov.as_of).toLocaleString("de-CH",{timeZone:"Europe/Zurich"})+" (Zürich)";
+ const live=ov.origin==="LIVE";$("originBadge").textContent=live?"ECHTGELD":"SIMULATION / "+ov.origin;$("originBadge").className="badge "+(live?"b-live":"b-sim");
+ $("modeBadge").textContent=sys.mode;$("modeBadge").className="badge "+({EMERGENCY_STOP:"b-bad",SAFE_MODE:"b-bad",PAUSED:"b-warn"}[sys.mode]||"b-ok");
+ $("policyBadge").textContent=sys.policy_approved?"Risiko genehmigt":"Risiko NICHT genehmigt";$("policyBadge").className="badge "+(sys.policy_approved?"b-ok":"b-warn");
+ $("kpis").innerHTML=Object.keys(LBL).map(k=>`<div class="card"><div class="k">${LBL[k]}</div><div class="v ${k.startsWith("pnl")||k.includes("net")||k.includes("realized")?cls(ov[k]):""}">${fmt(ov[k])}</div></div>`).join("");
+ chart((await j("/api/equity")).points);
+ const pf=await j("/api/performance");
+ $("perfk").innerHTML=["trades","win_rate","profit_factor","sharpe","sortino","max_drawdown","avg_win","avg_loss"].map(k=>`<div class="card"><div class="k">${k}</div><div class="v">${pf[k]==null?"–":(typeof pf[k]==="number"?pf[k].toFixed(3):pf[k])}</div></div>`).join("");
+ table($("strat"),sys.strategies.map(s=>({...s,metrics:(s.metrics||"").slice(0,120)})));
+ table($("pos"),await j("/api/positions"));table($("ord"),await j("/api/orders"));
+ table($("dec"),await j("/api/decisions"),["ts","symbol","strategy","decision","reasons"]);
+ const ag=await j("/api/agents");table($("cat"),ag.catalog);table($("use"),ag.usage);table($("hb"),ag.heartbeats);
+ table($("inc"),sys.incidents,["ts","component","severity","kind","status","message"]);
+ const pol=await j("/api/risk-policy");const rows=[];for(const [s,o] of Object.entries(pol.policy))for(const [k,v] of Object.entries(o))rows.push({bereich:s,parameter:k,wert:typeof v==="object"?JSON.stringify(v):v});table($("pol"),rows);
+ }catch(e){$("asof").textContent="Fehler beim Laden: "+e.message}
+}
+async function ctl(u){if(!confirm("Wirklich ausführen?"))return;try{const r=await j(u,{method:"POST",headers:{"x-ats-csrf":CSRF}});$("ctlmsg").textContent="Modus: "+r.mode;load()}catch(e){$("ctlmsg").textContent=e.message}}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>ctl("/api/control/mode/"+b.dataset.mode));
+$("pause").onclick=()=>ctl("/api/control/pause");$("estop").onclick=()=>ctl("/api/control/emergency-stop");
+$("exports").innerHTML=["orders","fills","decisions","equity_snapshots","ai_usage","incidents"].map(t=>`<a class="btn" href="/api/export/${t}.csv">${t}.csv</a>`).join("");
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+ ["ov","perf","live","agents","ctl"].forEach(t=>$("t-"+t).classList.toggle("hidden",t!==b.dataset.t));if(b.dataset.t==="ov")load()});
+try{const t=localStorage.getItem("ats-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+$("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("ats-theme",t)}catch(e){}};
+load();setInterval(load,15000);
+</script>
+</body>
+</html>
