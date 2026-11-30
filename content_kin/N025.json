@@ -133,6 +133,14 @@
    ]
   },
   {
+   "type": "hook",
+   "text": "0,70 € MAL 173 STUNDEN",
+   "emoji": "➗",
+   "hl": "173",
+   "at": "^(siebzig|70)$",
+   "fallback": 0.78
+  },
+  {
    "type": "zahl",
    "at": "^(hundertzwanzig|einhundertzwanzig|120)$",
    "fallback": 0.87,
