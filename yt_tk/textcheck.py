@@ -11,6 +11,12 @@ EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-↪⏩-⏺]")
 HASHTAG = re.compile(r"#\w+", re.UNICODE)
 
 
+def new_standard(t: dict) -> bool:
+    """Neuer Skript-Standard (Inhaber, 30.11.2026) fuer Kinetic-Kurzvideos ab N025; aeltere Videos bleiben unter der alten Regel."""
+    m = re.fullmatch(r"N(\d+)", str(t.get("id", "")))
+    return bool(m) and int(m.group(1)) >= 25
+
+
 def check(t: dict) -> list:
     errs = []
     for k in ("text_tiktok", "text_youtube"):
@@ -41,14 +47,25 @@ def check(t: dict) -> list:
         if "?" not in t[k]:
             errs.append(f"{k} ohne Frage")
     sc = (t.get("script") or "").strip()
+    for k in ("script", "text_tiktok", "text_youtube", "title_tiktok", "title_youtube"):
+        if "PRÜFEN" in (t.get(k) or "").upper():
+            errs.append(f"{k} enthaelt noch eine PRÜFEN-Markierung (Unsicheres wird nicht veroeffentlicht)")
     if sc:  # gesprochener Text (optional im Inhalt): Hook-Regel und Laenge nach docs/STIL.md
         first = re.split(r"(?<=[.!?])\s", sc, maxsplit=1)[0]
         n_hook = len(first.split())
-        if n_hook > 12:
-            errs.append(f"Hook {n_hook} Woerter (max 12, Ziel 10)")
         n = len(sc.split())
-        if not 70 <= n <= 140:
-            errs.append(f"Skript {n} Woerter (70 bis 140, Ziel 85 bis 120)")
+        if new_standard(t):  # Vorlage des Inhabers 30.11.2026: 70 bis 75 s, rund 190 Woerter, Hook hoechstens 10 Woerter
+            if n_hook > 10:
+                errs.append(f"Hook {n_hook} Woerter (max 10)")
+            if not 170 <= n <= 210:
+                errs.append(f"Skript {n} Woerter (170 bis 210, Ziel 190 fuer 70 bis 75 s)")
+            if "?" not in re.split(r"(?<=[.!?])\s", sc)[-1]:
+                errs.append("letzter Satz des Skripts muss die Kommentarfrage sein")
+        else:
+            if n_hook > 12:
+                errs.append(f"Hook {n_hook} Woerter (max 12, Ziel 10)")
+            if not 70 <= n <= 140:
+                errs.append(f"Skript {n} Woerter (70 bis 140, Ziel 85 bis 120)")
         if "?" not in sc:
             errs.append("Skript ohne Kommentarfrage")
     return errs

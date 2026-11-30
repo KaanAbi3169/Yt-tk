@@ -68,6 +68,8 @@ def check_content(cfg: dict) -> list:
         errs.append("erste Szene muss hook sein")
     if sc and sc[-1].get("type") != "frage":
         errs.append("letzte Szene muss frage sein")
+    if textcheck.new_standard(cfg) and len(sc) < 10:
+        errs.append(f"{len(sc)} Szenen (mindestens 10: ein Bild pro Satz, alle 5 bis 7 s eine neue Info)")
     return errs + textcheck.check(cfg)
 
 
