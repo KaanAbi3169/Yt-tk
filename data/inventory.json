@@ -2941,6 +2941,32 @@
         "https://www.natureworldnews.com/articles/73386/20260929/san-marino-becomes-76th-artemis-accords-signatory-day-after-cote-divoire-joined.htm"
       ],
       "due": "2026-12-04T16:00:00+01:00"
+    },
+    {
+      "id": "N025",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-11-30T23:52:37.554943+01:00",
+      "source": "kinetic",
+      "topic": "Mindestlohn ab 1.1.2027: 14,60 Euro (Mindestlohnkommission)",
+      "hook_type": "Zahl-Schock",
+      "series": null,
+      "episode": null,
+      "duration": 77.4,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N025.mp4",
+      "title_tiktok": "Mindestlohn 2027: So viel mehr Geld bekommst du 💶",
+      "title_youtube": "Mindestlohn 2027: 14,60 Euro und was das im Monat bedeutet #shorts",
+      "text_tiktok": "Wie viel mehr Geld wünschst du dir im neuen Jahr? Schreib es in die Kommentare 👇 #mindestlohn #geld #arbeit #2027 #fürdich",
+      "text_youtube": "Der gesetzliche Mindestlohn steigt am 1. Januar 2027 von 13,90 Euro auf 14,60 Euro brutto pro Stunde (Empfehlung der Mindestlohnkommission vom Juni 2025). Das sind 0,70 Euro mehr, rund 5 Prozent. Die Monatszahl (rund 120 Euro brutto bei 40 Wochenstunden) ist meine eigene Rechnung, kein offizieller Wert. Wie viel mehr Geld wünschst du dir im neuen Jahr? 👇\n\nQuellen: ZDFheute, Ärzteblatt, Tagesspiegel, DGB. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mindestlohn #geld #arbeit #wusstestdu",
+      "scenes": 15,
+      "buffer": {},
+      "group": "kin-spar",
+      "sources": [
+        "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
+        "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
+        "https://www.tagesspiegel.de/wirtschaft/erhohung-in-zwei-schritten-mindestlohn-soll-bis-2027-auf-1460-euro-steigen-13926205.html",
+        "https://www.dgb.de/aktuelles/news/mindestlohn-lohnplus-fuer-viele-millionen-beschaeftigte/"
+      ]
     }
   ]
 }
