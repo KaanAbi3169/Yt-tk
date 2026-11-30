@@ -48,8 +48,9 @@ def check_content(cfg: dict) -> list:
     if cfg.get("theme", "neon") not in THEMES:
         errs.append("theme unbekannt")
     sc = cfg.get("scenes") or []
-    if not 5 <= len(sc) <= 16:
-        errs.append(f"{len(sc)} Szenen (5 bis 16)")
+    smax = 22 if textcheck.new_standard(cfg) else 16  # neuer Skript-Standard: ein Bild pro Satz, mehr Szenen
+    if not 5 <= len(sc) <= smax:
+        errs.append(f"{len(sc)} Szenen (5 bis {smax})")
     for i, s in enumerate(sc):
         ty = s.get("type")
         if ty not in NEED:
