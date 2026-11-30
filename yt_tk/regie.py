@@ -92,6 +92,19 @@ def decide(inv: list, perf: list, pr: dict, today: date) -> dict:
             "rows": rows, "expired": expired, "gi": gi}
 
 
+def duration_classes(inv: list, perf: list) -> list:
+    """Ø Views je Plattform nach Laengenklasse (bis 50 s, 51 bis 65 s, ueber 65 s). Grundlage fuer die Entscheidung, ob 70 bis 75 s
+    (Vorlage des Inhabers 30.11.) besser oder schlechter laeuft als die kuerzeren Videos (Quellen sehen 30 bis 60 s als Richtwert)."""
+    dur = {v["id"]: v.get("duration") for v in inv}
+    cls = lambda x: "bis 50 s" if x <= 50 else ("51 bis 65 s" if x <= 65 else "ueber 65 s")
+    g = {}
+    for p in perf:
+        v, dd = _views(p), dur.get(p["id"])
+        if v is not None and dd and p.get("format") != "lang":
+            g.setdefault((p["platform"], cls(float(dd))), []).append(v)
+    return [{"platform": k[0], "klasse": k[1], "n": len(v), "avg": round(sum(v) / len(v))} for k, v in sorted(g.items())]
+
+
 def report(day: str, d: dict) -> str:
     L = [f"# Regie {day}", "", "Sendereihenfolge der fertigen Kurzvideos (Code, ohne Claude). Regeln: `yt_tk/regie.py`.", "",
          "## Gruppen-Index (Ø Views relativ zum Plattform-Schnitt, zur Mitte gezogen)", "| Gruppe | Posts | Index |", "|---|---|---|"]
@@ -101,6 +114,8 @@ def report(day: str, d: dict) -> str:
     for i, x in enumerate([x for x in d["order"] if x in by][:20], 1):
         r = by[x]
         L.append(f"| {i} | {x} | {r['group']} | {r['idx']:.2f} | {r['left'] if r['left'] is not None else '–'} |")
+    L += ["", "## Laengenklassen (Ø Views, Stand der Zahlen: 7 Tage sonst 24 h; ab n=5 je Zeile lesbar)", "| Plattform | Klasse | Posts | Ø Views |", "|---|---|---|---|"]
+    L += [f"| {r['platform']} | {r['klasse']} | {r['n']} | {r['avg']} |" for r in d.get("dur", [])] or ["| – | – | 0 | n/a |"]
     L += ["", f"Abgelaufen (werden nicht mehr gesendet): {', '.join(d['expired']) or '–'}",
           f"Manuell vorn: {', '.join(d['manuell']) or '–'}", ""]
     return "\n".join(L)
@@ -112,6 +127,7 @@ def main(argv: list) -> int:
     perf = inventory._load("performance.json", {"posts": []})["posts"]
     pr = inventory._load("priority.json", {"order": [], "prime": []})
     d = decide(inv, perf, pr, today)
+    d["dur"] = duration_classes(inv, perf)
     rep = report(today.isoformat(), d)
     print(rep)
     if "--dry" not in argv:

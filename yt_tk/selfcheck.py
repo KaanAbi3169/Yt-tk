@@ -83,13 +83,31 @@ def check_plan(inv_ok: bool) -> None:
     add("FEHLER" if problems else "OK", f"Plan der naechsten 4 Tage stimmig ({n} Posts)" if not problems else "Plan: " + "; ".join(problems))
 
 
+def stock_days(n: int, start, long_dates: set) -> int:
+    """Wie viele Tage ab start reicht ein Vorrat von n Kurzvideos nach dem Sendeplan (Mo bis Fr zwei, Sa und So eins,
+    an Tagen mit Langvideo eins)? Simulation statt fester Rate."""
+    from datetime import timedelta
+    days, d = 0, start
+    while n > 0 and days < 90:
+        k = 1 if d.weekday() >= 5 or d.isoformat() in long_dates else 2
+        n -= k
+        days += 1
+        d += timedelta(days=1)
+    return days
+
+
 def check_stock(inv: list) -> None:
+    from datetime import timedelta
     usable = [v for v in inv if v["format"] != "lang" and v["status"] in ("ready", "backup") and v.get("title_tiktok")]
-    # Sendeplan seit 27.11.: Mo bis Fr zwei Shorts, Sa und So einer, minus ein Langvideo-Tag = 11 pro Woche
-    days = len(usable) / (11 / 7)
-    add("WARN" if days < 14 else "OK", f"Short-Vorrat {len(usable)} Videos = {days:.0f} Tage (Notvorrat 14 Tage)")
-    nxt = [v for v in inv if v["format"] == "lang" and v["status"] == "ready"]
-    add("WARN" if len(nxt) < 3 else "OK", f"Langvideos bereit: {len(nxt)} (3 pro Woche: Mi, Do, Fr)")
+    today = inventory.now().date()
+    longs = [v for v in inv if v["format"] == "lang" and v["status"] in ("ready", "scheduled") and v.get("due", "9") >= today.isoformat()]
+    long_dates = {v["due"][:10] for v in longs if v.get("due")}
+    days = stock_days(len(usable), today + timedelta(days=1), long_dates)
+    add("WARN" if days < 14 else "OK", f"Short-Vorrat {len(usable)} Videos = {days} Tage nach Sendeplan (Notvorrat 14 Tage)")
+    nxt = [v for v in longs if v.get("due", "9")[:10] <= (today + timedelta(days=7)).isoformat()]
+    ready = [v for v in inv if v["format"] == "lang" and v["status"] == "ready"]
+    add("WARN" if len(nxt) + len(ready) < 1 else "OK",
+        f"Langvideos: {len(nxt)} in den naechsten 7 Tagen eingeplant, {len(ready)} bereit (Slots Mi, Do, Fr, ein neues pro Woche genuegt)")
 
 
 def check_3d(inv: list) -> None:

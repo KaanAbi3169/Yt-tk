@@ -623,6 +623,7 @@ def main(a):
         if not hit:
             raise SystemExit(f"{a[2]} nicht im Vorrat")
         hit[0]["public_url"] = a[3]
+        hit[0]["status"] = "posted"  # mit oeffentlichem Link ist das Video veroeffentlicht (vorher blieb es auf "scheduled" und verfaelschte die Zaehlung)
         _save("inventory.json", data)
         print("ok")
     elif cmd == "import-drive":
