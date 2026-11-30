@@ -2904,6 +2904,40 @@
         "https://idw-online.de/de/news880820",
         "https://www.chemie.de/news/1190346/nur-gut-jeder-zweite-beschaeftigte-erhaelt-in-diesem-jahr-weihnachtsgeld.html"
       ]
+    },
+    {
+      "id": "E005",
+      "format": "lang",
+      "status": "ready",
+      "created": "2026-11-30T07:48:46.700311+01:00",
+      "source": "kinetic",
+      "topic": "Artemis: Zurück zum Mond. Pläne, Zahlen, Kosten und China (Stand 30.11.2026)",
+      "hook_type": "Kinetic-Doku Weltraum",
+      "series": null,
+      "episode": null,
+      "duration": 738.8,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/E005.mp4",
+      "title_tiktok": "",
+      "title_youtube": "Artemis: Wann landen Menschen wieder auf dem Mond? Die Zahlen bis 2028",
+      "text_tiktok": "",
+      "text_youtube": "Wann gehen Menschen wieder auf dem Mond spazieren? Dieses Video ordnet die Artemis-Meldungen ein: der Rekordflug von Artemis zwei, der neue Plan mit Artemis drei als Test im Erdorbit, die Landung bei Artemis vier (Ziel 2028), die Kosten pro Start und Chinas Plan vor 2030. Termine sind Planungsangaben, Schätzungen und Prognosen sind gekennzeichnet (Stand 30.11.2026).\n\nKAPITEL\n0:00 Einleitung\n0:53 Artemis zwei\n3:09 Der neue Plan\n7:11 Die Kosten\n8:44 China\n9:56 Die Abkommen\n\nQuellen: Space.com, OPB/AP, NASA (Artemis-III-Lander-Test, Lander-Entwicklung, Artemis Accords), Aerospace America, Spaceflight Now, NASASpaceflight, Universe Today, Congressional Research Service, NASA-Aufsicht (IG-22-003), SCMP, Volkszeitung Online (People's Daily), CGTN.\n\nKlappt die Landung 2028? Schreib es in die Kommentare.\n\nStimme und Grafiken mit KI erstellt. Recherche und Skript: eigene Zusammenstellung aus den genannten Quellen.\n\n#artemis #nasa #mond #weltraum #zahlen",
+      "scenes": 96,
+      "buffer": {},
+      "group": "lang-kin",
+      "sources": [
+        "https://www.space.com/space-exploration/artemis/artemis-2-astronauts-return-to-earth-ending-historic-moon-mission",
+        "https://www.opb.org/article/2026/04/10/artemis-ii-astronauts-return-from-moon-with-a-splashdown-to-close-out-a-record-breaking-lunar-voyage",
+        "https://aerospaceamerica.aiaa.org/nasa-eyeing-year-end-tanking-test-and-summer-2027-launch-for-artemis-iii/",
+        "https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/how-nasas-artemis-iii-lander-test-will-pave-way-for-moon-landings/",
+        "https://spaceflightnow.com/2026/02/27/nasa-announces-major-overhaul-of-artemis-moon-program/",
+        "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+        "https://oig.nasa.gov/docs/IG-22-003.pdf",
+        "https://www.universetoday.com/articles/according-to-a-us-auditor-each-launch-of-the-space-launch-system-will-cost-an-unsustainable-4-1-billion",
+        "https://www.scmp.com/news/china/science/article/3321150/china-completes-key-lander-test-preparation-crewed-moon-mission-2030",
+        "https://news.cgtn.com/news/2026-02-28/China-gears-up-for-crewed-moon-landing-by-2030-1L7SwMwUaVa/p.html",
+        "https://www.nasa.gov/news-release/nasa-celebrates-as-artemis-accords-surpasses-75-signatories/",
+        "https://www.natureworldnews.com/articles/73386/20260929/san-marino-becomes-76th-artemis-accords-signatory-day-after-cote-divoire-joined.htm"
+      ]
     }
   ]
 }
