@@ -1,0 +1,133 @@
+{
+ "id": "N026",
+ "topic": "Mythos zwei Liter Wasser pro Tag (DGE 1,5 Liter, t3n, Tagesspiegel, DocCheck)",
+ "hook_type": "Mythos-Frage",
+ "group": "kin-mythos",
+ "theme": "ice",
+ "music": "wissen",
+ "hl": "liter|\\d",
+ "script": "Zwei Liter Wasser am Tag: Wer hat sich das ausgedacht? Am Ende sage ich dir, worauf du stattdessen achten solltest. Die Regel stammt laut t3n aus einer Ernährungsrichtlinie in den USA. Ein Nierenspezialist suchte nach Studien dazu und fand keinen wissenschaftlichen Beweis. Die Deutsche Gesellschaft für Ernährung empfiehlt mindestens eineinhalb Liter am Tag. Dein Bedarf hängt von Körpergröße, Bewegung und Temperatur ab. Wenig aktive Frauen kommen laut t3n mit eins Komma drei Litern gut aus. Und Kaffee und ungesüßter Tee zählen mit. Der Mythos vom Flüssigkeitsräuber Kaffee gilt als widerlegt. Eine Ausnahme sind ältere Menschen, denn bei ihnen funktioniert das Durstgefühl oft nicht zuverlässig. Hier die versprochene Antwort: Verteile das Trinken über den Tag und achte auf Durst und Hitze. Gleiche nichts auf einen Schlag aus, denn zu viel auf einmal ist nicht harmlos. Das ist eine allgemeine Information und keine ärztliche Beratung. Schreib es in die Kommentare: Wie viel trinkst du wirklich am Tag?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "2 LITER AM TAG: WER SAGT DAS?",
+   "emoji": "💧",
+   "hl": "2"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.07,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Am Ende: worauf du achten solltest",
+    "Eine Antwort ohne Panik"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "HERKUNFT: US-RICHTLINIE",
+   "emoji": "🇺🇸",
+   "hl": "US-RICHTLINIE",
+   "at": "^regel$",
+   "fallback": 0.13
+  },
+  {
+   "type": "hook",
+   "text": "KEIN BEWEIS GEFUNDEN",
+   "emoji": "🔬",
+   "hl": "BEWEIS",
+   "at": "^nierenspezialist$",
+   "fallback": 0.2
+  },
+  {
+   "type": "zahl",
+   "at": "^gesellschaft$",
+   "fallback": 0.3,
+   "value": 1.5,
+   "decimals": 1,
+   "static": true,
+   "text": "1,5",
+   "unit": "LITER PRO TAG MINDESTENS",
+   "label": "Empfehlung der DGE (Tagesspiegel, t3n)"
+  },
+  {
+   "type": "karten",
+   "at": "^bedarf$",
+   "fallback": 0.5,
+   "title": "DEIN BEDARF HÄNGT AB VON",
+   "items": [
+    "Körpergröße",
+    "Bewegung",
+    "Temperatur"
+   ]
+  },
+  {
+   "type": "zahl",
+   "at": "^frauen$",
+   "fallback": 0.58,
+   "value": 1.3,
+   "decimals": 1,
+   "static": true,
+   "text": "1,3",
+   "unit": "LITER REICHEN WENIG AKTIVEN FRAUEN",
+   "label": "laut t3n"
+  },
+  {
+   "type": "hook",
+   "text": "KAFFEE UND TEE ZÄHLEN MIT",
+   "emoji": "☕",
+   "hl": "KAFFEE",
+   "at": "^kaffee$",
+   "fallback": 0.64
+  },
+  {
+   "type": "hook",
+   "text": "ÄLTERE: DURST UNSICHER",
+   "emoji": "👵",
+   "hl": "DURST",
+   "at": "^ausnahme$",
+   "fallback": 0.74
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.8,
+   "title": "DIE ANTWORT",
+   "items": [
+    "Über den Tag verteilen",
+    "Auf Durst und Hitze achten",
+    "Nichts auf einen Schlag nachholen"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "KEINE ÄRZTLICHE BERATUNG",
+   "emoji": "⚠",
+   "hl": "BERATUNG",
+   "at": "^allgemeine$",
+   "fallback": 0.92
+  },
+  {
+   "type": "frage",
+   "at": "^kommentare$",
+   "fallback": 0.96,
+   "text": "WIE VIEL TRINKST DU AM TAG?",
+   "options": [
+    "UNTER 1 L",
+    "1–2 L",
+    "ÜBER 2 L"
+   ]
+  }
+ ],
+ "title_tiktok": "Müssen es wirklich 2 Liter Wasser am Tag sein? 💧",
+ "title_youtube": "Zwei Liter Wasser am Tag: Mythos oder Pflicht? Das sagen DGE und Studien #shorts",
+ "text_tiktok": "Wie viel trinkst du am Tag? Schreib es in die Kommentare 👇 #mythos #wasser #gesundheit #wissen #fürdich",
+ "text_youtube": "Die 2-Liter-Regel stammt laut t3n aus einer US-Ernährungsrichtlinie, ein Nierenspezialist fand keinen wissenschaftlichen Beweis. Die DGE empfiehlt mindestens 1,5 Liter am Tag, der Bedarf hängt von Größe, Bewegung und Temperatur ab. Kaffee und ungesüßter Tee zählen mit. Allgemeine Information, keine ärztliche Beratung. Wie viel trinkst du am Tag? 👇\n\nQuellen: t3n, Tagesspiegel, DocCheck, web.de. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #wasser #gesundheit #wusstestdu",
+ "sources": [
+  "https://t3n.de/news/2-liter-trinken-1695199/",
+  "https://www.tagesspiegel.de/gesundheit/uber-den-durst-trinken-1210306.html",
+  "https://www.doccheck.com/de/detail/articles/185-trinkempfehlung-das-2-liter-maerchen",
+  "https://web.de/magazine/gesundheit/echter-ernaehrungstipp-mythos-trinken-durst-30864318"
+ ]
+}

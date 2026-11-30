@@ -1,0 +1,143 @@
+{
+ "id": "N027",
+ "topic": "Mythos Zucker macht Kinder hyperaktiv (Übersichtsarbeit 1996, Auswertung 31 Studien, Ökotest, Barmer)",
+ "hook_type": "Mythos-Frage",
+ "group": "kin-mythos",
+ "theme": "neon",
+ "music": "wissen",
+ "hl": "studien|\\d",
+ "script": "Macht Zucker Kinder wirklich hyperaktiv? Am Ende sage ich dir, woher der Mythos kommt und was wirklich stimmt. Eine Übersichtsarbeit von neunzehnhundertsechsundneunzig wertete zwölf Studien aus. Ergebnis: kein Hinweis darauf, dass Zucker Kinder hyperaktiv macht. Eine spätere Auswertung von einunddreißig Studien mit eintausendzweihundertneunundfünfzig Teilnehmern fand praktisch keinen positiven Effekt von Zucker auf die Stimmung. Im Gegenteil: Sie waren in der ersten halben Stunde müder und in der ersten Stunde weniger aufmerksam. Woher kommt der Mythos dann? Er stammt aus den Siebzigerjahren. Vermutlich geht er auf einen kalifornischen Arzt zurück. Seine Theorie drehte sich aber um Zusatzstoffe wie künstliche Aromen und Farbstoffe, nicht um Zucker. Eine weitere Studie deutet darauf hin, dass künstliche Farbstoffe mit mehr Hyperaktivität zusammenhängen könnten. Hier die versprochene Antwort: Zucker allein macht nicht hyperaktiv, bei Zusatzstoffen ist die Lage weniger klar. Gesund ist viel Zucker trotzdem nicht, die Risiken sind Übergewicht, Typ-zwei-Diabetes und Karies. Schreib es in die Kommentare: Glaubst du noch an den Zuckerrausch?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "ZUCKER MACHT KINDER HYPERAKTIV?",
+   "emoji": "🍭",
+   "hl": "HYPERAKTIV"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.07,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Woher der Mythos kommt",
+    "Was wirklich stimmt"
+   ]
+  },
+  {
+   "type": "zahl",
+   "at": "^übersichtsarbeit$",
+   "fallback": 0.14,
+   "value": 12,
+   "decimals": 0,
+   "static": true,
+   "text": "12",
+   "unit": "STUDIEN IM ÜBERBLICK (1996)",
+   "label": "„Hyperactivity: is candy causal?“"
+  },
+  {
+   "type": "hook",
+   "text": "KEIN HINWEIS AUF EFFEKT",
+   "emoji": "❌",
+   "hl": "HINWEIS",
+   "at": "^ergebnis$",
+   "fallback": 0.22
+  },
+  {
+   "type": "zahl",
+   "at": "^auswertung$",
+   "fallback": 0.37,
+   "value": 31,
+   "decimals": 0,
+   "static": true,
+   "text": "31",
+   "unit": "STUDIEN, 1.259 TEILNEHMER",
+   "label": "Auswertung zu Stimmung (Ökotest)"
+  },
+  {
+   "type": "hook",
+   "text": "ERSTE HALBE STUNDE: MÜDER",
+   "emoji": "😴",
+   "hl": "MÜDER",
+   "at": "^gegenteil$",
+   "fallback": 0.5
+  },
+  {
+   "type": "hook",
+   "text": "WENIGER AUFMERKSAM",
+   "emoji": "👀",
+   "hl": "AUFMERKSAM",
+   "at": "^und$",
+   "fallback": 0.55
+  },
+  {
+   "type": "hook",
+   "text": "MYTHOS AUS DEN 70ERN",
+   "emoji": "📼",
+   "hl": "MYTHOS",
+   "at": "^woher$",
+   "fallback": 0.65
+  },
+  {
+   "type": "karten",
+   "at": "^theorie$",
+   "fallback": 0.72,
+   "title": "DIE THEORIE HIESS: ZUSATZSTOFFE",
+   "items": [
+    "Künstliche Aromen",
+    "Farbstoffe",
+    "Nicht: Zucker"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "FARBSTOFFE: LAGE UNKLAR",
+   "emoji": "⚠",
+   "hl": "FARBSTOFFE",
+   "at": "^weitere$",
+   "fallback": 0.8
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.84,
+   "title": "DIE ANTWORT",
+   "items": [
+    "Zucker allein: nicht hyperaktiv",
+    "Zusatzstoffe: weniger klar"
+   ]
+  },
+  {
+   "type": "karten",
+   "at": "^risiken$",
+   "fallback": 0.91,
+   "title": "ABER: RISIKEN VON ZUVIEL ZUCKER",
+   "items": [
+    "Übergewicht",
+    "Typ-2-Diabetes",
+    "Karies"
+   ]
+  },
+  {
+   "type": "frage",
+   "at": "^zuckerrausch$",
+   "fallback": 0.97,
+   "text": "GLAUBST DU NOCH AN DEN ZUCKERRAUSCH?",
+   "options": [
+    "JA",
+    "NEIN",
+    "WEISS NICHT"
+   ]
+  }
+ ],
+ "title_tiktok": "Macht Zucker Kinder hyperaktiv? Der Mythos im Check 🍭",
+ "title_youtube": "Zuckerrausch bei Kindern: Mythos im Check (12 und 31 Studien) #shorts",
+ "text_tiktok": "Glaubst du noch an den Zuckerrausch? Schreib es in die Kommentare 👇 #mythos #zucker #kinder #wissen #fürdich",
+ "text_youtube": "Eine Übersichtsarbeit von 1996 (12 Studien) fand keinen Hinweis, dass Zucker Kinder hyperaktiv macht, auch nicht bei ADHS. Eine Auswertung von 31 Studien mit 1.259 Teilnehmern fand praktisch keinen positiven Effekt auf die Stimmung. Zusatzstoffe wie künstliche Farbstoffe sind eine andere Frage. Allgemeine Information, keine ärztliche Beratung. Glaubst du noch an den Zuckerrausch? 👇\n\nQuellen: Ökotest, Barmer, Spektrum, Echo24. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #zucker #kinder #wusstestdu",
+ "sources": [
+  "https://www.oekotest.de/essen-trinken/Irrtum-Zucker-macht-nicht-gluecklich_600909_1.html",
+  "https://www.barmer.de/presse/presseinformationen/newsletter-gesundheit-im-blick/koennen-kinder-wirklich-einen-zuckerschock-bekommen-1288074",
+  "https://www.spektrum.de/frage/ernaehrung-schadet-zucker-dem-gehirn-von-kindern/2069697",
+  "https://www.echo24.de/welt/studie-diese-lebensmittel-koennen-bei-kleinkindern-angst-aggression-und-hyperaktivitaet-beguenstigen-zr-94197960.html"
+ ]
+}
