@@ -1,25 +1,42 @@
-# Two isolated services sharing only the data volume. Restart policy = automatic restarts.
+# Variante B: containerisierter Betrieb.  cp .env.example .env  (ausfüllen)  ->  docker compose up -d
 services:
+  init:                                # einmalig: DB-Migration + offizielle Kraken-Historie in das Volume laden
+    build: .
+    command: ["sh", "-c", "python -m ats.cli init-db && python -m ats.cli data download"]
+    env_file: .env
+    volumes: ["ats-data:/app/data"]
+    restart: "no"
   engine:
     build: .
-    command: ["python", "-m", "ats.cli", "run"]
+    command: ["python", "-m", "ats.cli", "run", "--log-file", "data/logs/engine.log"]
     env_file: .env
-    volumes: ["ats-data:/app/data", "./reports:/app/reports"]
+    volumes: ["ats-data:/app/data", "ats-reports:/app/reports"]
+    depends_on: { init: { condition: service_completed_successfully } }
     restart: unless-stopped
+    stop_grace_period: 60s             # SIGTERM -> laufender Zyklus wird sauber beendet
     read_only: true
     tmpfs: ["/tmp"]
     security_opt: ["no-new-privileges:true"]
-    logging: { driver: json-file, options: { max-size: "10m", max-file: "5" } }   # log rotation
+    cap_drop: ["ALL"]
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "5" } }
   dashboard:
     build: .
     command: ["python", "-m", "ats.cli", "dashboard", "--host", "0.0.0.0", "--port", "8080"]
     env_file: .env
-    volumes: ["ats-data:/app/data"]
-    ports: ["127.0.0.1:8080:8080"]      # local only – use a VPN / reverse proxy with TLS for remote access
+    volumes: ["ats-data:/app/data", "ats-reports:/app/reports"]
+    ports: ["127.0.0.1:8080:8080"]     # nur lokal; Fernzugriff nur via VPN / TLS-Reverse-Proxy
+    depends_on: { init: { condition: service_completed_successfully } }
     restart: unless-stopped
     read_only: true
     tmpfs: ["/tmp"]
     security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
     logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
 volumes:
   ats-data:
+  ats-reports:

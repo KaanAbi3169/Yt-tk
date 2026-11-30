@@ -215,6 +215,7 @@ def cmd_run(a):
     from ats.monitoring.health import Supervisor
     from ats.reporting.reports import write_daily_report
     cfg = _cfg()
+    log = _logger("engine", a.log_file)
     pid = ROOT / cfg["runtime"]["data_dir"] / "ats.pid"
     pid.parent.mkdir(parents=True, exist_ok=True)
     pid.write_text(str(os.getpid()))
@@ -243,7 +244,7 @@ def cmd_run(a):
                 md.refresh(clock.now())
             rep = system.run_cycle()
             db.set_state("paper_cash", str(broker.get_cash()))
-            print(json.dumps({"ts": rep.ts, "mode": rep.mode, "actions": rep.actions, "issues": rep.issues}), flush=True)
+            log.info(json.dumps({"ts": rep.ts, "mode": rep.mode, "actions": rep.actions, "issues": rep.issues}))
             if last_report != clock.now().date():
                 write_daily_report(db, clock.now(), ROOT / "reports",
                                    (lambda s: md.quote(s)) if getattr(md, "live", False) else (lambda s: md.quote(s, clock.now())))
@@ -253,7 +254,7 @@ def cmd_run(a):
                 db.set_state("sim_day_index", i)
         except Exception as e:  # crash containment – never silently continue trading
             status = sup.handle("orchestrator", type(e).__name__, str(e)[:500], fix=None, severity="HIGH")
-            print(f"cycle error -> {status}: {e}", file=sys.stderr, flush=True)
+            log.error(f"cycle error -> {status}: {e}")
         cycles += 1
         if a.max_cycles and cycles >= a.max_cycles:
             break
@@ -416,6 +417,170 @@ def cmd_dashboard(a):
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 
+def _logger(name: str, log_file: str | None):
+    """stdout + optional rotating file (5 x 5 MB); secrets are redacted before writing."""
+    import logging
+    from logging.handlers import RotatingFileHandler
+    from ats.security.sanitize import redact
+
+    class Redact(logging.Filter):
+        def filter(self, record):
+            record.msg = redact(str(record.msg))
+            return True
+
+    lg = logging.getLogger(f"ats.{name}")
+    if lg.handlers:
+        return lg
+    lg.setLevel(logging.INFO)
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+    h = logging.StreamHandler(sys.stdout); h.setFormatter(fmt); lg.addHandler(h)
+    if log_file:
+        path = Path(log_file) if Path(log_file).is_absolute() else ROOT / log_file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fh = RotatingFileHandler(path, maxBytes=5_000_000, backupCount=5, encoding="utf-8")
+        fh.setFormatter(fmt); lg.addHandler(fh)
+    lg.addFilter(Redact())
+    return lg
+
+
+def cmd_doctor(a):
+    """Automatic dependency & environment check. Exit code 1 if a REQUIRED item fails."""
+    import importlib.metadata as md_
+    import platform
+    import shutil
+    res = []
+
+    def add(name, ok, detail, required=True):
+        res.append((name, ok, detail, required))
+
+    add("Python >= 3.12", sys.version_info >= (3, 12), platform.python_version())
+    for line in (ROOT / "requirements.txt").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, _, want = line.partition("==")
+        try:
+            have = md_.version(name)
+            add(f"Paket {name}", True, have + ("" if have == want else f" (getestet mit {want})"))
+        except md_.PackageNotFoundError:
+            add(f"Paket {name}", False, "fehlt – pip install -r requirements.txt")
+    data = ROOT / _cfg()["runtime"]["data_dir"]
+    try:
+        data.mkdir(parents=True, exist_ok=True); (data / ".w").write_text("x"); (data / ".w").unlink()
+        add("Schreibrechte data/", True, str(data))
+    except OSError as e:
+        add("Schreibrechte data/", False, str(e))
+    free = shutil.disk_usage(ROOT).free / 1e9
+    add("Freier Speicher >= 1 GB", free >= 1, f"{free:.1f} GB")
+    try:
+        _policy(); add("Risikokonfiguration gültig", True, "configs/risk_policy.toml")
+    except Exception as e:
+        add("Risikokonfiguration gültig", False, str(e))
+    try:
+        db = _db(); add("Datenbank", db.q("PRAGMA integrity_check")[0][0] == "ok", f"Schema v{db.q('PRAGMA user_version')[0][0]}")
+    except Exception as e:
+        add("Datenbank", False, str(e))
+    try:
+        from ats.clients.kraken import KrakenMarketData
+        add("Kraken öffentliche API", True, KrakenMarketData().system_status(), required=False)
+    except Exception as e:
+        add("Kraken öffentliche API", False, f"nicht erreichbar ({type(e).__name__})", required=False)
+    from ats.market_data.kraken_history import CACHE
+    missing = [s for s in _policy().approved_symbols + ["USDCHF"] if not (CACHE / f"{s}_1440.csv").exists()]
+    add("Historische Kraken-Daten", not missing, "vollständig" if not missing else f"fehlen: {missing} – python -m ats.cli data download",
+        required=_cfg()["data"]["provider"] == "kraken")
+    env = ROOT / ".env"
+    if env.exists():
+        mode = oct(env.stat().st_mode)[-3:]
+        add(".env Rechte 600", mode == "600" or os.name == "nt", mode, required=False)
+    from ats.dashboard.settings import secret_status
+    sec = secret_status()
+    add("Dashboard-Zugang konfiguriert", sec["DASHBOARD_PASSWORD"]["set"] and sec["DASHBOARD_USER"]["set"],
+        "python -m ats.cli setup", required=False)
+    width = max(len(r[0]) for r in res)
+    for n, ok, d, req in res:
+        print(f"{'OK  ' if ok else ('FEHLT' if req else 'WARN')} {n.ljust(width)}  {d}")
+    if any(not ok and req for _, ok, _, req in res):
+        sys.exit(1)
+
+
+def cmd_setup(a):
+    """Interactive configuration wizard (terminal). Secrets are entered hidden and never printed."""
+    import secrets as _secrets
+    from ats.dashboard.settings import SettingsError, secret_status, set_env
+    print("ATS-Einrichtung – leere Eingabe = unverändert/überspringen. Werte werden nur in .env gespeichert.\n")
+    sec = secret_status()
+    vals = {}
+    user = input(f"Dashboard-Benutzer [{sec['DASHBOARD_USER'].get('value') or 'owner'}]: ").strip() or sec["DASHBOARD_USER"].get("value") or "owner"
+    vals["DASHBOARD_USER"] = user
+    if not sec["DASHBOARD_PASSWORD"]["set"] or input("Dashboard-Passwort ändern? [j/N]: ").lower().startswith("j"):
+        pw = getpass.getpass("Dashboard-Passwort (mind. 12 Zeichen, leer = zufällig erzeugen): ")
+        if not pw:
+            pw = _secrets.token_urlsafe(18); print(f"Erzeugtes Passwort (jetzt notieren, wird nicht wieder angezeigt): {pw}")
+        vals["DASHBOARD_PASSWORD"] = pw
+    if not sec["OWNER_APPROVAL_KEY"]["set"] and input("Eigentümer-Signaturschlüssel erzeugen? [J/n]: ").lower() != "n":
+        k = _secrets.token_urlsafe(32)
+        print(f"OWNER_APPROVAL_KEY (sicher aufbewahren, z. B. Passwortmanager): {k}")
+        if input("Auch in .env speichern? (bequemer, aber weniger sicher) [j/N]: ").lower().startswith("j"):
+            vals["OWNER_APPROVAL_KEY"] = k
+    for key, prompt in (("KRAKEN_API_KEY", "Kraken API Key (nur für Live, ohne Auszahlungsrecht; leer = später)"),
+                        ("KRAKEN_API_SECRET", "Kraken API Secret"), ("ANTHROPIC_API_KEY", "Anthropic API Key (optional)")):
+        v = getpass.getpass(f"{prompt}: ")
+        if v:
+            vals[key] = v
+    vals.setdefault("KRAKEN_PRIVATE_ENABLED", "false")
+    try:
+        changed = set_env(vals)
+    except SettingsError as e:
+        sys.exit(f"Fehler: {e}")
+    print("Gespeichert:", ", ".join(changed))
+    _db().audit("owner:cli", "setup_wizard", {"keys": changed})
+    print("\nNächste Schritte: python -m ats.cli doctor · python -m ats.cli data download · scripts/start")
+
+
+def cmd_init_db(a):
+    db = _db()
+    print("Datenbank:", db.path, "Schema v", db.migrate(), "Integrität:", db.q("PRAGMA integrity_check")[0][0])
+
+
+def cmd_health(a):
+    """Health check for scripts/Docker. Exit 0 = healthy, 1 = unhealthy."""
+    from ats.monitoring.health import stale_heartbeats, system_check
+    from ats.risk_management.kill_switch import ModeManager
+    cfg, db = _cfg(), _db()
+    chk = system_check(db)
+    mode = ModeManager(db, ROOT / cfg["runtime"]["data_dir"]).mode.value
+    stale = stale_heartbeats(db, int(cfg["runtime"]["cycle_seconds"]) * 3)
+    healthy = chk["integrity"] == "ok" and chk["audit_chain_ok"] and (not a.require_engine or not stale)
+    print(json.dumps({"healthy": healthy, "mode": mode, "stale_components": stale, **chk}))
+    sys.exit(0 if healthy else 1)
+
+
+def cmd_restore(a):
+    """Restore a backup. Refuses while the engine runs; keeps a safety copy of the current DB."""
+    from ats.database.db import Database
+    cfg = _cfg()
+    if (ROOT / cfg["runtime"]["data_dir"] / "ats.pid").exists() and not a.force:
+        sys.exit("Dienst läuft (data/ats.pid) – zuerst scripts/stop ausführen.")
+    src = Path(a.file)
+    cand = Database(src)
+    if cand.q("PRAGMA integrity_check")[0][0] != "ok" or not cand.verify_audit_chain():
+        sys.exit("Backup beschädigt oder Audit-Kette verletzt – Wiederherstellung abgebrochen.")
+    cand.conn.close()
+    dbfile = ROOT / cfg["runtime"]["db_file"]
+    if dbfile.exists():
+        safety = dbfile.with_name(f"pre_restore_{datetime.now(timezone.utc):%Y%m%d_%H%M%S}.sqlite")
+        _db().backup(safety); print("Sicherheitskopie:", safety)
+        for ext in ("", "-wal", "-shm"):
+            Path(str(dbfile) + ext).unlink(missing_ok=True)
+    restored = Database(src); restored.backup(dbfile)
+    check = Database(dbfile)
+    ok = check.q("PRAGMA integrity_check")[0][0] == "ok" and check.verify_audit_chain()
+    check.audit("owner:cli", "restore", {"from": src.name})
+    print("Wiederhergestellt:", dbfile, "OK" if ok else "FEHLER")
+    sys.exit(0 if ok else 1)
+
+
 def cmd_backup(a):
     dest = ROOT / "data" / "backups" / f"ats_{datetime.now(timezone.utc):%Y%m%d_%H%M%S}.sqlite"
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -429,7 +594,20 @@ def cmd_backup(a):
         sys.exit(1)
 
 
+def _load_env(path: Path = ROOT / ".env") -> None:
+    """Minimal .env loader (KEY=VALUE). Existing environment variables win."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            if v and k.strip() not in os.environ:
+                os.environ[k.strip()] = v.strip()
+
+
 def main(argv=None):
+    _load_env()
     ap = argparse.ArgumentParser(prog="ats")
     sp = ap.add_subparsers(dest="cmd", required=True)
     v = sp.add_parser("validate"); v.add_argument("--strategy"); v.add_argument("--symbols"); v.set_defaults(f=cmd_validate)
@@ -437,6 +615,7 @@ def main(argv=None):
     s.add_argument("--start", type=int, default=-365, help="bar index; negative = from the end")
     s.add_argument("--fresh", action="store_true"); s.set_defaults(f=cmd_simulate)
     r = sp.add_parser("run"); r.add_argument("--interval", type=int); r.add_argument("--max-cycles", type=int, default=0)
+    r.add_argument("--log-file", default=None)
     r.set_defaults(f=cmd_run)
     ar = sp.add_parser("approve-risk"); ar.add_argument("--owner", required=True); ar.set_defaults(f=cmd_approve_risk)
     k = sp.add_parser("kill"); k.add_argument("--reason", default="manual"); k.set_defaults(f=cmd_kill)
@@ -454,6 +633,11 @@ def main(argv=None):
     sp.add_parser("status").set_defaults(f=cmd_status)
     d = sp.add_parser("dashboard"); d.add_argument("--host", default="127.0.0.1"); d.add_argument("--port", type=int, default=8080); d.set_defaults(f=cmd_dashboard)
     sp.add_parser("backup").set_defaults(f=cmd_backup)
+    sp.add_parser("doctor").set_defaults(f=cmd_doctor)
+    sp.add_parser("setup").set_defaults(f=cmd_setup)
+    sp.add_parser("init-db").set_defaults(f=cmd_init_db)
+    hc = sp.add_parser("health"); hc.add_argument("--require-engine", action="store_true"); hc.set_defaults(f=cmd_health)
+    rs = sp.add_parser("restore"); rs.add_argument("file"); rs.add_argument("--force", action="store_true"); rs.set_defaults(f=cmd_restore)
     a = ap.parse_args(argv)
     a.f(a)
 
