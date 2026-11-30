@@ -85,7 +85,8 @@ def check_plan(inv_ok: bool) -> None:
 
 def check_stock(inv: list) -> None:
     usable = [v for v in inv if v["format"] != "lang" and v["status"] in ("ready", "backup") and v.get("title_tiktok")]
-    days = len(usable) / 2  # zwei Shorts pro Tag
+    # Sendeplan seit 27.11.: Mo bis Fr zwei Shorts, Sa und So einer, minus ein Langvideo-Tag = 11 pro Woche
+    days = len(usable) / (11 / 7)
     add("WARN" if days < 14 else "OK", f"Short-Vorrat {len(usable)} Videos = {days:.0f} Tage (Notvorrat 14 Tage)")
     nxt = [v for v in inv if v["format"] == "lang" and v["status"] == "ready"]
     add("WARN" if len(nxt) < 3 else "OK", f"Langvideos bereit: {len(nxt)} (3 pro Woche: Mi, Do, Fr)")
