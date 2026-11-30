@@ -1554,7 +1554,7 @@
     {
       "id": "L001",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-18T00:55:38.199248+01:00",
       "source": "zusammenschnitt",
       "topic": "Haushaltstricks",
@@ -1595,7 +1595,7 @@
     {
       "id": "L002",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-18T01:00:37.765898+01:00",
       "source": "zusammenschnitt",
       "topic": "Mythen und Rätsel",
@@ -1630,7 +1630,7 @@
     {
       "id": "L003",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-18T01:05:35.544641+01:00",
       "source": "zusammenschnitt",
       "topic": "Körper und Gehirn",
@@ -1942,7 +1942,7 @@
     {
       "id": "E001",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-24T14:58:37.262407+01:00",
       "source": "kinetic",
       "topic": "Voyager 1: Die längste Reise der Menschheit (Doku)",
@@ -2304,7 +2304,7 @@
     {
       "id": "E002",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-24T14:56:18.559136+01:00",
       "source": "kinetic",
       "topic": "GTA 6: Die Zahlen zum Start (Verschiebungen, Trailer-Rekorde, Preis, Kosten, Starttag)",
@@ -2467,7 +2467,7 @@
     {
       "id": "E003",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-25T08:26:27.358254+01:00",
       "source": "kinetic",
       "topic": "Weihnachten in Zahlen: Baum, Markt, Glühwein, Geschenke, Adventskranz (1. Advent 29.11.2026)",
