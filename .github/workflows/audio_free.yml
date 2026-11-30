@@ -1,0 +1,70 @@
+name: audio_free
+
+# Kostenlose Sprache (Piper, Stimme Thorsten, CC0), 0 EUR, ohne Claude und ohne ElevenLabs. Ersatz fuer audio.yml, sobald die
+# ElevenLabs-Credits aufgebraucht sind (Auftrag des Inhabers 01.12.2026). Legt audio/<ID>.mp3 (Langvideo: <ID>_1..3.mp3) auf media ab,
+# danach laeuft kin.yml wie gewohnt. Mit test=true wird nur tests/piper/<ID>.mp3 geschrieben (Hoerprobe, kein Einfluss auf Videos).
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Video-ID, z. B. N026 oder E006"
+        required: true
+      voice:
+        description: "thorsten-high oder thorsten-medium"
+        required: false
+        default: "thorsten-high"
+      length:
+        description: "length_scale (kleiner = schneller), Standard 1.0"
+        required: false
+        default: "1.0"
+      test:
+        description: "true = nur Hoerprobe unter tests/piper"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audio
+  cancel-in-progress: false
+
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: media
+          path: media
+          sparse-checkout: |
+            audio
+            tests
+          fetch-depth: 1
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q piper-tts
+      - name: Sprache erzeugen
+        env:
+          VID: ${{ inputs.id }}
+          VOICE: ${{ inputs.voice }}
+          LEN: ${{ inputs.length }}
+          TEST: ${{ inputs.test }}
+        run: |
+          case "$VID" in [A-Z][0-9][0-9][0-9]) ;; *) echo "ungueltige ID"; exit 1;; esac
+          export PATH=/tmp/venv/bin:$PATH
+          if [ "$TEST" = "true" ]; then OUT=media/tests/piper; else OUT=media/audio; fi
+          python3 -m yt_tk.tts_free "$VID" --out "$OUT" --voice "$VOICE" --length "$LEN"
+      - name: Sichern
+        env:
+          VID: ${{ inputs.id }}
+        working-directory: media
+        run: |
+          git config user.name "audio_free"
+          git config user.email "audio_free@users.noreply.github.com"
+          git add --sparse audio tests
+          git commit -qm "Sprachdatei $VID (Piper, kostenlos)" || echo "nichts zu committen"
+          for i in 1 2 3 4; do git push origin HEAD:media && break || { git pull -q --rebase origin media; sleep 3; }; done
