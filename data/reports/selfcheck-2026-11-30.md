@@ -3,12 +3,12 @@
 0 Fehler, 2 Warnungen, 9 in Ordnung
 
 - **OK**: Module importierbar
-- **OK**: IDs eindeutig (109 Videos)
+- **OK**: IDs eindeutig (112 Videos)
 - **OK**: Pflichtfelder vorhanden
 - **OK**: Texte der Shorts regelkonform
-- **OK**: Langvideos mindestens 10 Minuten (7)
+- **OK**: Langvideos mindestens 10 Minuten (8)
 - **OK**: Plan der naechsten 4 Tage stimmig (3 Posts)
-- **WARN**: Short-Vorrat 11 Videos = 7 Tage (Notvorrat 14 Tage)
+- **WARN**: Short-Vorrat 13 Videos = 8 Tage (Notvorrat 14 Tage)
 - **WARN**: Langvideos bereit: 0 (3 pro Woche: Mi, Do, Fr)
 - **OK**: 3D-Inhalte gueltig (11)
 - **OK**: Doku-Inhalte gueltig (1)
