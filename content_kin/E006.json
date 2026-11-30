@@ -1,0 +1,768 @@
+{
+ "id": "E006",
+ "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie (Stand 30.11.2026)",
+ "hook_type": "Kinetic-Doku Alltag",
+ "group": "lang-kin",
+ "theme": "sunset",
+ "music": "wissen",
+ "hl": "\\d|euro|prozent",
+ "tts": "piper",
+ "gueltig_bis": "2027-01-31",
+ "title_youtube": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)",
+ "text_youtube": "Was ändert sich am 1. Januar 2027 bei deinem Geld? Dieses Video ordnet die Änderungen ein: Mindestlohn 14,60 Euro, Deutschlandticket 66,80 Euro, Beitragsbemessungsgrenzen und Zusatzbeitrag, geplante Steuerreform (Kindergeld, Grundfreibetrag), CO2-Preis und Strom. Bei jeder Zahl steht, ob sie beschlossen oder nur geplant ist (Stand 30.11.2026). Information, keine Steuer- oder Rechtsberatung.\n\n{KAPITEL}\n\nQuellen: ZDFheute, Ärzteblatt (Mindestlohnkommission), Bayerisches Staatsministerium (Deutschlandticket), Bundesregierung und Deutsche Rentenversicherung (Rechengrößen 2027, Rentenanpassung 2026), AOK (Schätzerkreis), Bundesregierung und Finanztip (Einkommensteuerreform), Bundestag (CO2-Preis), PwC und vzbv (Strom).\n\nWelche Änderung betrifft dich am meisten? Schreib es in die Kommentare.\n\nStimme und Grafiken mit KI erstellt. Recherche und Skript: eigene Zusammenstellung aus den genannten Quellen.\n\n#2027 #geld #mindestlohn #deutschlandticket #steuern",
+ "sources": [
+  "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
+  "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
+  "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+  "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+  "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260922-sv-rechengroessen-vo-2027",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026",
+  "https://www.aok.de/pp/gg/update/gkv-schaetzerkreis-2026/",
+  "https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/einkommensteuerreform-2027-2451192",
+  "https://www.finanztip.de/daily/steuerreform-so-gut-wie-durch-das-erwartet-dich-2027-bei-deinen-abgaben/",
+  "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
+  "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
+ ],
+ "thumb": {
+  "title": "Das ändert sich",
+  "sub": "bei deinem Geld ab Januar",
+  "big": "2027"
+ },
+ "blocks": [
+  {
+   "text": "Am ersten Januar zweitausendsiebenundzwanzig ändert sich einiges, das dein Geld betrifft: dein Lohn, dein Ticket, deine Sozialabgaben, deine Steuern und deine Energiekosten. In diesem Video gehe ich die wichtigsten Änderungen durch, mit den Zahlen aus den Quellen. Bei jeder Zahl sage ich dazu, ob sie schon beschlossen ist oder nur geplant. Das ist wichtig, denn einiges ist Stand Ende November zweitausendsechsundzwanzig noch ein Entwurf.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "DAS ÄNDERT SICH 2027",
+     "emoji": "📅",
+     "hl": "2027"
+    },
+    {
+     "type": "hook",
+     "text": "WAS KOSTET DICH DAS?",
+     "emoji": "💶",
+     "hl": "KOSTET"
+    }
+   ],
+   "part": 1,
+   "chapter": "Einleitung"
+  },
+  {
+   "text": "Drei Regeln für dieses Video. Erstens: Beschlossen heißt, dass die Regel feststeht. Geplant heißt, dass sie noch durch Bundestag oder Bundesrat muss und sich ändern kann. Zweitens: Wo mir eine Zahl fehlt, sage ich es und rate nicht. Drittens: Eigene Rechnungen kennzeichne ich als Rechnung. Das hier ist eine Information und keine Steuer- oder Rechtsberatung.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "MEINE REGELN",
+     "items": [
+      "Beschlossen = steht fest",
+      "Geplant = kann sich ändern",
+      "Eigene Rechnung = gekennzeichnet"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Warum ändert sich so viel zum ersten Januar? Viele Grenzen, Freibeträge und Preise werden für ein Kalenderjahr festgelegt. Wenn ein neues Jahr beginnt, gelten dann neue Werte. Deshalb lohnt sich Ende des Jahres ein Blick auf deine Verträge und deine Abrechnungen.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "NEUES JAHR, NEUE WERTE",
+     "emoji": "🗓",
+     "hl": "WERTE"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Fangen wir mit dem Lohn an. Der gesetzliche Mindestlohn steigt am ersten Januar zweitausendsiebenundzwanzig auf vierzehn Komma sechs null Euro brutto pro Stunde. Heute sind es dreizehn Komma neun null Euro. Das sind siebzig Cent mehr, ein Plus von rund fünf Prozent.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "1",
+     "title": "Mindestlohn"
+    },
+    {
+     "type": "zahl",
+     "value": 14.6,
+     "text": "14,60",
+     "unit": "EURO PRO STUNDE",
+     "label": "Mindestlohn ab 1.1.2027, brutto (Mindestlohnkommission)",
+     "static": true,
+     "decimals": 2
+    }
+   ],
+   "part": 1,
+   "chapter": "Mindestlohn"
+  },
+  {
+   "text": "Beschlossen hat das die Mindestlohnkommission im Juni zweitausendfünfundzwanzig. Sie empfahl zwei Schritte: dreizehn Komma neun null Euro zum Jahresbeginn zweitausendsechsundzwanzig und vierzehn Komma sechs null Euro ein Jahr später. Die Bundesregierung hat das per Verordnung umgesetzt. Das ist also beschlossen.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "MINDESTLOHN PRO STUNDE",
+     "a": {
+      "name": "2026",
+      "value": 13.9,
+      "text": "13,90 €"
+     },
+     "b": {
+      "name": "2027",
+      "value": 14.6,
+      "text": "14,60 €"
+     },
+     "win": "b"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Eine eigene Rechnung dazu: Bei vierzig Stunden pro Woche arbeitest du im Schnitt rund hundertdreiundsiebzig Stunden im Monat. Siebzig Cent mal hundertdreiundsiebzig ergibt rund hundertzwanzig Euro brutto mehr im Monat. Netto ist es weniger, denn davon gehen Steuern und Abgaben ab. Wer nur zwanzig Stunden pro Woche arbeitet, kommt auf rund sechzig Euro brutto mehr.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "EIGENE RECHNUNG (BRUTTO)",
+     "items": [
+      "40 Std. pro Woche: rund 120 € mehr",
+      "20 Std. pro Woche: rund 60 € mehr",
+      "Netto weniger"
+     ]
+    },
+    {
+     "type": "zahl",
+     "value": 120,
+     "text": "120",
+     "unit": "EURO BRUTTO MEHR PRO MONAT",
+     "label": "Eigene Rechnung bei 40 Wochenstunden, kein offizieller Wert",
+     "static": true
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Laut Deutschem Gewerkschaftsbund erreicht der Mindestlohn damit erstmals sechzig Prozent des mittleren Einkommens. Das ist eine Einordnung des Verbands. Wie es danach weitergeht, ist offen. Über die Höhe ab zweitausendachtundzwanzig entscheidet die Kommission im Sommer zweitausendsiebenundzwanzig. Sie tagt alle zwei Jahre.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 60,
+     "text": "60",
+     "unit": "% DES MITTLEREN EINKOMMENS",
+     "label": "laut DGB erstmals erreicht",
+     "static": true
+    },
+    {
+     "type": "hook",
+     "text": "2028: NOCH OFFEN",
+     "emoji": "❓",
+     "hl": "OFFEN"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Zur Einordnung: Der Mindestlohn ist eine Untergrenze pro Stunde. Viele Beschäftigte verdienen mehr und merken die Änderung nicht direkt. Für alle, die nahe an dieser Grenze arbeiten, ist die Anpassung dagegen spürbar. Wie viele Menschen genau betroffen sind, habe ich in meinen Quellen für zweitausendsiebenundzwanzig nicht gefunden.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "MINDESTLOHN: WER MERKT ES?",
+     "items": [
+      "Untergrenze pro Stunde",
+      "Viele verdienen mehr",
+      "Zahl der Betroffenen 2027: n/a"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Weiter zum Deutschlandticket. Es kostet ab dem ersten Januar zweitausendsiebenundzwanzig sechsundsechzig Komma acht null Euro im Monat statt dreiundsechzig Euro. Das sind drei Komma acht null Euro mehr. Der Koordinierungsrat hat das Ende September zweitausendsechsundzwanzig entschieden, auch das ist beschlossen.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "2",
+     "title": "Deutschlandticket"
+    },
+    {
+     "type": "vs",
+     "title": "DEUTSCHLANDTICKET PRO MONAT",
+     "a": {
+      "name": "heute",
+      "value": 63,
+      "text": "63,00 €"
+     },
+     "b": {
+      "name": "ab 2027",
+      "value": 66.8,
+      "text": "66,80 €"
+     },
+     "win": "b"
+    }
+   ],
+   "part": 1,
+   "chapter": "Deutschlandticket"
+  },
+  {
+   "text": "Neu ist, wie der Preis entsteht. Bisher haben die Verkehrsminister ihn politisch ausgehandelt. Ab zweitausendsiebenundzwanzig wird er zum ersten Mal nach einer Formel berechnet. Diese Formel wurde im März zweitausendsechsundzwanzig in Lindau festgelegt. Der Preis wird also gerechnet und nicht mehr verhandelt.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "PREIS PER FORMEL",
+     "emoji": "🧮",
+     "hl": "FORMEL"
+    },
+    {
+     "type": "karten",
+     "title": "SO ENTSTEHT DER PREIS",
+     "items": [
+      "Bisher: politisch verhandelt",
+      "Ab 2027: nach Formel berechnet",
+      "Formel: März 2026 in Lindau"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Für Sonderformen nennen die Quellen diese Preise: Das Jobticket kostet dreiundsechzig Komma vier sechs Euro, das Semesterticket vierzig Komma null acht Euro im Monat. Ab zweitausendachtundzwanzig soll ein Dämpfungsfaktor dazukommen. Nach den Berichten könnte die nächste Erhöhung schon im Januar zweitausendachtundzwanzig kommen. Das ist eine Prognose.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "ANDERE TICKETS AB 2027",
+     "items": [
+      "Jobticket: 63,46 € pro Monat",
+      "Semesterticket: 40,08 € pro Monat"
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "PROGNOSE: JAN. 2028?",
+     "emoji": "⚠",
+     "hl": "PROGNOSE"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Eine Rechnung dazu: Dreiundsechzig Euro mal zwölf Monate sind siebenhundertsechsundfünfzig Euro im Jahr. Sechsundsechzig Komma acht null mal zwölf sind achthunderteins Komma sechs null Euro. Der Unterschied beträgt fünfundvierzig Komma sechs null Euro pro Jahr. Das ist meine Rechnung und kein offizieller Wert.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "DEUTSCHLANDTICKET PRO JAHR (EURO)",
+     "items": [
+      {
+       "name": "2026",
+       "value": 756,
+       "text": "756,00"
+      },
+      {
+       "name": "2027",
+       "value": 801.6,
+       "text": "801,60"
+      }
+     ]
+    },
+    {
+     "type": "zahl",
+     "value": 45.6,
+     "text": "45,60",
+     "unit": "EURO MEHR PRO JAHR",
+     "label": "Eigene Rechnung: 12 mal 3,80 €",
+     "static": true,
+     "decimals": 2
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Jetzt zu den Sozialabgaben. Jedes Jahr werden die sogenannten Rechengrößen angepasst. Wichtig ist die Beitragsbemessungsgrenze: Nur bis zu diesem Einkommen zahlst du Beiträge. Wer mehr verdient, zahlt auf den Rest keine zusätzlichen Beiträge. Nach den Quellen hat das Kabinett die Werte für zweitausendsiebenundzwanzig beschlossen. Die Zustimmung des Bundesrats konnte ich nicht belegen.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "3",
+     "title": "Sozialabgaben"
+    },
+    {
+     "type": "karten",
+     "title": "BEITRAGSBEMESSUNGSGRENZE",
+     "items": [
+      "Bis hierhin zahlst du Beiträge",
+      "Darüber: keine zusätzlichen Beiträge",
+      "Kabinett beschlossen, Bundesrat n/a"
+     ]
+    }
+   ],
+   "part": 2,
+   "chapter": "Sozialabgaben"
+  },
+  {
+   "text": "In der gesetzlichen Krankenversicherung steigt die Grenze auf sechstausenddreihundertfünfundsiebzig Euro im Monat. Das sind sechsundsiebzigtausendfünfhundert Euro im Jahr. Bisher waren es fünftausendachthundertzwölf Komma fünf null Euro im Monat, also neunundsechzigtausendsiebenhundertfünfzig Euro im Jahr.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "KRANKENVERSICHERUNG, GRENZE PRO MONAT",
+     "a": {
+      "name": "2026",
+      "value": 5812.5,
+      "text": "5.812,50 €"
+     },
+     "b": {
+      "name": "2027",
+      "value": 6375,
+      "text": "6.375 €"
+     },
+     "win": "b"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "In der Rentenversicherung liegt die Grenze bei achttausendachthundertfünfzig Euro im Monat, das sind hundertsechstausendzweihundert Euro im Jahr. Die Versicherungspflichtgrenze, ab der man in die private Krankenversicherung wechseln darf, steigt auf siebentausendzwölf Komma fünf null Euro im Monat, das sind vierundachtzigtausendeinhundertfünfzig Euro im Jahr.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "GRENZEN 2027 PRO MONAT (EURO)",
+     "items": [
+      {
+       "name": "Rentenversicherung",
+       "value": 8850,
+       "text": "8.850"
+      },
+      {
+       "name": "Pflichtgrenze KV",
+       "value": 7012.5,
+       "text": "7.012,50"
+      },
+      {
+       "name": "Krankenversicherung",
+       "value": 6375,
+       "text": "6.375"
+      }
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "So funktioniert das bei der Krankenversicherung: Der Beitrag besteht aus einem allgemeinen Satz und dem Zusatzbeitrag deiner Kasse. Beide werden vom Einkommen bis zur Beitragsbemessungsgrenze berechnet. Die genaue Aufteilung zwischen Arbeitgeber und Beschäftigten habe ich in meinen Quellen nicht gefunden, deshalb nenne ich dazu keine Zahl.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "KRANKENVERSICHERUNG",
+     "items": [
+      "Allgemeiner Beitragssatz",
+      "Plus Zusatzbeitrag deiner Kasse",
+      "Berechnet bis zur Grenze"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Ein Beispiel zur Einordnung: Wer fünftausend Euro im Monat verdient, liegt unter allen Grenzen und merkt die Änderung nicht direkt. Wer achttausend Euro verdient, zahlt in der Krankenversicherung nur bis sechstausenddreihundertfünfundsiebzig Euro Beiträge, in der Rentenversicherung dagegen noch auf den vollen Betrag. Für gut verdienende Beschäftigte wird es dadurch teurer.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "BEISPIEL",
+     "items": [
+      "5.000 € im Monat: unter allen Grenzen",
+      "8.000 € im Monat: KV nur bis 6.375 €",
+      "8.000 € im Monat: RV voll, Grenze 8.850 €"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Dazu kommt der Zusatzbeitrag der Krankenkassen. Der Schätzerkreis rechnet für zweitausendsiebenundzwanzig mit einem durchschnittlichen Zusatzbeitrag von zwei Komma neun Prozent. Das ist derselbe Wert wie in diesem Jahr. Veröffentlicht wurde die Prognose Mitte Oktober.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "4",
+     "title": "Zusatzbeitrag"
+    },
+    {
+     "type": "zahl",
+     "value": 2.9,
+     "text": "2,9",
+     "unit": "% DURCHSCHNITT 2027",
+     "label": "Prognose des Schätzerkreises, Oktober 2026 (AOK)",
+     "static": true,
+     "decimals": 1
+    }
+   ],
+   "part": 2,
+   "chapter": "Zusatzbeitrag"
+  },
+  {
+   "text": "Aber Vorsicht: Das ist ein Durchschnitt. Jede Krankenkasse legt ihren eigenen Satz fest. Der GKV-Spitzenverband weist darauf hin, dass viele Kassen ihre vorgeschriebenen Rücklagen auffüllen müssen. Das bildet die Prognose nicht ab. Darum können einzelne Kassen trotz stabilem Durchschnitt erhöhen.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "DURCHSCHNITT ≠ DEINE KASSE",
+     "emoji": "⚠",
+     "hl": "KASSE"
+    },
+    {
+     "type": "karten",
+     "title": "WARUM KASSEN ERHÖHEN KÖNNEN",
+     "items": [
+      "Jede Kasse legt ihren Satz selbst fest",
+      "Rücklagen müssen aufgefüllt werden",
+      "Prognose bildet das nicht ab"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Die Prognose geht von Ausgaben von rund dreihundertachtundsiebzig Milliarden Euro aus und von Einnahmen von rund dreihundertzwanzig Komma sieben Milliarden Euro. Die Verbraucherzentrale nennt die zwei Komma neun Prozent laut einem Bericht Augenwischerei. Ob sie recht hat, zeigen erst die Sätze deiner eigenen Kasse.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "GKV 2027, PROGNOSE (MRD. EURO)",
+     "items": [
+      {
+       "name": "Ausgaben",
+       "value": 378,
+       "text": "378"
+      },
+      {
+       "name": "Einnahmen",
+       "value": 320.7,
+       "text": "320,7"
+      }
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Jetzt die Steuern. Hier ist wichtig: Die Einkommensteuerreform für zweitausendsiebenundzwanzig ist nach den Quellen noch nicht endgültig beschlossen. Das Kabinett hat sie auf den Weg gebracht, Bundestag und Bundesrat müssen zustimmen, und Details können sich ändern. Alle folgenden Zahlen sind deshalb geplant.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "5",
+     "title": "Steuern"
+    },
+    {
+     "type": "hook",
+     "text": "NOCH NICHT BESCHLOSSEN",
+     "emoji": "⚠",
+     "hl": "BESCHLOSSEN"
+    }
+   ],
+   "part": 2,
+   "chapter": "Steuern"
+  },
+  {
+   "text": "Das Kindergeld soll von zweihundertneunundfünfzig Euro auf zweihundertsiebenundsechzig Euro pro Kind und Monat steigen. Für zweitausendachtundzwanzig sind zweihundertzweiundsiebzig Euro vorgesehen. Wer schon Kindergeld bekommt, soll den höheren Betrag automatisch erhalten, ohne neuen Antrag.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "KINDERGELD PRO KIND UND MONAT (GEPLANT)",
+     "events": [
+      {
+       "year": "2026",
+       "text": "259 €"
+      },
+      {
+       "year": "2027",
+       "text": "267 €"
+      },
+      {
+       "year": "2028",
+       "text": "272 €"
+      }
+     ],
+     "focus": 1
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Der Grundfreibetrag soll von zwölftausenddreihundertachtundvierzig Euro auf zwölftausendfünfhundertvierundsechzig Euro steigen, das sind zweihundertsechzehn Euro mehr. Für zweitausendachtundzwanzig sind zwölftausendneunhundert Euro geplant. Der Arbeitnehmer-Pauschbetrag soll auf eintausendvierhundertdreißig Euro steigen.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "GRUNDFREIBETRAG (GEPLANT)",
+     "a": {
+      "name": "heute",
+      "value": "12.348",
+      "text": "12.348 €"
+     },
+     "b": {
+      "name": "2027",
+      "value": "12.564",
+      "text": "12.564 €"
+     },
+     "win": "b"
+    },
+    {
+     "type": "zahl",
+     "value": 1430,
+     "text": "1.430",
+     "unit": "EURO PAUSCHBETRAG",
+     "label": "Arbeitnehmer-Pauschbetrag, geplant",
+     "static": true
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Der Kinderfreibetrag soll auf siebentausendeinhundertachtundzwanzig Euro pro Kind steigen. Zusammen mit dem unveränderten Betreuungsfreibetrag von zweitausendneunhundertachtundzwanzig Euro sind das zehntausendsechsundfünfzig Euro. Das ist ebenfalls geplant.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "KINDERFREIBETRAG 2027 (GEPLANT)",
+     "items": [
+      "Kinderfreibetrag: 7.128 €",
+      "Betreuungsfreibetrag: 2.928 €",
+      "Zusammen: 10.056 €"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Wichtig zur Einordnung: Ein höherer Grundfreibetrag heißt nicht, dass jeder zweihundertsechzehn Euro weniger Steuern zahlt. Die echte Ersparnis hängt von deinem Einkommen und deinen Abzügen ab. Kindergeld und Kinderfreibetrag werden außerdem nicht addiert, das Finanzamt wendet das Günstigere an.",
+   "scenes": [
+    {
+     "type": "zitat",
+     "text": "216 € mehr Freibetrag sind nicht 216 € weniger Steuern.",
+     "hl": "216"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Zum Schluss die Energie. Beim CO2-Preis für Benzin, Diesel, Heizöl und Erdgas will die Bundesregierung den Preiskorridor von fünfundfünfzig bis fünfundsechzig Euro pro Tonne auch zweitausendsiebenundzwanzig beibehalten. Das ist ein Gesetzentwurf. Ob er inzwischen verabschiedet ist, konnte ich nicht prüfen.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "6",
+     "title": "Energie"
+    },
+    {
+     "type": "zahl",
+     "value": 60,
+     "text": "55–65",
+     "unit": "EURO PRO TONNE CO2",
+     "label": "Preiskorridor 2027, Gesetzentwurf (Bundestag)",
+     "static": true
+    }
+   ],
+   "part": 3,
+   "chapter": "Energie"
+  },
+  {
+   "text": "Der Grund: Der neue europäische Emissionshandel für Gebäude und Verkehr, ETS zwei, wurde um ein Jahr auf zweitausendachtundzwanzig verschoben. Ohne die Änderung hätte sich der Preis im Jahr zweitausendsiebenundzwanzig nach dem schwankenden Marktpreis gerichtet.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "EMISSIONSHANDEL",
+     "events": [
+      {
+       "year": "2026",
+       "text": "Korridor 55 bis 65 €"
+      },
+      {
+       "year": "2027",
+       "text": "Korridor bleibt (Entwurf)"
+      },
+      {
+       "year": "2028",
+       "text": "EU-ETS 2 startet"
+      }
+     ],
+     "focus": 1
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Beim Strom plant der Bund für zweitausendsiebenundzwanzig rund fünf Komma fünf Milliarden Euro, um die Übertragungsnetzkosten zu senken. Das ist eine Milliarde weniger als im laufenden Jahr. Die Quellen erwarten deshalb, dass die Strompreise für Haushalte um rund ein Prozent steigen.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 5.5,
+     "text": "5,5",
+     "unit": "MRD. EURO ZUSCHUSS 2027",
+     "label": "Bund, Netzkosten (eine Milliarde weniger als 2026)",
+     "static": true,
+     "decimals": 1
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Die Stromsteuer bleibt für Haushalte bei zwei Komma null fünf Cent pro Kilowattstunde. Eine Senkung für alle ist nicht geplant. Der Verbraucherzentrale Bundesverband fordert sie trotzdem. Nach seiner Rechnung würde eine Senkung zusammen mit dem Wegfall der Umlagen einen typischen Haushalt um rund einhunderteinundsiebzig Euro im Jahr entlasten. Das ist eine Forderung und keine Regel.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 2.05,
+     "text": "2,05",
+     "unit": "CENT PRO KWH STROMSTEUER",
+     "label": "Haushalte, unverändert",
+     "static": true,
+     "decimals": 2
+    },
+    {
+     "type": "hook",
+     "text": "FORDERUNG, KEINE REGEL",
+     "emoji": "📣",
+     "hl": "FORDERUNG"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Konkrete Zahlen zu den Netzentgelten für zweitausendsiebenundzwanzig habe ich in meinen Quellen nicht gefunden. Wie viel mehr oder weniger du zahlst, steht auf der Mitteilung deines Stromanbieters. Achte im Dezember auf Briefe zu Preisänderungen.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "STROM: WAS FEHLT MIR",
+     "items": [
+      "Netzentgelte 2027: n/a",
+      "Dein Preis: Mitteilung des Anbieters",
+      "Achte auf Briefe zu Preisänderungen"
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Und die Rente? Die Renten sind im Juli zweitausendsechsundzwanzig um vier Komma zwei vier Prozent gestiegen, der Rentenwert von vierzig Komma sieben neun auf zweiundvierzig Komma fünf zwei Euro. Wie stark sie im Juli zweitausendsiebenundzwanzig steigen, steht heute noch nicht fest.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "7",
+     "title": "Rente"
+    },
+    {
+     "type": "zahl",
+     "value": 4.24,
+     "text": "4,24",
+     "unit": "% PLUS IM JULI 2026",
+     "label": "Rentenanpassung (Deutsche Rentenversicherung)",
+     "static": true,
+     "decimals": 2
+    }
+   ],
+   "part": 3,
+   "chapter": "Rente"
+  },
+  {
+   "text": "Die wichtigsten Termine auf einen Blick: Der erste Januar zweitausendsiebenundzwanzig bringt neue Mindestlohn- und Ticketpreise. Im Frühjahr steht die nächste Rentenanpassung an, sie gilt wie jedes Jahr ab dem ersten Juli. Im Sommer entscheidet die Mindestlohnkommission über zweitausendachtundzwanzig. Und das Deutschlandticket kann nach den Berichten im Januar zweitausendachtundzwanzig wieder teurer werden.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "DIE WICHTIGSTEN TERMINE",
+     "events": [
+      {
+       "year": "1.1.2027",
+       "text": "Mindestlohn 14,60 € und Ticket 66,80 €"
+      },
+      {
+       "year": "Frühjahr 2027",
+       "text": "Rentenanpassung wird bekannt"
+      },
+      {
+       "year": "1.7.2027",
+       "text": "Rentenanpassung gilt"
+      },
+      {
+       "year": "Sommer 2027",
+       "text": "Mindestlohn für 2028"
+      },
+      {
+       "year": "1.1.2028",
+       "text": "Ticket: Erhöhung möglich"
+      }
+     ],
+     "focus": 0
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Fassen wir zusammen, was schon feststeht. Der Mindestlohn steigt auf vierzehn Komma sechs null Euro. Das Deutschlandticket kostet sechsundsechzig Komma acht null Euro. Die Rechengrößen der Sozialversicherung steigen, nach den Quellen vom Kabinett beschlossen. Geplant, aber nicht endgültig, sind die Steuerreform, der CO2-Preiskorridor und der Strom-Zuschuss.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "8",
+     "title": "Zusammenfassung"
+    },
+    {
+     "type": "karten",
+     "title": "STAND ENDE NOVEMBER 2026",
+     "items": [
+      "Beschlossen: Mindestlohn, Deutschlandticket",
+      "Beschlossen laut Quellen: Rechengrößen",
+      "Geplant: Steuerreform, CO2-Korridor, Strom-Zuschuss"
+     ]
+    }
+   ],
+   "part": 3,
+   "chapter": "Zusammenfassung"
+  },
+  {
+   "text": "Kurze Frage zwischendurch: Wie hoch ist der Mindestlohn ab Januar? Vierzehn Komma sechs null Euro. Und das Deutschlandticket? Sechsundsechzig Komma acht null Euro. Das steht fest. Bei allem anderen kommt es darauf an, ob Bundestag und Bundesrat noch zustimmen müssen.",
+   "scenes": [
+    {
+     "type": "frage",
+     "text": "MINDESTLOHN AB JANUAR?",
+     "options": [
+      "13,90 €",
+      "14,60 €",
+      "15,00 €"
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Drei Dinge kannst du jetzt tun. Prüfe auf deinem Gehaltszettel, ob dein Arbeitgeber den neuen Mindestlohn berücksichtigt, falls er für dich gilt. Schau bei deiner Krankenkasse nach dem Zusatzbeitrag für dein Konto. Und achte auf Briefe deines Stromanbieters zu Preisänderungen.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "DREI DINGE ZUM PRÜFEN",
+     "items": [
+      "Gehaltszettel: neuer Mindestlohn",
+      "Krankenkasse: dein Zusatzbeitrag",
+      "Stromanbieter: Preisänderungen"
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Noch ein Hinweis zu meinen Quellen. Ich habe Angaben der Bundesregierung, der Deutschen Rentenversicherung, des Bundestags, von Krankenkassen und Verbänden und von Nachrichtenportalen verglichen. Wo es nur eine Quelle gibt, steht das dabei. Alle Links stehen in der Beschreibung. Das hier bleibt eine Information und ersetzt keine Beratung.",
+   "scenes": [
+    {
+     "type": "zitat",
+     "text": "Wo es nur eine Quelle gibt, steht das dabei.",
+     "hl": "Quelle"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Welche dieser Änderungen betrifft dich am meisten? Schreib es in die Kommentare. Und wenn du bei einer Zahl eine andere Quelle hast, schreib sie dazu, ich prüfe sie. Abonniere den Kanal, damit du die nächsten Zahlen nicht verpasst.",
+   "scenes": [
+    {
+     "type": "frage",
+     "text": "WELCHE ÄNDERUNG TRIFFT DICH?",
+     "options": [
+      "LOHN",
+      "TICKET",
+      "KRANKENKASSE",
+      "STEUERN"
+     ]
+    }
+   ],
+   "part": 3
+  }
+ ]
+}
