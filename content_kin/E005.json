@@ -1,0 +1,661 @@
+{
+ "id": "E005",
+ "topic": "Artemis: Zurück zum Mond. Pläne, Zahlen, Kosten und China (Stand 30.11.2026)",
+ "hook_type": "Kinetic-Doku Weltraum",
+ "group": "lang-kin",
+ "theme": "ice",
+ "music": "wissen",
+ "hl": "\\d|milliarde|millionen|prozent|kilometer",
+ "title_youtube": "Artemis: Wann landen Menschen wieder auf dem Mond? Die Zahlen bis 2028",
+ "text_youtube": "Wann gehen Menschen wieder auf dem Mond spazieren? Dieses Video ordnet die Artemis-Meldungen ein: der Rekordflug von Artemis zwei, der neue Plan mit Artemis drei als Test im Erdorbit, die Landung bei Artemis vier (Ziel 2028), die Kosten pro Start und Chinas Plan vor 2030. Termine sind Planungsangaben, Schätzungen und Prognosen sind gekennzeichnet (Stand 30.11.2026).\n\n{KAPITEL}\n\nQuellen: Space.com, OPB/AP, NASA (Artemis-III-Lander-Test, Lander-Entwicklung, Artemis Accords), Aerospace America, Spaceflight Now, NASASpaceflight, Universe Today, Congressional Research Service, NASA-Aufsicht (IG-22-003), SCMP, Volkszeitung Online (People's Daily), CGTN.\n\nKlappt die Landung 2028? Schreib es in die Kommentare.\n\nStimme und Grafiken mit KI erstellt. Recherche und Skript: eigene Zusammenstellung aus den genannten Quellen.\n\n#artemis #nasa #mond #weltraum #zahlen",
+ "sources": [
+  "https://www.space.com/space-exploration/artemis/artemis-2-astronauts-return-to-earth-ending-historic-moon-mission",
+  "https://www.opb.org/article/2026/04/10/artemis-ii-astronauts-return-from-moon-with-a-splashdown-to-close-out-a-record-breaking-lunar-voyage",
+  "https://aerospaceamerica.aiaa.org/nasa-eyeing-year-end-tanking-test-and-summer-2027-launch-for-artemis-iii/",
+  "https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/how-nasas-artemis-iii-lander-test-will-pave-way-for-moon-landings/",
+  "https://spaceflightnow.com/2026/02/27/nasa-announces-major-overhaul-of-artemis-moon-program/",
+  "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+  "https://oig.nasa.gov/docs/IG-22-003.pdf",
+  "https://www.universetoday.com/articles/according-to-a-us-auditor-each-launch-of-the-space-launch-system-will-cost-an-unsustainable-4-1-billion",
+  "https://www.scmp.com/news/china/science/article/3321150/china-completes-key-lander-test-preparation-crewed-moon-mission-2030",
+  "https://news.cgtn.com/news/2026-02-28/China-gears-up-for-crewed-moon-landing-by-2030-1L7SwMwUaVa/p.html",
+  "https://www.nasa.gov/news-release/nasa-celebrates-as-artemis-accords-surpasses-75-signatories/",
+  "https://www.natureworldnews.com/articles/73386/20260929/san-marino-becomes-76th-artemis-accords-signatory-day-after-cote-divoire-joined.htm"
+ ],
+ "thumb": {
+  "title": "Artemis",
+  "sub": "wann landen wir wieder?",
+  "big": "2028"
+ },
+ "blocks": [
+  {
+   "text": "Wann gehen Menschen wieder auf dem Mond spazieren? Wer die Schlagzeilen der letzten Monate verfolgt, hat den Überblick vielleicht verloren: Plan geändert, Termin verschoben, Lander noch nicht fertig. In diesem Video sortiere ich die Zahlen. Was hat Artemis zwei wirklich geschafft? Was ändert sich bei Artemis drei? Wann soll die Landung kommen? Was kostet das alles? Und was macht China? Bei jeder Zahl sage ich, woher sie stammt.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "ZURÜCK ZUM MOND",
+     "emoji": "🌙",
+     "hl": "MOND"
+    },
+    {
+     "type": "hook",
+     "text": "WANN LANDEN MENSCHEN WIEDER?",
+     "emoji": "❓",
+     "hl": "WANN"
+    }
+   ],
+   "part": 1,
+   "chapter": "Einleitung"
+  },
+  {
+   "text": "Eine Regel vorweg. Raumfahrt-Termine sind Planungsangaben, keine Versprechen. Wo sich Quellen widersprechen, nenne ich beide Angaben. Und wenn eine Zahl älter ist, sage ich das dazu, denn bei den Kosten stammen die belastbaren Werte aus den Jahren zweitausendeinundzwanzig und zweitausendzweiundzwanzig.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "MEINE REGELN IN DIESEM VIDEO",
+     "items": [
+      "Termine sind Pläne, keine Versprechen",
+      "Widersprüche nenne ich offen",
+      "Alte Zahlen sind als alt markiert"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Beginnen wir mit dem, was schon passiert ist. Am zehnten April zweitausendsechsundzwanzig kam die Raumkapsel Orion mit dem Namen Integrity im Pazifik vor San Diego herunter. An Bord waren vier Astronauten. Sie waren zehn Tage unterwegs gewesen und hatten den Mond umrundet. Die Bodenkontrolle sprach von einer Landung ins Schwarze.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "1",
+     "title": "Artemis zwei"
+    },
+    {
+     "type": "zahl",
+     "value": 10,
+     "text": "10",
+     "unit": "TAGE IM ALL",
+     "label": "Artemis II, Landung am 10. April 2026 (Space.com, OPB)",
+     "static": true
+    }
+   ],
+   "part": 1,
+   "chapter": "Artemis zwei"
+  },
+  {
+   "text": "Dabei fiel ein Rekord. Die Kapsel entfernte sich laut den Berichten bis auf zweihundertzweiundfünfzigtausendsiebenhundertsechsundfünfzig Meilen von der Erde, das sind rund vierhundertsiebentausend Kilometer. Damit übertraf die Besatzung den Abstandsrekord von Apollo dreizehn. Weiter weg von der Erde waren Menschen nie.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 406771,
+     "text": "406.771",
+     "unit": "KILOMETER VON DER ERDE",
+     "label": "Neuer Abstandsrekord, Artemis II (AP über OPB)",
+     "static": true
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Der Rückweg war der heikle Teil. Bei Artemis eins, dem Testflug ohne Besatzung, waren am Hitzeschild Risse aufgefallen. Die NASA tauschte den Schild diesmal nicht aus, sondern flog die Kapsel in einem steileren Winkel zurück, damit die Belastung kürzer dauert. Nach den Berichten hielt der Schild Temperaturen von fast fünftausend Grad Fahrenheit aus, das sind rund zweitausendsiebenhundertsechzig Grad Celsius.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "HITZESCHILD",
+     "a": {
+      "name": "Artemis I",
+      "value": 1,
+      "text": "Risse am Schild"
+     },
+     "b": {
+      "name": "Artemis II",
+      "value": 2,
+      "text": "steilerer Winkel"
+     },
+     "win": "b"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Ganz ohne offene Fragen blieb der Flug nicht. Die Missionsleitung nannte ein kleines Leck von Heliumgas im Drucksystem für den flüssigen Sauerstoff im Servicemodul. Und die genaue Untersuchung des Hitzeschilds steht noch aus: Taucher haben ihn im Wasser angesehen, die detaillierten Ergebnisse habe ich in den Quellen nicht gefunden. Das gilt für dieses Video als unbekannt.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "OFFENE FRAGEN",
+     "emoji": "⚠",
+     "hl": "FRAGEN"
+    },
+    {
+     "type": "karten",
+     "title": "NOCH OFFEN NACH ARTEMIS II",
+     "items": [
+      "Kleines Helium-Leck im Servicemodul",
+      "Genaue Hitzeschild-Auswertung steht aus",
+      "Ergebnisse: n/a (nicht gefunden)"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Fassen wir den Flug in drei Zahlen. Vier Menschen, zehn Tage, rund vierhundertsiebentausend Kilometer Abstand zur Erde. Die Kapsel kam mit rund dreißig Kilometern pro Stunde im Wasser auf. Für eine Mission, bei der jedes System zum ersten Mal mit Menschen im Betrieb war, ist das ein sehr gutes Ergebnis.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "ARTEMIS II IN ZAHLEN",
+     "items": [
+      {
+       "name": "Astronauten",
+       "value": 4,
+       "text": "4"
+      },
+      {
+       "name": "Tage",
+       "value": 10,
+       "text": "10"
+      },
+      {
+       "name": "Landetempo km/h",
+       "value": 30,
+       "text": "30"
+      }
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Doch gleich nach dem Erfolg kam der Umbau. Im Februar zweitausendsechsundzwanzig hatte die NASA ihr Programm schon neu aufgestellt, mit dem Satz, man müsse zurück zu den Grundlagen. Das ist der wichtigste Punkt für alle, die auf eine baldige Landung hoffen. Denn die Landung kommt später, als lange gedacht.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "DER UMBAU",
+     "events": [
+      {
+       "year": "2/2026",
+       "text": "Plan wird neu aufgestellt"
+      },
+      {
+       "year": "4/2026",
+       "text": "Artemis II landet"
+      },
+      {
+       "year": "10/2026",
+       "text": "Neuer Zeitplan vorgestellt"
+      }
+     ],
+     "focus": 1
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Das Wichtigste beim neuen Plan: Artemis drei landet nicht mehr auf dem Mond. Die Mission wurde zu einem Test in der Erdumlaufbahn. Vier Astronauten fliegen in der Orion-Kapsel und üben, sich mit Testversionen der beiden Mondlander zu verbinden. Das Vorbild ist Apollo neun im Jahr neunzehnhundertneunundsechzig, das genauso die Mondlandefähre in der Erdumlaufbahn testete.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "2",
+     "title": "Der neue Plan"
+    },
+    {
+     "type": "hook",
+     "text": "ARTEMIS III: KEINE LANDUNG",
+     "emoji": "🛰",
+     "hl": "KEINE"
+    }
+   ],
+   "part": 2,
+   "chapter": "Der neue Plan"
+  },
+  {
+   "text": "Was wird getestet? Das Andocken, die Navigation, die Funkverbindung, der Antrieb und die Lebenserhaltung. Außerdem sollen Astronauten die neuen Raumanzüge ausprobieren, in denen später Menschen über den Mond laufen. Laut NASA steigt bei Artemis drei niemand in den Starship-Lander ein. Gedockt wird nur.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "WAS ARTEMIS III TESTET",
+     "items": [
+      "Andocken an zwei Lander-Testversionen",
+      "Navigation, Funk, Antrieb, Lebenserhaltung",
+      "Neue Raumanzüge für den Mond"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Die Dauer wird in den Berichten mit vierzehn bis siebzehn Tagen angegeben. Es ist ein Flug im niedrigen Erdorbit, also nicht weit von der Erde. Das ist günstiger im Risiko, aber auch ein Eingeständnis: Die beiden Mondlander sind noch nicht so weit, dass man sie am Mond ausprobieren könnte.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 17,
+     "text": "14 – 17",
+     "unit": "TAGE",
+     "label": "Dauer Artemis III im Erdorbit (laut Berichten)",
+     "static": true
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Und wann fliegt Artemis drei? Hier widersprechen sich die Quellen. Bei einem Termin am dreiundzwanzigsten Oktober im Kennedy Space Center sprach der NASA-Chef von einem Tankversuch zum Jahresende und einem Start im Sommer zweitausendsiebenundzwanzig. Andere Berichte schreiben von Ende zweitausendsiebenundzwanzig. Beides sind Planungsangaben.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "TERMIN: SOMMER ODER ENDE 2027?",
+     "emoji": "📅",
+     "hl": "SOMMER"
+    },
+    {
+     "type": "vs",
+     "title": "START ARTEMIS III",
+     "a": {
+      "name": "NASA-Termin 23.10.",
+      "value": 1,
+      "text": "Sommer 2027"
+     },
+     "b": {
+      "name": "Andere Berichte",
+      "value": 2,
+      "text": "Ende 2027"
+     },
+     "win": "a"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Warum Tankversuch? Beide Lander müssen im All betankt werden, und das ist technisch das größte Risiko. Beim Starship soll die Kapsel im Erdorbit andocken, und das Raumschiff wird dort zuerst aufgefüllt, bevor es weiterfliegt. Bei Blue Origin ist der Plan anders, dazu gleich mehr. Fest steht: Ohne das Tanken im All fliegt kein Lander zum Mond.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "DAS GRÖSSTE RISIKO",
+     "items": [
+      "Tanken im All",
+      "Zwei Lander, zwei Wege",
+      "Ohne Tanken keine Landung"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Zwei Firmen bauen die Lander. SpaceX mit einer Version des Starship und Blue Origin mit dem Blue Moon Mark zwei. Die NASA hat bisher nicht entschieden, wer zuerst fliegt. Laut Aussage des NASA-Chefs soll Artemis drei darüber entscheiden, welcher Lander bei Artemis vier zum Einsatz kommt. Der Programmleiter sagte: Beide Firmen planen Landungen im Jahr zweitausendachtundzwanzig.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "ZWEI LANDER",
+     "a": {
+      "name": "SpaceX",
+      "value": "Starship",
+      "text": "Starship HLS"
+     },
+     "b": {
+      "name": "Blue Origin",
+      "value": "Blue Moon",
+      "text": "Blue Moon Mark 2"
+     },
+     "win": "a"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Die beiden Wege unterscheiden sich. Beim Starship soll das voll betankte Raumschiff in der Erdumlaufbahn mit Orion zusammentreffen und Orion zum Mond schieben, statt sich erst am Mond zu treffen. Blue Origin will auf das Tanken im All zunächst verzichten und stattdessen drei Transferstufen verwenden, um den Mark-zwei-Lander zum Mond zu bringen.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "ZWEI WEGE ZUM MOND",
+     "items": [
+      "Starship: voll betankt, Treffen im Erdorbit",
+      "Blue Moon: drei Transferstufen, zunächst ohne Tanken im All",
+      "Entscheidung: nach Artemis III"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Und die Landung selbst? Sie wurde auf Artemis vier verschoben, mit dem Ziel Anfang zweitausendachtundzwanzig. Dazwischen liegt noch viel Arbeit: Tankversuch, der Flug von Artemis drei, die Entscheidung über den Lander und die Landung selbst. Wer das Programm seit Jahren verfolgt, weiß, wie schnell sich solche Termine verschieben.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "DER WEG ZUR LANDUNG",
+     "events": [
+      {
+       "year": "Ende 2026",
+       "text": "Tankversuch"
+      },
+      {
+       "year": "2027",
+       "text": "Artemis III im Erdorbit"
+      },
+      {
+       "year": "2028",
+       "text": "Artemis IV: Landung geplant"
+      }
+     ],
+     "focus": 2
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Ein Wort zur Einordnung. Für Artemis drei nennen Berichte unterschiedliche Termine: einmal Sommer, einmal Ende zweitausendsiebenundzwanzig. Warum sie auseinanderliegen, habe ich nicht eindeutig gefunden. Wenn du eine Zahl brauchst, nimm Sommer als Plan und Ende des Jahres als realistische Spanne.",
+   "scenes": [
+    {
+     "type": "zitat",
+     "text": "Planungsangabe, keine Zusage: Sommer bis Ende 2027.",
+     "hl": "2027"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Damit die Lage klar ist, hier noch einmal die vier Missionen im Überblick. Artemis eins flog ohne Besatzung, Artemis zwei brachte vier Menschen um den Mond, Artemis drei übt im Erdorbit, und Artemis vier soll landen. Erst dann, im Jahr zweitausendachtundzwanzig, könnten wieder Menschen auf dem Mond stehen. Die letzte Landung war neunzehnhundertzweiundsiebzig.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "ARTEMIS-MISSIONEN",
+     "items": [
+      {
+       "name": "Artemis I",
+       "value": 1,
+       "text": "ohne Besatzung"
+      },
+      {
+       "name": "Artemis II",
+       "value": 2,
+       "text": "Mondumrundung"
+      },
+      {
+       "name": "Artemis III",
+       "value": 3,
+       "text": "Erdorbit-Test"
+      },
+      {
+       "name": "Artemis IV",
+       "value": 4,
+       "text": "Landung geplant"
+      }
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Jetzt zum Geld. Die NASA-Aufsicht, das Office of Inspector General, rechnete in den Jahren zweitausendeinundzwanzig und zweitausendzweiundzwanzig vor, was ein einzelner Start des Systems aus der Rakete SLS und der Kapsel Orion kostet. Das Ergebnis: rund vier Komma eins Milliarden Dollar pro Start, ohne die Entwicklungskosten. Die Behörde nannte das nicht tragbar.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "3",
+     "title": "Die Kosten"
+    },
+    {
+     "type": "zahl",
+     "value": 4.1,
+     "text": "4,1",
+     "unit": "MRD. $ PRO START",
+     "label": "SLS und Orion, NASA-Aufsicht 2021/22 (alte Zahl)",
+     "static": true,
+     "decimals": 1
+    }
+   ],
+   "part": 3,
+   "chapter": "Die Kosten"
+  },
+  {
+   "text": "Aufgeteilt ergibt sich folgendes Bild. Die SLS-Rakete macht rund zwei Komma zwei Milliarden aus, die Orion-Kapsel eine Milliarde, ihr Servicemodul dreihundert Millionen und die Bodensysteme fünfhundertachtundsechzig Millionen Dollar. Diese Zahlen sind mehrere Jahre alt. Neuere Zahlen habe ich in den Quellen nicht gefunden, sie gelten als n/a.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "KOSTEN PRO START (MIO. $, STAND 2021/22)",
+     "items": [
+      {
+       "name": "SLS-Rakete",
+       "value": 2200,
+       "text": "2.200"
+      },
+      {
+       "name": "Orion",
+       "value": 1000,
+       "text": "1.000"
+      },
+      {
+       "name": "Bodensysteme",
+       "value": 568,
+       "text": "568"
+      },
+      {
+       "name": "Servicemodul",
+       "value": 300,
+       "text": "300"
+      }
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Für das ganze Programm rechnete die Aufsicht damals mit rund dreiundneunzig Milliarden Dollar bis zum Jahr zweitausendfünfundzwanzig. Etwa vierzig Milliarden waren zum Zeitpunkt der Prüfung schon ausgegeben. Dazu kommt ein Detail, das die Kosten treibt: Fast alles außer der Kapsel wird nach einem Flug weggeworfen.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 93,
+     "text": "93",
+     "unit": "MRD. $ BIS 2025",
+     "label": "Gesamtprogramm laut NASA-Aufsicht (damalige Prognose)",
+     "static": true
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Zum Vergleich wird gern das Starship von SpaceX genannt, das pro Start deutlich weniger kosten soll. Wie viel genau, ist eine Prognose und keine Messung, deshalb nenne ich hier keine Zahl. Klar ist nur: Der Gedanke hinter dem Umbau ist, mit wiederverwendbaren Landern günstiger zu werden.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "PROGNOSE, KEINE MESSUNG",
+     "emoji": "📉",
+     "hl": "PROGNOSE"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Nun zur Konkurrenz. China will laut offiziellen Angaben vor dem Jahr zweitausenddreißig Menschen auf den Mond bringen. Der Plan sieht zwei Starts der Rakete Langer Marsch zehn vor, eine mit dem Raumschiff Mengzhou, die andere mit dem Lander Lanyue. Beide treffen sich im niedrigen Mondorbit, zwei Astronauten steigen zur Oberfläche ab.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "4",
+     "title": "China"
+    },
+    {
+     "type": "zeit",
+     "title": "CHINAS PLAN",
+     "events": [
+      {
+       "year": "Start 1",
+       "text": "Mengzhou mit der Crew"
+      },
+      {
+       "year": "Start 2",
+       "text": "Lanyue-Lander"
+      },
+      {
+       "year": "Mondorbit",
+       "text": "Treffen, zwei Astronauten steigen ab"
+      }
+     ],
+     "focus": 2
+    }
+   ],
+   "part": 3,
+   "chapter": "China"
+  },
+  {
+   "text": "Was ist schon getestet? Laut Berichten hat China für das Raumschiff Mengzhou Abbruchtests von der Startrampe und bei maximalem Luftdruck abgeschlossen, im Februar zweitausendsechsundzwanzig folgte ein weiterer Test in geringer Höhe. Der Lander Lanyue bestand einen Test von Landung und Start. Die Behörde sagt selbst, viele neue Technologien müssten noch bestätigt werden.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "CHINA: ERLEDIGTE TESTS",
+     "items": [
+      "Mengzhou: Abbruch von der Rampe",
+      "Mengzhou: Test bei maximalem Luftdruck",
+      "Lanyue: Landung und Start",
+      "Offiziell: viele Technologien noch offen"
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Ein Rennen ist das trotzdem nicht in dem Sinn, dass beide ständig gegeneinander antreten. Aber der Vergleich der Zeitpläne ist klar: Die USA wollen im Jahr zweitausendachtundzwanzig landen, China vor zweitausenddreißig. Ob beide Pläne halten, weiß heute niemand. Ich zähle sie deshalb als Ziele, nicht als Vorhersagen.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "LANDUNG GEPLANT",
+     "a": {
+      "name": "USA",
+      "value": "2028",
+      "text": "Artemis IV"
+     },
+     "b": {
+      "name": "China",
+      "value": "2030",
+      "text": "vor 2030"
+     },
+     "win": "a"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Zum Schluss ein Blick auf die Zusammenarbeit. Die Artemis-Abkommen, eine politische Vereinbarung über friedliche Raumfahrt, haben nach den letzten Meldungen von Ende September zweitausendsechsundzwanzig sechsundsiebzig Länder unterzeichnet. Zuletzt kamen Albanien, Kroatien, die Elfenbeinküste und San Marino dazu. Vor einem Workshop im Mai waren es erst siebenundsechzig.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "5",
+     "title": "Die Abkommen"
+    },
+    {
+     "type": "zahl",
+     "value": 76,
+     "text": "76",
+     "unit": "LÄNDER",
+     "label": "Artemis-Abkommen, Stand 25. September 2026 (NASA)",
+     "static": true
+    }
+   ],
+   "part": 3,
+   "chapter": "Die Abkommen"
+  },
+  {
+   "text": "Was bedeutet das für dich? Wenn du bis zur nächsten Landung nur vier Dinge mitnehmen willst: Erstens, Artemis zwei war ein Erfolg, mit Rekord. Zweitens, die Landung wurde auf Artemis vier und zweitausendachtundzwanzig verschoben. Drittens, beide Lander sind noch in der Entwicklung. Viertens, jede Zahl hier ist ein Planungsstand von Ende November zweitausendsechsundzwanzig.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "DAS MUSST DU MITNEHMEN",
+     "items": [
+      "Artemis II: Erfolg mit Rekord",
+      "Landung: Artemis IV, Ziel 2028",
+      "Beide Lander noch in Entwicklung",
+      "Stand: 30. November 2026"
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Worauf lohnt es sich zu achten? Auf drei Meldungen: den Tankversuch zum Jahresende, den genauen Termin für Artemis drei und die Entscheidung, welcher Lander als Erster fliegt. Wenn dazu etwas Neues kommt, ändern sich viele Zahlen in diesem Video. Genau deshalb steht der Stand im Titel und in der Beschreibung.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "DAS KOMMT ALS NÄCHSTES",
+     "events": [
+      {
+       "year": "Ende 2026",
+       "text": "Tankversuch"
+      },
+      {
+       "year": "2027",
+       "text": "Artemis III"
+      },
+      {
+       "year": "2028",
+       "text": "Landung geplant"
+      }
+     ],
+     "focus": 0
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Noch eine Einschränkung zu meinen Quellen. Für dieses Video habe ich Berichte von NASA, Nachrichtenagenturen, Fachportalen und Behörden verglichen. Einige Details kommen nur aus einem Bericht, zum Beispiel die Dauer von Artemis drei. Ich habe sie als Berichte gekennzeichnet. Wenn du eine Zahl nachprüfen willst, steht die Quelle in der Beschreibung.",
+   "scenes": [
+    {
+     "type": "zitat",
+     "text": "Wo es nur eine Quelle gibt, steht das dabei.",
+     "hl": "Quelle"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Ich fasse es noch einmal zusammen. Vier Menschen flogen im April um den Mond und stellten einen Rekord auf. Die Landung ist auf zweitausendachtundzwanzig verschoben, ein Test im Erdorbit kommt vorher. Die Kosten sind enorm, rund vier Milliarden Dollar pro Start nach den letzten Zahlen der Aufsicht. Und China will vor zweitausenddreißig landen.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "DIE WICHTIGSTEN ZAHLEN",
+     "items": [
+      {
+       "name": "Länder im Abkommen",
+       "value": 76,
+       "text": "76"
+      },
+      {
+       "name": "Tage Artemis II",
+       "value": 10,
+       "text": "10"
+      },
+      {
+       "name": "Landung geplant",
+       "value": 2028,
+       "text": "2028"
+      }
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Glaubst du, dass die Landung im Jahr zweitausendachtundzwanzig klappt? Schreib es in die Kommentare. Und sag mir, welche Zahl dich am meisten überrascht hat. Wenn dir das Video geholfen hat, die Artemis-Meldungen einzuordnen, abonniere den Kanal, damit du die nächsten Zahlen nicht verpasst.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "KLAPPT 2028?",
+     "emoji": "🚀",
+     "hl": "2028"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Danke fürs Zuschauen und bis zum nächsten Video.",
+   "scenes": [
+    {
+     "type": "frage",
+     "text": "KLAPPT DIE LANDUNG 2028?",
+     "options": [
+      "JA",
+      "EHER SPÄTER",
+      "NEIN",
+      "WEISS NICHT"
+     ]
+    }
+   ],
+   "part": 3
+  }
+ ]
+}
