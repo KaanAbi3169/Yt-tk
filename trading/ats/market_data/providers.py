@@ -35,6 +35,13 @@ class MarketDataProvider(ABC):
     def symbols(self) -> list[str]:
         return []
 
+    def quote_currency(self, symbol: str) -> str:
+        return "CHF"
+
+    def fx_to_chf(self, symbol: str, at: datetime | None = None) -> Decimal:
+        """Rate to convert the symbol's quote currency into CHF."""
+        return Decimal(1)
+
 
 class SyntheticProvider(MarketDataProvider):
     origin = DataOrigin.SIMULATED

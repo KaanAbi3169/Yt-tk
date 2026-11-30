@@ -22,7 +22,7 @@ def equity_series(db: Database) -> pd.Series:
     rows = db.q("SELECT ts, equity FROM equity_snapshots ORDER BY ts")
     if not rows:
         return pd.Series(dtype=float)
-    return pd.Series([float(r["equity"]) for r in rows], index=pd.to_datetime([r["ts"] for r in rows]))
+    return pd.Series([float(r["equity"]) for r in rows], index=pd.to_datetime([r["ts"] for r in rows], format="ISO8601", utc=True))
 
 
 def performance(db: Database) -> dict:

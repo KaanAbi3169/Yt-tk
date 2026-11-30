@@ -25,10 +25,47 @@ def _db():
     return Database(ROOT / _cfg()["runtime"]["db_file"])
 
 
-def _provider():
+def _policy():
+    from ats.risk_management.policy import load_policy
+    return load_policy()
+
+
+def _provider(live: bool | None = None):
+    """synthetic | csv | kraken (official archive + REST top-up; live quotes for `run`)."""
     from ats.market_data.providers import CsvProvider, SyntheticProvider
     c = _cfg()["data"]
-    return SyntheticProvider() if c["provider"] == "synthetic" else CsvProvider(ROOT / c["csv_dir"])
+    if c["provider"] == "synthetic":
+        return SyntheticProvider()
+    if c["provider"] == "csv":
+        return CsvProvider(ROOT / c["csv_dir"])
+    from ats.clients.kraken import KrakenMarketData
+    from ats.market_data.kraken_provider import KrakenProvider
+    md = None
+    try:
+        md = KrakenMarketData()
+        md.system_status()
+    except Exception as e:  # offline -> archive only (clearly logged)
+        print(f"WARNING: Kraken REST unreachable ({type(e).__name__}) – using cached archive only", file=sys.stderr)
+        md = None
+    return KrakenProvider(_policy().approved_symbols, md=md, interval=int(c.get("interval", 1440)),
+                          live=bool(c.get("live_quotes")) if live is None else live, rest_top_up=md is not None,
+                          log=lambda m: print(m, file=sys.stderr))
+
+
+def _bt_config():
+    """Backtest costs that mirror the live/paper execution model."""
+    from ats.backtesting.engine import BTConfig, Costs
+    cfg, pol = _cfg(), _policy()
+    if cfg["data"]["provider"] != "kraken":
+        return BTConfig()
+    f = cfg["fees"]
+    maker = cfg.get("execution", {}).get("entry_style") == "maker"
+    return BTConfig(initial_capital=float(pol.dec("capital.start_capital")), risk_pct=float(pol.dec("per_trade.max_risk_pct")),
+                    max_position_pct=float(pol.dec("per_trade.max_position_pct")),
+                    costs=Costs(spread_bps=float(f["spread_bps"]), slippage_bps=float(f["slippage_bps"]), fee_bps=float(f["taker_bps"]),
+                                min_fee=0.0, fx_bps=float(f.get("fx_bps", 0)), participation=float(pol.dec("per_trade.max_participation_pct")),
+                                entry_fee_bps=float(f["maker_bps"] if maker else f["taker_bps"]), exit_fee_bps=float(f["taker_bps"])),
+                    periods_per_year=365, lot_size=1e-8)
 
 
 # ---------------------------------------------------------------- validate
@@ -44,18 +81,26 @@ def cmd_validate(a):
         "breakout_donchian": {"entry_n": [40, 55], "exit_n": [20]},
         "voltrend": {"ema": [100, 150]},
     }
-    md, db = _provider(), _db()
+    md, db = _provider(live=False), _db()
+    cfgd = _cfg()["data"]
+    btc = _bt_config()
+    crypto = cfgd["provider"] == "kraken"
     syms = a.symbols.split(",") if a.symbols else md.symbols()
     names = [a.strategy] if a.strategy else list(REGISTRY)
     total_variants = sum(len(list(__import__("itertools").product(*g.values()))) for g in grids.values())
     out, lines = {}, [f"# Strategie-Validierung {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", "",
-                      f"Datenquelle: **{md.origin.value}** ({md.name}). Ergebnisse auf synthetischen Daten sagen NICHTS über reale Märkte aus.", "",
+                      f"Datenquelle: **{md.origin.value}** ({md.name})" + (" – ECHTE Kraken-Kursdaten (offizielles Archiv + REST), Zeitraum ab "
+                      + cfgd.get('validation_start', '') + "; Kosten: Maker-Einstieg " + str(btc.costs.entry_fee_bps) + " bp, Taker-Ausstieg "
+                      + str(btc.costs.exit_fee_bps) + " bp, Slippage, Spread, FX" if crypto else ". Ergebnisse auf synthetischen Daten sagen NICHTS über reale Märkte aus."), "",
                       f"Getestete Varianten gesamt (Selektions-Bias-Korrektur): {total_variants} Parameter-Kombinationen × {len(syms)} Symbole", ""]
     for name in names:
         reps = []
         for s in syms:
             df = md.bars(s, None, 0)
-            r = validate_strategy(df, name, grids[name], BTConfig(), total_variants_tested=total_variants * len(syms))
+            if crypto:
+                df = df[df.index >= cfgd.get("validation_start", "2018-01-01")]
+            r = validate_strategy(df, name, grids[name], btc, total_variants_tested=total_variants * len(syms),
+                                  train_bars=730 if crypto else 756, test_bars=365 if crypto else 252)
             reps.append(r)
             print(f"{name:18s} {s:11s} passed={r.passed} " + " ".join(f"{k}={'✓' if v else '✗'}" for k, v in r.gates.items()))
         pass_rate = sum(r.passed for r in reps) / len(reps)
@@ -85,54 +130,98 @@ def cmd_validate(a):
 
 
 # ---------------------------------------------------------------- simulate / run
-def _paper_system(clock):
+def _paper_system(clock, live: bool | None = None):
     from ats.clients.broker import PaperBroker
     from ats.orchestrator.system import TradingSystem
-    from ats.risk_management.policy import load_policy
-    md, db, policy, cfg = _provider(), _db(), load_policy(), _cfg()
+    md, db, policy, cfg = _provider(live=live), _db(), _policy(), _cfg()
     cash = db.get_state("paper_cash")
-    broker = PaperBroker(Decimal(cash) if cash else policy.dec("capital.start_capital"),
-                         lambda s: md.quote(s, clock.now()), clock,
-                         Decimal(cfg["paper_broker"]["fee_bps"]), Decimal(cfg["paper_broker"]["min_fee"]),
-                         Decimal(cfg["paper_broker"]["slippage_bps"]))
+    start = Decimal(cash) if cash else policy.dec("capital.start_capital")
+    if cfg["data"]["provider"] == "kraken":
+        f = cfg["fees"]
+        norm = None
+        if md.md is not None:
+            norm = lambda sym, side, q, p: md.md.pair(sym).normalize(side, q, p)   # Kraken precision + minimums
+        quote = (lambda s: md.quote(s)) if md.live else (lambda s: md.quote(s, clock.now()))
+        fx = (lambda s: md.fx_to_chf(s)) if md.live else (lambda s: md.fx_to_chf(s, clock.now()))
+        broker = PaperBroker(start, quote, clock, fee_bps=Decimal(f["taker_bps"]), min_fee=Decimal(0),
+                             slippage_bps=Decimal(f["slippage_bps"]), maker_fee_bps=Decimal(f["maker_bps"]),
+                             fx_fn=fx, currency_fn=md.quote_currency, normalize_fn=norm)
+    else:
+        broker = PaperBroker(start, lambda s: md.quote(s, clock.now()), clock,
+                             Decimal(cfg["paper_broker"]["fee_bps"]), Decimal(cfg["paper_broker"]["min_fee"]),
+                             Decimal(cfg["paper_broker"]["slippage_bps"]))
+    restore_paper_broker(broker, db, policy.dec("capital.start_capital"))
     return TradingSystem(db, md, broker, clock, policy, cfg, ROOT / cfg["runtime"]["data_dir"]), md, db, broker
 
 
+def restore_paper_broker(broker, db, start_capital: Decimal) -> None:
+    """Paper broker state is DERIVED from the persisted fills journal (single source of truth),
+    so a restart never produces a phantom position mismatch."""
+    from ats.core.money import D, money
+    cash, pos = Decimal(start_capital), {}
+    for f in db.q("SELECT side, symbol, qty, price, fee, fx_to_chf FROM fills ORDER BY ts, id"):
+        q, px, fee, fx = D(f["qty"]), D(f["price"]), D(f["fee"]), D(f["fx_to_chf"])
+        if f["side"] == "BUY":
+            cash -= money((q * px + fee) * fx)
+            pos[f["symbol"]] = pos.get(f["symbol"], Decimal(0)) + q
+        else:
+            cash += money((q * px - fee) * fx)
+            pos[f["symbol"]] = pos.get(f["symbol"], Decimal(0)) - q
+    broker.cash = money(cash)
+    broker.positions = {s: q for s, q in pos.items() if q != 0}
+
+
+def _reset_paper(db, system):
+    for t in ("orders", "fills", "decisions", "equity_snapshots"):
+        db.x(f"DELETE FROM {t}")
+    db.set_state("position_meta", {})
+    db.set_state("peak_equity", str(system.policy.dec("capital.start_capital")))
+    db.set_state("paper_cash", str(system.policy.dec("capital.start_capital")))
+    db.audit("owner:cli", "paper_reset", {})
+
+
 def cmd_simulate(a):
-    """Replay N simulated trading days through the full production pipeline (paper broker)."""
+    """Historical replay through the full production pipeline (paper broker, no live prices).
+    Kraken provider: REAL historical candles; synthetic provider: generated data (labelled)."""
     from ats.core.clock import FixedClock
     from ats.reporting.reports import write_daily_report
-    md = _provider()
-    idx = md.data[md.symbols()[0]].index if hasattr(md, "data") else None
-    if idx is None:
-        sys.exit("simulate requires the synthetic provider")
-    clock = FixedClock(idx[a.start].to_pydatetime().replace(hour=16))
-    system, md, db, broker = _paper_system(clock)
+    md = _provider(live=False)
+    idx = md.data[md.symbols()[0]].index
+    start = a.start if a.start >= 0 else len(idx) + a.start
+    start = max(start, 260)
+    clock = FixedClock(idx[start].to_pydatetime())
+    system, md, db, broker = _paper_system(clock, live=False)
     if a.fresh:
-        for t in ("orders", "fills", "decisions", "equity_snapshots"):
-            db.x(f"DELETE FROM {t}")
-        db.set_state("position_meta", {}); db.set_state("peak_equity", str(system.policy.dec("capital.start_capital")))
-    for i in range(a.days):
-        clock.ts = idx[a.start + i].to_pydatetime().replace(hour=16)
+        _reset_paper(db, system)
+    for i in range(min(a.days, len(idx) - start)):
+        clock.ts = idx[start + i].to_pydatetime() + __import__("datetime").timedelta(minutes=1)
         rep = system.run_cycle()
         for act in rep.actions:
-            if act.startswith(("ENTRY", "EXIT", "mode", "EMERGENCY")):
+            if act.startswith(("ENTRY", "EXIT", "mode", "EMERGENCY", "CANCEL")):
                 print(clock.ts.date(), act)
         for iss in rep.issues:
             print(clock.ts.date(), "ISSUE", iss)
     p = write_daily_report(db, clock.now(), ROOT / "reports", lambda s: md.quote(s, clock.now()))
-    print("mode:", system.modes.mode.value, "| cash:", broker.get_cash(), "| report:", p)
+    print("mode:", system.modes.mode.value, "| cash CHF:", broker.get_cash(), "| report:", p)
 
 
 def cmd_run(a):
-    """Long-running service loop (scheduler, heartbeat, graceful shutdown, crash-safe)."""
+    """Long-running service: scheduler loop, heartbeat, PID file, graceful shutdown, crash containment.
+    provider=kraken  -> PAPER trading on LIVE Kraken prices (real clock, new candles fetched each cycle)
+    provider=synthetic -> accelerated replay of generated data (1 simulated day per cycle)"""
     from ats.core.clock import Clock, FixedClock
     from ats.monitoring.health import Supervisor
     from ats.reporting.reports import write_daily_report
     cfg = _cfg()
-    md = _provider()
-    synthetic = hasattr(md, "data")
-    clock = FixedClock(md.data[md.symbols()[0]].index[1500].to_pydatetime().replace(hour=16)) if synthetic else Clock()
+    pid = ROOT / cfg["runtime"]["data_dir"] / "ats.pid"
+    pid.parent.mkdir(parents=True, exist_ok=True)
+    pid.write_text(str(os.getpid()))
+    synthetic = cfg["data"]["provider"] == "synthetic"
+    if synthetic:
+        md0 = _provider()
+        clock = FixedClock(md0.data[md0.symbols()[0]].index[1500].to_pydatetime().replace(hour=16))
+    else:
+        clock = Clock()
     system, md, db, broker = _paper_system(clock)
     sup = Supervisor(db, system.modes)
     stop = {"flag": False}
@@ -140,15 +229,20 @@ def cmd_run(a):
     signal.signal(signal.SIGINT, lambda *_: stop.update(flag=True))
     i = int(db.get_state("sim_day_index", 1500)) if synthetic else 0
     last_report = None
+    db.audit("system", "service_start", {"provider": cfg["data"]["provider"], "mode": system.modes.mode.value})
+    cycles = 0
     while not stop["flag"]:
         try:
             if synthetic:
                 clock.ts = md.data[md.symbols()[0]].index[i].to_pydatetime().replace(hour=16)
+            elif hasattr(md, "refresh"):
+                md.refresh(clock.now())
             rep = system.run_cycle()
             db.set_state("paper_cash", str(broker.get_cash()))
             print(json.dumps({"ts": rep.ts, "mode": rep.mode, "actions": rep.actions, "issues": rep.issues}), flush=True)
             if last_report != clock.now().date():
-                write_daily_report(db, clock.now(), ROOT / "reports", lambda s: md.quote(s, clock.now()))
+                write_daily_report(db, clock.now(), ROOT / "reports",
+                                   (lambda s: md.quote(s)) if getattr(md, "live", False) else (lambda s: md.quote(s, clock.now())))
                 last_report = clock.now().date()
             if synthetic:
                 i += 1
@@ -156,11 +250,16 @@ def cmd_run(a):
         except Exception as e:  # crash containment – never silently continue trading
             status = sup.handle("orchestrator", type(e).__name__, str(e)[:500], fix=None, severity="HIGH")
             print(f"cycle error -> {status}: {e}", file=sys.stderr, flush=True)
+        cycles += 1
+        if a.max_cycles and cycles >= a.max_cycles:
+            break
         for _ in range(int(a.interval or cfg["runtime"]["cycle_seconds"])):
             if stop["flag"]:
                 break
             time.sleep(1)
     db.heartbeat("orchestrator", "STOPPED", "graceful shutdown")
+    db.audit("system", "service_stop", {"cycles": cycles})
+    pid.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------- owner actions
@@ -192,6 +291,38 @@ def cmd_set_mode(a):
     ok, _ = is_policy_approved(load_policy())
     mm = ModeManager(_db(), ROOT / _cfg()["runtime"]["data_dir"])
     print(mm.owner_set_mode(M(a.mode), owner_verified=True, policy_approved=ok, reason=a.reason).value)
+
+
+def cmd_data(a):
+    """data download | universe | quality – real Kraken data, cached locally."""
+    from ats.clients.kraken import KrakenMarketData
+    from ats.market_data.kraken_history import CACHE, download_pairs, load_csv
+    import pandas as pd
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    if a.action == "download":
+        pairs = a.pairs.split(",") if a.pairs else _policy().approved_symbols + ["USDCHF"]
+        download_pairs(pairs, [int(x) for x in a.intervals.split(",")])
+    elif a.action == "universe":
+        from ats.market_data.universe import as_table, score_pairs
+        f = _cfg()["fees"]
+        sc = score_pairs(KrakenMarketData(), taker_fee=float(f["taker_bps"]) / 1e4, maker_fee=float(f["maker_bps"]) / 1e4)
+        out = ROOT / "reports" / f"universe_{stamp}.md"
+        out.write_text(f"# Kraken-Universum {stamp} (Live-Daten api.kraken.com)\n\n" + as_table(sc) +
+                       "\n\nAuswahl für Paper Trading: siehe configs/risk_policy.toml `approved_symbols` (Eigentümerentscheid).\n")
+        print(as_table(sc)); print("report:", out)
+    elif a.action == "quality":
+        rows = ["| Datei | von | bis | Kerzen | fehlend | Duplikate | max. |Log-Rendite| |", "|---|---|---|---|---|---|---|"]
+        for f in sorted(CACHE.glob("*.csv")):
+            df = load_csv(f)
+            iv = int(f.stem.rsplit("_", 1)[1])
+            full = pd.date_range(df.index[0], df.index[-1], freq=pd.Timedelta(minutes=iv))
+            r = __import__("numpy").log(df["close"]).diff().abs().max()
+            rows.append(f"| {f.name} | {df.index[0].date()} | {df.index[-1].date()} | {len(df)} | {len(full) - len(df)} "
+                        f"({(len(full) - len(df)) / len(full):.1%}) | {int(df.index.duplicated().sum())} | {r:.2f} |")
+        out = ROOT / "reports" / f"data_quality_{stamp}.md"
+        out.write_text("# Datenqualität Kraken OHLCVT\n\nQuelle: offizielles Kraken-Archiv (support.kraken.com/articles/360047124832). "
+                       "Fehlende Kerzen = Intervalle ohne Trades (laut Kraken nicht aufgefüllt).\n\n" + "\n".join(rows) + "\n")
+        print("\n".join(rows)); print("report:", out)
 
 
 def cmd_set_strategy_status(a):
@@ -248,12 +379,16 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="ats")
     sp = ap.add_subparsers(dest="cmd", required=True)
     v = sp.add_parser("validate"); v.add_argument("--strategy"); v.add_argument("--symbols"); v.set_defaults(f=cmd_validate)
-    s = sp.add_parser("simulate"); s.add_argument("--days", type=int, default=250); s.add_argument("--start", type=int, default=1500)
+    s = sp.add_parser("simulate"); s.add_argument("--days", type=int, default=365)
+    s.add_argument("--start", type=int, default=-365, help="bar index; negative = from the end")
     s.add_argument("--fresh", action="store_true"); s.set_defaults(f=cmd_simulate)
-    r = sp.add_parser("run"); r.add_argument("--interval", type=int); r.set_defaults(f=cmd_run)
+    r = sp.add_parser("run"); r.add_argument("--interval", type=int); r.add_argument("--max-cycles", type=int, default=0)
+    r.set_defaults(f=cmd_run)
     ar = sp.add_parser("approve-risk"); ar.add_argument("--owner", required=True); ar.set_defaults(f=cmd_approve_risk)
     k = sp.add_parser("kill"); k.add_argument("--reason", default="manual"); k.set_defaults(f=cmd_kill)
     m = sp.add_parser("set-mode"); m.add_argument("mode"); m.add_argument("--reason", default="owner cli"); m.set_defaults(f=cmd_set_mode)
+    dt = sp.add_parser("data"); dt.add_argument("action", choices=["download", "universe", "quality"])
+    dt.add_argument("--pairs"); dt.add_argument("--intervals", default="1440,240,60"); dt.set_defaults(f=cmd_data)
     ss = sp.add_parser("set-strategy-status"); ss.add_argument("name"); ss.add_argument("status")
     ss.add_argument("--reason", required=True); ss.set_defaults(f=cmd_set_strategy_status)
     sp.add_parser("status").set_defaults(f=cmd_status)

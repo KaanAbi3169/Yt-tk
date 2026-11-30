@@ -27,9 +27,14 @@ def db():
     return Database(":memory:")
 
 
+TEST_POLICY = Path(__file__).parent / "fixtures" / "risk_policy_test.toml"
+
+
 @pytest.fixture
 def policy():
-    return load_policy()
+    """Engine tests use a frozen test policy (SIM universe, 10'000 CHF) so they do not change
+    whenever the owner edits configs/risk_policy.toml. The owner's file is tested separately."""
+    return load_policy(TEST_POLICY)
 
 
 @pytest.fixture
@@ -51,4 +56,6 @@ def register(db, name, status="PAPER", expectancy=0.03, trades=200, win_rate=0.5
 @pytest.fixture
 def system(db, md, broker, clock, policy, tmp_path):
     from ats.orchestrator.system import TradingSystem
-    return TradingSystem(db, md, broker, clock, policy, data_dir=tmp_path)
+    import tomllib
+    cfg = tomllib.loads((Path(__file__).parent / "fixtures" / "app_test.toml").read_text())
+    return TradingSystem(db, md, broker, clock, policy, app_cfg=cfg, data_dir=tmp_path)

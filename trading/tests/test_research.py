@@ -118,3 +118,15 @@ def test_quote_quality():
     far = Quote("X", D("150"), D("150.1"), now, DataOrigin.LIVE, "t")
     assert not check_quote(far, now, 900, last_close=100.0).ok
     assert cross_check(100.0, 100.5) and not cross_check(100.0, 103.0)
+
+
+def test_fractional_crypto_quantities_are_traded():
+    """Regression (30.11.2026): integer flooring made BTC untradeable with 1'000 CHF."""
+    idx = pd.date_range("2020-01-01", periods=700, freq="D", tz="UTC")
+    close = 60000 * np.exp(np.cumsum(np.random.default_rng(3).normal(0.001, 0.03, 700)))
+    df = pd.DataFrame({"open": close, "high": close * 1.01, "low": close * 0.99, "close": close, "volume": 3000.0}, index=idx)
+    cfg = BTConfig(initial_capital=1000, risk_pct=0.005, max_position_pct=0.10, periods_per_year=365, lot_size=1e-8,
+                   costs=Costs(fee_bps=80, entry_fee_bps=40, exit_fee_bps=80, min_fee=0, participation=0.001))
+    res = run_backtest(df, build("breakout_donchian"), cfg)
+    assert res.metrics["trades"] > 0 and 0 < res.trades["qty"].min() < 1
+    assert buy_and_hold(df, cfg)["total_return"] != 0

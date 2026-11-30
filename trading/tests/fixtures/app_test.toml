@@ -1,0 +1,33 @@
+# Application configuration (non-risk). Risk limits live ONLY in risk_policy.toml.
+
+[runtime]
+initial_mode = "PAPER_TRADING"     # RUNNING is impossible without owner-approved policy + live broker
+data_dir = "data"
+db_file = "data/ats.sqlite"
+cycle_seconds = 300
+display_currency = "CHF"
+display_timezone = "Europe/Zurich"
+
+[data]
+provider = "synthetic"             # synthetic | csv
+csv_dir = "data/csv"
+intraday = false                   # daily bars -> quote freshness judged by bar age
+
+[strategies]
+enabled = ["trend_sma", "momentum_roc", "meanrev_rsi", "breakout_donchian", "voltrend"]
+# A strategy only sends (paper) orders when its registry status is PAPER or LIVE.
+# Status is set by `python -m ats.cli validate` (objective gates) – never by hand-waving.
+
+[agents]
+use_llm_devils_advocate = false    # true -> LLM review required; unavailable LLM => WAIT
+use_llm_news = false
+news_unknown_policy = "allow_sim"  # allow_sim: unknown news risk tolerated ONLY for SIMULATED data; otherwise WAIT
+
+[paper_broker]
+fee_bps = "5"
+min_fee = "1.00"
+slippage_bps = "2"
+
+[notifications]
+telegram_enabled = false           # needs TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID in env
+email_enabled = false              # needs SMTP_* in env

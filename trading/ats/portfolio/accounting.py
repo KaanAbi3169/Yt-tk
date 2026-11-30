@@ -30,7 +30,8 @@ class Book:
 def build_book(db: Database) -> Book:
     book = Book()
     for f in db.q("SELECT * FROM fills ORDER BY ts, id"):
-        sym, qty, px, fee = f["symbol"], D(f["qty"]), D(f["price"]), D(f["fee"])
+        fx = D(f["fx_to_chf"]) if "fx_to_chf" in f.keys() else Decimal(1)
+        sym, qty, px, fee = f["symbol"], D(f["qty"]), D(f["price"]) * fx, D(f["fee"]) * fx   # all in CHF
         p = book.positions.setdefault(sym, PositionState(sym))
         book.fees += fee
         if f["side"] == "BUY":

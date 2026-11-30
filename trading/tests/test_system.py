@@ -100,7 +100,7 @@ def test_restart_does_not_duplicate_orders(system, clock, md, broker, policy, tm
         register(system.db, s)
     run_days(system, clock, md, 120)
     n_orders = len(broker.orders)
-    restarted = TradingSystem(system.db, md, broker, clock, policy, data_dir=tmp_path)
+    restarted = TradingSystem(system.db, md, broker, clock, policy, app_cfg=system.cfg, data_dir=tmp_path)
     restarted.run_cycle()                           # same bar again after "crash"
     assert len(broker.orders) <= n_orders + 1       # at most a legitimate exit, never a duplicate entry
     cids = [r["client_order_id"] for r in system.db.q("SELECT client_order_id FROM orders")]

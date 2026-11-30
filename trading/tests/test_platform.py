@@ -220,3 +220,11 @@ def test_champion_challenger_needs_evidence():
     assert not champion_challenger(rng.normal(0, 1, 10), rng.normal(0, 1, 10))["recommend_switch"]
     better = champion_challenger(rng.normal(0, 0.01, 500), rng.normal(0.003, 0.01, 500))
     assert better["recommend_switch"]
+
+
+def test_equity_series_accepts_mixed_timestamp_precision(db):
+    """Regression (30.11.2026, first live-price run): real clock timestamps carry microseconds."""
+    from ats.reporting.reports import equity_series, performance
+    db.x("INSERT INTO equity_snapshots VALUES('2026-11-29T00:01:00+00:00','1000','1000','0','PAPER')")
+    db.x("INSERT INTO equity_snapshots VALUES('2026-11-30T09:34:54.839097+00:00','1001','1001','0','PAPER')")
+    assert len(equity_series(db)) == 2 and performance(db)["max_drawdown"] == 0.0

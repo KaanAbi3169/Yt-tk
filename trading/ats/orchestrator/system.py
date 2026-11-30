@@ -71,11 +71,24 @@ class TradingSystem:
 
     # ------------------------------------------------------------ helpers
     def instrument(self, symbol: str) -> Instrument:
-        ac = SyntheticProvider.CLASSES.get(symbol, "equity_etf") if isinstance(self.md, SyntheticProvider) else "equity_etf"
-        return Instrument(symbol, ac, "CHF")
+        if isinstance(self.md, SyntheticProvider):
+            return Instrument(symbol, SyntheticProvider.CLASSES.get(symbol, "equity_etf"), "CHF")
+        ac = self.cfg.get("data", {}).get("asset_class", "crypto")
+        return Instrument(symbol, ac, self.md.quote_currency(symbol), Decimal("0.00000001"), Decimal("0.00000001"))
+
+    def fx(self, symbol: str, now: datetime | None = None) -> Decimal:
+        return self.md.fx_to_chf(symbol, None if self.live_quotes else now)
+
+    @property
+    def live_quotes(self) -> bool:
+        return bool(getattr(self.md, "live", False))
+
+    def quote(self, symbol: str, now: datetime):
+        return self.md.quote(symbol, None if self.live_quotes else now)
 
     def is_live(self) -> bool:
-        return self.modes.mode == M.RUNNING and self.broker.origin == DataOrigin.LIVE
+        live_cap = self.policy.dec("capital.live_capital") if "live_capital" in self.policy.raw.get("capital", {}) else Decimal(0)
+        return self.modes.mode == M.RUNNING and self.broker.origin == DataOrigin.LIVE and live_cap > 0
 
     def strategy_status(self, name: str) -> tuple[str, dict]:
         rows = self.db.q("SELECT status, metrics FROM strategy_registry WHERE name=? ORDER BY updated_at DESC LIMIT 1", (name,))
@@ -91,9 +104,16 @@ class TradingSystem:
         s, e = (time.fromisoformat(th["start"]), time.fromisoformat(th["end"]))
         return z.isoweekday() in th["days"] and s <= z.time() <= e
 
-    def cost_bps(self) -> Decimal:
-        pb = self.cfg["paper_broker"]
-        return D(pb["fee_bps"]) * 2 + D(pb["slippage_bps"]) * 2 + Decimal(4)  # round trip + spread estimate
+    def cost_bps(self, symbol: str | None = None) -> Decimal:
+        """Expected round-trip cost in bp: entry fee (maker if post-only) + exit taker fee +
+        slippage both ways + spread + FX conversion both ways (USD-quoted pairs only)."""
+        fees = self.cfg.get("fees")
+        if not fees:   # legacy / synthetic configuration
+            pb = self.cfg["paper_broker"]
+            return D(pb["fee_bps"]) * 2 + D(pb["slippage_bps"]) * 2 + Decimal(4)
+        entry = D(fees["maker_bps"]) if self.cfg.get("execution", {}).get("entry_style") == "maker" else D(fees["taker_bps"])
+        fx = D(fees.get("fx_bps", "0")) * 2 if symbol and self.md.quote_currency(symbol) != "CHF" else Decimal(0)
+        return entry + D(fees["taker_bps"]) + D(fees["slippage_bps"]) * 2 + D(fees.get("spread_bps", "2")) + fx
 
     # ------------------------------------------------------------ account
     def account_state(self, now: datetime) -> AccountState:
@@ -101,7 +121,7 @@ class TradingSystem:
         cash = money(self.broker.get_cash())
         pos_vals, unreal = {}, Decimal(0)
         for s, p in book.positions.items():
-            px = self.md.quote(s, now).bid
+            px = self.quote(s, now).bid * self.fx(s, now)          # CHF
             pos_vals[s] = {"value": money(p.qty * px), "asset_class": self.instrument(s).asset_class}
             unreal += (px - p.avg_cost) * p.qty
         invested = sum((v["value"] for v in pos_vals.values()), Decimal(0))
@@ -109,7 +129,7 @@ class TradingSystem:
         # pending entry orders count against position/exposure limits (they may fill any moment)
         for r in self.exe.open_orders():
             if r["side"] == "BUY":
-                pending = money((D(r["qty"]) - D(r["filled_qty"])) * D(r["limit_price"]))
+                pending = money((D(r["qty"]) - D(r["filled_qty"])) * D(r["limit_price"]) * self.fx(r["symbol"], now))
                 cur = pos_vals.get(r["symbol"], {"value": Decimal(0), "asset_class": self.instrument(r["symbol"]).asset_class})
                 pos_vals[r["symbol"]] = {"value": cur["value"] + pending, "asset_class": cur["asset_class"]}
         peak = max(D(self.db.get_state("peak_equity", str(equity))), equity)
@@ -150,6 +170,11 @@ class TradingSystem:
             if not self.broker.is_healthy():
                 raise BrokerError("health check failed")
             rep.issues += self.exe.reconcile_all()
+            ttl = self.cfg.get("execution", {}).get("entry_ttl_hours")
+            if ttl:
+                n = self.exe.cancel_stale(int(float(ttl) * 3600))
+                if n:
+                    rep.actions.append(f"cancelled {n} unfilled entry order(s) after {ttl} h")
             mism = self.exe.position_mismatches()
             if mism:
                 rep.issues.append(f"position mismatch {mism}")
@@ -230,7 +255,7 @@ class TradingSystem:
                 else:
                     self._incident("risk", "CRITICAL", "position_without_stop", sym)
                     self._safer(M.SAFE_MODE, f"position {sym} has no stop", rep)
-            q = self.md.quote(sym, now)
+            q = self.quote(sym, now)
             reason = None
             if m.get("stop") and q.bid <= D(m["stop"]):
                 reason = "stop_loss"
@@ -260,8 +285,8 @@ class TradingSystem:
                 self._safer(M.SAFE_MODE, f"exit for {sym} failing", rep)
                 continue
             cid = client_order_id_for(f"{sym}|{m.get('entry_decision', 'manual')}", f"{day_prefix}:{attempts}")
-            req = OrderRequest(cid, sym, Side.SELL, pos_qty, "limit", (q.bid * (1 - slip)).quantize(Decimal("0.0001")),
-                               decision_id=m.get("entry_decision"), reduce_only=True)
+            req = OrderRequest(cid, sym, Side.SELL, pos_qty, "limit", (q.bid * (1 - slip)).quantize(Decimal("0.00000001")),
+                               decision_id=m.get("entry_decision"), reduce_only=True, fx_to_chf=self.fx(sym, now))
             try:
                 st = self.exe.submit(req, self.broker.get_cash())
                 rep.actions.append(f"EXIT {sym} {pos_qty} ({reason}) -> {st.value}")
@@ -305,7 +330,7 @@ class TradingSystem:
                 candidates.append({"sig": sig, "df": df, "snap": snap, "bq": bq, "status": status, "stats": stats,
                                    "strat": strat, "strength": sig.strength,
                                    "stop_dist_bps": stop_dist / last * 1e4,
-                                   "net_edge_bps": sig.expected_return * 1e4 - float(self.cost_bps())})
+                                   "net_edge_bps": sig.expected_return * 1e4 - float(self.cost_bps(sym))})
         if not candidates:
             rep.actions.append("scan: no qualified signals -> NO_TRADE")
             return
@@ -317,37 +342,43 @@ class TradingSystem:
         for rank, c in enumerate(ranked, start=1):
             sig: Signal = c["sig"]
             inst = self.instrument(sig.symbol)
-            q = self.md.quote(sig.symbol, now)
+            q = self.quote(sig.symbol, now)
+            fx = self.fx(sig.symbol, now)
             qq = check_quote(q, now, float(p.get("per_trade.max_data_age_seconds")), float(c["df"]["close"].iloc[-1]),
                              intraday=self.cfg["data"].get("intraday", False))
             snap = c["snap"]
             pos_vals = {s: v["value"] for s, v in acct.positions.items()}
             corr_exp = correlated_exposure(sig.symbol, corr, pos_vals, float(p.get("portfolio.correlation_threshold"))) if corr is not None else Decimal(0)
-            verdict = self.risk.evaluate(sig, inst, q, acct, D(round(snap["adv_value"], 2)), D(round(snap["adv_volume"])),
-                                         self.cost_bps(), corr_exp)
-            gap_loss = money(verdict.qty * (q.ask - sig.stop_loss) * 2) if verdict.qty else Decimal(0)
+            verdict = self.risk.evaluate(sig, inst, q, acct, D(round(snap["adv_value"], 2)) * fx, D(round(snap["adv_volume"], 8)),
+                                         self.cost_bps(sig.symbol), corr_exp, fx_to_chf=fx)
+            gap_loss = money(verdict.qty * (q.ask - sig.stop_loss) * 2 * fx) if verdict.qty else Decimal(0)
             adv = self.advocate.review(sig, c["df"], snap, {"oos_trades": c["stats"].get("trades", 0)})
             news = self.news.assess(sig.symbol)
             first_for_symbol = sig.symbol not in seen_symbols
             seen_symbols.add(sig.symbol)
             gi = GateInputs(sig, inst, q, c["bq"], qq, c["status"], c["stats"], snap["regime"], c["strat"].allowed_regimes,
-                            self.cost_bps(), {"stop_loss_chf": verdict.risk_amount, "gap_through_stop_chf": gap_loss},
+                            self.cost_bps(sig.symbol), {"stop_loss_chf": verdict.risk_amount, "gap_through_stop_chf": gap_loss},
                             rank, c["beats_no_trade"] and first_for_symbol, news, adv, acct, verdict,
                             self.broker.is_healthy(), self.within_hours(now), self.modes.can_open_positions(),
                             self.is_live(), self.cfg["agents"].get("news_unknown_policy", "allow_sim"))
             rec = run_gate(gi, now)
             if rec.decision == Decision.APPROVED:
                 slip = p.dec("instruments.max_limit_slippage_bps") / Decimal(10000)
-                rec.limit_price = str((q.ask * (1 + slip)).quantize(Decimal("0.0001")))
+                if self.cfg.get("execution", {}).get("entry_style") == "maker":
+                    rec.limit_price = str(q.bid)                        # post-only at best bid (maker fee)
+                else:
+                    rec.limit_price = str((q.ask * (1 + slip)).quantize(Decimal("0.00000001")))
             self.db.x("INSERT OR IGNORE INTO decisions(decision_id,ts,symbol,strategy,decision,reasons,record) VALUES(?,?,?,?,?,?,?)",
                       (rec.decision_id, rec.ts, rec.symbol, rec.strategy, rec.decision.value, json.dumps(rec.reasons), rec.to_json()))
             rep.decisions.append({"symbol": rec.symbol, "strategy": rec.strategy, "decision": rec.decision.value,
                                   "reasons": rec.reasons[:4]})
             if rec.decision == Decision.APPROVED and execute:
+                maker = self.cfg.get("execution", {}).get("entry_style") == "maker"
                 req = OrderRequest(client_order_id_for(rec.decision_id), sig.symbol, Side.BUY, D(rec.qty), "limit",
-                                   D(rec.limit_price), sig.stop_loss, rec.decision_id)
+                                   D(rec.limit_price), sig.stop_loss, rec.decision_id, post_only=maker, fx_to_chf=fx)
+                est_fee = D(rec.qty) * D(rec.limit_price) * self.cost_bps(sig.symbol) / Decimal(10000)
                 try:
-                    st = self.exe.submit(req, self.broker.get_cash(), est_fee=D(self.cfg["paper_broker"]["min_fee"]) * 3)
+                    st = self.exe.submit(req, self.broker.get_cash(), est_fee=est_fee)
                     rep.actions.append(f"ENTRY {sig.symbol} {rec.qty} @<= {rec.limit_price} [{sig.strategy}] -> {st.value}")
                     meta = self.db.get_state("position_meta", {})
                     meta[sig.symbol] = {"stop": str(sig.stop_loss), "strategy": sig.strategy, "entry_decision": rec.decision_id}

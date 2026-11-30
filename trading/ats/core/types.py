@@ -111,6 +111,8 @@ class OrderRequest:
     stop_loss: Decimal | None = None
     decision_id: str | None = None
     reduce_only: bool = False
+    post_only: bool = False       # maker-only entry (rejected instead of crossing the spread)
+    fx_to_chf: Decimal = Decimal(1)  # quote currency -> CHF (for cash reservation in CHF)
 
 
 @dataclass
@@ -137,3 +139,5 @@ class Fill:
     fee: Decimal
     ts: datetime
     exec_id: str = ""      # broker execution id – unique per fill (dedupe key)
+    currency: str = "CHF"  # quote currency of price and fee
+    fx_to_chf: Decimal = Decimal(1)   # rate used to book this fill in CHF (tax/accounting)

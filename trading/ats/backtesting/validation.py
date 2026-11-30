@@ -70,7 +70,8 @@ def walk_forward(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConfig | 
         chosen.append(best)
         # test segment includes warm-up bars before it, but only test bars are scored
         seg = df.iloc[max(0, start + train_bars - warmup): start + train_bars + test_bars]
-        seg_cfg = BTConfig(capital, cfg.risk_pct, cfg.max_position_pct, cfg.costs, cfg.seed)
+        from dataclasses import replace as _replace
+        seg_cfg = _replace(cfg, initial_capital=capital)    # keep ALL settings (lot size, fees, ppy)
         res = run_backtest(seg, build(strat_name, **best), seg_cfg)
         test_idx = df.index[start + train_bars: start + train_bars + test_bars]
         eq = res.equity.loc[test_idx]
@@ -89,7 +90,7 @@ def walk_forward(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConfig | 
     oos = pd.concat(chunks)
     tdf = pd.concat(trades) if trades else pd.DataFrame(columns=["pnl", "ret", "costs"])
     from ats.backtesting.engine import _metrics
-    return WalkForwardResult(oos, tdf, chosen, len(combos) * len(chunks), _metrics(oos, tdf, cfg.initial_capital))
+    return WalkForwardResult(oos, tdf, chosen, len(combos) * len(chunks), _metrics(oos, tdf, cfg.initial_capital, cfg.periods_per_year))
 
 
 # ---------------------------------------------------------------- robustness
@@ -125,16 +126,18 @@ def stress(df: pd.DataFrame, strat: Strategy, cfg: BTConfig) -> dict:
     """Cost x3, latency 2 bars, 10% order failures."""
     from dataclasses import replace
     c = cfg.costs
-    s = replace(c, spread_bps=c.spread_bps * 3, slippage_bps=c.slippage_bps * 3, latency_bars=2, fail_prob=0.10)
+    s = replace(c, spread_bps=c.spread_bps * 3, slippage_bps=c.slippage_bps * 3, latency_bars=2, fail_prob=0.10,
+                entry_fee_bps=c.exit_fee_bps if c.exit_fee_bps is not None else c.entry_fee_bps)  # maker fails -> taker
     return run_backtest(df, strat, replace(cfg, costs=s)).metrics
 
 
-def deflated_sharpe_prob(sharpe_annual: float, n_obs: int, n_trials: int, skew: float = 0.0, kurt: float = 3.0) -> float:
+def deflated_sharpe_prob(sharpe_annual: float, n_obs: int, n_trials: int, skew: float = 0.0, kurt: float = 3.0,
+                         ppy: int = 252) -> float:
     """Bailey & Lopez de Prado (2014) Deflated Sharpe Ratio: probability that the true SR > 0
     after correcting for the number of variants tried (selection bias)."""
     from statistics import NormalDist
     N = NormalDist()
-    sr = sharpe_annual / math.sqrt(252)
+    sr = sharpe_annual / math.sqrt(ppy)
     if n_obs < 30:
         return 0.0
     emc = 0.5772156649
@@ -167,15 +170,16 @@ class ValidationReport:
 
 
 def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConfig | None = None,
-                      crit: PromotionCriteria | None = None, total_variants_tested: int | None = None) -> ValidationReport:
+                      crit: PromotionCriteria | None = None, total_variants_tested: int | None = None,
+                      train_bars: int = 756, test_bars: int = 252) -> ValidationReport:
     cfg, crit = cfg or BTConfig(), crit or PromotionCriteria()
     probe = build(strat_name, **param_grid(grid)[0])
     la = lookahead_check(df, probe)
-    wf = walk_forward(df, strat_name, grid, cfg)
+    wf = walk_forward(df, strat_name, grid, cfg, train_bars, test_bars)
     m = wf.metrics
     n_trials = total_variants_tested or wf.variants_tested
     rets = wf.oos_equity.pct_change().dropna()
-    dsr = deflated_sharpe_prob(m["sharpe"], len(rets), n_trials, float(rets.skew()), float(rets.kurt() + 3))
+    dsr = deflated_sharpe_prob(m["sharpe"], len(rets), n_trials, float(rets.skew()), float(rets.kurt() + 3), cfg.periods_per_year)
     mc = monte_carlo(wf.oos_trades["ret"].to_numpy(float)) if len(wf.oos_trades) else {"insufficient_trades": True}
     bh = buy_and_hold(df.loc[wf.oos_equity.index], cfg)
     last_params = wf.chosen[-1]

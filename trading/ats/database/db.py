@@ -84,6 +84,24 @@ MIGRATIONS: list[str] = [
         PRIMARY KEY(name, version)
     );
     """,
+    # v2 – multi-currency fills, AI cache, owner approvals, settings proposals
+    """
+    ALTER TABLE fills ADD COLUMN currency TEXT NOT NULL DEFAULT 'CHF';
+    ALTER TABLE fills ADD COLUMN fx_to_chf TEXT NOT NULL DEFAULT '1';
+    CREATE TABLE IF NOT EXISTS ai_cache (
+        key TEXT PRIMARY KEY, task TEXT NOT NULL, model TEXT NOT NULL, result TEXT NOT NULL,
+        created_at TEXT NOT NULL, expires_at TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS approvals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL,
+        payload TEXT NOT NULL, requested_by TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING',
+        decided_at TEXT, decided_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS self_checks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, kind TEXT NOT NULL, passed INTEGER NOT NULL,
+        summary TEXT NOT NULL, details TEXT NOT NULL
+    );
+    """,
 ]
 
 

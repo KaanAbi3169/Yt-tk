@@ -127,9 +127,10 @@ def run_gate(gi: GateInputs, now: datetime) -> DecisionRecord:
     elif gi.news.risk == "elevated":
         add(10, "news_event_risk", "WAIT", gi.news.note)
     elif gi.news.risk == "unknown":
-        sim_ok = gi.news_unknown_policy == "allow_sim" and gi.quote.origin == DataOrigin.SIMULATED
+        sim_ok = ((gi.news_unknown_policy == "allow_sim" and gi.quote.origin == DataOrigin.SIMULATED)
+                  or (gi.news_unknown_policy == "allow_paper" and not gi.live))
         add(10, "news_event_risk", "INFO" if sim_ok else "WAIT",
-            gi.news.note + (" (simulated data – not applicable)" if sim_ok else " – unknown event risk"))
+            gi.news.note + (" (tolerated: no real money at risk)" if sim_ok else " – unknown event risk"))
     else:
         add(10, "news_event_risk", "PASS", gi.news.note)
     # 12 independent counter-analysis

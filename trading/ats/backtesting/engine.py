@@ -28,6 +28,8 @@ class Costs:
     participation: float = 0.01
     fail_prob: float = 0.0
     latency_bars: int = 1        # execution delay in bars (>=1)
+    entry_fee_bps: float | None = None   # e.g. Kraken maker 40 bp (post-only entry); None -> fee_bps
+    exit_fee_bps: float | None = None    # e.g. Kraken taker 80 bp (stop / signal exit); None -> fee_bps
 
 
 @dataclass
@@ -37,6 +39,8 @@ class BTConfig:
     max_position_pct: float = 0.10
     costs: Costs = field(default_factory=Costs)
     seed: int = 1
+    periods_per_year: int = 252   # 365 for crypto daily bars (24/7 market)
+    lot_size: float = 1.0         # 1 share for equities; 1e-8 for crypto (fractional units)
 
 
 @dataclass
@@ -46,9 +50,9 @@ class BTResult:
     metrics: dict
 
 
-def _metrics(equity: pd.Series, trades: pd.DataFrame, initial: float) -> dict:
+def _metrics(equity: pd.Series, trades: pd.DataFrame, initial: float, ppy: int = 252) -> dict:
     rets = equity.pct_change().dropna()
-    years = max(len(equity) / 252, 1e-9)
+    years = max(len(equity) / ppy, 1e-9)
     total = equity.iloc[-1] / initial - 1
     cagr = (equity.iloc[-1] / initial) ** (1 / years) - 1 if equity.iloc[-1] > 0 else -1.0
     sd = rets.std()
@@ -60,8 +64,8 @@ def _metrics(equity: pd.Series, trades: pd.DataFrame, initial: float) -> dict:
     gp, gl = (wins["pnl"].sum() if len(trades) else 0.0), (-losses["pnl"].sum() if len(trades) else 0.0)
     return {
         "total_return": float(total), "cagr": float(cagr),
-        "sharpe": float(rets.mean() / sd * np.sqrt(252)) if sd and sd > 0 else 0.0,
-        "sortino": float(rets.mean() / down * np.sqrt(252)) if down and down > 0 else 0.0,
+        "sharpe": float(rets.mean() / sd * np.sqrt(ppy)) if sd and sd > 0 else 0.0,
+        "sortino": float(rets.mean() / down * np.sqrt(ppy)) if down and down > 0 else 0.0,
         "max_drawdown": float(dd), "trades": int(len(trades)),
         "win_rate": float(len(wins) / len(trades)) if len(trades) else 0.0,
         "profit_factor": float(gp / gl) if gl > 0 else (float("inf") if gp > 0 else 0.0),
@@ -86,9 +90,11 @@ def run_backtest(df: pd.DataFrame, strat: Strategy, cfg: BTConfig | None = None)
     trades = []
     lat = max(1, c.latency_bars)
 
-    def cost_of(notional):
+    def cost_of(notional, leg="exit"):
+        fee_bps = (c.entry_fee_bps if leg == "entry" else c.exit_fee_bps)
+        fee_bps = c.fee_bps if fee_bps is None else fee_bps
         var = notional * (c.spread_bps / 2 + c.slippage_bps + c.fx_bps) / 1e4
-        return var + max(c.min_fee, notional * c.fee_bps / 1e4)
+        return var + max(c.min_fee, notional * fee_bps / 1e4)
 
     pending_entry = pending_exit = -1
     for i in range(n):
@@ -108,10 +114,10 @@ def run_backtest(df: pd.DataFrame, strat: Strategy, cfg: BTConfig | None = None)
                 risk_q = equity_now * cfg.risk_pct / sd[i - lat]
                 cap_q = equity_now * cfg.max_position_pct / o[i]
                 vol_q = v[i - 1] * c.participation if i > 0 else 0
-                q = float(np.floor(min(risk_q, cap_q, vol_q)))
-                if q >= 1:
+                q = float(np.floor(min(risk_q, cap_q, vol_q) / cfg.lot_size) * cfg.lot_size)
+                if q >= cfg.lot_size:
                     px = o[i]
-                    fee = cost_of(q * px)
+                    fee = cost_of(q * px, "entry")
                     if q * px + fee <= cash:
                         cash -= q * px + fee
                         qty, entry_px, entry_cost, entry_i = q, px, fee, i
@@ -142,7 +148,7 @@ def run_backtest(df: pd.DataFrame, strat: Strategy, cfg: BTConfig | None = None)
         tdf["exit_ts"] = df.index[tdf["exit_i"]]
     else:
         tdf = pd.DataFrame(columns=["entry_i", "exit_i", "entry", "exit", "qty", "pnl", "ret", "costs", "reason"])
-    m = _metrics(equity, tdf, cfg.initial_capital)
+    m = _metrics(equity, tdf, cfg.initial_capital, cfg.periods_per_year)
     m["time_in_market"] = float(held.mean())
     return BTResult(equity, tdf, m)
 
@@ -151,8 +157,8 @@ def buy_and_hold(df: pd.DataFrame, cfg: BTConfig | None = None) -> dict:
     cfg = cfg or BTConfig()
     c = cfg.costs
     px0 = df["open"].iloc[0]
-    q = np.floor(cfg.initial_capital * 0.99 / px0)
-    fee = max(c.min_fee, q * px0 * c.fee_bps / 1e4) + q * px0 * (c.spread_bps / 2 + c.slippage_bps) / 1e4
+    q = np.floor(cfg.initial_capital * 0.99 / px0 / cfg.lot_size) * cfg.lot_size
+    fee = max(c.min_fee, q * px0 * (c.entry_fee_bps if c.entry_fee_bps is not None else c.fee_bps) / 1e4) + q * px0 * (c.spread_bps / 2 + c.slippage_bps) / 1e4
     cash = cfg.initial_capital - q * px0 - fee
     equity = cash + q * df["close"]
-    return _metrics(equity, pd.DataFrame(columns=["pnl", "ret", "costs"]), cfg.initial_capital) | {"equity": equity}
+    return _metrics(equity, pd.DataFrame(columns=["pnl", "ret", "costs"]), cfg.initial_capital, cfg.periods_per_year) | {"equity": equity}

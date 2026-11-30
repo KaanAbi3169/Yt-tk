@@ -92,7 +92,7 @@ class ExecutionEngine:
         if not req.reduce_only and self._row(cid) is None and not self.rl.allow():
             # checked BEFORE any row exists -> a rate-limited order can never linger as NEW
             raise ExecutionError("order rate limit reached")
-        reserve = money(req.qty * req.limit_price + est_fee) if req.side == Side.BUY else Decimal(0)
+        reserve = money((req.qty * req.limit_price + est_fee) * req.fx_to_chf) if req.side == Side.BUY else Decimal(0)
         with self.db.tx() as c:
             if c.execute("SELECT 1 FROM orders WHERE client_order_id=?", (cid,)).fetchone():
                 return OrderStatus(self._row_unlocked(c, cid)["status"])  # idempotent replay
@@ -158,9 +158,10 @@ class ExecutionEngine:
         for f in self.broker.fills_since(cid):
             if not f.exec_id:
                 raise ExecutionError("fill without execution id – cannot deduplicate safely")
-            self.db.x("INSERT OR IGNORE INTO fills(client_order_id,symbol,side,qty,price,fee,ts,origin,exec_id) "
-                      "VALUES(?,?,?,?,?,?,?,?,?)", (cid, f.symbol, f.side.value, str(f.qty), str(f.price),
-                                                    str(f.fee), f.ts.isoformat(), self.broker.origin.value, f.exec_id))
+            self.db.x("INSERT OR IGNORE INTO fills(client_order_id,symbol,side,qty,price,fee,ts,origin,exec_id,currency,fx_to_chf) "
+                      "VALUES(?,?,?,?,?,?,?,?,?,?,?)", (cid, f.symbol, f.side.value, str(f.qty), str(f.price),
+                                                        str(f.fee), f.ts.isoformat(), self.broker.origin.value, f.exec_id,
+                                                        f.currency, str(f.fx_to_chf)))
 
     def reconcile_order(self, cid: str, in_send: bool = False) -> OrderStatus:
         try:
