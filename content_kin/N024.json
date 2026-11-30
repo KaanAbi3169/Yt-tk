@@ -1,0 +1,85 @@
+{
+ "id": "N024",
+ "topic": "Weihnachtsgeld 2026: 52 Prozent bekommen eine Sonderzahlung (Böckler/WSI)",
+ "hook_type": "Zahl-Schock",
+ "group": "kin-saison",
+ "theme": "fire",
+ "music": "wissen",
+ "hl": "prozent|\\d",
+ "script": "Zweiundfünfzig Prozent. Nur etwa jeder zweite Beschäftigte bekommt dieses Jahr Weihnachtsgeld. Das zeigt eine Befragung der Hans-Böckler-Stiftung vom dreizehnten November zweitausendsechsundzwanzig. Befragt wurden sechsunddreißigtausendsechsundzwanzig Beschäftigte. Zweiundfünfzig Prozent erhalten eine Jahressonderzahlung, also Weihnachtsgeld oder Ähnliches. Im Umkehrschluss bekommen achtundvierzig Prozent nichts. Mit Tarifvertrag gibt es Weihnachtsgeld deutlich öfter, eine genaue Zahl dafür habe ich für dieses Jahr nicht gefunden. Wenn bei dir nichts kommt, steht das vielleicht gar nicht im Vertrag. Ein Blick in Arbeitsvertrag oder Tarifvertrag zeigt, ob eine Sonderzahlung vorgesehen ist. Und auch ein Gespräch mit dem Arbeitgeber kann sich lohnen. Bekommst du Weihnachtsgeld? Schreib es in die Kommentare.",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "NUR JEDER ZWEITE BEKOMMT EXTRAGELD",
+   "emoji": "🎄",
+   "hl": "ZWEITE"
+  },
+  {
+   "type": "zahl",
+   "at": "^das$",
+   "fallback": 0.2,
+   "value": 52,
+   "decimals": 0,
+   "static": true,
+   "text": "52",
+   "unit": "% BEKOMMEN EXTRAGELD",
+   "label": "Böckler-Befragung, 13.11.2026"
+  },
+  {
+   "type": "zahl",
+   "at": "^befragt$",
+   "fallback": 0.38,
+   "value": 36026,
+   "decimals": 0,
+   "static": true,
+   "text": "36 026",
+   "unit": "BEFRAGTE",
+   "label": "Beschäftigte (Hans-Böckler-Stiftung)"
+  },
+  {
+   "type": "vs",
+   "at": "^im$",
+   "fallback": 0.62,
+   "title": "EXTRAGELD IM JAHR 2026",
+   "a": {
+    "name": "bekommen",
+    "value": 52,
+    "text": "52 %"
+   },
+   "b": {
+    "name": "nichts",
+    "value": 48,
+    "text": "48 % (Rechnung)"
+   },
+   "win": "a"
+  },
+  {
+   "type": "hook",
+   "text": "MIT TARIF ÖFTER EXTRAGELD",
+   "emoji": "📄",
+   "hl": "ÖFTER",
+   "at": "^tarifvertrag$",
+   "fallback": 0.78
+  },
+  {
+   "type": "frage",
+   "at": "^bekommst$",
+   "fallback": 0.94,
+   "text": "BEKOMMST DU WEIHNACHTSGELD?",
+   "options": [
+    "JA",
+    "NEIN",
+    "WEISS NICHT"
+   ]
+  }
+ ],
+ "title_tiktok": "Weihnachtsgeld: Nur jeder Zweite bekommt es 🎄",
+ "title_youtube": "Weihnachtsgeld 2026: Nur 52 Prozent bekommen eine Sonderzahlung #shorts",
+ "text_tiktok": "Bekommst du Weihnachtsgeld? Schreib es in die Kommentare 👇 #weihnachtsgeld #geld #arbeit #zahlen #fürdich",
+ "text_youtube": "Laut Hans-Böckler-Stiftung (Pressemitteilung 13.11.2026, Befragung von 36 026 Beschäftigten) erhalten 52 Prozent eine Jahressonderzahlung wie Weihnachtsgeld. Die 48 Prozent ohne sind eine Rechnung aus der Gegenzahl. Mit Tarifvertrag gibt es Weihnachtsgeld öfter, eine genaue Zahl dafür für 2026 habe ich nicht gefunden. Bekommst du Weihnachtsgeld? 👇\n\nQuellen: Hans-Böckler-Stiftung / WSI (13.11.2026), idw, chemie.de. Stimme und Grafiken mit KI erstellt.\n\n#shorts #weihnachtsgeld #geld #arbeit #wusstestdu",
+ "sources": [
+  "https://www.boeckler.de/data/pm_wsi_2026_11_13.pdf",
+  "https://idw-online.de/de/news880820",
+  "https://www.chemie.de/news/1190346/nur-gut-jeder-zweite-beschaeftigte-erhaelt-in-diesem-jahr-weihnachtsgeld.html"
+ ]
+}

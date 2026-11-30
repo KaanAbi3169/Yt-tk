@@ -1,0 +1,93 @@
+{
+ "id": "N023",
+ "topic": "Deutschlandticket ab 1.1.2027: 66,80 Euro, Preisformel",
+ "hook_type": "Zahl-Schock",
+ "group": "kin-spar",
+ "theme": "toxic",
+ "music": "wissen",
+ "hl": "euro|\\d",
+ "script": "Sechsundsechzig Komma acht null Euro. So viel kostet das Deutschlandticket ab dem ersten Januar zweitausendsiebenundzwanzig. Heute sind es dreiundsechzig Euro, das sind drei Komma acht null Euro mehr im Monat. Entschieden hat das der Koordinierungsrat im September. Neu ist: Der Preis wird erstmals nach einer Formel berechnet, nicht mehr politisch verhandelt. Das Jobticket nennen die Quellen mit dreiundsechzig Komma vier sechs Euro, das Semesterticket mit vierzig Komma null acht Euro. Ab zweitausendachtundzwanzig soll ein Dämpfungsfaktor dazukommen. Eine weitere Erhöhung schon im Januar zweitausendachtundzwanzig ist eine Prognose, keine Zusage. Nutzt du das Ticket? Schreib es in die Kommentare.",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "66,80 EURO: SO TEUER WIRD DAS TICKET",
+   "emoji": "🚆",
+   "hl": "66,80"
+  },
+  {
+   "type": "zahl",
+   "at": "^so$",
+   "fallback": 0.1,
+   "value": 66.8,
+   "decimals": 2,
+   "static": true,
+   "text": "66,80",
+   "unit": "EURO PRO MONAT",
+   "label": "ab 1.1.2027 (Koordinierungsrat)"
+  },
+  {
+   "type": "vs",
+   "at": "^heute$",
+   "fallback": 0.25,
+   "title": "PREIS PRO MONAT",
+   "a": {
+    "name": "heute",
+    "value": 63,
+    "text": "63,00 €"
+   },
+   "b": {
+    "name": "ab 2027",
+    "value": 66.8,
+    "text": "66,80 €"
+   },
+   "win": "b"
+  },
+  {
+   "type": "hook",
+   "text": "NEU: PREIS PER FORMEL",
+   "emoji": "🧮",
+   "hl": "FORMEL",
+   "at": "^neu$",
+   "fallback": 0.5
+  },
+  {
+   "type": "karten",
+   "at": "^jobticket$",
+   "fallback": 0.65,
+   "title": "ANDERE TICKETS 2027",
+   "items": [
+    "Jobticket: 63,46 €",
+    "Semesterticket: 40,08 €"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "AB 2028: NOCH MEHR? NUR PROGNOSE",
+   "emoji": "⚠",
+   "hl": "PROGNOSE",
+   "at": "^dämpfungsfaktor$",
+   "fallback": 0.82
+  },
+  {
+   "type": "frage",
+   "at": "^nutzt$",
+   "fallback": 0.94,
+   "text": "NUTZT DU DAS TICKET?",
+   "options": [
+    "TÄGLICH",
+    "MANCHMAL",
+    "NEIN"
+   ]
+  }
+ ],
+ "title_tiktok": "Deutschlandticket: So viel kostet es ab Januar 🚆",
+ "title_youtube": "Deutschlandticket 2027: 66,80 Euro und neue Preisformel #shorts",
+ "text_tiktok": "Nutzt du das Ticket? Schreib es in die Kommentare 👇 #deutschlandticket #bahn #sparen #zahlen #fürdich",
+ "text_youtube": "Das Deutschlandticket kostet ab dem 1. Januar 2027 66,80 Euro statt 63 Euro (Koordinierungsrat, Beschluss Ende September 2026). Der Preis wird erstmals nach einer Formel berechnet. Jobticket 63,46 Euro, Semesterticket 40,08 Euro. Eine weitere Erhöhung ab 2028 ist eine Prognose. Nutzt du das Ticket? 👇\n\nQuellen: Bayerisches Staatsministerium (Pressemitteilung 30.9.2026), ZDFheute, web.de, Stuttgarter Zeitung. Stimme und Grafiken mit KI erstellt.\n\n#shorts #deutschlandticket #bahn #sparen #wusstestdu",
+ "sources": [
+  "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+  "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+  "https://web.de/magazine/reise/deutschlandticket-kostet-januar-2027-67-euro-42785632",
+  "https://www.stuttgarter-zeitung.de/politik/oeffentlicher-nahverkehr-deutschlandticket-wird-ab-januar-teurer-79518738.html"
+ ]
+}
