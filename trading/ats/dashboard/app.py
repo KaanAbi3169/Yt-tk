@@ -7,6 +7,7 @@ import json
 import os
 import secrets
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -40,7 +41,7 @@ def _agents_catalog() -> list[dict]:
 
 
 def create_app(db: Database, policy: RiskPolicy, data_dir: Path, quote_fn=None,
-               user: str | None = None, password: str | None = None) -> FastAPI:
+               user: str | None = None, password: str | None = None, router=None, fx_fn=None) -> FastAPI:
     user = user or os.environ.get("DASHBOARD_USER")
     password = password or os.environ.get("DASHBOARD_PASSWORD")
     if not user or not password or len(password) < 12:
@@ -79,7 +80,10 @@ def create_app(db: Database, policy: RiskPolicy, data_dir: Path, quote_fn=None,
 
     @app.get("/api/overview")
     def api_overview(_: str = Depends(auth)):
-        return overview(db, now(), quote_fn)
+        infra = policy.dec("budgets.infra_monthly_budget_chf") if "infra_monthly_budget_chf" in policy.raw.get("budgets", {}) else None
+        ov = overview(db, now(), quote_fn, fx_fn=fx_fn, usd_chf=router.usd_chf if router else Decimal("0.80"), infra_monthly_chf=infra)
+        ov["ai_mode"] = db.get_state("ai_mode", "ALGORITHM_ONLY"); ov["router_profile"] = db.get_state("router_profile", "ECO")
+        return ov
 
     @app.get("/api/performance")
     def api_perf(_: str = Depends(auth)):
@@ -101,7 +105,7 @@ def create_app(db: Database, policy: RiskPolicy, data_dir: Path, quote_fn=None,
         meta = db.get_state("position_meta", {})
         out = []
         for s, p in build_book(db).positions.items():
-            px = quote_fn(s).bid if quote_fn else None
+            px = quote_fn(s).bid * (fx_fn(s) if fx_fn else Decimal(1)) if quote_fn else None   # CHF
             out.append({"symbol": s, "qty": str(p.qty), "avg_cost": str(p.avg_cost.quantize(__import__('decimal').Decimal('0.0001'))),
                         "price": str(px) if px else None, "stop": meta.get(s, {}).get("stop"),
                         "strategy": meta.get(s, {}).get("strategy"),
@@ -181,6 +185,166 @@ def create_app(db: Database, policy: RiskPolicy, data_dir: Path, quote_fn=None,
                                      headers={"Content-Disposition": f"attachment; filename={table}.csv"})
         except ValueError:
             raise HTTPException(404)
+
+    # ------------------------------------------------------------------ extended views
+    from ats.dashboard import settings as st
+    from ats.portfolio.accounting import build_book
+    import tomllib as _toml
+
+    @app.get("/api/trades")
+    def api_trades(_: str = Depends(auth)):
+        book = build_book(db)
+        closed = [{"symbol": t["symbol"], "qty": str(t["qty"]), "entry_chf": str(t["entry"].quantize(Decimal("0.0001"))),
+                   "exit_chf": str(t["exit"].quantize(Decimal("0.0001"))), "pnl_net_chf": str((t["pnl_gross"] - t["fee"]).quantize(Decimal("0.01"))),
+                   "fee_chf": str(t["fee"].quantize(Decimal("0.01"))), "ts": t["ts"]} for t in reversed(book.closed_trades[-200:])]
+        rejected = [{**dict(r), "reasons": json.loads(r["reasons"])} for r in
+                    db.q("SELECT ts, symbol, strategy, decision, reasons FROM decisions WHERE decision != 'APPROVED' ORDER BY ts DESC LIMIT 100")]
+        return {"closed": closed, "rejected": rejected}
+
+    @app.get("/api/strategies")
+    def api_strategies(_: str = Depends(auth)):
+        cfg = _toml.loads((Path(__file__).resolve().parents[2] / "configs" / "app.toml").read_text())
+        reg = {r["name"]: dict(r) for r in db.q("SELECT name, status, variants_tested, metrics, updated_at FROM strategy_registry")}
+        return [{"name": n, "enabled": True, **(reg.get(n) or {"status": "UNVALIDATED"})} for n in cfg["strategies"]["enabled"]]
+
+    @app.get("/api/ai")
+    def api_ai(_: str = Depends(auth)):
+        if router is None:
+            return {"available": False}
+        usage = {(r["agent"], r["model"]): r for r in router.usage_by_agent()}
+        return {"available": True, "budget": {k: str(v) for k, v in router.budget_status().items()},
+                "agents": router.agent_models(), "usage": [dict(v) for v in usage.values()],
+                "overrides": db.get_state("router_overrides", {}),
+                "cache": dict(db.q("SELECT COUNT(*) entries, COALESCE(SUM(hits),0) hits FROM ai_cache")[0]),
+                "api_key_present": st.secret_status()["ANTHROPIC_API_KEY"]["set"]}
+
+    @app.post("/api/ai/mode/{mode}")
+    def ai_mode(mode: str, who: str = Depends(control)):
+        from ats.model_router.router import AI_MODES
+        if mode not in AI_MODES:
+            raise HTTPException(400, "unknown mode")
+        if mode == "AI_ASSISTED" and (not st.secret_status()["ANTHROPIC_API_KEY"]["set"] or router is None or not router.budget_approved()):
+            raise HTTPException(409, "AI_ASSISTED requires an Anthropic API key AND an approved AI budget")
+        db.set_state("ai_mode", mode); db.audit(f"owner:{who}", "ai_mode", {"mode": mode})
+        return {"ai_mode": mode}
+
+    @app.post("/api/ai/profile/{profile}")
+    def ai_profile(profile: str, who: str = Depends(control)):
+        from ats.model_router.router import PROFILES
+        if profile not in PROFILES:
+            raise HTTPException(400, "unknown profile")
+        db.set_state("router_profile", profile); db.audit(f"owner:{who}", "router_profile", {"profile": profile})
+        return {"profile": profile}
+
+    @app.post("/api/ai/budget")
+    async def ai_budget(request: Request, who: str = Depends(control)):
+        body = await request.json()
+        if body.get("confirm") != "FREIGABE":
+            raise HTTPException(400, "type FREIGABE to confirm")
+        try:
+            d, m = Decimal(str(body["daily_chf"])), Decimal(str(body["monthly_chf"]))
+        except Exception:
+            raise HTTPException(400, "daily_chf / monthly_chf required")
+        if d <= 0 or m <= 0 or d > 100 or m > 1000:
+            raise HTTPException(400, "budget out of range (0 < daily <= 100, 0 < monthly <= 1000)")
+        db.set_state("ai_budget_approval", {"daily_chf": str(d), "monthly_chf": str(m), "by": f"owner:{who}",
+                                             "at": datetime.now(timezone.utc).isoformat()})
+        db.audit(f"owner:{who}", "ai_budget_approved", {"daily": str(d), "monthly": str(m)})
+        return {"approved": True}
+
+    @app.post("/api/ai/budget/revoke")
+    def ai_budget_revoke(who: str = Depends(control)):
+        db.set_state("ai_budget_approval", None); db.set_state("ai_mode", "ALGORITHM_ONLY")
+        db.audit(f"owner:{who}", "ai_budget_revoked", {})
+        return {"approved": False}
+
+    @app.get("/api/approvals")
+    def api_approvals(_: str = Depends(auth)):
+        rows = [dict(r) for r in db.q("SELECT * FROM approvals ORDER BY id DESC LIMIT 100")]
+        ok, why = is_policy_approved(policy)
+        static = []
+        if not ok:
+            static.append({"kind": "risk_policy", "title": "Risikokonfiguration signieren (CLI: python -m ats.cli approve-risk)", "status": "PENDING", "detail": why})
+        if not (db.get_state("ai_budget_approval")):
+            static.append({"kind": "ai_budget", "title": "KI-Budget freigeben (nur falls AI_ASSISTED gewünscht)", "status": "OPTIONAL"})
+        if not any(r["status"] in ("PAPER", "LIVE") for r in db.q("SELECT status FROM strategy_registry")):
+            static.append({"kind": "strategy", "title": "Keine Strategie hat die Validierung bestanden – kein Handel", "status": "INFO"})
+        return {"queue": rows, "standing": static}
+
+    @app.post("/api/approvals/{aid}/{decision}")
+    def decide(aid: int, decision: str, who: str = Depends(control)):
+        if decision not in ("APPROVED", "REJECTED"):
+            raise HTTPException(400)
+        row = db.q("SELECT * FROM approvals WHERE id=? AND status='PENDING'", (aid,))
+        if not row:
+            raise HTTPException(404)
+        db.x("UPDATE approvals SET status=?, decided_at=?, decided_by=? WHERE id=?", (decision, datetime.now(timezone.utc).isoformat(), who, aid))
+        if decision == "APPROVED" and row[0]["kind"] == "router_upgrade":
+            p = json.loads(row[0]["payload"]); ov = dict(db.get_state("router_overrides", {}) or {})
+            from ats.model_router.router import LADDER
+            cur = p["current"]; nxt = LADDER[min(LADDER.index(cur) + 1, 2)]
+            ov[p["task"]] = nxt; db.set_state("router_overrides", ov)
+        db.audit(f"owner:{who}", "approval_decision", {"id": aid, "decision": decision})
+        return {"id": aid, "status": decision}
+
+    @app.get("/api/settings")
+    def api_settings(_: str = Depends(auth)):
+        return {"schema": st.editable_schema(), "secrets": st.secret_status(),
+                "policy_approved": is_policy_approved(policy)[0]}
+
+    @app.post("/api/settings/risk")
+    async def set_risk(request: Request, who: str = Depends(control)):
+        try:
+            res = st.update_risk_policy(await request.json())
+        except st.SettingsError as e:
+            raise HTTPException(400, str(e))
+        db.audit(f"owner:{who}", "risk_policy_edited", res)
+        return {**res, "note": "Signatur ist jetzt ungültig – nach Prüfung neu signieren: python -m ats.cli approve-risk. "
+                               "Neue Limits gelten nach Neustart des Dienstes."}
+
+    @app.post("/api/settings/app")
+    async def set_app(request: Request, who: str = Depends(control)):
+        try:
+            res = st.update_app_settings(await request.json())
+        except st.SettingsError as e:
+            raise HTTPException(400, str(e))
+        db.audit(f"owner:{who}", "app_settings_edited", res)
+        return {**res, "note": "gilt nach Neustart des Dienstes"}
+
+    @app.post("/api/settings/secrets")
+    async def set_secrets(request: Request, who: str = Depends(control)):
+        body = await request.json()
+        try:
+            changed = st.set_env({k: v for k, v in body.items() if v not in (None, "")})
+        except st.SettingsError as e:
+            raise HTTPException(400, str(e))
+        db.audit(f"owner:{who}", "secrets_updated", {"keys": changed})        # names only, never values
+        return {"updated": changed, "note": "gespeichert in .env (chmod 600); wirksam nach Neustart"}
+
+    @app.get("/api/diagnostics")
+    def api_diag(_: str = Depends(auth)):
+        import shutil
+        hb = [dict(r) for r in db.q("SELECT * FROM heartbeats")]
+        last = db.q("SELECT ts FROM equity_snapshots ORDER BY ts DESC LIMIT 1")
+        checks = [dict(r) for r in db.q("SELECT ts, kind, passed, summary FROM self_checks ORDER BY id DESC LIMIT 20")]
+        du = shutil.disk_usage(Path(__file__).resolve().parents[2])
+        kraken = "nicht geprüft"
+        try:
+            from ats.clients.kraken import KrakenMarketData
+            kraken = KrakenMarketData().system_status()
+        except Exception as e:
+            kraken = f"nicht erreichbar ({type(e).__name__})"
+        inc = db.q("SELECT status, COUNT(*) n FROM incidents GROUP BY status")
+        return {"check": system_check(db), "heartbeats": hb, "last_cycle": last[0]["ts"] if last else None,
+                "kraken_status": kraken, "disk_free_gb": round(du.free / 1e9, 1), "self_checks": checks,
+                "incidents_by_status": {r["status"]: r["n"] for r in inc},
+                "pid_running": (data_dir / "ats.pid").exists()}
+
+    @app.get("/api/export/tax/{year}.csv", response_class=PlainTextResponse)
+    def tax_export(year: int, _: str = Depends(auth)):
+        from ats.reporting.tax import transactions_csv
+        return PlainTextResponse(transactions_csv(db, year), media_type="text/csv",
+                                 headers={"Content-Disposition": f"attachment; filename=steuer_transaktionen_{year}.csv"})
 
     @app.get("/healthz")
     def healthz():

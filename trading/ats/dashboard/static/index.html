@@ -7,9 +7,9 @@
 :root{--bg:#f6f7f9;--panel:#fff;--ink:#14171c;--muted:#5d6673;--line:#e3e6eb;--accent:#2f6fde;--pos:#1f8a4c;--neg:#c23b30;--warn:#b7791f;--sim:#7a4fd1}
 :root[data-theme="dark"]{--bg:#0f1216;--panel:#171b21;--ink:#e7eaee;--muted:#9099a6;--line:#262c35;--accent:#6aa0ff;--pos:#4cc27f;--neg:#ff6b5e;--warn:#e0a84a;--sim:#b195ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
-h1{font-size:16px;margin:0;letter-spacing:.2px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+h1{font-size:16px;margin:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
 .b-sim{color:var(--sim)}.b-live{color:var(--neg)}.b-ok{color:var(--pos)}.b-warn{color:var(--warn)}.b-bad{color:var(--neg)}
 nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line)}
 nav button{background:none;border:0;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap}
@@ -17,114 +17,200 @@ nav button.on{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(
 main{padding:16px;max-width:1280px;margin:0 auto}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
-.card .k{color:var(--muted);font-size:12px}.card .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-section{margin-top:16px}h2{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.card .k{color:var(--muted);font-size:12px}.card .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.est{color:var(--warn);font-size:11px}
+section{margin-top:16px}h2{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
 .tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--muted);font-weight:600;font-size:12px}td.wrap{white-space:normal;min-width:240px}
 svg{width:100%;height:220px;display:block}.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}
-.btn.danger{border-color:var(--neg);color:var(--neg);font-weight:650}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 13px;border-radius:10px;cursor:pointer;font:inherit;text-decoration:none}
+.btn.on{border-color:var(--accent);color:var(--accent);font-weight:650}.btn.danger{border-color:var(--neg);color:var(--neg);font-weight:650}.btn:disabled{opacity:.45;cursor:not-allowed}
 .note{color:var(--muted);font-size:12px}.hidden{display:none}
-@media (max-width:600px){.card .v{font-size:17px}main{padding:12px 16px}}
+form.cfg{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+form.cfg label{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:14px}.ok::before{content:"✓ ";color:var(--pos)}.todo::before{content:"○ ";color:var(--warn)}
+.msg{margin-top:8px;font-size:13px}
+@media (max-width:600px){.card .v{font-size:16px}main{padding:12px 16px}}
 </style>
 </head>
 <body>
 <header>
   <div><h1>Autonomes Trading-System · Leitstand</h1><div class="note" id="asof">–</div></div>
-  <div class="btns" style="align-items:center">
-    <span class="badge" id="originBadge">–</span>
-    <span class="badge" id="modeBadge">–</span>
-    <span class="badge" id="policyBadge">–</span>
+  <div class="btns">
+    <span class="badge" id="originBadge">–</span><span class="badge" id="modeBadge">–</span>
+    <span class="badge" id="aiBadge">–</span><span class="badge" id="policyBadge">–</span>
     <button class="btn" id="theme" aria-label="Farbschema wechseln">Hell/Dunkel</button>
   </div>
 </header>
 <nav id="tabs">
-  <button data-t="ov" class="on">Finanzen</button><button data-t="perf">Performance</button>
-  <button data-t="live">Trading</button><button data-t="agents">Agenten</button><button data-t="ctl">Steuerung</button>
+  <button data-t="ov" class="on">Finanzen</button><button data-t="perf">Performance</button><button data-t="live">Trading</button>
+  <button data-t="strat">Strategien</button><button data-t="ai">KI &amp; Agenten</button><button data-t="ctl">Steuerung</button>
+  <button data-t="appr">Freigaben</button><button data-t="set">Einstellungen</button><button data-t="wiz">Einrichtung</button>
+  <button data-t="diag">Diagnose</button>
 </nav>
 <main>
 <div id="t-ov">
   <div class="grid" id="kpis"></div>
-  <section><h2>Equity &amp; Drawdown</h2><div class="chart"><svg id="eqchart" role="img" aria-label="Equity-Kurve"></svg></div>
-  <p class="note">Alle Beträge in CHF. KI-Kosten sind Schätzungen (USD→CHF-Kurs aus Konfiguration).</p></section>
+  <section><h2>Kapitalentwicklung &amp; Drawdown</h2><div class="chart"><svg id="eqchart" role="img" aria-label="Equity-Kurve"></svg></div>
+  <p class="note">Alle Beträge in CHF. <span class="est">Gelb markiert = Schätzung.</span> Paper-Trading-Werte sind simuliert (kein echtes Geld).</p></section>
 </div>
-<div id="t-perf" class="hidden"><div class="grid" id="perfk"></div>
-  <section><h2>Strategien</h2><div class="tbl"><table id="strat"></table></div></section></div>
+<div id="t-perf" class="hidden"><div class="grid" id="perfk"></div></div>
 <div id="t-live" class="hidden">
   <section><h2>Offene Positionen</h2><div class="tbl"><table id="pos"></table></div></section>
   <section><h2>Orders</h2><div class="tbl"><table id="ord"></table></div></section>
-  <section><h2>Entscheidungen (inkl. Ablehnungen)</h2><div class="tbl"><table id="dec"></table></div></section>
+  <section><h2>Abgeschlossene Trades</h2><div class="tbl"><table id="closed"></table></div></section>
+  <section><h2>Abgelehnte Trades &amp; Gründe</h2><div class="tbl"><table id="rej"></table></div></section>
 </div>
-<div id="t-agents" class="hidden">
-  <section><h2>Agenten-Katalog</h2><div class="tbl"><table id="cat"></table></div></section>
-  <section><h2>KI-Nutzung &amp; Kosten</h2><div class="tbl"><table id="use"></table></div></section>
-  <section><h2>Heartbeats</h2><div class="tbl"><table id="hb"></table></div></section>
-  <section><h2>Incidents</h2><div class="tbl"><table id="inc"></table></div></section>
+<div id="t-strat" class="hidden">
+  <section><h2>Aktive Strategien &amp; Validierungsstatus</h2><div class="tbl"><table id="strat"></table></div>
+  <p class="note">Nur Status PAPER (alle Gates bestanden) handelt im Paper-Modus. Bericht: reports/validation_*.md</p></section>
+  <section><h2>Laufende Optimierungen / Selbstanalysen</h2><div class="tbl"><table id="opt"></table></div></section>
+</div>
+<div id="t-ai" class="hidden">
+  <section><h2>KI-Modus</h2><div class="btns">
+    <button class="btn" data-aimode="ALGORITHM_ONLY">ALGORITHM_ONLY</button><button class="btn" data-aimode="AI_ASSISTED">AI_ASSISTED</button>
+  </div><p class="note">AI_ASSISTED benötigt einen Anthropic API Key und eine Budgetfreigabe.</p></section>
+  <section><h2>Kostenprofil</h2><div class="btns">
+    <button class="btn" data-prof="ECO">ECO MODE</button><button class="btn" data-prof="BALANCED">BALANCED MODE</button><button class="btn" data-prof="PERFORMANCE">PERFORMANCE MODE</button>
+  </div><p class="note" id="budgetline">–</p></section>
+  <section><h2>Budgetfreigabe (kostenpflichtige KI-Aufrufe)</h2>
+    <form id="budgetForm" class="cfg">
+      <label>CHF pro Tag<input name="daily_chf" type="number" step="0.01" min="0.01" max="100" required></label>
+      <label>CHF pro Monat<input name="monthly_chf" type="number" step="0.01" min="0.01" max="1000" required></label>
+      <label>Zur Bestätigung FREIGABE eintippen<input name="confirm" required></label>
+      <label>&nbsp;<button class="btn on" type="submit">Budget freigeben</button></label>
+    </form><div class="btns" style="margin-top:8px"><button class="btn danger" id="revoke">Freigabe widerrufen</button></div><div class="msg" id="aimsg"></div></section>
+  <section><h2>Agenten, Modell &amp; Kosten</h2><div class="tbl"><table id="agents"></table></div></section>
+  <section><h2>Tokenverbrauch pro Agent</h2><div class="tbl"><table id="use"></table></div></section>
 </div>
 <div id="t-ctl" class="hidden">
   <section><h2>Betriebsmodus</h2><div class="btns">
-    <button class="btn" data-mode="PAPER_TRADING">Paper Trading</button>
-    <button class="btn" data-mode="SHADOW_TRADING">Shadow Trading</button>
-    <button class="btn" id="pause">Pausieren</button>
-    <button class="btn" disabled title="Live-Betrieb erst nach Eigentümerfreigabe">Live (gesperrt)</button>
+    <button class="btn" data-mode="PAPER_TRADING">Paper Trading</button><button class="btn" data-mode="SHADOW_TRADING">Shadow Trading</button>
+    <button class="btn" id="pause">Pausieren</button><button class="btn" disabled title="Live erst nach Eigentümerfreigabe">LIVE_TRADING (gesperrt)</button>
     <button class="btn danger" id="estop">NOTFALLSTOPP</button>
   </div><p class="note" id="ctlmsg"></p></section>
   <section><h2>Export (CSV)</h2><div class="btns" id="exports"></div></section>
-  <section><h2>Risikokonfiguration (nur lesen)</h2><div class="tbl"><table id="pol"></table></div>
-  <p class="note">Änderungen nur über configs/risk_policy.toml + Eigentümer-Signatur (CLI).</p></section>
+</div>
+<div id="t-appr" class="hidden">
+  <section><h2>Ausstehende Freigaben</h2><div id="standing"></div></section>
+  <section><h2>Anfragen von Agenten</h2><div class="tbl"><table id="queue"></table></div></section>
+</div>
+<div id="t-set" class="hidden">
+  <section><h2>Risikokonfiguration</h2><form id="riskForm" class="cfg"></form>
+  <div class="btns" style="margin-top:8px"><button class="btn on" id="saveRisk">Änderungen speichern</button></div>
+  <p class="note">Jede Änderung macht die Signatur ungültig. Freigabe danach im Terminal: <code>python -m ats.cli approve-risk --owner "Name"</code>. Absolute Obergrenzen im Code bleiben bestehen.</p><div class="msg" id="riskmsg"></div></section>
+  <section><h2>Betriebseinstellungen</h2><form id="appForm" class="cfg"></form>
+  <div class="btns" style="margin-top:8px"><button class="btn on" id="saveApp">Speichern</button></div><div class="msg" id="appmsg"></div></section>
+</div>
+<div id="t-wiz" class="hidden">
+  <div id="wizSteps"></div>
+  <section><h2>Zugangsdaten hinterlegen</h2>
+  <p class="note">Werte werden nur in <code>.env</code> (Rechte 600) gespeichert und nie angezeigt. Leere Felder bleiben unverändert. Wirksam nach Neustart.</p>
+  <form id="secretForm" class="cfg"></form>
+  <div class="btns" style="margin-top:8px"><button class="btn on" id="saveSecrets">Speichern</button></div><div class="msg" id="secmsg"></div></section>
+</div>
+<div id="t-diag" class="hidden">
+  <div class="grid" id="diagk"></div>
+  <section><h2>Erkannte &amp; behobene Fehler (Incidents)</h2><div class="tbl"><table id="inc"></table></div></section>
+  <section><h2>Letzte Selbstanalysen</h2><div class="tbl"><table id="checks"></table></div></section>
+  <section><h2>Heartbeats</h2><div class="tbl"><table id="hb"></table></div></section>
 </div>
 </main>
 <script>
-const CSRF="__CSRF__";
-const $=id=>document.getElementById(id);
+const CSRF="__CSRF__";const $=id=>document.getElementById(id);
 const fmt=v=>v==null||v===""?"–":(isNaN(+v)?v:(+v).toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2}));
 const cls=v=>+v>0?"pos":(+v<0?"neg":"");
 const esc=s=>String(s??"–").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-async function j(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status+" "+await r.text());return r.json()}
-function table(el,rows,cols){if(!rows.length){el.innerHTML="<tr><td>Keine Daten</td></tr>";return}
+async function j(u,o){const r=await fetch(u,o);const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).detail}catch(e){}throw new Error(m)}return t?JSON.parse(t):{}}
+const post=(u,b)=>j(u,{method:"POST",headers:{"x-ats-csrf":CSRF,"content-type":"application/json"},body:b?JSON.stringify(b):undefined});
+function table(el,rows,cols){if(!rows||!rows.length){el.innerHTML="<tr><td>Keine Daten</td></tr>";return}
  cols=cols||Object.keys(rows[0]);el.innerHTML="<tr>"+cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>"+
- rows.map(r=>"<tr>"+cols.map(c=>{let v=r[c];if(Array.isArray(v))return`<td class="wrap">${esc(v.join(" · "))}</td>`;return`<td>${esc(v)}</td>`}).join("")+"</tr>").join("")}
-function chart(pts){const s=$("eqchart");if(!pts.length){s.innerHTML='<text x="10" y="30" fill="currentColor">Noch keine Equity-Daten</text>';return}
- const W=s.clientWidth||600,H=220,p=28;const e=pts.map(x=>x.equity),mn=Math.min(...e),mx=Math.max(...e)||1;
+ rows.map(r=>"<tr>"+cols.map(c=>{let v=r[c];if(Array.isArray(v))return`<td class="wrap">${esc(v.join(" · "))}</td>`;if(v&&typeof v==="object")v=JSON.stringify(v);return`<td>${esc(v)}</td>`}).join("")+"</tr>").join("")}
+function chart(pts){const s=$("eqchart");if(!pts.length){s.innerHTML='<text x="10" y="30" fill="currentColor">Noch keine Daten</text>';return}
+ const W=s.clientWidth||600,H=220,p=28;const e=pts.map(x=>x.equity),mn=Math.min(...e),mx=Math.max(...e);
  const X=i=>p+(W-2*p)*i/Math.max(1,pts.length-1),Y=v=>H-p-(H-2*p)*(v-mn)/((mx-mn)||1);
  const d=pts.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(x.equity).toFixed(1)).join("");
- const dd=pts.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+(H-p- x.dd*-1*(H-2*p)*2).toFixed(1)).join("");
+ const dd=pts.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+(p+(-x.dd)*(H-2*p)*4).toFixed(1)).join("");
  s.setAttribute("viewBox",`0 0 ${W} ${H}`);
- s.innerHTML=`<path d="${dd}" fill="none" stroke="var(--neg)" stroke-opacity=".5" stroke-width="1"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>
- <text x="${p}" y="14" fill="var(--muted)" font-size="11">max ${fmt(mx)} · min ${fmt(mn)} CHF · rot: Drawdown</text>`}
-const LBL={start_capital:"Startkapital",equity:"Kontowert",cash:"Verfügbar",invested:"Investiert",pnl_today:"Heute",pnl_week:"Woche",pnl_month:"Monat",pnl_year:"Jahr",
- realized_total:"Realisiert gesamt",unrealized:"Unrealisiert",total_return_pct:"Gesamtrendite %",deposits:"Einzahlungen",withdrawals:"Auszahlungen",
- broker_fees:"Brokergebühren",ai_costs_chf_estimate:"KI-Kosten (Schätzung)",infra_costs_chf:"Infrastruktur",slippage_estimate:"Slippage (Schätzung)",net_profit_after_costs:"Nettogewinn n. Kosten"};
-async function load(){
- try{
- const [ov,sys]=await Promise.all([j("/api/overview"),j("/api/system")]);
- $("asof").textContent="Stand "+new Date(ov.as_of).toLocaleString("de-CH",{timeZone:"Europe/Zurich"})+" (Zürich) · letzter Datenpunkt "+(ov.data_as_of?new Date(ov.data_as_of).toLocaleDateString("de-CH"):"–");
- const live=ov.origin==="LIVE";$("originBadge").textContent=live?"ECHTGELD":"SIMULATION / "+ov.origin;$("originBadge").className="badge "+(live?"b-live":"b-sim");
+ s.innerHTML=`<path d="${dd}" fill="none" stroke="var(--neg)" stroke-opacity=".55" stroke-width="1"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="${p}" y="14" fill="var(--muted)" font-size="11">max ${fmt(mx)} · min ${fmt(mn)} CHF · rot: Drawdown</text>`}
+const LBL={start_capital:"Startkapital",equity:"Portfoliowert",cash:"Verfügbar",invested:"Investiert",pnl_today:"Heute netto",pnl_week:"Woche",pnl_month:"Monat",pnl_year:"Jahr",
+ realized_total:"Realisiert",unrealized:"Unrealisiert",total_return_pct:"Gesamtrendite %",broker_fees:"Handelsgebühren",ai_costs_chf_estimate:"KI-Kosten",
+ infra_costs_chf:"Serverkosten",slippage_estimate:"Slippage",net_profit_after_costs:"Gewinn nach allen Kosten",deposits:"Einzahlungen",withdrawals:"Auszahlungen"};
+const EST=new Set(["ai_costs_chf_estimate","slippage_estimate"]);
+let tab="ov";
+async function loadOv(){const ov=await j("/api/overview");
+ $("kpis").innerHTML=Object.keys(LBL).map(k=>{const est=EST.has(k)||(k==="infra_costs_chf"&&ov.infra_is_estimate);
+  return`<div class="card"><div class="k">${LBL[k]}${est?' <span class="est">Schätzung</span>':""}</div><div class="v ${/pnl|net|realized|unreal/.test(k)?cls(ov[k]):""}">${fmt(ov[k])}</div></div>`}).join("");
+ chart((await j("/api/equity")).points)}
+async function loadPerf(){const pf=await j("/api/performance");
+ $("perfk").innerHTML=["trades","win_rate","profit_factor","sharpe","sortino","max_drawdown","avg_win","avg_loss"].map(k=>`<div class="card"><div class="k">${k}</div><div class="v">${pf[k]==null?"–":(typeof pf[k]==="number"?pf[k].toFixed(3):pf[k])}</div></div>`).join("")}
+async function loadLive(){table($("pos"),await j("/api/positions"));table($("ord"),await j("/api/orders"));const t=await j("/api/trades");
+ table($("closed"),t.closed);table($("rej"),t.rejected,["ts","symbol","strategy","decision","reasons"])}
+async function loadStrat(){table($("strat"),(await j("/api/strategies")).map(s=>({...s,metrics:(s.metrics||"").slice(0,140)})));
+ table($("opt"),(await j("/api/diagnostics")).self_checks)}
+async function loadAi(){const a=await j("/api/ai");if(!a.available){$("budgetline").textContent="Router nicht verfügbar";return}
+ document.querySelectorAll("[data-prof]").forEach(b=>b.classList.toggle("on",b.dataset.prof===a.budget.profile));
+ document.querySelectorAll("[data-aimode]").forEach(b=>b.classList.toggle("on",b.dataset.aimode===a.budget.ai_mode));
+ $("budgetline").textContent=`Budget heute ${fmt(a.budget.day_chf)} / ${fmt(a.budget.day_limit)} CHF · Monat ${fmt(a.budget.month_chf)} / ${fmt(a.budget.month_limit)} CHF · Freigabe: ${a.budget.approved==="True"?"ja":"nein"} · API-Key: ${a.api_key_present?"gesetzt":"fehlt"} · Cache-Treffer: ${a.cache.hits}`;
+ const use={};(a.usage||[]).forEach(u=>{use[u.agent]=u});
+ table($("agents"),a.agents.map(x=>({Agent:x.agent,Aufgabe:x.task,Stufe:x.tier,Modell:x.model,Status:x.active?"aktiv":x.note})));
+ table($("use"),a.usage.map(u=>({Agent:u.agent,Modell:u.model,Aufrufe:u.n,Input:u.i,Output:u.o,"Cache-Read":u.cr,"Kosten USD":u.c==null?"–":(+u.c).toFixed(4)})))}
+async function loadCtl(){const t=new Date().getFullYear();
+ $("exports").innerHTML=["orders","fills","decisions","equity_snapshots","ai_usage","incidents"].map(x=>`<a class="btn" href="/api/export/${x}.csv">${x}.csv</a>`).join("")+
+ `<a class="btn" href="/api/export/tax/${t}.csv">Steuerexport ${t}</a><a class="btn" href="/api/export/tax/${t-1}.csv">Steuerexport ${t-1}</a>`}
+async function loadAppr(){const a=await j("/api/approvals");
+ $("standing").innerHTML=a.standing.map(s=>`<div class="step"><h3 class="${s.status==="INFO"?"":"todo"}">${esc(s.title)}</h3><div class="note">${esc(s.status)} ${esc(s.detail||"")}</div></div>`).join("")||'<p class="note">Keine.</p>';
+ table($("queue"),a.queue.map(q=>({...q,aktion:q.status==="PENDING"?`#${q.id}`:""})),["id","ts","kind","title","status","requested_by","aktion"]);
+ $("queue").querySelectorAll("td").forEach(td=>{if(/^#\d+$/.test(td.textContent)){const id=td.textContent.slice(1);td.innerHTML=`<button class="btn" data-ap="${id}" data-d="APPROVED">Annehmen</button> <button class="btn" data-ap="${id}" data-d="REJECTED">Ablehnen</button>`}});
+ $("queue").querySelectorAll("[data-ap]").forEach(b=>b.onclick=async()=>{await post(`/api/approvals/${b.dataset.ap}/${b.dataset.d}`);loadAppr()})}
+function field(f){if(f.type==="bool")return`<label>${esc(f.label)}<select name="${f.key}"><option value="true" ${f.value?"selected":""}>ja</option><option value="false" ${!f.value?"selected":""}>nein</option></select></label>`;
+ if(f.type==="enum")return`<label>${esc(f.label)}<select name="${f.key}">${f.options.map(o=>`<option ${o===f.value?"selected":""}>${o}</option>`).join("")}</select></label>`;
+ return`<label>${esc(f.label)}${f.min!=null?` <span class="note">[${f.min} – ${f.max}]</span>`:""}<input name="${f.key}" value="${esc(f.value)}" data-orig="${esc(f.value)}"></label>`}
+async function loadSet(){const s=await j("/api/settings");$("riskForm").innerHTML=s.schema.risk.map(field).join("");$("appForm").innerHTML=s.schema.app.map(field).join("");
+ $("riskmsg").textContent=s.policy_approved?"Aktuell signiert.":"Aktuell NICHT signiert (Paper-Betrieb möglich, Live gesperrt)."}
+function changed(form){const o={};form.querySelectorAll("input,select").forEach(i=>{if(i.dataset.orig===undefined||i.value!==i.dataset.orig)o[i.name]=i.value});return o}
+async function loadWiz(){const [s,d]=await Promise.all([j("/api/settings"),j("/api/diagnostics")]);const sec=s.secrets;
+ const steps=[["Datenbank & Integrität",d.check.integrity==="ok"&&d.check.audit_chain_ok,`Schema v${d.check.schema_version}`],
+  ["Kraken öffentlich erreichbar",d.kraken_status==="online",d.kraken_status],
+  ["Dashboard-Passwort gesetzt",sec.DASHBOARD_PASSWORD.set,""],["Eigentümer-Signaturschlüssel",sec.OWNER_APPROVAL_KEY.set,"für approve-risk"],
+  ["Risikokonfiguration geprüft & signiert",s.policy_approved,"Tab Einstellungen, dann CLI approve-risk"],
+  ["Kraken API-Schlüssel (nur für Live)",sec.KRAKEN_API_KEY.set&&sec.KRAKEN_API_SECRET.set,"ohne Auszahlungsrecht! Paper benötigt keine Schlüssel"],
+  ["Anthropic API Key (optional)",sec.ANTHROPIC_API_KEY.set,"nur für AI_ASSISTED"],["Dienst läuft",d.pid_running,"scripts/start"]];
+ $("wizSteps").innerHTML=steps.map(([t,ok,n])=>`<div class="step"><h3 class="${ok?"ok":"todo"}">${esc(t)}</h3><div class="note">${esc(n)}</div></div>`).join("");
+ $("secretForm").innerHTML=Object.entries(sec).filter(([k])=>!["KRAKEN_PRIVATE_ENABLED","SMTP_HOST","SMTP_USER","NOTIFY_EMAIL_TO"].includes(k)).map(([k,v])=>
+  `<label>${esc(v.label)} ${v.set?'<span class="pos">(gesetzt)</span>':'<span class="est">(fehlt)</span>'}<input name="${k}" type="${k==="DASHBOARD_USER"?"text":"password"}" autocomplete="new-password" placeholder="${v.set?"unverändert lassen":""}"></label>`).join("")+
+  `<label>Private Kraken-API aktivieren (nur nach Live-Freigabe)<select name="KRAKEN_PRIVATE_ENABLED"><option value="">unverändert</option><option value="false">nein</option><option value="true">ja</option></select></label>`}
+async function loadDiag(){const d=await j("/api/diagnostics");
+ $("diagk").innerHTML=[["Integrität",d.check.integrity],["Audit-Kette",d.check.audit_chain_ok?"intakt":"VERLETZT"],["Kraken",d.kraken_status],["Letzter Zyklus",d.last_cycle?new Date(d.last_cycle).toLocaleString("de-CH"):"–"],
+  ["Offene Incidents",d.check.open_incidents],["Freier Speicher GB",d.disk_free_gb],["Dienst",d.pid_running?"läuft":"gestoppt"]].map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("");
+ const sys=await j("/api/system");table($("inc"),sys.incidents,["ts","component","severity","kind","status","resolution","message"]);table($("checks"),d.self_checks);table($("hb"),d.heartbeats)}
+const LOAD={ov:loadOv,perf:loadPerf,live:loadLive,strat:loadStrat,ai:loadAi,ctl:loadCtl,appr:loadAppr,set:loadSet,wiz:loadWiz,diag:loadDiag};
+async function header(){try{const [ov,sys]=await Promise.all([j("/api/overview"),j("/api/system")]);
+ $("asof").textContent="Stand "+new Date(ov.as_of).toLocaleString("de-CH",{timeZone:"Europe/Zurich"})+" (Zürich) · letzter Datenpunkt "+(ov.data_as_of?new Date(ov.data_as_of).toLocaleString("de-CH"):"–");
+ const live=ov.origin==="LIVE";$("originBadge").textContent=live?"ECHTGELD":"PAPER / SIMULATION";$("originBadge").className="badge "+(live?"b-live":"b-sim");
  $("modeBadge").textContent=sys.mode;$("modeBadge").className="badge "+({EMERGENCY_STOP:"b-bad",SAFE_MODE:"b-bad",PAUSED:"b-warn"}[sys.mode]||"b-ok");
- $("policyBadge").textContent=sys.policy_approved?"Risiko genehmigt":"Risiko NICHT genehmigt";$("policyBadge").className="badge "+(sys.policy_approved?"b-ok":"b-warn");
- $("kpis").innerHTML=Object.keys(LBL).map(k=>`<div class="card"><div class="k">${LBL[k]}</div><div class="v ${k.startsWith("pnl")||k.includes("net")||k.includes("realized")?cls(ov[k]):""}">${fmt(ov[k])}</div></div>`).join("");
- chart((await j("/api/equity")).points);
- const pf=await j("/api/performance");
- $("perfk").innerHTML=["trades","win_rate","profit_factor","sharpe","sortino","max_drawdown","avg_win","avg_loss"].map(k=>`<div class="card"><div class="k">${k}</div><div class="v">${pf[k]==null?"–":(typeof pf[k]==="number"?pf[k].toFixed(3):pf[k])}</div></div>`).join("");
- table($("strat"),sys.strategies.map(s=>({...s,metrics:(s.metrics||"").slice(0,120)})));
- table($("pos"),await j("/api/positions"));table($("ord"),await j("/api/orders"));
- table($("dec"),await j("/api/decisions"),["ts","symbol","strategy","decision","reasons"]);
- const ag=await j("/api/agents");table($("cat"),ag.catalog);table($("use"),ag.usage);table($("hb"),ag.heartbeats);
- table($("inc"),sys.incidents,["ts","component","severity","kind","status","message"]);
- const pol=await j("/api/risk-policy");const rows=[];for(const [s,o] of Object.entries(pol.policy))for(const [k,v] of Object.entries(o))rows.push({bereich:s,parameter:k,wert:typeof v==="object"?JSON.stringify(v):v});table($("pol"),rows);
- }catch(e){$("asof").textContent="Fehler beim Laden: "+e.message}
-}
-async function ctl(u){if(!confirm("Wirklich ausführen?"))return;try{const r=await j(u,{method:"POST",headers:{"x-ats-csrf":CSRF}});$("ctlmsg").textContent="Modus: "+r.mode;load()}catch(e){$("ctlmsg").textContent=e.message}}
-document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>ctl("/api/control/mode/"+b.dataset.mode));
-$("pause").onclick=()=>ctl("/api/control/pause");$("estop").onclick=()=>ctl("/api/control/emergency-stop");
-$("exports").innerHTML=["orders","fills","decisions","equity_snapshots","ai_usage","incidents"].map(t=>`<a class="btn" href="/api/export/${t}.csv">${t}.csv</a>`).join("");
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
- ["ov","perf","live","agents","ctl"].forEach(t=>$("t-"+t).classList.toggle("hidden",t!==b.dataset.t));if(b.dataset.t==="ov")load()});
+ $("aiBadge").textContent=`${ov.ai_mode} · ${ov.router_profile}`;$("aiBadge").className="badge b-ok";
+ $("policyBadge").textContent=sys.policy_approved?"Risiko signiert":"Risiko nicht signiert";$("policyBadge").className="badge "+(sys.policy_approved?"b-ok":"b-warn")}catch(e){$("asof").textContent="Fehler: "+e.message}}
+async function load(){await header();try{await LOAD[tab]()}catch(e){$("asof").textContent="Fehler: "+e.message}}
+async function ctl(u,msgEl,body){if(!confirm("Wirklich ausführen?"))return;try{const r=await post(u,body);$(msgEl).textContent="OK: "+JSON.stringify(r);load()}catch(e){$(msgEl).textContent="Abgelehnt: "+e.message}}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>ctl("/api/control/mode/"+b.dataset.mode,"ctlmsg"));
+$("pause").onclick=()=>ctl("/api/control/pause","ctlmsg");$("estop").onclick=()=>ctl("/api/control/emergency-stop","ctlmsg");
+document.querySelectorAll("[data-prof]").forEach(b=>b.onclick=()=>ctl("/api/ai/profile/"+b.dataset.prof,"aimsg"));
+document.querySelectorAll("[data-aimode]").forEach(b=>b.onclick=()=>ctl("/api/ai/mode/"+b.dataset.aimode,"aimsg"));
+$("budgetForm").onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));ctl("/api/ai/budget","aimsg",f)};
+$("revoke").onclick=()=>ctl("/api/ai/budget/revoke","aimsg");
+$("saveRisk").onclick=()=>{const c=changed($("riskForm"));if(!Object.keys(c).length){$("riskmsg").textContent="Keine Änderungen.";return}ctl("/api/settings/risk","riskmsg",c)};
+$("saveApp").onclick=()=>{const c={};$("appForm").querySelectorAll("input,select").forEach(i=>c[i.name]=i.value);ctl("/api/settings/app","appmsg",c)};
+$("saveSecrets").onclick=()=>{const c={};$("secretForm").querySelectorAll("input,select").forEach(i=>{if(i.value)c[i.name]=i.value});if(!Object.keys(c).length){$("secmsg").textContent="Nichts eingegeben.";return}
+ ctl("/api/settings/secrets","secmsg",c).then(()=>$("secretForm").reset())};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+ Object.keys(LOAD).forEach(t=>$("t-"+t).classList.toggle("hidden",t!==tab));load()});
 try{const t=localStorage.getItem("ats-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
 $("theme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("ats-theme",t)}catch(e){}};
-load();setInterval(load,15000);
+load();setInterval(()=>{if(!["set","wiz"].includes(tab))load()},15000);
 </script>
 </body>
 </html>

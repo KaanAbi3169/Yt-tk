@@ -70,7 +70,7 @@ order_timeout_seconds = 30
 [budgets]
 ai_daily_budget_chf = "0.00"       # 0 = kostenpflichtige KI-Aufrufe gesperrt bis zur Budgetfreigabe
 ai_monthly_budget_chf = "0.00"
-infra_monthly_budget_chf = "30.00"
+infra_monthly_budget_chf = "0.00"      # tatsächliche Serverkosten pro Monat eintragen (0 = Heimrechner)
 
 [emergency_plan]
 # Bei Notfall: keine Zwangsliquidation per Marktorder.

@@ -104,7 +104,9 @@ def test_paid_calls_need_owner_budget_approval(db):
 
 def test_eco_profile_steps_down_but_respects_floors(db):
     r = router(db, FakeClient({}), profile="ECO")
-    assert r.tier_for("devils_advocate") == "haiku"        # sonnet -> haiku in ECO
+    assert r.tier_for("technical_analysis") == "haiku"     # sonnet -> haiku in ECO
+    assert r.tier_for("devils_advocate") == "sonnet"       # owner preference: floor sonnet
+    assert r.tier_for("orchestration") == "sonnet"
     assert r.tier_for("security_review") == "sonnet"        # opus -> floor sonnet
     assert r.tier_for("risk_decision") == "code"
     db.set_state("router_profile", "PERFORMANCE")
@@ -151,14 +153,14 @@ def test_self_evaluation_only_applies_evidenced_cheaper_routes(db):
     from datetime import datetime, timezone
     r = router(db, FakeClient({}))
     now = datetime.now(timezone.utc).isoformat()
-    for i in range(40):     # haiku succeeded 40/40 on signal_review (configured sonnet)
+    for i in range(40):     # haiku succeeded 40/40 on portfolio_analysis (configured sonnet)
         db.x("INSERT INTO ai_usage(ts,agent,task,model,input_tokens,output_tokens,cache_read_tokens,cost_usd,success) VALUES(?,?,?,?,?,?,?,?,?)",
-             (now, "a", "signal_review", "claude-haiku-5-5", 100, 10, 0, "0.0001", 1))
+             (now, "a", "portfolio_analysis", "claude-haiku-5-5", 100, 10, 0, "0.0001", 1))
     for i in range(5):      # too little evidence for strategy_evaluation
         db.x("INSERT INTO ai_usage(ts,agent,task,model,input_tokens,output_tokens,cache_read_tokens,cost_usd,success) VALUES(?,?,?,?,?,?,?,?,?)",
              (now, "a", "strategy_evaluation", "claude-haiku-5-5", 100, 10, 0, "0.0001", 1))
     out = r.self_evaluate()
-    assert out["overrides"] == {"signal_review": "haiku"}
+    assert out["overrides"] == {"portfolio_analysis": "haiku"}
     assert db.q("SELECT COUNT(*) n FROM self_checks")[0]["n"] == 1
 
 
@@ -309,3 +311,63 @@ def test_equity_series_accepts_mixed_timestamp_precision(db):
     db.x("INSERT INTO equity_snapshots VALUES('2026-11-29T00:01:00+00:00','1000','1000','0','PAPER')")
     db.x("INSERT INTO equity_snapshots VALUES('2026-11-30T09:34:54.839097+00:00','1001','1001','0','PAPER')")
     assert len(equity_series(db)) == 2 and performance(db)["max_drawdown"] == 0.0
+
+
+@pytest.fixture
+def owner_client(db, policy, tmp_path, monkeypatch):
+    """Dashboard with settings files redirected to tmp copies (never touches the real config)."""
+    import shutil
+    from fastapi.testclient import TestClient
+    from ats.dashboard import settings as st
+    from ats.dashboard.app import create_app
+    for name in ("risk_policy.toml", "app.toml"):
+        shutil.copy(ROOT / "configs" / name, tmp_path / name)
+    monkeypatch.setattr(st, "RISK_FILE", tmp_path / "risk_policy.toml")
+    monkeypatch.setattr(st, "APP_FILE", tmp_path / "app.toml")
+    monkeypatch.setattr(st, "ENV_FILE", tmp_path / ".env")
+    for k in st.SECRETS:
+        monkeypatch.delenv(k, raising=False)
+    r = ModelRouter(db, Decimal("0"), Decimal("0"), client=None)
+    app = create_app(db, policy, tmp_path, None, "owner", "correct-horse-battery", router=r)
+    c = TestClient(app)
+    auth = ("owner", "correct-horse-battery")
+    token = re.search(r'const CSRF="([^"]+)"', c.get("/", auth=auth).text).group(1)
+    return c, auth, {"x-ats-csrf": token}, tmp_path
+
+
+def test_dashboard_all_views_load(owner_client):
+    c, auth, h, _ = owner_client
+    for u in ("/api/overview", "/api/performance", "/api/equity", "/api/positions", "/api/orders", "/api/decisions", "/api/trades",
+              "/api/strategies", "/api/ai", "/api/approvals", "/api/settings", "/api/diagnostics", "/api/system", "/api/export/tax/2026.csv"):
+        assert c.get(u, auth=auth).status_code == 200, u
+    ai = c.get("/api/ai", auth=auth).json()
+    assert ai["budget"]["ai_mode"] == "ALGORITHM_ONLY" and ai["budget"]["profile"] == "ECO"
+    assert any(a["model"] == "Python (kein Modell)" for a in ai["agents"])
+
+
+def test_dashboard_settings_edit_validates_and_never_exposes_secrets(owner_client):
+    import tomllib
+    c, auth, h, tmp = owner_client
+    r = c.post("/api/settings/risk", auth=auth, headers=h, json={"per_trade.max_risk_pct": "0.004"})
+    assert r.status_code == 200 and "ungültig" in r.json()["note"]
+    assert tomllib.loads((tmp / "risk_policy.toml").read_text())["per_trade"]["max_risk_pct"] == "0.004"
+    assert c.post("/api/settings/risk", auth=auth, headers=h, json={"per_trade.max_risk_pct": "0.05"}).status_code == 400  # > ceiling
+    assert c.post("/api/settings/risk", auth=auth, headers=h, json={"instruments.allow_leverage": "true"}).status_code == 400  # not editable
+    assert c.post("/api/settings/app", auth=auth, headers=h, json={"execution.entry_style": "taker"}).status_code == 200
+    secret = "kraken-secret-value-123456"
+    assert c.post("/api/settings/secrets", auth=auth, headers=h, json={"KRAKEN_API_SECRET": secret}).status_code == 200
+    assert secret in (tmp / ".env").read_text() and oct((tmp / ".env").stat().st_mode)[-3:] == "600"
+    for u in ("/api/settings", "/api/diagnostics", "/api/system", "/api/ai"):
+        assert secret not in c.get(u, auth=auth).text
+    import ats.database.db  # audit log contains key NAMES only
+    assert c.post("/api/settings/secrets", auth=auth, headers=h, json={"EVIL": "x"}).status_code == 400
+
+
+def test_dashboard_ai_controls(owner_client):
+    c, auth, h, _ = owner_client
+    assert c.post("/api/ai/profile/BALANCED", auth=auth, headers=h).json()["profile"] == "BALANCED"
+    assert c.post("/api/ai/mode/AI_ASSISTED", auth=auth, headers=h).status_code == 409      # no key, no budget
+    assert c.post("/api/ai/budget", auth=auth, headers=h, json={"daily_chf": 1, "monthly_chf": 20, "confirm": "nein"}).status_code == 400
+    assert c.post("/api/ai/budget", auth=auth, headers=h, json={"daily_chf": 1, "monthly_chf": 20, "confirm": "FREIGABE"}).json()["approved"]
+    assert c.post("/api/ai/mode/AI_ASSISTED", auth=auth, headers=h).status_code == 409      # still no API key
+    assert c.post("/api/ai/budget/revoke", auth=auth, headers=h).json()["approved"] is False

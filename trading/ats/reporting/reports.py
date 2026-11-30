@@ -44,7 +44,8 @@ def performance(db: Database) -> dict:
     }
 
 
-def overview(db: Database, now: datetime, quote_fn=None, usd_chf: Decimal = Decimal("0.80")) -> dict:
+def overview(db: Database, now: datetime, quote_fn=None, usd_chf: Decimal = Decimal("0.80"), fx_fn=None,
+             infra_monthly_chf: Decimal | None = None) -> dict:
     book = build_book(db)
     snap = db.q("SELECT * FROM equity_snapshots ORDER BY ts DESC LIMIT 1")
     origin = snap[0]["origin"] if snap else "NONE"
@@ -54,13 +55,23 @@ def overview(db: Database, now: datetime, quote_fn=None, usd_chf: Decimal = Deci
     starts = period_starts(now)
     ai_usd = sum((D(r["cost_usd"]) for r in db.q("SELECT cost_usd FROM ai_usage")), Decimal(0))
     ai_chf = (ai_usd * usd_chf).quantize(Decimal("0.01"))
-    infra = D(db.get_state("infra_costs_chf", "0"))
+    infra_state = db.get_state("infra_costs_chf")
+    infra_is_estimate = infra_state is None
+    if infra_state is not None:
+        infra = D(infra_state)
+    elif infra_monthly_chf:
+        started = db.get_state("service_started_at")      # REAL wall-clock start of the service (never replay time)
+        days = (datetime.now(timezone.utc) - datetime.fromisoformat(started)).total_seconds() / 86400 if started else 0
+        infra = (infra_monthly_chf * D(str(max(days, 0))) / 30).quantize(Decimal("0.01"))
+    else:
+        infra = Decimal(0)
     deposits = sum((D(r["amount"]) for r in db.q("SELECT amount FROM ledger WHERE kind='deposit'")), Decimal(0))
     withdrawals = sum((D(r["amount"]) for r in db.q("SELECT amount FROM ledger WHERE kind='withdrawal'")), Decimal(0))
     unreal = Decimal(0)
     if quote_fn:
         for s, p in book.positions.items():
-            unreal += (quote_fn(s).bid - p.avg_cost) * p.qty
+            fx = fx_fn(s) if fx_fn else Decimal(1)
+            unreal += (quote_fn(s).bid * fx - p.avg_cost) * p.qty
     slippage_est = sum((D(r["qty"]) * D(r["price"]) * Decimal("0.0002") for r in db.q("SELECT qty, price FROM fills")), Decimal(0))
     net = equity - start - deposits + withdrawals - ai_chf - infra
     return {
@@ -72,7 +83,7 @@ def overview(db: Database, now: datetime, quote_fn=None, usd_chf: Decimal = Deci
         "realized_total": str(book.realized.quantize(Decimal("0.01"))), "unrealized": str(unreal.quantize(Decimal("0.01"))),
         "total_return_pct": str(((equity / start - 1) * 100).quantize(Decimal("0.01"))) if start else "0",
         "deposits": str(deposits), "withdrawals": str(withdrawals), "broker_fees": str(book.fees),
-        "ai_costs_chf_estimate": str(ai_chf), "infra_costs_chf": str(infra),
+        "ai_costs_chf_estimate": str(ai_chf), "infra_costs_chf": str(infra), "infra_is_estimate": infra_is_estimate,
         "slippage_estimate": str(slippage_est.quantize(Decimal("0.01"))),
         "net_profit_after_costs": str(net.quantize(Decimal("0.01"))),
         "mode": db.get_state("mode"),

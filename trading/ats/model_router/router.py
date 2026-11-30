@@ -46,11 +46,23 @@ PROFILES = {
                     "max_escalations": 2, "cache_ttl_factor": 0.5, "output_factor": 1.0, "allow_frontier": True},
 }
 # never routed below this tier, whatever the profile or self-evaluation says
-MIN_TIER = {"security_review": "sonnet", "devils_advocate_high_risk": "sonnet", "root_cause_analysis": "sonnet",
+MIN_TIER = {"orchestration": "sonnet", "devils_advocate": "sonnet", "signal_review": "sonnet", "security_review": "sonnet", "devils_advocate_high_risk": "sonnet", "root_cause_analysis": "sonnet",
             "strategy_research": "sonnet", "architecture_decision": "sonnet"}
 CACHE_TTL_S = {"news_classification": 1800, "market_summary": 3600, "technical_analysis": 6 * 3600,
                "fundamental_analysis": 24 * 3600, "signal_review": 3600, "devils_advocate": 3600}
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+# runtime agent -> router task (for "current model per agent" in the dashboard)
+AGENT_TASKS = {
+    "01 Master Orchestrator": "orchestration", "02 Market Scanner": "routine_check", "03 Technical Analysis": "technical_analysis",
+    "04 Fundamental Analysis": "fundamental_analysis", "05 News & Sentiment": "news_classification",
+    "06 Quant Strategy Research": "strategy_research", "07 Backtesting": "routine_check", "08 Opportunity Ranking": "task_routing",
+    "09 Devil's Advocate": "devils_advocate", "09b Devil's Advocate (hohes Risiko)": "devils_advocate_high_risk",
+    "10 Risk Management": "risk_decision", "11 Execution Engine": "order_execution", "12 Portfolio": "portfolio_analysis",
+    "13 Security Guardian": "security_review", "14 Bug Hunter": "error_classification", "15 Self-Healing Developer": "root_cause_analysis",
+    "16 Independent QA": "strategy_evaluation", "17 Continuous Learning": "strategy_evaluation", "18 Cost Manager": "routine_check",
+    "19 Dashboard & Reporting": "standard_report",
+}
 
 
 class BudgetExceeded(Exception):
@@ -327,6 +339,16 @@ class ModelRouter:
             raise ModelUnavailable(f"rate limited ({status}); cooldown {retry:.0f}s") from None
 
     # -- reporting & self-evaluation -------------------------------------
+    def agent_models(self) -> list[dict]:
+        out = []
+        for agent, task in AGENT_TASKS.items():
+            tier = self.tier_for(task)
+            model = "Python (kein Modell)" if tier == "code" else self.tiers[tier].model
+            active = tier == "code" or self.ai_mode == "AI_ASSISTED"
+            out.append({"agent": agent, "task": task, "tier": tier, "model": model,
+                        "active": active, "note": "" if active else "inaktiv – ALGORITHM_ONLY"})
+        return out
+
     def usage_by_agent(self) -> list[dict]:
         rows = self.db.q("SELECT agent, model, COUNT(*) n, SUM(input_tokens) i, SUM(output_tokens) o, SUM(cache_read_tokens) cr, "
                          "SUM(CAST(cost_usd AS REAL)) c, SUM(success) ok FROM ai_usage GROUP BY agent, model")

@@ -232,6 +232,8 @@ def cmd_run(a):
     i = int(db.get_state("sim_day_index", 1500)) if synthetic else 0
     last_report = None
     db.audit("system", "service_start", {"provider": cfg["data"]["provider"], "mode": system.modes.mode.value})
+    if not synthetic and db.get_state("service_started_at") is None:
+        db.set_state("service_started_at", datetime.now(timezone.utc).isoformat())
     cycles = 0
     while not stop["flag"]:
         try:
@@ -401,10 +403,16 @@ def cmd_dashboard(a):
     import uvicorn
     from ats.dashboard.app import create_app
     from ats.risk_management.policy import load_policy
-    db, md = _db(), _provider()
-    last = db.q("SELECT ts FROM equity_snapshots ORDER BY ts DESC LIMIT 1")
-    at = datetime.fromisoformat(last[0]["ts"]) if last else None
-    app = create_app(db, load_policy(), ROOT / _cfg()["runtime"]["data_dir"], lambda s: md.quote(s, at))
+    from ats.model_router.router import build_router
+    db, md, cfg = _db(), _provider(), _cfg()
+    pol = load_policy()
+    if getattr(md, "live", False):
+        qf, fxf = (lambda s: md.quote(s)), (lambda s: md.fx_to_chf(s))
+    else:
+        last = db.q("SELECT ts FROM equity_snapshots ORDER BY ts DESC LIMIT 1")
+        at = datetime.fromisoformat(last[0]["ts"]) if last else None
+        qf, fxf = (lambda s: md.quote(s, at)), (lambda s: md.fx_to_chf(s, at))
+    app = create_app(db, pol, ROOT / cfg["runtime"]["data_dir"], qf, router=build_router(db, cfg, pol), fx_fn=fxf)
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 
