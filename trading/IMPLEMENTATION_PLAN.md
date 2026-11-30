@@ -12,7 +12,7 @@ Legende: ✅ umgesetzt und getestet · 🟡 umgesetzt, nur teilweise testbar · 
 | 6 | Backtesting & Simulation | ✅ | `tests/test_research.py`, `reports/validation_20261130.md` |
 | 7 | Dashboard & Reporting | ✅ | `test_dashboard_*`, Playwright-Sichtprüfung Desktop/Mobil |
 | 8 | Self-Healing & Learning | ✅ | `test_supervisor_*`, `test_learning_*`, `test_champion_challenger_*` |
-| 9 | Unabhängige Sicherheits-/QA-Prüfung | 🟡 | Automatisierte Sicherheitstests ✅; unabhängiger Review-Agent-Lauf erfordert API-Schlüssel (`scripts/dev_agents.py qa`) |
+| 9 | Unabhängige Sicherheits-/QA-Prüfung | ✅ | Unabhängiger Review-Agent fand 10 Befunde (KNOWN_ISSUES R1–R10), alle behoben + Regressionstests; wiederholbar via `scripts/dev_agents.py qa` |
 | 10 | Paper & Shadow Trading | 🟡 | Pipeline läuft (Simulation); mit echten Daten ⏳ |
 | 11 | Freigabekriterien auswerten | 🟡 | Kriterien implementiert; aktuell besteht **keine** Strategie |
 | 12 | Kontrollierter Live-Betrieb | ⛔ | Eigentümer: Risikopolitik, Broker, Kapital, Regulatorik |

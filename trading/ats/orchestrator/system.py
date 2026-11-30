@@ -58,7 +58,8 @@ class TradingSystem:
         self.risk = RiskEngine(self.policy)
         p = self.policy
         self.exe = ExecutionEngine(db, broker, clock, int(p.get("orders.max_orders_per_minute")),
-                                   int(p.get("orders.max_order_retries")))
+                                   int(p.get("orders.max_order_retries")),
+                                   entry_guard=lambda: self.modes.can_open_positions())
         self.router = router
         ag = self.cfg["agents"]
         self.advocate = DevilsAdvocate(router, ag.get("use_llm_devils_advocate", False))
@@ -105,6 +106,12 @@ class TradingSystem:
             unreal += (px - p.avg_cost) * p.qty
         invested = sum((v["value"] for v in pos_vals.values()), Decimal(0))
         equity = money(cash + invested)
+        # pending entry orders count against position/exposure limits (they may fill any moment)
+        for r in self.exe.open_orders():
+            if r["side"] == "BUY":
+                pending = money((D(r["qty"]) - D(r["filled_qty"])) * D(r["limit_price"]))
+                cur = pos_vals.get(r["symbol"], {"value": Decimal(0), "asset_class": self.instrument(r["symbol"]).asset_class})
+                pos_vals[r["symbol"]] = {"value": cur["value"] + pending, "asset_class": cur["asset_class"]}
         peak = max(D(self.db.get_state("peak_equity", str(equity))), equity)
         self.db.set_state("peak_equity", str(peak))
         starts = period_starts(now)
@@ -133,6 +140,11 @@ class TradingSystem:
         rep = CycleReport(now.isoformat(), self.modes.mode.value)
         self.db.heartbeat("orchestrator", "OK", rep.mode)
 
+        # 1b. live mode requires a CURRENTLY valid owner approval (re-checked every cycle)
+        if self.modes.mode == M.RUNNING and not is_policy_approved(self.policy)[0]:
+            self._incident("risk", "CRITICAL", "policy_not_approved", "RUNNING without valid approval")
+            self._safer(M.PAUSED, "risk policy approval invalid", rep)
+
         # 2. broker + reconciliation
         try:
             if not self.broker.is_healthy():
@@ -148,6 +160,12 @@ class TradingSystem:
             self._incident("broker", "HIGH", "broker_unavailable", str(e))
             self._safer(M.SAFE_MODE, f"broker unavailable: {e}", rep)
             return rep
+        except Exception as e:   # unexpected bug in reconciliation: contain it, keep protecting positions
+            rep.issues.append(f"reconciliation error: {type(e).__name__}: {e}")
+            self._incident("reconciliation", "CRITICAL", type(e).__name__, str(e)[:500])
+            self._safer(M.SAFE_MODE, "reconciliation error", rep)
+        if self.db.q("SELECT 1 FROM incidents WHERE severity='CRITICAL' AND status='OPEN' LIMIT 1"):
+            self._safer(M.SAFE_MODE, "open CRITICAL incident", rep)
 
         # 3 + 4. account & circuit breakers
         acct = self.account_state(now)
@@ -161,9 +179,13 @@ class TradingSystem:
         if self.router is not None and self.router.budget_status(now)["exhausted"]:
             self._safer(M.PAUSED, "AI budget exhausted", rep)
 
-        # 5. protective exits
-        if self.modes.mode != M.SHADOW_TRADING:
+        # 5. protective exits – in EVERY mode (SHADOW only means: no new entries)
+        try:
             self.manage_positions(now, rep)
+        except Exception as e:
+            rep.issues.append(f"exit management error: {type(e).__name__}: {e}")
+            self._incident("execution", "CRITICAL", "exit_management_error", str(e)[:500])
+            self._safer(M.SAFE_MODE, "exit management error", rep)
 
         # 6. new positions
         mode = self.modes.mode
@@ -187,12 +209,27 @@ class TradingSystem:
                   (self.clock.now().isoformat(), comp, sev, kind, msg))
 
     # ------------------------------------------------------------ exits
+    MAX_EXIT_ATTEMPTS_PER_DAY = 3
+
+    def _stop_from_orders(self, sym: str) -> str | None:
+        r = self.db.q("SELECT stop_loss FROM orders WHERE symbol=? AND side='BUY' AND stop_loss IS NOT NULL "
+                      "AND CAST(filled_qty AS REAL) > 0 ORDER BY created_at DESC LIMIT 1", (sym,))
+        return r[0]["stop_loss"] if r else None
+
     def manage_positions(self, now: datetime, rep: CycleReport) -> None:
         book = build_book(self.db)
         meta = self.db.get_state("position_meta", {})
         slip = self.policy.dec("instruments.max_limit_slippage_bps") / Decimal(10000)
         for sym, pos in book.positions.items():
-            m = meta.get(sym, {})
+            m = meta.setdefault(sym, {})
+            if not m.get("stop"):
+                recovered = self._stop_from_orders(sym)
+                if recovered:
+                    m["stop"] = recovered
+                    rep.issues.append(f"{sym}: stop restored from order record")
+                else:
+                    self._incident("risk", "CRITICAL", "position_without_stop", sym)
+                    self._safer(M.SAFE_MODE, f"position {sym} has no stop", rep)
             q = self.md.quote(sym, now)
             reason = None
             if m.get("stop") and q.bid <= D(m["stop"]):
@@ -201,17 +238,42 @@ class TradingSystem:
                 df = self.md.bars(sym, now, 400)
                 if bool(build(m["strategy"]).generate(df)["exit"].iloc[-1]):
                     reason = "strategy_exit"
-            if reason and sym not in {r["symbol"] for r in self.exe.open_orders()}:
-                cid = client_order_id_for(f"{sym}|{m.get('entry_decision', 'manual')}", f"exit:{now.date()}")
-                req = OrderRequest(cid, sym, Side.SELL, pos.qty, "limit", (q.bid * (1 - slip)).quantize(Decimal("0.0001")),
-                                   decision_id=m.get("entry_decision"), reduce_only=True)
+            if not reason:
+                continue
+            open_for_sym = [r for r in self.exe.open_orders() if r["symbol"] == sym]
+            if any(r["side"] == "SELL" for r in open_for_sym):
+                continue                                   # exit already working
+            for r in open_for_sym:                         # resting/partial ENTRY must never block the exit
                 try:
-                    st = self.exe.submit(req, self.broker.get_cash())
-                    rep.actions.append(f"EXIT {sym} {pos.qty} ({reason}) -> {st.value}")
-                    if st.value == "FILLED":
-                        meta.pop(sym, None)
-                except ExecutionError as e:
-                    rep.issues.append(f"exit {sym}: {e}")
+                    bo = self.broker.cancel_order(r["client_order_id"])
+                    self.exe._apply_broker_state(r["client_order_id"], bo)
+                    rep.actions.append(f"CANCEL entry {r['client_order_id']} before exit")
+                except Exception as e:
+                    rep.issues.append(f"cancel {r['client_order_id']}: {e}")
+            pos_qty = build_book(self.db).positions.get(sym, pos).qty
+            day_prefix = f"exit:{now.date()}"
+            attempts = len(self.db.q("SELECT 1 FROM orders WHERE symbol=? AND side='SELL' AND created_at >= ? "
+                                     "AND status IN ('REJECTED','CANCELED','EXPIRED')",
+                                     (sym, period_starts(now)["day"].isoformat())))
+            if attempts >= self.MAX_EXIT_ATTEMPTS_PER_DAY:
+                self._incident("execution", "CRITICAL", "exit_failed", f"{sym}: {attempts} failed exit attempts today")
+                self._safer(M.SAFE_MODE, f"exit for {sym} failing", rep)
+                continue
+            cid = client_order_id_for(f"{sym}|{m.get('entry_decision', 'manual')}", f"{day_prefix}:{attempts}")
+            req = OrderRequest(cid, sym, Side.SELL, pos_qty, "limit", (q.bid * (1 - slip)).quantize(Decimal("0.0001")),
+                               decision_id=m.get("entry_decision"), reduce_only=True)
+            try:
+                st = self.exe.submit(req, self.broker.get_cash())
+                rep.actions.append(f"EXIT {sym} {pos_qty} ({reason}) -> {st.value}")
+                if st.value == "FILLED":
+                    meta.pop(sym, None)
+                elif st.value in ("REJECTED", "CANCELED"):
+                    self._incident("execution", "HIGH", "exit_rejected", f"{sym} exit {cid} -> {st.value}")
+            except ExecutionError as e:
+                rep.issues.append(f"exit {sym}: {e}")
+                self._incident("execution", "HIGH", "exit_not_placed", f"{sym}: {e}")
+        keep = set(build_book(self.db).positions) | {r["symbol"] for r in self.exe.open_orders()}
+        meta = {s: v for s, v in meta.items() if s in keep}
         self.db.set_state("position_meta", meta)
 
     # ------------------------------------------------------------ entries

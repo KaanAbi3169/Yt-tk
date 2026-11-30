@@ -21,7 +21,7 @@ from ats.core.clock import Clock
 from ats.core.money import D, money
 from ats.core.types import TERMINAL_STATUSES, OrderRequest, OrderStatus, Side
 from ats.database.db import Database
-from ats.execution.state_machine import transition
+from ats.execution.state_machine import IllegalTransition, transition
 
 
 class ExecutionError(Exception):
@@ -48,8 +48,10 @@ def client_order_id_for(decision_id: str, leg: str = "entry") -> str:
 
 class ExecutionEngine:
     def __init__(self, db: Database, broker: BrokerClient, clock: Clock, max_per_minute: int = 6,
-                 max_retries: int = 3, backoff_base: float = 0.5, sleep=time.sleep):
+                 max_retries: int = 3, backoff_base: float = 0.5, sleep=time.sleep, entry_guard=None):
         self.db, self.broker, self.clock = db, broker, clock
+        # entry_guard() is re-evaluated immediately before every NEW-position order (kill switch / mode)
+        self.entry_guard = entry_guard
         self.rl = RateLimiter(max_per_minute, clock)
         self.max_retries, self.backoff_base, self.sleep = max_retries, backoff_base, sleep
 
@@ -71,6 +73,10 @@ class ExecutionEngine:
             if nxt in TERMINAL_STATUSES:
                 c.execute("UPDATE orders SET reserved_cash='0' WHERE client_order_id=?", (cid,))
 
+    def _incident(self, severity: str, kind: str, msg: str) -> None:
+        self.db.x("INSERT INTO incidents(ts,component,severity,kind,message) VALUES(?,?,?,?,?)",
+                  (self._now(), "execution", severity, kind, msg))
+
     def reserved_cash(self) -> Decimal:
         return sum((D(r["reserved_cash"]) for r in self.db.q("SELECT reserved_cash FROM orders")), Decimal(0))
 
@@ -81,6 +87,11 @@ class ExecutionEngine:
     # -- submit ---------------------------------------------------------
     def submit(self, req: OrderRequest, cash_available: Decimal, est_fee: Decimal = Decimal("0")) -> OrderStatus:
         cid = req.client_order_id
+        if not req.reduce_only and self.entry_guard is not None and not self.entry_guard():
+            raise ExecutionError("mode / kill switch forbids new positions")
+        if not req.reduce_only and self._row(cid) is None and not self.rl.allow():
+            # checked BEFORE any row exists -> a rate-limited order can never linger as NEW
+            raise ExecutionError("order rate limit reached")
         reserve = money(req.qty * req.limit_price + est_fee) if req.side == Side.BUY else Decimal(0)
         with self.db.tx() as c:
             if c.execute("SELECT 1 FROM orders WHERE client_order_id=?", (cid,)).fetchone():
@@ -110,8 +121,6 @@ class ExecutionEngine:
     def _send(self, req: OrderRequest) -> OrderStatus:
         cid = req.client_order_id
         for attempt in range(self.max_retries + 1):
-            if not self.rl.allow():
-                raise ExecutionError("order rate limit reached")
             self._set_status(cid, OrderStatus.SUBMITTING)
             self.db.x("UPDATE orders SET attempts=attempts+1 WHERE client_order_id=?", (cid,))
             try:
@@ -121,7 +130,7 @@ class ExecutionEngine:
             except BrokerTimeout:
                 self._set_status(cid, OrderStatus.UNKNOWN)
                 self.db.audit("execution", "order_unknown", {"cid": cid, "attempt": attempt})
-                st = self.reconcile_order(cid)
+                st = self.reconcile_order(cid, in_send=True)
                 if st != OrderStatus.NEW:      # broker knows the order -> never resend
                     return st
                 self.sleep(self.backoff_base * (2 ** attempt))
@@ -130,8 +139,7 @@ class ExecutionEngine:
                 self.db.audit("execution", "order_rejected", {"cid": cid, "error": str(e)})
                 return OrderStatus.REJECTED
         # retries exhausted – leave UNKNOWN/NEW for supervisor, do not loop forever
-        self.db.x("INSERT INTO incidents(ts,component,severity,kind,message) VALUES(?,?,?,?,?)",
-                  (self._now(), "execution", "HIGH", "retries_exhausted", f"order {cid} not confirmed"))
+        self._incident("HIGH", "retries_exhausted", f"order {cid} not confirmed")
         cur = OrderStatus(self._row(cid)["status"])
         if cur == OrderStatus.NEW:
             self._set_status(cid, OrderStatus.CANCELED)
@@ -142,8 +150,11 @@ class ExecutionEngine:
     def _apply_broker_state(self, cid: str, bo) -> None:
         cur = OrderStatus(self._row(cid)["status"])
         if bo.status != cur or bo.status == OrderStatus.PARTIALLY_FILLED:
-            self._set_status(cid, bo.status, broker_order_id=bo.broker_order_id, filled_qty=bo.filled_qty,
-                             avg_fill_price=bo.avg_fill_price, fees=bo.fees)
+            try:
+                self._set_status(cid, bo.status, broker_order_id=bo.broker_order_id, filled_qty=bo.filled_qty,
+                                 avg_fill_price=bo.avg_fill_price, fees=bo.fees)
+            except IllegalTransition as e:
+                self._incident("CRITICAL", "illegal_broker_transition", f"{cid}: {e}")
         for f in self.broker.fills_since(cid):
             if not f.exec_id:
                 raise ExecutionError("fill without execution id – cannot deduplicate safely")
@@ -151,15 +162,20 @@ class ExecutionEngine:
                       "VALUES(?,?,?,?,?,?,?,?,?)", (cid, f.symbol, f.side.value, str(f.qty), str(f.price),
                                                     str(f.fee), f.ts.isoformat(), self.broker.origin.value, f.exec_id))
 
-    def reconcile_order(self, cid: str) -> OrderStatus:
+    def reconcile_order(self, cid: str, in_send: bool = False) -> OrderStatus:
         try:
             bo = self.broker.get_order(cid)
         except BrokerError:
             return OrderStatus(self._row(cid)["status"])  # stay UNKNOWN, try later
         if bo is None:
             cur = OrderStatus(self._row(cid)["status"])
-            if cur in (OrderStatus.UNKNOWN, OrderStatus.SUBMITTING):
-                self._set_status(cid, OrderStatus.NEW) if cur == OrderStatus.UNKNOWN else None
+            if cur == OrderStatus.UNKNOWN and in_send:
+                self._set_status(cid, OrderStatus.NEW)          # caller resends with the SAME id
+            elif cur in (OrderStatus.NEW, OrderStatus.SUBMITTING, OrderStatus.UNKNOWN):
+                # outside the send loop (later cycle / after crash): broker never received it -> close it,
+                # release the reservation and alert. A fresh decision may create a new order.
+                self._set_status(cid, OrderStatus.CANCELED)
+                self._incident("HIGH", "orphan_order_closed", f"{cid} ({cur.value}) unknown to broker – closed locally")
             return OrderStatus(self._row(cid)["status"])
         self._apply_broker_state(cid, bo)
         return OrderStatus(self._row(cid)["status"])
@@ -170,8 +186,8 @@ class ExecutionEngine:
         issues = []
         for r in self.open_orders():
             st = self.reconcile_order(r["client_order_id"])
-            if st == OrderStatus.UNKNOWN:
-                issues.append(f"order {r['client_order_id']} still UNKNOWN")
+            if st in (OrderStatus.UNKNOWN, OrderStatus.NEW, OrderStatus.SUBMITTING):
+                issues.append(f"order {r['client_order_id']} unresolved ({st.value})")
         return issues
 
     def local_positions(self) -> dict[str, Decimal]:
