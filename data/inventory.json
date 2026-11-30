@@ -2853,6 +2853,32 @@
         "https://pixidia.com/?p=84514",
         "https://www.rmg.co.uk/discover/explore/geminid-meteor-shower-when-and-where-see-it-uk"
       ]
+    },
+    {
+      "id": "N023",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-11-30T07:24:27.248395+01:00",
+      "source": "kinetic",
+      "topic": "Deutschlandticket ab 1.1.2027: 66,80 Euro, Preisformel",
+      "hook_type": "Zahl-Schock",
+      "series": null,
+      "episode": null,
+      "duration": 47.4,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N023.mp4",
+      "title_tiktok": "Deutschlandticket: So viel kostet es ab Januar 🚆",
+      "title_youtube": "Deutschlandticket 2027: 66,80 Euro und neue Preisformel #shorts",
+      "text_tiktok": "Nutzt du das Ticket? Schreib es in die Kommentare 👇 #deutschlandticket #bahn #sparen #zahlen #fürdich",
+      "text_youtube": "Das Deutschlandticket kostet ab dem 1. Januar 2027 66,80 Euro statt 63 Euro (Koordinierungsrat, Beschluss Ende September 2026). Der Preis wird erstmals nach einer Formel berechnet. Jobticket 63,46 Euro, Semesterticket 40,08 Euro. Eine weitere Erhöhung ab 2028 ist eine Prognose. Nutzt du das Ticket? 👇\n\nQuellen: Bayerisches Staatsministerium (Pressemitteilung 30.9.2026), ZDFheute, web.de, Stuttgarter Zeitung. Stimme und Grafiken mit KI erstellt.\n\n#shorts #deutschlandticket #bahn #sparen #wusstestdu",
+      "scenes": 7,
+      "buffer": {},
+      "group": "kin-spar",
+      "sources": [
+        "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+        "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+        "https://web.de/magazine/reise/deutschlandticket-kostet-januar-2027-67-euro-42785632",
+        "https://www.stuttgarter-zeitung.de/politik/oeffentlicher-nahverkehr-deutschlandticket-wird-ab-januar-teurer-79518738.html"
+      ]
     }
   ]
 }
