@@ -13,6 +13,24 @@ Implementierung: `ats/model_router/router.py`, Konfiguration: `configs/models.to
 | Opus | `claude-opus-5-5` | 4 / 20 | Strategieforschung, Devil's Advocate bei hoher Volatilität, Sicherheit, Ursachenanalyse |
 | Frontier | `claude-fable-5-2` | 8 / 40 | Nur nach expliziter Aktivierung durch den Eigentümer |
 
+## Betriebsmodi
+| Modus | Verhalten |
+|---|---|
+| **ALGORITHM_ONLY** (Standard) | Kein externer KI-Aufruf. Alle Agentenaufgaben laufen deterministisch, LLM-Agenten sind inaktiv. Voll testbar ohne API-Kosten |
+| **AI_ASSISTED** | Nur mit `ANTHROPIC_API_KEY` **und** Budgetfreigabe durch dich (Dashboard „KI & Agenten" oder `python -m ats.cli ai approve-budget --daily X --monthly Y`) |
+
+## Kostenprofile
+| Profil | Stufenwahl | Effort | Eskalationen | Cache-TTL |
+|---|---|---|---|---|
+| **ECO** (Standard) | eine Stufe günstiger, aber mit Untergrenzen (Orchestrierung, Devil's Advocate, Signalprüfung, Sicherheit, Ursachenanalyse, Strategieforschung ≥ Sonnet) | low / low / medium | 1 | ×4 |
+| BALANCED | wie konfiguriert | Standard | 2 | ×1 |
+| PERFORMANCE | wie konfiguriert, Frontier nur falls aktiviert | high | 2 | ×0.5 |
+
+## Zusätzliche Schutz- und Sparmechanismen
+Ergebnis-Cache (SQLite, aufgabenabhängige TTL) · Kontextkompression (Rundung, gekürzte Listen und Texte) · Tokenbudget pro Agent und Tag · max. 30 Aufrufe pro Agent und Stunde (Schleifenschutz) · max. 2 parallele Aufrufe · 429/529 → Abkühlphase gemäss `retry-after`, kein Retry-Sturm · serverseitiger Refusal-Fallback (`fallbacks: "default"`) für Sonnet/Opus · Selbstauswertung (`ai self-evaluate`): Eine günstigere Stufe wird nur mit ≥ 30 Aufrufen und ≥ 97 % Validator-Erfolg übernommen. Teurere Stufen werden nur als Freigabeanfrage an dich gestellt.
+
+Aktuelle Zuordnung pro Agent: Dashboard → KI & Agenten.
+
 ## Regeln
 1. **Deterministische Aufgaben rufen nie ein Modell auf** (`risk_decision`, `order_execution` → `ValueError`).
 2. **Eskalation nur bei objektivem Fehlschlag**: ungültiges JSON, fehlende Schlüssel, Validator lehnt ab, Ablehnung (`refusal`). Selbsteinschätzung zählt nicht. Max. 2 Eskalationen.
@@ -34,5 +52,5 @@ Kosten pro **erfolgreich abgeschlossener** Aufgabe = Σ cost_usd / Σ success je
 geändert, wenn ein reproduzierbarer Vergleich (gleiche Eingaben, Validator) bessere Kosten bei gleicher Erfolgsquote zeigt.
 
 ## Status
-Mit Fake-Client getestet (`tests/test_platform.py`). Gegen die echte API **nicht** getestet (kein Schlüssel in dieser Umgebung).
+Mit einem dokumentierten Fake-Client getestet (`tests/test_platform.py`: Modi, Budgetfreigabe, Profile, Cache, Kompression, Rate-Limit, Schleifenschutz, Selbstauswertung). **Gegen die echte Anthropic-API NICHT getestet** (kein Schlüssel vorhanden). Die Modell-IDs stammen aus der offiziellen Modelltabelle vom 3.11.2026; zur Laufzeit gleicht `discover()` sie mit der Models-API ab.
 In der Standardkonfiguration (`use_llm_* = false`) läuft das Handelssystem vollständig ohne KI.

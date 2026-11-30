@@ -32,7 +32,21 @@
       "Bash(python3 -m ats.cli set-strategy-status:*)",
       "Bash(python3 -m ats.cli set-mode RUNNING:*)",
       "Edit(configs/models.toml)",
-      "Write(configs/models.toml)"
+      "Write(configs/models.toml)",
+      "Edit(ats/strategies/**)",
+      "Write(ats/strategies/**)",
+      "Edit(ats/risk_management/**)",
+      "Write(ats/risk_management/**)",
+      "Edit(ats/execution/**)",
+      "Write(ats/execution/**)",
+      "Edit(ats/orchestrator/gate.py)",
+      "Write(ats/orchestrator/gate.py)",
+      "Edit(ats/clients/kraken.py)",
+      "Write(ats/clients/kraken.py)",
+      "Edit(configs/**)",
+      "Write(configs/**)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/settings.json)"
     ]
   }
 }

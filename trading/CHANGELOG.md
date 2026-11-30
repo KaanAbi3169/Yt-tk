@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 – 2026-11-30 (Kraken, echte Daten, Betrieb)
+### Neu
+- **Kraken-Spot-Adapter** (direkt, offizielle Doku): Signatur (offizieller Testvektor), Call-Counter, Fehlerabbildung, Ordervalidierung, cl_ord_id, Dead Man's Switch, Kontostand/Positionen/Fills/Gebühren; private API standardmässig aus.
+- **Echte Marktdaten**: offizielles OHLCVT-Archiv (HTTP-Range, 35 MB statt 9.5 GB) + REST-Ergänzung, Kerzen auf Schlusszeit, Qualitätsbericht, Universumsauswahl.
+- **Paper Trading auf Live-Kraken-Kursen** (`run`) und historisches Replay (`simulate`); Paper-Broker mit Maker/Taker, Post-only, Kraken-Präzision, CHF-Buchhaltung via USDCHF.
+- **Paper-Risikopolitik** des Eigentümers (1'000 CHF, 0.5 %/Trade, 1.5 %/Tag, 3 %/Woche, 8 % DD, 10 %/Position, 20 % Reserve, max. 3 Positionen, `live_capital = 0`).
+- **Model Router**: ALGORITHM_ONLY (Standard) / AI_ASSISTED, ECO (Standard) / BALANCED / PERFORMANCE, Budgetfreigabe, Ergebnis-Cache, Kontextkompression, Token-/Aufruflimits, Rate-Limit-Abkühlung, Selbstauswertung, Refusal-Fallback.
+- **Steuern**: Doku Kanton Schwyz/ESTV, Steuerexport in CHF, KS-36-Indikatoren, optionaler Umsatzwächter.
+- **Dashboard**: KI & Agenten, Freigaben, Einstellungen (Risiko/Betrieb), Einrichtungsassistent, Diagnose, Steuerexport, Serverkosten.
+- **Betrieb**: `doctor`, `setup`, `init-db`, `health`, `restore`; Skripte für Linux/macOS/Windows (Install/Start/Stop/Backup/Restore); rotierende Logs; Docker-Härtung; CI mit Docker- und Windows-Job.
+### Behoben
+- KNOWN_ISSUES B5–B9 (u. a. ganzzahlige Krypto-Stückzahlen im Backtest, ISO-Zeitstempel, Paper-Zustand nach Neustart).
+
 ## 0.1.1 – 2026-11-30
 ### Sicherheitskorrekturen nach unabhängigem Review (KNOWN_ISSUES R1–R10)
 - Stop-Loss-Ausstiege werden nicht mehr durch hängende, ruhende oder abgelehnte Orders blockiert; Schutz-Ausstiege laufen in jedem Modus.

@@ -1,4 +1,41 @@
-# Recherche (Phase 1) – Stand 30.11.2026
+# Recherche – Stand 30.11.2026
+
+## Kraken Pro (Spot) – Ergebnisse der zweiten Phase
+Quellen: [docs.kraken.com](https://docs.kraken.com/) (REST-Authentifizierung, Rate Limits, AddOrder, cl_ord_id, OHLC), [Kraken-Pro-Gebühren](https://www.kraken.com/pro/fees), [OHLCVT-Downloads](https://support.kraken.com/articles/360047124832), [Time-and-Sales-Downloads](https://support.kraken.com/articles/360047543791).
+
+| Thema | Befund (verifiziert) | Umsetzung |
+|---|---|---|
+| Authentifizierung | HMAC-SHA512 über URI-Pfad + SHA256(nonce + POST-Daten), Secret base64 | `kraken_signature` – Test gegen **offiziellen Testvektor** der Doku |
+| REST-Limits | Call Counter: Starter 15 (−0.33/s), Intermediate/Pro 20; Ledger/Trades kosten 2 | clientseitiger `CallCounter` mit Reserve, Backoff bei `EAPI:Rate limit` |
+| Engine-Limits | pro Paar: Starter 60 / Intermediate 125 / Pro 180; Stornos teuer | max. 6 Orders/Minute, 40/Tag (Policy) |
+| cl_ord_id | eindeutig **nur unter offenen Orders**; UUID (32 hex) oder ≤ 18 Zeichen | deterministische 32-hex-ID; **Abgleich vor jedem erneuten Senden** |
+| Gebühren | **Tier 1: 0.40 % Maker / 0.80 % Taker** (seit 9.7.2026); Tier 2 ab 2.5k USD Volumen 0.30/0.60 | Post-only-Einstieg (Maker), Taker-Ausstieg; Kostenmodell im Backtest identisch |
+| AssetPairs `fees` | öffentlich **leer** – reale Gebühren nur via privatem `TradeVolume` | Tier-1-Default, Überschreibung via `fee_rates()` |
+| Mindestgrössen | z. B. XBT `ordermin 0.00006`, `costmin 0.5`, Tick 0.1 | `PairInfo.normalize` (konservatives Runden) |
+| OHLC REST | max. **720** jüngste Kerzen, letzte Kerze unfertig | nur für Aktualisierung; letzte Kerze verworfen |
+| Historie | offizielles OHLCVT-Archiv ~9.5 GB in 5 Teilen | gezieltes Lesen per HTTP-Range: **35 MB** statt 9.5 GB |
+| Notfall | `CancelAllOrdersAfter` (Dead Man's Switch), `CancelAll` | `arm_dead_mans_switch`, `cancel_all` |
+| Spot-Only | `leverage`, `reduce_only` nur für Margin | werden nie gesendet (Test prüft das) |
+
+### CCXT vs. direkte Integration
+| Kriterium | CCXT (MIT, v4.5.x) | Direkt (gewählt) |
+|---|---|---|
+| Umfang | >100 Börsen, sehr grosse Abhängigkeit | ~15 Endpunkte, nur Standardbibliothek |
+| Prüfbarkeit | generische Fehlerabbildung, viel fremder Code | jede Anfrage im eigenen Code, Signatur mit Testvektor geprüft |
+| cl_ord_id / Dead Man's Switch | über implizite Raw-Methoden, nicht dokumentiert geprüft | explizit genutzt |
+| Mehrere Börsen später | Vorteil | Adapter-Schnittstelle `BrokerClient` bleibt; CCXT kann als weiterer Adapter dazukommen |
+**Entscheidung:** direkte Integration für Kraken. CCXT bleibt die bevorzugte Option für weitere Krypto-Börsen. Interactive Brokers (Aktien/ETFs) kommt als eigener `BrokerClient`-Adapter (offizielle TWS/Client-Portal-API).
+
+### Universum (Live-Messung 30.11.2026, `reports/universe_20261130.md`)
+Geeignet: XBT/USD (296 Mio. USD/24h, Spread 0.02 bp), ETH/USD, SOL/USD, XRP/USD, ZEC/USD, NEAR/USD, XBT/CHF.
+CHF-Paare haben ~50× weniger Volumen und deutlich breitere Spreads (XBT/CHF 4.6 bp). SOL/CHF existiert nicht.
+→ Paper-Universum: **XBTUSD, ETHUSD, SOLUSD, XRPUSD**. Buchhaltung in CHF mit Kraken-USDCHF.
+
+### Ergebnis der Strategievalidierung auf echten Daten (2018–2026)
+Keine der 5 Strategien besteht alle Gates (`reports/validation_20261130.md`). Gründe: Bei 1.2 % Round-Trip-Kosten (Maker + Taker) verliert Mean Reversion klar. Trend und Breakout erzielen positive Sharpe-Werte, haben aber pro Symbol zu wenige Out-of-Sample-Trades und schlagen Buy & Hold risikobereinigt nicht.
+**Empfohlener nächster Forschungsschritt:** Portfolio-Validierung über alle Symbole gepoolt, langsamere Trendmodelle mit wenigen Trades und Volatilitätssteuerung. Agent 06 schlägt sie als Challenger vor; eine Aktivierung erfolgt nur nach bestandenen Gates.
+
+# Recherche Phase 1
 
 Ziel: bewährte Lösungen übernehmen, wo sie nachweislich besser sind; Abhängigkeiten minimal halten.
 

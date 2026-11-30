@@ -371,3 +371,13 @@ def test_dashboard_ai_controls(owner_client):
     assert c.post("/api/ai/budget", auth=auth, headers=h, json={"daily_chf": 1, "monthly_chf": 20, "confirm": "FREIGABE"}).json()["approved"]
     assert c.post("/api/ai/mode/AI_ASSISTED", auth=auth, headers=h).status_code == 409      # still no API key
     assert c.post("/api/ai/budget/revoke", auth=auth, headers=h).json()["approved"] is False
+
+
+def test_agents_cannot_modify_production_trading_logic():
+    """Self-learning / self-healing agents may only PROPOSE changes to trading logic (owner approval)."""
+    s = json.loads((ROOT / ".claude" / "settings.json").read_text())
+    deny = set(s["permissions"]["deny"])
+    for area in ("ats/strategies/**", "ats/risk_management/**", "ats/execution/**", "configs/**", ".claude/settings.json"):
+        assert f"Edit({area})" in deny and f"Write({area})" in deny, area
+    learning = (ROOT / "ats" / "learning" / "review.py").read_text()
+    assert "strategy_registry" not in learning and "risk_policy" not in learning   # learning never activates anything

@@ -1,4 +1,11 @@
-# Broker-Anbindung (Leitfaden für den ersten echten Adapter)
+# Broker-Anbindung
+
+## Status Kraken (30.11.2026)
+`ats/clients/kraken.py` implementiert den Adapter vollständig. Die **öffentlichen** Teile sind live getestet. Die **privaten** Teile sind gegen den offiziellen Signatur-Testvektor und eine dokumentierte Simulation getestet, aber **nicht** gegen ein echtes Konto.
+Freischaltung für Live erst nach: signierter Risikopolitik, `live_capital > 0`, `KRAKEN_PRIVATE_ENABLED=true`, API-Schlüssel ohne Auszahlungsrecht, Code-Review der Live-Verdrahtung (die Engine nutzt derzeit nur den `PaperBroker`) und mindestens 60 Tagen Paper sowie 20 Tagen Shadow mit einer validierten Strategie.
+Erster echter Test mit Schlüsseln: `KrakenBroker.validate_order()` (Kraken `validate=true`, handelt nicht), danach `balances()`.
+
+## Leitfaden für weitere Adapter (z. B. Interactive Brokers)
 
 Ein Live-Adapter darf erst entstehen, wenn der Eigentümer Broker und Konto gewählt hat. Ablauf:
 

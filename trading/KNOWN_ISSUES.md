@@ -33,17 +33,22 @@ Teil B listet offene Einschränkungen dieses Builds.
 | **R8** | *Review:* Kill Switch nicht vor jeder Order geprüft | Modus nur einmal pro Zyklus gelesen | Orders nach Notfallstopp | `entry_guard` unmittelbar vor jeder Einstiegsorder | `ExecutionEngine.entry_guard` | `test_entry_guard_blocks_after_kill` | Review |
 | **R9** | *Review:* Freigabe nur beim Setzen von RUNNING geprüft | Keine Prüfung pro Zyklus | Live mit unfreigegebener Politik nach Neustart | Prüfung jeden Zyklus ⇒ PAUSED + CRITICAL | `run_cycle` | `test_running_without_approval_pauses` | Review |
 | **R10** | *Review:* offene Einstiegsorders zählten nicht zu Limits; Position ohne Stop unbemerkt | Limits nur auf gefüllte Positionen | Überschreitung von Positions-/Exposure-Limits | Pending-Orders einrechnen; Stop aus Orderdaten wiederherstellen, sonst CRITICAL | `account_state`, `_stop_from_orders` | `test_pending_entries_count_toward_limits`, `test_missing_stop_is_restored_from_order_record` | Review |
+| **B5** | *Gefunden auf echten Kraken-Daten:* Backtest rundete Stückzahlen auf ganze Einheiten | `np.floor(qty)` – für Aktien richtig, für Krypto falsch | BTC/ETH mit 1'000 CHF **nie** gehandelt; Benchmark-Sharpe 0 → falsche Validierungsergebnisse | Losgrösse pro Markt (`lot_size = 1e-8`) | `BTConfig.lot_size` | `test_fractional_crypto_quantities_are_traded` | Validierungslauf 30.11.2026 |
+| **B6** | *Gefunden:* Walk-Forward verlor Konfiguration pro Segment | Segment-Konfiguration positionsweise neu aufgebaut | Losgrösse/Gebühren im Out-of-Sample anders als vorgegeben | `dataclasses.replace(cfg, …)` statt Neuaufbau | `walk_forward` | `test_fractional_crypto_quantities_are_traded`, Validierungsbericht | Validierungslauf 30.11.2026 |
+| **B7** | *Gefunden beim ersten Live-Kurs-Lauf:* Berichte brachen bei echten Zeitstempeln ab | Mikrosekunden im echten Zeitstempel, nicht in simulierten | Zyklusfehler → SAFE_MODE (Schutz griff korrekt) | ISO-8601-Parser | `equity_series(format="ISO8601")` | `test_equity_series_accepts_mixed_timestamp_precision` | Live-Lauf 30.11.2026 |
+| **B8** | *Gefunden in der Dashboard-Sichtprüfung:* Serverkosten-Hochrechnung startete bei simuliertem Datum | Erster Equity-Snapshot einer historischen Simulation | „Gewinn nach Kosten“ um 364 CHF verfälscht | Hochrechnung ab echtem Dienststart | `service_started_at` | Sichtprüfung + `test_dashboard_all_views_load` | Sichtprüfung 30.11.2026 |
+| **B9** | *Architektur:* Paper-Broker-Bestände nur im Speicher | Neustart verlor Bestände, Journal blieb | Positionsabweichung → SAFE_MODE nach jedem Neustart | Zustand deterministisch aus dem Ausführungsjournal rekonstruieren | `restore_paper_broker` | `test_restart_restores_paper_state_without_mismatch` | Entwicklung 30.11.2026 |
 
-## B. Offene Einschränkungen (ehrlich)
+## B. Offene Einschränkungen (Stand 30.11.2026, zweite Phase)
 
-1. **Keine echten Marktdaten getestet.** Die Sandbox blockiert Datenanbieter (stooq, Yahoo: HTTP 403). Alle Läufe nutzen `SyntheticProvider` (gekennzeichnet `SIMULATED`) oder CSV. Ergebnisse sagen nichts über reale Märkte.
-2. **Kein Live-Broker-Adapter.** Nur `PaperBroker`. Ein echter Adapter (z. B. Interactive Brokers, Swissquote, Alpaca) muss gegen das offizielle Paper-/Test-API implementiert und getestet werden, bevor er existieren darf. `RUNNING` ist in CLI und Dashboard gesperrt.
-3. **Alle 5 Strategien sind auf synthetischen Daten abgelehnt** (`reports/validation_20261130.md`). Das ist korrekt, weil Zufallsdaten keinen Vorteil enthalten. Mit echten Daten muss neu validiert werden.
-4. **News/Fundamentaldaten**: Keine Quelle angebunden; Ereignisrisiko = `unknown` ⇒ bei echten Daten `WAIT` (nur bei SIM-Daten toleriert).
-5. **Backtester rechnet in float** (Research); Live-Buchhaltung in Decimal. Rundungsabweichungen im Backtest sind tolerierbar, nicht in der Buchhaltung.
-6. **Währungsumrechnung**: Instrumente in CHF angenommen; FX-Kosten im Backtest per `fx_bps`, Live-FX-Provider fehlt.
-7. **Einzelknoten-SQLite**; PostgreSQL erst bei Mehrknotenbetrieb nötig.
-8. **Laufzeit**: ~0.4 s pro Zyklus (5 Symbole × 5 Strategien), bewusst kein Caching über `df.attrs` (würde Look-Ahead-Schutz untergraben).
-9. **KI-Kosten in CHF** sind Schätzungen (fester USD/CHF-Kurs in `configs/models.toml`).
-10. **Model Router** wurde mit einem Fake-Client getestet, nicht gegen die echte API (kein Schlüssel in dieser Umgebung).
-11. Regulatorik/Broker-AGB: nicht juristisch geprüft – siehe SECURITY.md § Regulierung.
+1. **Keine Strategie validiert** – auf echten Kraken-Daten (2018–2026, Tier-1-Gebühren) besteht keine Strategie alle Gates. Das System handelt deshalb im Paper-Modus (korrekt) nicht. Nächster Schritt: Portfolio-Validierung, langsamere Trendmodelle.
+2. **Private Kraken-API nicht real getestet** – keine Zugangsdaten. Die Signatur ist gegen den offiziellen Testvektor geprüft, die Order-Abläufe gegen eine dokumentierte Simulation (`FakeKraken`). Das ist **kein** Broker-Integrationstest.
+3. **Anthropic-API nicht real getestet** – kein Schlüssel. Router mit Fake-Client getestet.
+4. **Docker und Windows nicht lokal ausgeführt** – kein Docker-Daemon, kein PowerShell. Statisch geprüft; echte Läufe in der CI.
+5. **KS 36 nicht im Volltext geprüft** – Kriterien aus Sekundärquellen, siehe `docs/STEUERN_REGULATORIK.md`.
+6. **FX-Konvertierungskosten** (20 bp je Richtung) sind eine Schätzung; die FX-Gebührentabelle von Kraken war nicht maschinenlesbar.
+7. **Kein Nachrichtenfeed** – Ereignisrisiko „unbekannt“ wird nur im Paper-Modus toleriert, live nicht.
+8. **Stündliche Daten**: Das Archiv endet am 30.9.2026, REST liefert für 1 h nur ~30 Tage → Lücke Okt./Nov. Tagesdaten sind lückenlos.
+9. **Backtester rechnet in float**, Live-Buchhaltung in Decimal.
+10. **Einzelknoten-SQLite**; PostgreSQL erst bei Mehrknotenbetrieb nötig.
+11. Regulatorik/Broker-AGB: nicht juristisch geprüft.

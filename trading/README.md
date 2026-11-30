@@ -1,42 +1,39 @@
 # Autonomes KI-Trading-System (ATS)
 
-Sicherheitsorientiertes, modulares Multi-Agenten-Handelssystem. **Standard: Paper-Trading mit simuliertem Geld.
-Live-Trading ist deaktiviert**, bis der Eigentümer die Risikopolitik signiert hat *und* ein getesteter Live-Broker-Adapter existiert.
+Sicherheitsorientiertes, modulares Handelssystem für **Kraken Spot** (BTC, ETH, SOL, XRP gegen USD; Buchhaltung in CHF).
+**Standard: Paper Trading mit simuliertem Geld auf Live-Kraken-Kursen, ohne kostenpflichtige KI (ALGORITHM_ONLY, ECO).**
+Live-Trading ist technisch gesperrt (`live_capital = 0`, keine signierte Risikopolitik, private API aus).
 
-> Es gibt keine Gewinngarantie. Alle bisherigen Ergebnisse stammen aus **synthetischen Daten** und sagen nichts über reale Märkte aus.
-> Aktueller Stand: Alle 5 Strategien haben die Validierung **nicht bestanden** – das System handelt deshalb (korrekt) nicht.
+> Keine Gewinngarantie. Auf echten Kraken-Daten 2018–2026 hat mit den aktuellen Gebühren (0.40 % Maker / 0.80 % Taker) **keine** der fünf Strategien die Validierung bestanden – das System handelt deshalb derzeit korrekt **nicht**.
 
 ## Schnellstart
 ```bash
 cd trading
-bash scripts/install.sh                     # venv, Abhängigkeiten, Tests, Validierung
-python -m ats.cli simulate --days 250 --fresh
-DASHBOARD_USER=owner DASHBOARD_PASSWORD='ein-langes-passwort' python -m ats.cli dashboard   # http://127.0.0.1:8080
+bash scripts/install.sh      # Windows: powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+bash scripts/start.sh        # Dashboard: http://127.0.0.1:8080
+bash scripts/stop.sh
 ```
-24/7-Betrieb: `cp .env.example .env` (ausfüllen) → `docker compose up -d` (Neustarts, Healthcheck, Log-Rotation).
+Details, Docker-Variante und alle Werkzeuge: **[INSTALL.md](INSTALL.md)**. Testabdeckung und Abnahmestatus: **[ACCEPTANCE.md](ACCEPTANCE.md)**.
 
-## Was ist drin
-- **17-Schritt-Pre-Trade-Gate** mit Entscheidungsprotokoll je Trade (APPROVED / REJECTED / WAIT / NO_TRADE)
-- **Risk Engine mit Vetorecht** (deterministisch), signierte Risikopolitik, harte Obergrenzen im Code
-- **Idempotente Ausführung**: deterministische Client-Order-IDs, atomare Kapitalreservierung, Order-State-Machine, Abgleich bei UNKNOWN, Crash-Recovery
-- **Kill Switch** (Datei + DB), sechs Betriebsmodi, automatische Circuit Breaker
-- **Backtesting & Validierung**: Kosten, Spread, Slippage, Teilfills, Gaps, Latenz, Orderausfälle; Walk-Forward, Deflated Sharpe, Monte Carlo, Sensitivität, Stress, Look-Ahead-Test, Benchmark
-- **Model Router** (Haiku → Sonnet → Opus → Fable) mit Budgets, Prompt Caching, Kostenlog; KI optional
-- **19 Agentendefinitionen** in `.claude/agents/`, Agent-SDK-Skript für Incident/QA/Security/Research
-- **Dashboard** (CHF, Europe/Zurich, Dark Mode, mobil), Tagesberichte, CSV-Export
-- **Self-Healing** mit begrenzten Versuchen, Eigentümer-Eskalation für kritische Komponenten
-- **Fehlerdatenbank** (Knight Capital, Citigroup u. a.) – jede Lehre mit Test
+## Was drin ist
+- **Kraken-Adapter** (offizielle REST-API): Signatur gegen den offiziellen Testvektor geprüft, Rate Limits, Mindestgrössen/Preisraster, cl_ord_id, Abgleich statt Doppelorder, Dead Man's Switch.
+- **Echte Marktdaten**: offizielles Kraken-Archiv + REST, lokal gecacht, Qualitätsprüfung, datenbasierte Paarauswahl.
+- **17-Schritt-Prüfung vor jedem Trade**, Risk Engine mit Vetorecht, Kill Switch, 6 Betriebsmodi, automatische Verlustgrenzen.
+- **Backtests mit realen Kosten** (Maker/Taker, Spread, Slippage, FX, Teilausführungen, Kurslücken), Walk-Forward, Deflated Sharpe, Monte Carlo, Stresstest.
+- **Model Router**: ALGORITHM_ONLY / AI_ASSISTED, ECO / BALANCED / PERFORMANCE, Budgets nur nach deiner Freigabe.
+- **Dashboard** mit Einrichtungsassistent, Einstellungen, Freigaben, KI-Kosten pro Agent, Diagnose, Steuerexport.
+- **Steuerdokumentation** Kanton Schwyz/ESTV und CHF-Export ([docs/STEUERN_REGULATORIK.md](docs/STEUERN_REGULATORIK.md)).
 
 ## Dokumente
-[ARCHITECTURE](ARCHITECTURE.md) · [RISK_POLICY](RISK_POLICY.md) · [SECURITY](SECURITY.md) · [MODEL_ROUTING](MODEL_ROUTING.md) ·
-[RESEARCH](RESEARCH.md) · [KNOWN_ISSUES](KNOWN_ISSUES.md) · [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md) · [CHANGELOG](CHANGELOG.md) ·
-[TRADE_JOURNAL](TRADE_JOURNAL.md) · [Broker-Anbindung](docs/BROKER_INTEGRATION.md)
+[INSTALL](INSTALL.md) · [ACCEPTANCE](ACCEPTANCE.md) · [ARCHITECTURE](ARCHITECTURE.md) · [RISK_POLICY](RISK_POLICY.md) · [SECURITY](SECURITY.md) ·
+[MODEL_ROUTING](MODEL_ROUTING.md) · [RESEARCH](RESEARCH.md) · [KNOWN_ISSUES](KNOWN_ISSUES.md) · [CHANGELOG](CHANGELOG.md) ·
+[Steuern](docs/STEUERN_REGULATORIK.md) · [Broker-Anbindung](docs/BROKER_INTEGRATION.md)
 
-## Eigentümer-Aktionen
-| Aktion | Befehl |
+## Eigentümer-Aktionen (nur du)
+| Aktion | Wo |
 |---|---|
-| Risikopolitik genehmigen | `python -m ats.cli approve-risk --owner "Name"` (braucht `OWNER_APPROVAL_KEY`) |
-| Notfallstopp | `python -m ats.cli kill --reason "..."` oder Dashboard |
-| Modus setzen (Paper/Shadow/Pause) | `python -m ats.cli set-mode PAPER_TRADING --reason "..."` |
-| Strategiestatus übersteuern (nur Paper) | `python -m ats.cli set-strategy-status <name> PAPER_EXPERIMENT --reason "..."` |
-| Backup + Wiederherstellungstest | `python -m ats.cli backup` |
+| Risikowerte ändern | Dashboard → Einstellungen (macht jede Signatur ungültig) |
+| Risikopolitik signieren | `python -m ats.cli approve-risk --owner "Name"` |
+| KI-Budget freigeben / widerrufen | Dashboard → KI & Agenten oder `python -m ats.cli ai approve-budget --daily X --monthly Y` |
+| Notfallstopp | Dashboard → Steuerung oder `python -m ats.cli kill --reason "..."` |
+| Zugangsdaten | Dashboard → Einrichtung oder `python -m ats.cli setup` |
