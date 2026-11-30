@@ -9,3 +9,4 @@ data/*
 !data/.gitkeep
 configs/risk_policy.approval.json
 reports/daily_*.md
+reports/tax/
