@@ -381,3 +381,49 @@ def test_agents_cannot_modify_production_trading_logic():
         assert f"Edit({area})" in deny and f"Write({area})" in deny, area
     learning = (ROOT / "ats" / "learning" / "review.py").read_text()
     assert "strategy_registry" not in learning and "risk_policy" not in learning   # learning never activates anything
+
+
+def test_restore_refuses_missing_empty_or_foreign_files(tmp_path, monkeypatch):
+    """Regression (review finding 7): a mistyped path used to replace the DB with an empty one."""
+    import sqlite3
+    from ats import cli
+    monkeypatch.setattr(cli, "_cfg", lambda: {"runtime": {"data_dir": str(tmp_path), "db_file": str(tmp_path / "ats.sqlite")}})
+    for bad in (tmp_path / "nope.sqlite",):
+        with pytest.raises(SystemExit, match="nicht gefunden"):
+            cli.cmd_restore(SimpleNamespace(file=str(bad), force=False))
+    foreign = tmp_path / "foreign.sqlite"
+    sqlite3.connect(foreign).execute("CREATE TABLE x(a)").connection.commit()
+    before = foreign.read_bytes()
+    with pytest.raises(SystemExit, match="keine ATS-Datenbank|leer"):
+        cli.cmd_restore(SimpleNamespace(file=str(foreign), force=False))
+    assert foreign.read_bytes() == before                         # backup file never modified
+
+
+def test_cache_write_tokens_are_billed(db):
+    """Regression (review finding 8)."""
+    class C(FakeClient):
+        def _create(self, **kw):
+            r = super()._create(**kw); r.usage.cache_creation_input_tokens = 4000; return r
+    r = router(db, C({"claude-haiku-5-5": '{"risk":"low","reason":"x"}'}))
+    out = r.run("n", "news_classification", "s", {}, ["risk"])
+    plain = r.cost_usd("haiku", 1000, 100, 800)
+    assert out.cost_usd > plain
+    assert db.q("SELECT input_tokens FROM ai_usage")[0]["input_tokens"] == 5000
+
+
+def test_cached_ai_results_not_served_in_algorithm_only(db):
+    """Regression (review finding 10)."""
+    c = FakeClient({"claude-haiku-5-5": '{"risk":"low","reason":"x"}'})
+    r = router(db, c)
+    r.run("n", "news_classification", "s", {"a": 1}, ["risk"])
+    db.set_state("ai_mode", "ALGORITHM_ONLY")
+    with pytest.raises(ModelUnavailable):
+        r.run("n", "news_classification", "s", {"a": 1}, ["risk"])
+
+
+def test_dashboard_cannot_set_cli_only_keys_or_nan(owner_client):
+    """Regression (review finding 11)."""
+    c, auth, h, tmp = owner_client
+    for k, v in (("OWNER_APPROVAL_KEY", "x" * 32), ("KRAKEN_PRIVATE_ENABLED", "true")):
+        assert c.post("/api/settings/secrets", auth=auth, headers=h, json={k: v}).status_code == 400
+    assert c.post("/api/settings/risk", auth=auth, headers=h, json={"per_trade.max_risk_pct": "NaN"}).status_code == 400

@@ -175,14 +175,14 @@ function changed(form){const o={};form.querySelectorAll("input,select").forEach(
 async function loadWiz(){const [s,d]=await Promise.all([j("/api/settings"),j("/api/diagnostics")]);const sec=s.secrets;
  const steps=[["Datenbank & Integrität",d.check.integrity==="ok"&&d.check.audit_chain_ok,`Schema v${d.check.schema_version}`],
   ["Kraken öffentlich erreichbar",d.kraken_status==="online",d.kraken_status],
-  ["Dashboard-Passwort gesetzt",sec.DASHBOARD_PASSWORD.set,""],["Eigentümer-Signaturschlüssel",sec.OWNER_APPROVAL_KEY.set,"für approve-risk"],
+  ["Dashboard-Passwort gesetzt",sec.DASHBOARD_PASSWORD.set,""],["Eigentümer-Signaturschlüssel",sec.OWNER_APPROVAL_KEY.set,"nur im Terminal: python -m ats.cli setup (oder beim approve-risk eingeben)"],
   ["Risikokonfiguration geprüft & signiert",s.policy_approved,"Tab Einstellungen, dann CLI approve-risk"],
   ["Kraken API-Schlüssel (nur für Live)",sec.KRAKEN_API_KEY.set&&sec.KRAKEN_API_SECRET.set,"ohne Auszahlungsrecht! Paper benötigt keine Schlüssel"],
   ["Anthropic API Key (optional)",sec.ANTHROPIC_API_KEY.set,"nur für AI_ASSISTED"],["Dienst läuft",d.pid_running,"scripts/start"]];
  $("wizSteps").innerHTML=steps.map(([t,ok,n])=>`<div class="step"><h3 class="${ok?"ok":"todo"}">${esc(t)}</h3><div class="note">${esc(n)}</div></div>`).join("");
- $("secretForm").innerHTML=Object.entries(sec).filter(([k])=>!["KRAKEN_PRIVATE_ENABLED","SMTP_HOST","SMTP_USER","NOTIFY_EMAIL_TO"].includes(k)).map(([k,v])=>
+ $("secretForm").innerHTML=Object.entries(sec).filter(([k,v])=>!v.cli_only&&!["SMTP_HOST","SMTP_USER","NOTIFY_EMAIL_TO"].includes(k)).map(([k,v])=>
   `<label>${esc(v.label)} ${v.set?'<span class="pos">(gesetzt)</span>':'<span class="est">(fehlt)</span>'}<input name="${k}" type="${k==="DASHBOARD_USER"?"text":"password"}" autocomplete="new-password" placeholder="${v.set?"unverändert lassen":""}"></label>`).join("")+
-  `<label>Private Kraken-API aktivieren (nur nach Live-Freigabe)<select name="KRAKEN_PRIVATE_ENABLED"><option value="">unverändert</option><option value="false">nein</option><option value="true">ja</option></select></label>`}
+  `<p class="note">Signaturschlüssel und Aktivierung der privaten Kraken-API sind aus Sicherheitsgründen nur im Terminal möglich (python -m ats.cli setup).</p>`}
 async function loadDiag(){const d=await j("/api/diagnostics");
  $("diagk").innerHTML=[["Integrität",d.check.integrity],["Audit-Kette",d.check.audit_chain_ok?"intakt":"VERLETZT"],["Kraken",d.kraken_status],["Letzter Zyklus",d.last_cycle?new Date(d.last_cycle).toLocaleString("de-CH"):"–"],
   ["Offene Incidents",d.check.open_incidents],["Freier Speicher GB",d.disk_free_gb],["Dienst",d.pid_running?"läuft":"gestoppt"]].map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("");

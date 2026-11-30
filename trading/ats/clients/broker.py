@@ -27,6 +27,10 @@ class BrokerTimeout(BrokerError):
 
 class BrokerClient(ABC):
     origin: DataOrigin
+    # None: an order the broker has provably never seen may be resent immediately (simulation).
+    # Real brokers: seconds after which an unseen order is guaranteed dead (order deadline + margin);
+    # until then an UNKNOWN order must neither be resent nor closed.
+    resend_grace_seconds: float | None = None
 
     @abstractmethod
     def submit_order(self, req: OrderRequest) -> BrokerOrder: ...
@@ -101,8 +105,11 @@ class PaperBroker(BrokerClient):
             fee_bps = self.fee_bps
         remaining = o.qty - o.filled_qty
         fill_qty = remaining
-        if self.partial_fill_prob and self.rng.random() < self.partial_fill_prob and remaining > 1:
-            fill_qty = (remaining / 2).to_integral_value()
+        if (self.partial_fill_prob and o.filled_qty == 0 and self.rng.random() < self.partial_fill_prob
+                and remaining > Decimal("0.00000002")):              # first execution partial, remainder later
+            half = remaining / 2
+            fill_qty = half.to_integral_value() if remaining > 1 and remaining == remaining.to_integral_value() \
+                else half.quantize(Decimal("0.00000001"))     # fractional crypto quantities fill partially too
         fx = self.fx_fn(o.symbol)
         notional = fill_qty * px                                       # quote currency
         fee_q = max(self.min_fee / fx, notional * fee_bps / 10000)     # fee in quote currency

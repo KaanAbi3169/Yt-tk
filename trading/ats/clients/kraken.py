@@ -304,11 +304,24 @@ def kraken_cl_ord_id(client_order_id: str) -> str:
 
 
 class KrakenBroker(BrokerClient):
-    """Real-money Kraken spot broker. Instantiable only with private API enabled."""
+    """Real-money Kraken spot broker. Instantiable only with private API enabled.
+
+    Ambiguity rules (review 30.11.2026, findings 1-3):
+      * Once AddOrder MAY have reached Kraken (timeout, HTTP 5xx, invalid JSON, EService, or any
+        error AFTER a successful AddOrder) the result is BrokerTimeout -> engine state UNKNOWN.
+        Only explicit validation errors (EOrder/EGeneral/EAPI before acceptance) are rejections.
+      * The engine never resends before `resend_grace_seconds` (order deadline + margin): the
+        AddOrder `deadline` guarantees Kraken rejects a queued order after that time, and
+        cl_ord_id uniqueness only covers OPEN orders, so an earlier resend could double-execute.
+      * Lookups use the txid returned by AddOrder (QueryOrders, 1 call, no open/closed race);
+        without txid both lists are searched twice to close the open->closed race.
+    Cash model: get_cash() returns the CHF value of all cash assets (CHF + USD at fx_fn);
+    buying a USD pair additionally requires a sufficient USD balance (no automatic conversion).
+    """
     origin = DataOrigin.LIVE
 
-    def __init__(self, md: KrakenMarketData, rest: KrakenREST, universe: list[str],
-                 cash_asset: str = "CHF", order_deadline_s: int = 30):
+    def __init__(self, md: KrakenMarketData, rest: KrakenREST, universe: list[str], fx_fn=None,
+                 cash_assets: tuple[str, ...] = ("CHF", "ZUSD"), order_deadline_s: int = 30, deadline_margin_s: int = 30):
         if not rest.private_enabled:
             raise PrivateApiDisabled("KrakenBroker requires enabled private API")
         self.md, self.rest = md, rest
@@ -316,11 +329,32 @@ class KrakenBroker(BrokerClient):
         if len(set(bases)) != len(bases):
             raise ValueError("each base asset may appear only once in the universe (unambiguous positions)")
         self.universe = list(universe)
-        self.cash_asset = cash_asset
+        self.cash_assets = cash_assets
+        self.fx_fn = fx_fn or (lambda ccy: Decimal(1) if ccy in ("CHF", "ZCHF") else None)
         self.deadline_s = order_deadline_s
-        self._known: dict[str, OrderRequest] = {}
+        self.resend_grace_seconds = order_deadline_s + deadline_margin_s
+        self._txids: dict[str, str] = {}
 
     # ---- helpers
+    def _alt(self, pair_key_or_alt: str) -> str:
+        pairs = self.md.pairs()
+        if pair_key_or_alt in pairs:
+            return pair_key_or_alt
+        for alt, p in pairs.items():
+            if p.key == pair_key_or_alt or p.wsname == pair_key_or_alt:
+                return alt
+        return pair_key_or_alt
+
+    def _ccy(self, alt: str) -> str:
+        q = self.md.pair(alt).quote
+        return {"ZUSD": "USD", "USD": "USD", "CHF": "CHF", "ZCHF": "CHF", "ZEUR": "EUR"}.get(q, q)
+
+    def _fx(self, ccy: str) -> Decimal:
+        rate = self.fx_fn(ccy)
+        if rate is None:
+            raise BrokerError(f"no FX rate for {ccy} – cannot book in CHF")
+        return D(rate)
+
     def _order_from_kraken(self, cid: str, txid: str, o: dict) -> BrokerOrder:
         vol, ex = D(o["vol"]), D(o.get("vol_exec", "0"))
         st = _STATUS.get(o.get("status"), OrderStatus.UNKNOWN)
@@ -330,17 +364,24 @@ class KrakenBroker(BrokerClient):
             st = OrderStatus.CANCELED  # closed with remainder -> treat remainder as cancelled
         avg = D(o["price"]) if ex > 0 and D(o.get("price", "0")) > 0 else None
         side = Side.BUY if o["descr"]["type"] == "buy" else Side.SELL
-        return BrokerOrder(cid, txid, o["descr"]["pair"], side, vol, ex, avg, st, D(o.get("fee", "0")),
+        return BrokerOrder(cid, txid, self._alt(o["descr"]["pair"]), side, vol, ex, avg, st, D(o.get("fee", "0")),
                            datetime.fromtimestamp(float(o.get("opentm", 0)), timezone.utc))
 
     def _find(self, cid: str) -> tuple[str, dict] | None:
+        txid = self._txids.get(cid)
+        if txid:
+            res = self.rest.private("QueryOrders", {"txid": txid, "trades": "true"})
+            if txid in (res or {}):
+                return txid, res[txid]
         clid = kraken_cl_ord_id(cid)
-        for method in ("OpenOrders", "ClosedOrders"):
-            res = self.rest.private(method, {"cl_ord_id": clid, "trades": "true"})
+        # Open -> Closed -> Open: an order moving from open to closed between calls is still found
+        for method in ("OpenOrders", "ClosedOrders", "OpenOrders"):
+            res = self.rest.private(method, {"cl_ord_id": clid, "trades": "true"}) or {}
             orders = res.get("open") if method == "OpenOrders" else res.get("closed")
-            for txid, o in (orders or {}).items():
+            for tx, o in (orders or {}).items():
                 if o.get("cl_ord_id") == clid:
-                    return txid, o
+                    self._txids[cid] = tx
+                    return tx, o
         return None
 
     # ---- BrokerClient
@@ -355,14 +396,32 @@ class KrakenBroker(BrokerClient):
             raise OrderValidationError("only limit orders are allowed")
         info = self.md.pair(req.symbol)
         qty, price = info.normalize(req.side, D(req.qty), D(req.limit_price))
+        bal = self.balances()
+        if req.side == Side.BUY:
+            need = qty * price * (1 + DEFAULT_TAKER_FEE)
+            have = bal.get(info.quote, Decimal(0)) - self._held(info.quote)
+            if have < need:   # definite local rejection, nothing sent
+                raise BrokerError(f"insufficient {info.quote} balance ({have} < {need}); convert manually – the system never converts or transfers funds")
+        elif qty > bal.get(info.base, Decimal(0)):
+            raise BrokerError("insufficient position – short selling not permitted")
         params = {"pair": info.altname, "type": req.side.value.lower(), "ordertype": "limit",
                   "volume": str(qty), "price": str(price), "cl_ord_id": kraken_cl_ord_id(req.client_order_id),
                   "deadline": (datetime.now(timezone.utc) + timedelta(seconds=self.deadline_s)).strftime("%Y-%m-%dT%H:%M:%SZ")}
         if req.post_only:
             params["oflags"] = "post"
-        self.rest.private("AddOrder", params)          # BrokerTimeout propagates -> UNKNOWN + reconcile
-        self._known[req.client_order_id] = req
-        found = self._find(req.client_order_id)
+        try:
+            res = self.rest.private("AddOrder", params)
+        except (KrakenUnavailable, KrakenRateLimited) as e:
+            if isinstance(e, KrakenRateLimited) and any(x.startswith(("EAPI:Rate", "EOrder:Rate")) for x in e.errors):
+                raise   # explicit rejection before processing
+            raise BrokerTimeout(f"AddOrder ambiguous: {e}") from None     # HTTP 5xx / EService / bad JSON
+        txids = (res or {}).get("txid") or []
+        if txids:
+            self._txids[req.client_order_id] = txids[0]
+        try:
+            found = self._find(req.client_order_id)
+        except BrokerError as e:   # order exists at Kraken -> never REJECTED, reconcile later
+            raise BrokerTimeout(f"order accepted, lookup failed: {e}") from None
         if found is None:
             raise BrokerTimeout("order accepted but not yet visible – reconcile")
         return self._order_from_kraken(req.client_order_id, *found)
@@ -397,8 +456,14 @@ class KrakenBroker(BrokerClient):
         return self.rest.private("CancelAllOrdersAfter", {"timeout": int(timeout_s)})
 
     def balances(self) -> dict[str, Decimal]:
+        """TOTAL balances (funds reserved by own resting orders are still owned). The engine tracks
+        its own reservations; subtracting hold_trade here would double count (review finding 5)."""
         res = self.rest.private("BalanceEx")
-        return {a: D(v["balance"]) - D(v.get("hold_trade", "0")) for a, v in res.items()}
+        self._holds = {a: D(v.get("hold_trade", "0")) for a, v in res.items()}
+        return {a: D(v["balance"]) for a, v in res.items()}
+
+    def _held(self, asset: str) -> Decimal:
+        return getattr(self, "_holds", {}).get(asset, Decimal(0))
 
     def get_positions(self) -> dict[str, Decimal]:
         bal = self.balances()
@@ -410,18 +475,30 @@ class KrakenBroker(BrokerClient):
         return out
 
     def get_cash(self) -> Decimal:
+        """CHF value of all cash assets (CHF + USD converted with fx_fn)."""
         bal = self.balances()
-        return bal.get(self.cash_asset, bal.get("Z" + self.cash_asset, Decimal(0)))
+        total = Decimal(0)
+        for a in self.cash_assets:
+            amt = bal.get(a, Decimal(0))
+            if amt:
+                ccy = {"ZUSD": "USD", "ZCHF": "CHF"}.get(a, a)
+                total += amt * self._fx(ccy)
+        return total
 
     def fills_since(self, client_order_id: str) -> list[Fill]:
         found = self._find(client_order_id)
         if not found or not found[1].get("trades"):
             return []
-        res = self.rest.private("QueryTrades", {"txid": ",".join(found[1]["trades"])})
+        ids = list(found[1]["trades"])
         out = []
-        for tid, t in res.items():
-            out.append(Fill(client_order_id, t["pair"], Side.BUY if t["type"] == "buy" else Side.SELL, D(t["vol"]),
-                            D(t["price"]), D(t["fee"]), datetime.fromtimestamp(float(t["time"]), timezone.utc), tid))
+        for i in range(0, len(ids), 20):            # QueryTrades accepts at most 20 txids
+            res = self.rest.private("QueryTrades", {"txid": ",".join(ids[i:i + 20])})
+            for tid, t in res.items():
+                alt = self._alt(t["pair"])
+                ccy = self._ccy(alt)
+                out.append(Fill(client_order_id, alt, Side.BUY if t["type"] == "buy" else Side.SELL, D(t["vol"]),
+                                D(t["price"]), D(t["fee"]), datetime.fromtimestamp(float(t["time"]), timezone.utc), tid,
+                                ccy, self._fx(ccy)))
         return out
 
     def fee_rates(self, altname: str) -> tuple[Decimal, Decimal]:

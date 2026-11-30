@@ -72,7 +72,9 @@ def walk_forward(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConfig | 
         seg = df.iloc[max(0, start + train_bars - warmup): start + train_bars + test_bars]
         from dataclasses import replace as _replace
         seg_cfg = _replace(cfg, initial_capital=capital)    # keep ALL settings (lot size, fees, ppy)
-        res = run_backtest(seg, build(strat_name, **best), seg_cfg)
+        warm_n = (start + train_bars) - max(0, start + train_bars - warmup)
+        # no entries during warm-up; open positions are closed (with costs) at the segment end
+        res = run_backtest(seg, build(strat_name, **best), seg_cfg, trade_from=warm_n, liquidate_at_end=True)
         test_idx = df.index[start + train_bars: start + train_bars + test_bars]
         eq = res.equity.loc[test_idx]
         warm_eq = res.equity.loc[: test_idx[0]].iloc[:-1]

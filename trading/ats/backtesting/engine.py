@@ -76,7 +76,11 @@ def _metrics(equity: pd.Series, trades: pd.DataFrame, initial: float, ppy: int =
     }
 
 
-def run_backtest(df: pd.DataFrame, strat: Strategy, cfg: BTConfig | None = None) -> BTResult:
+def run_backtest(df: pd.DataFrame, strat: Strategy, cfg: BTConfig | None = None, trade_from: int = 0,
+                 liquidate_at_end: bool = False) -> BTResult:
+    """trade_from: no entries before this bar index (warm-up bars only feed indicators).
+    liquidate_at_end: close an open position at the last close INCLUDING exit costs, so a scored
+    segment never ends with unrealised, fee-free gains (walk-forward realism)."""
     cfg = cfg or BTConfig()
     c = cfg.costs
     rng = np.random.default_rng(cfg.seed)
@@ -137,8 +141,17 @@ def run_backtest(df: pd.DataFrame, strat: Strategy, cfg: BTConfig | None = None)
         if i + lat < n:
             if qty > 0 and exit_[i]:
                 pending_exit = i + lat
-            elif qty == 0 and entry[i] and pending_entry < 0:
+            elif qty == 0 and entry[i] and pending_entry < 0 and i + lat >= trade_from:
                 pending_entry = i + lat
+        if liquidate_at_end and i == n - 1 and qty > 0:
+            px = cl[i]
+            notional = qty * px
+            fee = cost_of(notional)
+            cash += notional - fee
+            pnl = notional - fee - (qty * entry_px + entry_cost)
+            trades.append({"entry_i": entry_i, "exit_i": i, "entry": entry_px, "exit": px, "qty": qty, "pnl": pnl,
+                           "ret": pnl / (qty * entry_px + entry_cost), "costs": fee + entry_cost, "reason": "segment_end"})
+            qty = 0.0
         eq[i] = cash + qty * cl[i]
         held[i] = qty > 0
     equity = pd.Series(eq, index=df.index)

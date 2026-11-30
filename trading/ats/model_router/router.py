@@ -248,6 +248,8 @@ class ModelRouter:
         tier = start_tier or self.tier_for(task)
         if tier == "code":
             raise ValueError(f"task '{task}' is configured as deterministic code – no model call allowed")
+        if self.ai_mode != "AI_ASSISTED" or not self.budget_approved():
+            raise ModelUnavailable("ALGORITHM_ONLY mode or AI budget not approved by the owner – no AI results (not even cached)")
         payload = compress(payload)
         key = self._cache_key(task, system, payload, schema_keys)
         now_iso = datetime.now(timezone.utc).isoformat()
@@ -311,7 +313,9 @@ class ModelRouter:
         u = resp.usage
         inp, out = getattr(u, "input_tokens", 0) or 0, getattr(u, "output_tokens", 0) or 0
         cr = getattr(u, "cache_read_input_tokens", 0) or 0
-        cost = self.cost_usd(tier, inp, out, cr)
+        cw = getattr(u, "cache_creation_input_tokens", 0) or 0          # cache writes: billed ~1.25x input
+        cost = self.cost_usd(tier, inp, out, cr) + D(cw) * self.tiers[tier].input_usd * Decimal("1.25") / D(1_000_000)
+        inp += cw
         ok = 1
         try:
             data = json.loads(text)
@@ -390,6 +394,9 @@ class ModelRouter:
             self.db.set_state("router_overrides", overrides)
             self.db.audit("model_router", "self_evaluation_applied", {"changes": applied})
         for p in proposed:
+            if self.db.q("SELECT 1 FROM approvals WHERE kind='router_upgrade' AND status='PENDING' AND payload LIKE ?",
+                         (f'%"task": "{p["task"]}"%',)):
+                continue
             self.db.x("INSERT INTO approvals(ts,kind,title,payload,requested_by) VALUES(?,?,?,?,?)",
                       (datetime.now(timezone.utc).isoformat(), "router_upgrade", f"Höhere Modellstufe für {p['task']}?",
                        json.dumps(p), "model_router"))

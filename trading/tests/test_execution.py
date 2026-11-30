@@ -107,3 +107,11 @@ def test_broker_rejects_duplicate_client_order_id(broker):
     broker.submit_order(req())
     with pytest.raises(BrokerError):
         broker.submit_order(req())
+
+
+def test_paper_partial_fills_work_for_fractional_crypto(db, md, clock):
+    """Regression (review 30.11.2026): partial fills required qty > 1 and integer halves."""
+    b = PaperBroker(Decimal("10000"), lambda s: md.quote(s, clock.now()), clock, partial_fill_prob=1.0)
+    e = ExecutionEngine(db, b, clock, max_per_minute=100, sleep=lambda s: None)
+    assert e.submit(req("frac", qty="0.5"), b.get_cash()) == S.PARTIALLY_FILLED
+    assert b.orders["frac"].filled_qty == Decimal("0.25")

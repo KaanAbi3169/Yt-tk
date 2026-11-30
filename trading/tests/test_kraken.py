@@ -12,7 +12,7 @@ from decimal import Decimal
 
 import pytest
 
-from ats.clients.broker import BrokerTimeout
+from ats.clients.broker import BrokerError, BrokerTimeout
 from ats.clients.kraken import (CallCounter, KrakenBroker, KrakenError, KrakenMarketData, KrakenRateLimited, KrakenREST,
                                 OrderValidationError, PairInfo, PrivateApiDisabled, kraken_cl_ord_id, kraken_signature)
 from ats.core.types import OrderRequest, OrderStatus, Side
@@ -136,6 +136,8 @@ class FakeKraken:
             return ok({want: sel})
         if name == "QueryTrades":
             return ok({t: self.trades[t] for t in p["txid"].split(",")})
+        if name == "QueryOrders":
+            return ok({t: self.orders[t] for t in p["txid"].split(",") if t in self.orders})
         if name == "BalanceEx":
             return ok({a: {"balance": str(v), "hold_trade": "0"} for a, v in self.balances.items()})
         if name == "CancelOrder":
@@ -213,3 +215,138 @@ def test_live_public_pairs_ticker_ohlc():
     ts = [int(r[0]) for r in rows]
     assert ts == sorted(ts) and len(set(ts)) == len(ts)
     assert abs((md.server_time() - __import__("datetime").datetime.now(__import__("datetime").timezone.utc)).total_seconds()) < 120
+
+
+# ------------------------------------------------------------------ SIMULATED: realistic edge cases (review 30.11.2026)
+class RealisticFakeKraken(FakeKraken):
+    """Adds behaviour of the real API that hid review findings 1-5:
+    trades report the pair KEY (XXBTZUSD); USD-quoted pair; balances with hold_trade; QueryOrders by txid;
+    optional lagging visibility, HTTP 502 after acceptance, rate limit during lookup, resting orders."""
+
+    def __init__(self, lag=0, fail_after_add=None, lookup_error_once=False, rest_orders=False):
+        super().__init__()
+        self.balances = {"CHF": Decimal("500"), "ZUSD": Decimal("600"), "XXBT": Decimal("0")}
+        self.hold = {}
+        self.lag, self.fail_after_add, self.lookup_error_once, self.rest_orders = lag, fail_after_add, lookup_error_once, rest_orders
+
+    def __call__(self, method, url, headers, body):
+        path = urllib.parse.urlparse(url).path
+        name = path.rsplit("/", 1)[1]
+        p = dict(urllib.parse.parse_qsl(body.decode())) if body else {}
+        ok = lambda r: (200, json.dumps({"error": [], "result": r}))
+        if name == "AssetPairs":
+            return ok({"XXBTZUSD": {"altname": "XBTUSD", "wsname": "XBT/USD", "base": "XXBT", "quote": "ZUSD", "pair_decimals": 1,
+                                    "lot_decimals": 8, "cost_decimals": 5, "ordermin": "0.00006", "costmin": "0.5", "tick_size": "0.1",
+                                    "status": "online"}})
+        if name in ("OpenOrders", "ClosedOrders", "QueryOrders"):
+            self.sent.append((name, p))
+            if self.lookup_error_once:
+                self.lookup_error_once = False
+                return 200, json.dumps({"error": ["EAPI:Rate limit exceeded"]})
+            if self.lag > 0:
+                self.lag -= 1
+                return ok({"open": {}} if name == "OpenOrders" else ({"closed": {}} if name == "ClosedOrders" else {}))
+            if name == "QueryOrders":
+                return ok({t: self.orders[t] for t in p["txid"].split(",") if t in self.orders})
+        if name == "BalanceEx":
+            self.sent.append((name, p))
+            return ok({a: {"balance": str(v), "hold_trade": str(self.hold.get(a, 0))} for a, v in self.balances.items()})
+        if name == "AddOrder":
+            r = super().__call__(method, url, headers, body)
+            if r[0] == 200 and "result" in json.loads(r[1]):
+                txid = json.loads(r[1])["result"]["txid"][0]
+                o = self.orders[txid]
+                tr = self.trades[o["trades"][0]]
+                tr["pair"] = "XXBTZUSD"                      # real API: pair KEY, not altname
+                if p["type"] == "buy":                        # USD pair: move USD, not CHF
+                    cost = Decimal(p["volume"]) * Decimal(p["price"]) + Decimal(o["fee"])
+                    self.balances["CHF"] += cost; self.balances["ZUSD"] -= cost
+                if self.rest_orders:                          # resting: nothing filled, funds on hold
+                    o.update(status="open", vol_exec="0", trades=[])
+                    self.balances["XXBT"] -= Decimal(p["volume"]); self.balances["ZUSD"] += cost
+                    self.hold["ZUSD"] = cost
+            if self.fail_after_add:
+                code, self.fail_after_add = self.fail_after_add, None
+                return code, "<html>Bad Gateway</html>"
+            return r
+        return super().__call__(method, url, headers, body)
+
+
+def usd_broker(fake, fx=Decimal("0.8")):
+    rest = KrakenREST("key", "c2VjcmV0c2VjcmV0", private_enabled=True, transport=fake, sleep=lambda s: None)
+    return KrakenBroker(KrakenMarketData(rest), rest, ["XBTUSD"], fx_fn=lambda c: Decimal(1) if c == "CHF" else fx)
+
+
+def usd_req(cid="ats-U", qty="0.001", px="59000"):
+    return OrderRequest(cid, "XBTUSD", Side.BUY, Decimal(qty), "limit", Decimal(px), None, "d1", fx_to_chf=Decimal("0.8"))
+
+
+def test_sim_fills_use_altname_usd_currency_and_fx():                       # finding 4
+    fake = RealisticFakeKraken(); b = usd_broker(fake)
+    b.submit_order(usd_req())
+    f = b.fills_since("ats-U")[0]
+    assert f.symbol == "XBTUSD" and f.currency == "USD" and f.fx_to_chf == Decimal("0.8")
+    assert b.get_positions() == {"XBTUSD": Decimal("0.001")}
+
+
+def test_sim_5xx_after_addorder_is_unknown_not_rejected(db, clock):         # finding 2
+    from ats.execution.engine import ExecutionEngine
+    fake = RealisticFakeKraken(fail_after_add=502); b = usd_broker(fake)
+    e = ExecutionEngine(db, b, clock, sleep=lambda s: None)
+    st = e.submit(usd_req("ats-5"), Decimal("1000"))
+    assert st == OrderStatus.FILLED                     # found via reconciliation, booked
+    assert sum(1 for n, _ in fake.sent if n == "AddOrder") == 1
+    assert e.local_positions() == {"XBTUSD": Decimal("0.001")}
+
+
+def test_sim_lookup_error_after_addorder_is_unknown_not_rejected(db, clock):  # finding 1
+    from ats.execution.engine import ExecutionEngine
+    fake = RealisticFakeKraken(lookup_error_once=True); b = usd_broker(fake)
+    e = ExecutionEngine(db, b, clock, sleep=lambda s: None)
+    st = e.submit(usd_req("ats-L"), Decimal("1000"))
+    assert st == OrderStatus.FILLED and sum(1 for n, _ in fake.sent if n == "AddOrder") == 1
+
+
+def test_sim_lagging_visibility_never_resends_before_deadline(db, clock):   # finding 3
+    from ats.execution.engine import ExecutionEngine
+    fake = RealisticFakeKraken(lag=10); b = usd_broker(fake)
+    b._txids.clear()
+    orig = b.submit_order
+    def drop_txid(req):           # simulate a timeout: AddOrder reached Kraken, response lost
+        try:
+            orig(req)
+        finally:
+            b._txids.clear()
+        raise AssertionError("unreachable")
+    from ats.clients.broker import BrokerTimeout as BT
+    def timeout_submit(req):
+        try:
+            drop_txid(req)
+        except Exception:
+            pass
+        raise BT("response lost")
+    b.submit_order = timeout_submit
+    e = ExecutionEngine(db, b, clock, sleep=lambda s: None)
+    assert e.submit(usd_req("ats-G"), Decimal("1000")) == OrderStatus.UNKNOWN
+    e.reconcile_all()                                     # still lagging, inside grace -> stays UNKNOWN
+    assert db.q("SELECT status FROM orders")[0]["status"] == "UNKNOWN"
+    fake.lag = 0
+    clock.advance(seconds=120)
+    e.reconcile_all()                                     # now visible -> adopted, never resent
+    assert db.q("SELECT status FROM orders")[0]["status"] == "FILLED"
+    assert sum(1 for n, _ in fake.sent if n == "AddOrder") == 1
+
+
+def test_sim_hold_trade_not_double_counted_and_usd_cash_in_chf():            # findings 5 + 6
+    fake = RealisticFakeKraken(rest_orders=True); b = usd_broker(fake)
+    before = b.get_cash()
+    assert before == Decimal("500") + Decimal("600") * Decimal("0.8")
+    b.submit_order(usd_req("ats-R"))                       # resting buy -> USD on hold
+    assert b.get_cash() == before                          # total balance unchanged (engine reserves itself)
+
+
+def test_sim_insufficient_usd_is_rejected_locally_without_sending():         # finding 6
+    fake = RealisticFakeKraken(); fake.balances["ZUSD"] = Decimal("5"); b = usd_broker(fake)
+    with pytest.raises(BrokerError, match="insufficient"):
+        b.submit_order(usd_req("ats-X"))
+    assert not any(n == "AddOrder" for n, _ in fake.sent)

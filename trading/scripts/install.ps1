@@ -15,6 +15,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 & $vpy -m ats.cli init-db
 & $vpy -m ats.cli data download
 if ($LASTEXITCODE -ne 0) { Write-Warning "Datendownload fehlgeschlagen - spaeter: python -m ats.cli data download" }
+& $vpy -m ats.cli validate | Out-File -Encoding utf8 data\validation.log
 if ([Environment]::UserInteractive -and -not $env:CI) { & $vpy -m ats.cli setup }
 & $vpy -m ats.cli doctor
 if ($Tests) { & $vpy -m pytest }

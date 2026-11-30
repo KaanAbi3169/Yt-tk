@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 – 2026-11-30 (zweite unabhängige Prüfung)
+- 12 Befunde behoben (KNOWN_ISSUES R11–R22): u. a. mehrdeutige Kraken-Antworten führen immer zu UNKNOWN + Abgleich statt REJECTED, kein Neusenden vor Ablauf der Order-Deadline, Live-Fills mit Altname/USD/FX, kein doppelter Abzug von `hold_trade`, Cash in CHF + USD, sichere Wiederherstellung, Cache-Schreibkosten, realistischeres Walk-Forward, Signaturschlüssel und private API nur im Terminal.
+- Realistischerer Kraken-Simulator in den Tests (USD-Paar, Paar-Schlüssel, verzögerte Sichtbarkeit, 502, Rate-Limit, hold_trade). Jeder neue Test schlägt auf dem alten Code fehl.
+- Validierung neu gerechnet: weiterhin keine Strategie freigegeben, Kennzahlen jetzt konsistent.
+
 ## 0.2.0 – 2026-11-30 (Kraken, echte Daten, Betrieb)
 ### Neu
 - **Kraken-Spot-Adapter** (direkt, offizielle Doku): Signatur (offizieller Testvektor), Call-Counter, Fehlerabbildung, Ordervalidierung, cl_ord_id, Dead Man's Switch, Kontostand/Positionen/Fills/Gebühren; private API standardmässig aus.

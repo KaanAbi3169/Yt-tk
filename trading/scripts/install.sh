@@ -15,6 +15,7 @@ python -m pip install --quiet -r requirements.txt
 [ -f .env ] || { cp .env.example .env; chmod 600 .env; }
 python -m ats.cli init-db
 python -m ats.cli data download || echo "WARNUNG: Datendownload fehlgeschlagen – später erneut: python -m ats.cli data download"
+python -m ats.cli validate > data/validation.log 2>&1 && echo "Strategie-Validierung: reports/validation_*.md" || echo "WARNUNG: Validierung fehlgeschlagen – siehe data/validation.log"
 if [ -t 0 ]; then python -m ats.cli setup; fi
 python -m ats.cli doctor
 [ "${1:-}" = "--tests" ] && python -m pytest

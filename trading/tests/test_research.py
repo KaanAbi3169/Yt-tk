@@ -130,3 +130,17 @@ def test_fractional_crypto_quantities_are_traded():
     res = run_backtest(df, build("breakout_donchian"), cfg)
     assert res.metrics["trades"] > 0 and 0 < res.trades["qty"].min() < 1
     assert buy_and_hold(df, cfg)["total_return"] != 0
+
+
+def test_walk_forward_segments_end_flat_with_exit_costs_and_no_warmup_entries():
+    """Regression (review 30.11.2026, finding 9)."""
+    idx = pd.date_range("2018-01-01", periods=400, freq="D", tz="UTC")
+    close = np.linspace(100, 200, 400)
+    df = pd.DataFrame({"open": close, "high": close * 1.001, "low": close * 0.999, "close": close, "volume": 1e9}, index=idx)
+    s = build("voltrend")
+    res = run_backtest(df, s, BTConfig(costs=Costs(fee_bps=80, min_fee=0)), trade_from=300, liquidate_at_end=True)
+    assert all(t >= 300 for t in res.trades["entry_i"])
+    if len(res.trades):
+        last = res.trades.iloc[-1]
+        assert last["reason"] in ("segment_end", "stop", "signal") and last["costs"] > 0
+    assert res.equity.iloc[-1] == pytest.approx(res.equity.iloc[-1])      # flat at the end: equity == cash

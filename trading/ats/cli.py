@@ -22,7 +22,12 @@ def _cfg() -> dict:
 
 def _db():
     from ats.database.db import Database
-    return Database(ROOT / _cfg()["runtime"]["db_file"])
+    cfg = _cfg()
+    db = Database(ROOT / cfg["runtime"]["db_file"])
+    if db.get_state("mode") is None:          # fresh DB: configured start mode, never RUNNING
+        mode = cfg["runtime"].get("initial_mode", "PAPER_TRADING")
+        db.set_state("mode", "PAPER_TRADING" if mode == "RUNNING" else mode)
+    return db
 
 
 def _policy():
@@ -530,7 +535,7 @@ def cmd_setup(a):
             vals[key] = v
     vals.setdefault("KRAKEN_PRIVATE_ENABLED", "false")
     try:
-        changed = set_env(vals)
+        changed = set_env(vals, allow_cli_only=True)
     except SettingsError as e:
         sys.exit(f"Fehler: {e}")
     print("Gespeichert:", ", ".join(changed))
@@ -562,11 +567,26 @@ def cmd_restore(a):
     cfg = _cfg()
     if (ROOT / cfg["runtime"]["data_dir"] / "ats.pid").exists() and not a.force:
         sys.exit("Dienst läuft (data/ats.pid) – zuerst scripts/stop ausführen.")
+    import shutil, sqlite3, tempfile
     src = Path(a.file)
-    cand = Database(src)
-    if cand.q("PRAGMA integrity_check")[0][0] != "ok" or not cand.verify_audit_chain():
-        sys.exit("Backup beschädigt oder Audit-Kette verletzt – Wiederherstellung abgebrochen.")
-    cand.conn.close()
+    if not src.is_file() or src.stat().st_size == 0:
+        sys.exit(f"Backup-Datei nicht gefunden oder leer: {src}")
+    try:                                    # validate READ-ONLY – the backup file is never modified
+        ro = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+        tables = {r[0] for r in ro.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        n_audit = ro.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0] if "audit_log" in tables else 0
+        ok_int = ro.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        ro.close()
+    except sqlite3.DatabaseError as e:
+        sys.exit(f"keine gültige ATS-Datenbank: {e}")
+    if not ok_int or "orders" not in tables or n_audit == 0:
+        sys.exit("Backup ist leer, beschädigt oder keine ATS-Datenbank – Wiederherstellung abgebrochen.")
+    tmp = Path(tempfile.mkdtemp()) / "check.sqlite"
+    shutil.copy(src, tmp)
+    cand = Database(tmp)
+    if not cand.verify_audit_chain():
+        sys.exit("Audit-Kette im Backup verletzt – Wiederherstellung abgebrochen.")
+    src = tmp
     dbfile = ROOT / cfg["runtime"]["db_file"]
     if dbfile.exists():
         safety = dbfile.with_name(f"pre_restore_{datetime.now(timezone.utc):%Y%m%d_%H%M%S}.sqlite")

@@ -53,12 +53,13 @@ SECRETS = {
     "KRAKEN_API_SECRET": "Kraken API Secret (privat)",
     "ANTHROPIC_API_KEY": "Anthropic API Key",
     "DASHBOARD_PASSWORD": "Dashboard-Passwort",
-    "OWNER_APPROVAL_KEY": "Eigentümer-Signaturschlüssel",
     "TELEGRAM_BOT_TOKEN": "Telegram Bot Token",
     "TELEGRAM_CHAT_ID": "Telegram Chat-ID",
     "SMTP_PASSWORD": "SMTP-Passwort",
 }
-PLAIN_ENV = {"DASHBOARD_USER", "KRAKEN_PRIVATE_ENABLED", "SMTP_HOST", "SMTP_USER", "NOTIFY_EMAIL_TO"}
+PLAIN_ENV = {"DASHBOARD_USER", "SMTP_HOST", "SMTP_USER", "NOTIFY_EMAIL_TO"}
+# safety-critical keys: terminal only (python -m ats.cli setup), never via the web dashboard
+CLI_ONLY = {"OWNER_APPROVAL_KEY", "KRAKEN_PRIVATE_ENABLED"}
 
 
 class SettingsError(ValueError):
@@ -83,6 +84,8 @@ def _coerce(spec, raw):
         v = Decimal(str(raw))
     except InvalidOperation:
         raise SettingsError(f"not a number: {raw!r}")
+    if not v.is_finite():
+        raise SettingsError("not a finite number")
     if v < Decimal(lo) or v > Decimal(hi):
         raise SettingsError(f"out of range [{lo}, {hi}]")
     if kind == "int":
@@ -173,13 +176,15 @@ def _read_env(path: Path) -> list[str]:
     return path.read_text().splitlines() if path.exists() else []
 
 
-def set_env(values: dict, path: Path | None = None) -> list[str]:
+def set_env(values: dict, path: Path | None = None, allow_cli_only: bool = False) -> list[str]:
     path = path or ENV_FILE
     """Write/replace KEY=VALUE lines. Values are never echoed back."""
     lines = _read_env(path)
     changed = []
     for k, v in values.items():
-        if k not in SECRETS and k not in PLAIN_ENV:
+        if k in CLI_ONLY and not allow_cli_only:
+            raise SettingsError(f"{k} can only be set in the terminal (python -m ats.cli setup)")
+        if k not in SECRETS and k not in PLAIN_ENV and k not in CLI_ONLY:
             raise SettingsError(f"{k} is not a known setting")
         v = str(v).strip()
         if "\n" in v or "\r" in v:
@@ -192,8 +197,12 @@ def set_env(values: dict, path: Path | None = None) -> list[str]:
             raise SettingsError("true/false")
         lines = [ln for ln in lines if not ln.startswith(f"{k}=")] + [f"{k}={v}"]
         changed.append(k)
-    path.write_text("\n".join(lines) + "\n")
-    os.chmod(path, 0o600)
+    tmp = path.with_name(path.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)    # never world-readable, not even briefly
+    with os.fdopen(fd, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
     return changed
 
 
@@ -201,6 +210,8 @@ def secret_status(path: Path | None = None) -> dict:
     path = path or ENV_FILE
     present = {ln.split("=", 1)[0] for ln in _read_env(path) if "=" in ln and ln.split("=", 1)[1].strip()}
     out = {k: {"label": lbl, "set": k in present or bool(os.environ.get(k))} for k, lbl in SECRETS.items()}
+    for k in CLI_ONLY:
+        out[k] = {"label": k, "set": k in present or bool(os.environ.get(k)), "cli_only": True}
     for k in PLAIN_ENV:
         val = next((ln.split("=", 1)[1] for ln in _read_env(path) if ln.startswith(f"{k}=")), os.environ.get(k, ""))
         out[k] = {"label": k, "set": bool(val), "value": val if k in ("DASHBOARD_USER", "KRAKEN_PRIVATE_ENABLED") else None}

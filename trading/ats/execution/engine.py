@@ -130,6 +130,10 @@ class ExecutionEngine:
             except BrokerTimeout:
                 self._set_status(cid, OrderStatus.UNKNOWN)
                 self.db.audit("execution", "order_unknown", {"cid": cid, "attempt": attempt})
+                if self.broker.resend_grace_seconds is not None:
+                    # real broker: an unseen order may still be queued until its deadline -> NEVER resend
+                    # here; later cycles reconcile and only close it after the grace period
+                    return self.reconcile_order(cid)
                 st = self.reconcile_order(cid, in_send=True)
                 if st != OrderStatus.NEW:      # broker knows the order -> never resend
                     return st
@@ -172,6 +176,8 @@ class ExecutionEngine:
             cur = OrderStatus(self._row(cid)["status"])
             if cur == OrderStatus.UNKNOWN and in_send:
                 self._set_status(cid, OrderStatus.NEW)          # caller resends with the SAME id
+            elif cur in (OrderStatus.UNKNOWN, OrderStatus.SUBMITTING) and self._within_grace(cid):
+                pass                                            # may still appear – wait, do not close
             elif cur in (OrderStatus.NEW, OrderStatus.SUBMITTING, OrderStatus.UNKNOWN):
                 # outside the send loop (later cycle / after crash): broker never received it -> close it,
                 # release the reservation and alert. A fresh decision may create a new order.
@@ -180,6 +186,13 @@ class ExecutionEngine:
             return OrderStatus(self._row(cid)["status"])
         self._apply_broker_state(cid, bo)
         return OrderStatus(self._row(cid)["status"])
+
+    def _within_grace(self, cid: str) -> bool:
+        grace = self.broker.resend_grace_seconds
+        if grace is None:
+            return False
+        upd = datetime.fromisoformat(self._row(cid)["updated_at"])
+        return (self.clock.now() - upd).total_seconds() < grace
 
     def reconcile_all(self) -> list[str]:
         if hasattr(self.broker, "poll"):

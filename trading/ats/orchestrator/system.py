@@ -305,7 +305,8 @@ class TradingSystem:
 
     # ------------------------------------------------------------ entries
     def turnover_ytd_chf(self, now: datetime) -> tuple[Decimal, Decimal]:
-        y0 = to_zurich(now).replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+        from datetime import timezone as _tz
+        y0 = to_zurich(now).replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0).astimezone(_tz.utc)
         rows = self.db.q("SELECT qty, price, fx_to_chf FROM fills WHERE ts >= ?", (y0.isoformat(),))
         vol = sum((D(r["qty"]) * D(r["price"]) * D(r["fx_to_chf"]) for r in rows), Decimal(0))
         base_row = self.db.q("SELECT equity FROM equity_snapshots WHERE ts >= ? ORDER BY ts LIMIT 1", (y0.isoformat(),))

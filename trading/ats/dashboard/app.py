@@ -282,8 +282,9 @@ def create_app(db: Database, policy: RiskPolicy, data_dir: Path, quote_fn=None,
         if decision == "APPROVED" and row[0]["kind"] == "router_upgrade":
             p = json.loads(row[0]["payload"]); ov = dict(db.get_state("router_overrides", {}) or {})
             from ats.model_router.router import LADDER
-            cur = p["current"]; nxt = LADDER[min(LADDER.index(cur) + 1, 2)]
-            ov[p["task"]] = nxt; db.set_state("router_overrides", ov)
+            cur = p["current"]; idx = LADDER.index(cur)
+            if idx + 1 < len(LADDER) - 1:              # never auto-promote into the frontier tier
+                ov[p["task"]] = LADDER[idx + 1]; db.set_state("router_overrides", ov)
         db.audit(f"owner:{who}", "approval_decision", {"id": aid, "decision": decision})
         return {"id": aid, "status": decision}
 

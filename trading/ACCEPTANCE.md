@@ -8,7 +8,7 @@ Legende
 - ⏳ **NOCH OFFEN**
 - 🔑 **BENÖTIGT BENUTZERFREIGABE**
 
-Testlauf: `python -m pytest` → **ERGEBNIS_PLATZHALTER** (Linux, Python 3.13, mit Netzzugang zu Kraken).
+Testlauf 30.11.2026: `python -m pytest -rs` → **131 bestanden, 0 übersprungen, 0 fehlgeschlagen** (Linux, Python 3.13, mit Netzzugang zu Kraken; enthält echte Kraken-API-Aufrufe und Tests auf echter Kraken-Historie).
 
 ## Broker & Marktdaten
 | Funktion | Status | Nachweis |
@@ -18,7 +18,7 @@ Testlauf: `python -m pytest` → **ERGEBNIS_PLATZHALTER** (Linux, Python 3.13, m
 | Ordervalidierung (ordermin, costmin, Tick, Lot, Paarstatus) | ✅ | `test_normalize_rounds_conservatively_and_enforces_minimums` |
 | REST-Call-Counter, Fehlerabbildung, sichere Wiederholung öffentlicher Aufrufe | ✅ | `test_call_counter_*`, `test_error_mapping_and_public_retry` |
 | Private API standardmässig gesperrt | ✅ | `test_private_api_disabled_by_default` |
-| Orders, Fills, Kontostand, Positionen, Storno, cl_ord_id, Timeout→Abgleich | 🧪 | `FakeKraken` (dokumentiert), **kein echtes Konto** |
+| Orders, Fills, Kontostand, Positionen, Storno, cl_ord_id, Timeout/5xx→Abgleich, keine Doppelorder vor Deadline, USD/FX-Buchung, hold_trade | 🧪 | `FakeKraken` + `RealisticFakeKraken` (dokumentiert), **kein echtes Konto** |
 | Gebührenabfrage `TradeVolume`, Dead Man's Switch, `validate=true` | 🟡 | Code vorhanden, braucht API-Schlüssel |
 | Live-Handel über Kraken | 🔑 | gesperrt: `live_capital = 0`, Policy unsigniert, private API aus |
 | Offizielles OHLCVT-Archiv (HTTP-Range, Cache, Manifest mit SHA-256) | ✅ | echter Download 35 MB, 8 Paare × 3 Intervalle |
@@ -58,4 +58,12 @@ Testlauf: `python -m pytest` → **ERGEBNIS_PLATZHALTER** (Linux, Python 3.13, m
 | Installation A Windows | 🟡 | CI-Job `windows`, hier kein PowerShell |
 | Variante B Docker: statische Prüfung | ✅ | `docker compose config`, `tests/test_deploy.py` |
 | Variante B Docker: Build & Integration | 🟡 | CI-Job `docker`, hier kein Docker-Daemon |
-| Unabhängige Prüfung (2 Runden) | ✅ | Runde 1: 10 Befunde behoben (R1–R10); Runde 2: siehe KNOWN_ISSUES |
+| Unabhängige Prüfung (2 Runden) | ✅ | Runde 1: 10 Befunde (R1–R10), Runde 2: 12 Befunde (R11–R22) – alle behoben, je ein Regressionstest, der auf dem alten Code fehlschlägt |
+
+## Verbleibende manuelle Schritte (nur du)
+1. **Dashboard-Zugang & Signaturschlüssel:** `bash scripts/install.sh` führt den Assistenten aus (oder später `python -m ats.cli setup`).
+2. **Paper Trading starten:** `bash scripts/start.sh` – läuft ohne Zugangsdaten und ohne KI-Kosten. Es wird erst gehandelt, wenn eine Strategie die Validierung besteht.
+3. **Risikowerte prüfen und signieren**, wenn du zufrieden bist: Dashboard → Einstellungen, dann `python -m ats.cli approve-risk --owner "Dein Name"`.
+4. *Optional* **KI nutzen:** Anthropic-Schlüssel im Dashboard (Einrichtung) eintragen, Budget freigeben (KI & Agenten), auf AI_ASSISTED umschalten.
+5. **Steuerliche Einstufung** mit einer Fachperson / der Steuerverwaltung Schwyz klären (Fragen in `docs/STEUERN_REGULATORIK.md`, Abschnitt 5) und die Kraken-Nutzungsbedingungen für API-Handel prüfen.
+6. **Erst für Live-Handel**, nach bestandener Validierung und mindestens 20 Tagen Shadow sowie 60 Tagen Paper: Kraken-Schlüssel **ohne Auszahlungsrecht** anlegen (Terminal: `setup`), `live_capital` setzen und signieren, `KRAKEN_PRIVATE_ENABLED=true` im Terminal setzen, USD-Guthaben bei Kraken bereitstellen (das System wechselt kein Geld). Die Live-Verdrahtung der Engine braucht dann noch einen letzten, von dir freigegebenen Code-Schritt (siehe `docs/BROKER_INTEGRATION.md`).
