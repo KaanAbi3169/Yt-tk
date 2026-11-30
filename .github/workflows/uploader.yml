@@ -51,6 +51,12 @@ jobs:
         run: |
           git -C media config user.name "uploader"
           git -C media config user.email "uploader@users.noreply.github.com"
+      - name: Regie (Sendereihenfolge nach Messwerten, Code ohne Claude)
+        if: env.HAS_KEY == 'true'
+        continue-on-error: true
+        env:
+          YTTK_DATA: ${{ github.workspace }}/media
+        run: python3 -m yt_tk.regie
       - name: Uploader
         if: env.HAS_KEY == 'true'
         env:
