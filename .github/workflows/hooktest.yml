@@ -1,0 +1,67 @@
+name: hooktest
+
+# Hook-Test (V-044): Zuschauerkurve der ersten Sekunden je Hook-Typ (YouTube Analytics), ohne Claude, 0 EUR.
+# Laeuft nur, wenn der Inhaber die Secrets YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN angelegt hat.
+on:
+  schedule:
+    - cron: "35 21 * * *"   # 22:35 MEZ, nach der Retention
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "Optionale Argumente, z. B. --dry"
+        required: false
+        default: "--dry"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: hooktest
+  cancel-in-progress: false
+
+jobs:
+  hooktest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_KEY: ${{ secrets.YOUTUBE_REFRESH_TOKEN != '' }}
+    steps:
+      - name: Ohne Zugang nichts tun
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::YOUTUBE_REFRESH_TOKEN fehlt - Hook-Test macht nichts."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          ref: media
+          path: media
+          sparse-checkout: data
+          fetch-depth: 1
+      - name: Git-Benutzer fuer den Daten-Branch
+        if: env.HAS_KEY == 'true'
+        run: |
+          git -C media config user.name "hooktest"
+          git -C media config user.email "hooktest@users.noreply.github.com"
+      - name: Hook-Test
+        if: env.HAS_KEY == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YTTK_DATA: ${{ github.workspace }}/media
+          ARGS: ${{ github.event_name == 'schedule' && '' || inputs.args }}
+        run: python3 -m yt_tk.hooktest $ARGS
+      - name: Fehler melden (GitHub-Ticket, ohne Claude)
+        if: failure() && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `⚠️ ${context.workflow} fehlgeschlagen`;
+            const body = `Lauf: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const {data: open} = await github.rest.issues.listForRepo({...context.repo, state: 'open', per_page: 50});
+            const hit = open.find(i => i.title === title);
+            if (hit) await github.rest.issues.createComment({...context.repo, issue_number: hit.number, body});
+            else await github.rest.issues.create({...context.repo, title, body});
