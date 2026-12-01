@@ -79,7 +79,8 @@ class ChampionChallenger:
         self.rollback_margin = rollback_margin
         self.champion: EvalResult | None = None
         self.previous: EvalResult | None = None     # the champion to roll back to
-        self.history: list[Decision] = []
+        self.baseline_score: float | None = None    # champion's score AT PROMOTION (fixed reference
+        self.history: list[Decision] = []            # so slow drift is measured from promotion, not last)
 
     def _name(self) -> str | None:
         return self.champion.name if self.champion else None
@@ -90,11 +91,12 @@ class ChampionChallenger:
 
     def consider(self, challenger: EvalResult) -> Decision:
         """Decide whether `challenger` replaces the current champion."""
-        if not challenger.passed:
-            return self._log(Decision("keep", "challenger failed the promotion gates – never promoted",
+        if not challenger.passed or not math.isfinite(challenger.score):
+            # defence in depth: a failed gate OR a non-finite score can never be promoted
+            return self._log(Decision("keep", "challenger failed the gates / has no finite score – never promoted",
                                        self._name(), challenger.name, _now()))
         if self.champion is None:
-            self.previous, self.champion = None, challenger
+            self.previous, self.champion, self.baseline_score = None, challenger, challenger.score
             return self._log(Decision("promote", "first strategy to pass the gates becomes champion",
                                        challenger.name, challenger.name, _now()))
         if challenger.name == self.champion.name:
@@ -102,7 +104,7 @@ class ChampionChallenger:
                                        self._name(), challenger.name, _now()))
         if challenger.score > self.champion.score + self.promote_margin:
             old = self.champion
-            self.previous, self.champion = old, challenger
+            self.previous, self.champion, self.baseline_score = old, challenger, challenger.score
             return self._log(Decision(
                 "promote", f"challenger beats champion by margin "
                            f"({challenger.score:.3f} > {old.score:.3f} + {self.promote_margin})",
@@ -112,22 +114,25 @@ class ChampionChallenger:
 
     def rollback_if_degraded(self, recent: EvalResult) -> Decision | None:
         """Given a fresh re-evaluation of the CURRENT champion on a newer window, roll back to the
-        previous champion if it has degraded (fails gates, or score dropped beyond rollback_margin).
-        Returns None when there is nothing to do."""
+        previous champion if it has degraded. Degradation is measured against `baseline_score`, the
+        score AT PROMOTION — so a slow drift that each step stays under rollback_margin but cumulatively
+        falls far is still caught. Returns None when there is nothing to do.
+        Note: the predecessor it rolls back to keeps its last recorded score (it is not re-validated
+        here, since this method has no data); there is no multi-stage rollback. This is advisory only."""
         if self.champion is None or recent.name != self.champion.name:
             return None
-        degraded = (not recent.passed) or (recent.score < self.champion.score - self.rollback_margin)
+        base = self.baseline_score if self.baseline_score is not None else self.champion.score
+        degraded = (not recent.passed) or (not math.isfinite(recent.score)) or \
+            (recent.score < base - self.rollback_margin)
         if not degraded:
-            # refresh the champion's score with the recent (still-good) evaluation
-            self.champion = recent
+            self.champion = recent           # refresh metrics/score; baseline stays at promotion
             return None
         if self.previous is not None:
             back = self.previous
-            self.champion, self.previous = back, None
-            return self._log(Decision("rollback", "champion degraded – reverted to the previous champion",
-                                       back.name, recent.name, _now()))
-        # no previous champion to revert to -> drop the champion entirely (stay flat)
-        self.champion = None
+            self.champion, self.previous, self.baseline_score = back, None, back.score
+            return self._log(Decision("rollback", "champion degraded vs its promotion score – reverted "
+                                       "to the previous champion", back.name, recent.name, _now()))
+        self.champion, self.baseline_score = None, None
         return self._log(Decision("flat", "champion degraded and no prior champion – stay flat (no trading)",
                                    None, recent.name, _now()))
 
@@ -146,6 +151,7 @@ class ChampionChallenger:
                                                 "score": (None if r.score == float("-inf") else r.score),
                                                 "metrics": r.metrics}
         return {"champion": enc(self.champion), "previous": enc(self.previous),
+                "baseline_score": self.baseline_score,
                 "promote_margin": self.promote_margin, "rollback_margin": self.rollback_margin,
                 "history": [vars(d) for d in self.history]}
 
@@ -153,8 +159,11 @@ class ChampionChallenger:
         dec = lambda e: None if e is None else EvalResult(
             e["name"], e.get("params", {}), e["passed"],
             float("-inf") if e.get("score") is None else float(e["score"]), e.get("metrics", {}))
-        self.champion = dec(st.get("champion"))
-        self.previous = dec(st.get("previous"))
+        valid = lambda r: r if (r is not None and r.passed and math.isfinite(r.score)) else None
+        # a persisted champion that doesn't pass the gates (or has no finite score) is never trusted
+        self.champion = valid(dec(st.get("champion")))
+        self.previous = valid(dec(st.get("previous")))
+        self.baseline_score = st.get("baseline_score") if self.champion is not None else None
         self.promote_margin = st.get("promote_margin", self.promote_margin)
         self.rollback_margin = st.get("rollback_margin", self.rollback_margin)
         self.history = [Decision(**d) for d in st.get("history", [])]

@@ -1,5 +1,7 @@
 """Champion-Challenger decision logic (fast, with crafted evaluations). The heavy real-pipeline
 evaluation is exercised separately in ats.research.champion_challenger.real_evaluator."""
+import math
+
 from ats.research.champion_challenger import (ChampionChallenger, EvalResult, recommend)
 
 
@@ -70,6 +72,32 @@ def test_state_roundtrip():
     cc2 = ChampionChallenger().load(st)
     assert cc2.champion.name == "b" and cc2.previous.name == "a"
     assert len(cc2.history) == len(cc.history)
+
+
+def test_slow_drift_from_promotion_eventually_rolls_back():
+    cc = ChampionChallenger(rollback_margin=0.05)
+    cc.consider(_r("a", True, 0.90))
+    cc.consider(_r("b", True, 0.95))               # champion b, baseline 0.95, previous a
+    # each step stays under rollback_margin, but cumulatively falls from the 0.95 promotion score
+    assert cc.rollback_if_degraded(_r("b", True, 0.93)) is None
+    assert cc.rollback_if_degraded(_r("b", True, 0.91)) is None
+    d = cc.rollback_if_degraded(_r("b", True, 0.89))   # 0.89 < 0.95 - 0.05
+    assert d.action == "rollback" and cc.champion.name == "a"
+
+
+def test_consider_rejects_passed_but_nonfinite_score():
+    cc = ChampionChallenger()
+    d = cc.consider(EvalResult("a", {}, True, float("inf"), {}))   # bypasses make()
+    assert d.action == "keep" and cc.champion is None
+
+
+def test_load_rejects_invalid_champion():
+    cc = ChampionChallenger()
+    cc.consider(_r("a", True, 0.90))
+    st = cc.state()
+    st["champion"]["passed"] = False               # tampered / stale state
+    loaded = ChampionChallenger().load(st)
+    assert loaded.champion is None and loaded.baseline_score is None
 
 
 def test_recommend_with_fake_evaluator_stays_flat_when_nothing_passes():

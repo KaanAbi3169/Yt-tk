@@ -3,7 +3,8 @@
 ## 0.4.0 – 2026-12-01 (Erweiterung – Teil 5: Champion-Challenger + Auto-Rollback)
 ### Neu
 - **Champion-Challenger-Gerüst** `ats/research/champion_challenger.py` (VORSCHLAG, nicht verdrahtet, Auftrag §7): ein Challenger wird nur befördert, wenn er (a) **dieselben** Promotion-Gates besteht wie die Produktion **und** (b) den Champion beim robusten Score (Deflated-Sharpe-Wahrscheinlichkeit) um eine Marge schlägt; verschlechtert er sich später, erfolgt **automatischer Rollback** zum vorherigen Champion. Harte Regeln: ein Kandidat, der die Gates **nicht** besteht, wird **nie** befördert (Score −∞); das Modul gibt nur eine **Empfehlung** (promote/keep/rollback/flat) + Entscheidungslog aus und ändert **keine** DB/`configs`/`strategies/` und verdrahtet nichts live.
-- **Echter End-to-End-Lauf** (XBTUSD, echte Daten, Produktionskosten): kein Kandidat besteht die Gates → **Champion = None → „flat" (kein Handel)**. Beispiel abgesichert: `cand_breakout_fast` hat DSR 0.99, scheitert aber an anderen Gates → Score −∞, wird nie Champion. Tests: `tests/test_champion_challenger.py` (10, Entscheidungslogik inkl. Rollback, State-Roundtrip).
+- **Echter End-to-End-Lauf** (XBTUSD, echte Daten, Produktionskosten): kein Kandidat besteht die Gates → **Champion = None → „flat" (kein Handel)**. Beispiel abgesichert: `cand_breakout_fast` hat DSR 0.99, scheitert aber an anderen Gates → Score −∞, wird nie Champion. Tests: `tests/test_champion_challenger.py`.
+- QA-Härtung (unabhängiger Review): Rollback misst die Verschlechterung gegen den **Beförderungs-Score** (`baseline_score`), damit auch schleichende Drift erkannt wird; `load()` verwirft einen persistierten Champion ohne bestandene Gates/endlichen Score; `consider` verlangt zusätzlich einen endlichen Score (Defense-in-Depth). 13 Tests.
 
 ## 0.3.3 – 2026-12-01 (Erweiterung – Teil 4: Cleanup & Audit)
 ### Geändert
