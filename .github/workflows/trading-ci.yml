@@ -1,0 +1,76 @@
+name: trading-ci
+on:
+  push:
+    paths: ["trading/**", ".github/workflows/trading-ci.yml"]
+  pull_request:
+    paths: ["trading/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: trading-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (Linux, Python 3.13)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: trading } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements-dev.txt
+      - name: Download official Kraken history (enables real-data tests)
+        run: python -m ats.cli data download
+        continue-on-error: true
+      - run: python -m pytest -rs
+      - run: pip-audit -r requirements.txt || echo "::warning::pip-audit reported findings"
+
+  docker:
+    name: Docker build + integration (Variante B)
+    runs-on: ubuntu-latest
+    needs: test
+    defaults: { run: { working-directory: trading } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env (CI-only, no real secrets)
+        run: |
+          cp .env.example .env
+          sed -i 's/^DASHBOARD_PASSWORD=.*/DASHBOARD_PASSWORD=ci-dashboard-pass-123/' .env
+      - run: docker compose config -q
+      - run: docker compose build
+      - name: Start stack
+        run: docker compose up -d
+      - name: Wait for init + services
+        run: |
+          for i in $(seq 1 60); do
+            docker compose ps
+            curl -fsS -u owner:ci-dashboard-pass-123 http://127.0.0.1:8080/api/system && break
+            sleep 5
+          done
+      - name: Health checks
+        run: |
+          docker compose exec -T engine python -m ats.cli health
+          docker compose exec -T engine python -m ats.cli doctor
+          curl -fsS http://127.0.0.1:8080/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/overview)" = "401"
+      - name: Graceful stop
+        run: |
+          docker compose stop -t 60 engine
+          docker compose logs engine | tail -20
+      - if: always()
+        run: docker compose down -v
+
+  windows:
+    name: Windows install script (Variante A)
+    runs-on: windows-latest
+    needs: test
+    defaults: { run: { working-directory: trading, shell: powershell } }
+    env: { CI: "true" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+      - run: .\.venv\Scripts\python.exe -m ats.cli health

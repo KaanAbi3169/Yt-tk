@@ -1,0 +1,58 @@
+# Application configuration (non-risk). Risk limits live ONLY in risk_policy.toml.
+
+[runtime]
+initial_mode = "PAPER_TRADING"     # RUNNING (= LIVE_TRADING) is impossible without owner-approved policy + live capital > 0
+ai_mode = "ALGORITHM_ONLY"         # ALGORITHM_ONLY | AI_ASSISTED (needs API key + owner budget approval)
+router_profile = "ECO"             # ECO (default) | BALANCED | PERFORMANCE
+data_dir = "data"
+db_file = "data/ats.sqlite"
+cycle_seconds = 300
+display_currency = "CHF"
+display_timezone = "Europe/Zurich"
+
+[data]
+provider = "kraken"                # kraken | synthetic | csv
+csv_dir = "data/csv"
+intraday = false                   # daily bars -> quote freshness judged by bar age
+interval = 1440                    # minutes per candle used by the strategies
+asset_class = "crypto"
+validation_start = "2018-01-01"    # earlier crypto history is thin/illiquid (see data quality report)
+live_quotes = true                 # `run`: paper trading on LIVE Kraken prices; `simulate`: historical replay
+
+[execution]
+entry_style = "maker"              # maker = post-only limit at best bid (0.40 %), taker = marketable limit (0.80 %)
+entry_ttl_hours = 12               # unfilled maker entries are cancelled after this time
+
+[fees]
+# Kraken Pro spot Tier 1 (https://www.kraken.com/pro/fees, checked 2026-11-30); real rates via TradeVolume once keys exist
+maker_bps = "40"
+taker_bps = "80"
+slippage_bps = "5"
+spread_bps = "2"                   # typical XBT/ETH/SOL/XRP-USD spread measured 30.11.2026 (0.02–1.5 bp) + margin
+fx_bps = "20"                      # ESTIMATE for CHF<->USD conversion cost per direction
+
+[tax_guard]
+# Optional (owner decision, see docs/STEUERN_REGULATORIK.md): stop NEW entries once the calendar-year
+# turnover (buys + sells, CHF) exceeds `max_turnover_multiple` x the equity at the start of the year
+# (KS-36 volume indicator). Exits are never blocked.
+enabled = false
+max_turnover_multiple = 5
+
+[strategies]
+enabled = ["trend_sma", "momentum_roc", "meanrev_rsi", "breakout_donchian", "voltrend"]
+# A strategy only sends (paper) orders when its registry status is PAPER or LIVE.
+# Status is set by `python -m ats.cli validate` (objective gates) – never by hand-waving.
+
+[agents]
+use_llm_devils_advocate = false    # true -> LLM review required; unavailable LLM => WAIT
+use_llm_news = false
+news_unknown_policy = "allow_paper" # unknown news risk tolerated in PAPER only (never live); allow_sim = only synthetic data
+
+[paper_broker]                     # used only with provider = "synthetic"
+fee_bps = "5"
+min_fee = "1.00"
+slippage_bps = "2"
+
+[notifications]
+telegram_enabled = false           # needs TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID in env
+email_enabled = false              # needs SMTP_* in env

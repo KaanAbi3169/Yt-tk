@@ -1,0 +1,80 @@
+# ZENTRALE RISIKOKONFIGURATION
+# ---------------------------------------------------------------------------
+# STATUS: PAPER-KONFIGURATION DES EIGENTÜMERS (30.11.2026) – NICHT SIGNIERT, KEINE LIVE-FREIGABE.
+# Diese Werte sind konservative Vorschläge. Live-Trading bleibt deaktiviert,
+# bis der Eigentümer diese Datei mit `python -m ats.cli approve-risk` signiert
+# hat (HMAC mit OWNER_APPROVAL_KEY). Jede Änderung an dieser Datei macht die
+# Signatur ungültig -> Live-Modus wird automatisch gesperrt.
+# Das System darf diese Datei NIEMALS selbst ändern (siehe .claude/settings.json).
+# ---------------------------------------------------------------------------
+
+[meta]
+version = 1
+base_currency = "CHF"
+timezone = "Europe/Zurich"
+
+[capital]
+start_capital = "1000.00"         # Paper-Startkapital (CHF) – Vorgabe Eigentümer
+max_total_capital = "1000.00"     # obere Grenze inkl. reinvestierter Gewinne
+live_capital = "0.00"             # echtes Handelskapital – 0 = Live-Handel technisch ausgeschlossen
+cash_reserve_pct = "0.20"         # Mindestkapitalreserve 20 % (Vorgabe)
+reinvestment_rate = "0.50"        # konfigurierbar: Anteil realisierter Nettogewinne zur Reinvestition
+
+[per_trade]
+max_risk_pct = "0.005"            # 0.5 % pro Trade (Vorgabe)
+max_position_pct = "0.10"         # max. 10 % pro Position (Vorgabe)
+min_reward_risk = "2.0"           # bei festem Kursziel: Chance/Risiko mindestens 2:1
+min_expectancy_r = "0.15"         # ohne Kursziel: validierte Erwartung >= 0.15 R pro Trade
+min_expected_net_edge_bps = "20"  # erwarteter Nettovorteil nach Kosten >= 20 bp
+max_spread_bps = "15"
+min_avg_daily_value = "4000000"   # Mindest-Tagesumsatz in CHF (Kraken 24h-Volumen)
+max_participation_pct = "0.001"   # max 0.1 % des durchschnittlichen Tagesvolumens
+max_data_age_seconds = 900        # Marktdaten älter als 15 Min -> kein neuer Trade (Intraday)
+max_bar_age_days = 2              # Krypto handelt 24/7: Tageskerze älter als 2 Tage -> veraltet
+
+[portfolio]
+max_open_positions = 3            # Vorgabe
+max_gross_exposure_pct = "0.30"
+max_asset_class_pct = { equity_etf = "0.80", bond_etf = "0.50", commodity_etf = "0.20", crypto = "0.30" }
+max_correlated_exposure_pct = "0.20"  # Krypto ist hoch korreliert: max. 2 Positionen mit rho > 0.7
+correlation_threshold = "0.7"
+
+[loss_limits]
+max_daily_loss_pct = "0.015"      # Vorgabe
+max_weekly_loss_pct = "0.03"      # Vorgabe
+max_monthly_loss_pct = "0.05"
+max_drawdown_pct = "0.08"          # Vorgabe; ab Höchststand -> EMERGENCY_STOP
+max_consecutive_losses = 6         # -> PAUSED + Analyse
+
+[instruments]
+allow_leverage = false
+allow_short = false
+allow_derivatives = false
+allow_margin = false
+allowed_order_types = ["limit"]
+max_limit_slippage_bps = "30"      # Limit max 30 bp über Ask (Kauf) bzw. unter Bid (Verkauf); Krypto-Volatilität
+fat_finger_max_order_value = "100.00"   # = 10 % von 1'000 CHF; harte Obergrenze pro Order (Knight/Citi-Lehre)
+allow_martingale = false           # verboten (Vorgabe) – im Code zusätzlich: kein Nachkauf in offene Position
+
+[markets]
+approved_markets = ["KRAKEN_SPOT"]   # nur Spot; keine Futures/Margin
+approved_symbols = ["XBTUSD", "ETHUSD", "SOLUSD", "XRPUSD"]   # Auswahl: reports/universe_*.md
+trading_hours = { start = "00:00", end = "23:59", days = [1, 2, 3, 4, 5, 6, 7] }  # Krypto 24/7, Europe/Zurich
+
+[orders]
+max_orders_per_minute = 6
+max_orders_per_day = 40
+max_order_retries = 3
+order_timeout_seconds = 30
+
+[budgets]
+ai_daily_budget_chf = "0.00"       # 0 = kostenpflichtige KI-Aufrufe gesperrt bis zur Budgetfreigabe
+ai_monthly_budget_chf = "0.00"
+infra_monthly_budget_chf = "0.00"      # tatsächliche Serverkosten pro Monat eintragen (0 = Heimrechner)
+
+[emergency_plan]
+# Bei Notfall: keine Zwangsliquidation per Marktorder.
+# Bestehende Positionen behalten ihre Stop-Limit-Logik; Abbau nur per Limit-Order
+# in Tranchen, solange Spread <= max_spread_bps * 2.
+liquidate_on_emergency = false
+reduce_tranche_pct = "0.25"

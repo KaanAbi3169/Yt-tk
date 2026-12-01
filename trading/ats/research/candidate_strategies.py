@@ -1,0 +1,103 @@
+"""Candidate trading strategies (PROPOSALS, not wired into production).
+
+Each implements the same contract as ats/strategies/library.Strategy:
+  generate(df) -> DataFrame[entry, exit, stop_dist, regime], all computable from bars <= t
+(look-ahead safe, verified by tests/test_candidate_strategies.py via validation.lookahead_check).
+
+They are validated with the REAL pipeline (ats.research.validate_candidates) and judged by exactly
+the same promotion gates as production. They are deliberately NOT added to the production REGISTRY on
+disk — the harness registers them in-process for a validation run only. Names are prefixed "cand_" to
+avoid any collision with production strategies.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from ats.strategies import indicators as ind
+from ats.strategies.library import Strategy
+
+
+@dataclass
+class PullbackUptrend(Strategy):
+    """Buy a short-term RSI bounce, but only while price is in a long uptrend (pullback trading)."""
+    name: str = "cand_pullback_uptrend"
+    params: dict = field(default_factory=lambda: {"rsi_n": 3, "bounce": 15, "exit_rsi": 70, "stop_atr": 2.5})
+    allowed_regimes: tuple = ("trend_up", "range_bull")
+
+    def generate(self, df):
+        c = df["close"]
+        r = ind.rsi(c, self.params["rsi_n"])
+        trend = c > ind.sma(c, 200)
+        entry = (r.shift(1) < self.params["bounce"]) & (r >= self.params["bounce"]) & trend
+        return self._frame(df, entry, r > self.params["exit_rsi"], self.params["stop_atr"])
+
+
+@dataclass
+class BreakoutFast(Strategy):
+    """Faster Donchian breakout with a tighter trailing exit (breakout trading variant)."""
+    name: str = "cand_breakout_fast"
+    params: dict = field(default_factory=lambda: {"entry_n": 20, "exit_n": 10, "stop_atr": 2.0})
+    allowed_regimes: tuple = ("trend_up", "high_vol", "range_bull")
+
+    def generate(self, df):
+        hi = ind.donchian_high(df, self.params["entry_n"])
+        lo = ind.donchian_low(df, self.params["exit_n"])
+        return self._frame(df, df["close"] > hi, df["close"] < lo, self.params["stop_atr"])
+
+
+@dataclass
+class VolatilityBreakout(Strategy):
+    """Enter when today's close exceeds yesterday's close by k * ATR (volatility breakout)."""
+    name: str = "cand_vol_breakout"
+    params: dict = field(default_factory=lambda: {"k": 1.0, "ema_exit": 20, "stop_atr": 2.5})
+    allowed_regimes: tuple = ("trend_up", "high_vol")
+
+    def generate(self, df):
+        c = df["close"]
+        a = ind.atr(df, 14)
+        trig = c > (c.shift(1) + self.params["k"] * a.shift(1))     # uses t close and t-1 values only
+        entry = trig & ~trig.shift(1, fill_value=False)
+        return self._frame(df, entry, c < ind.ema(c, self.params["ema_exit"]), self.params["stop_atr"])
+
+
+@dataclass
+class RangeBollinger(Strategy):
+    """Mean-revert to the 20-bar mean from below the lower Bollinger band, in range regimes only."""
+    name: str = "cand_range_bollinger"
+    params: dict = field(default_factory=lambda: {"n": 20, "k": 2.0, "stop_atr": 2.0})
+    allowed_regimes: tuple = ("range_bull", "range_bear")
+
+    def generate(self, df):
+        c = df["close"]
+        mid = ind.sma(c, self.params["n"])
+        sd = c.rolling(self.params["n"], min_periods=self.params["n"]).std()
+        lower = mid - self.params["k"] * sd
+        return self._frame(df, c < lower, c > mid, self.params["stop_atr"])
+
+
+@dataclass
+class DualMomentum(Strategy):
+    """Absolute momentum with a long-trend filter (relative/absolute momentum)."""
+    name: str = "cand_dual_momentum"
+    params: dict = field(default_factory=lambda: {"lookback": 63, "threshold": 0.05, "stop_atr": 3.0})
+    allowed_regimes: tuple = ("trend_up", "range_bull")
+
+    def generate(self, df):
+        c = df["close"]
+        roc = ind.roc(c, self.params["lookback"])
+        up = (roc > self.params["threshold"]) & (c > ind.sma(c, 200))
+        entry = up & ~up.shift(1, fill_value=False)
+        return self._frame(df, entry, roc < 0, self.params["stop_atr"])
+
+
+CANDIDATES = {s().name: s for s in (PullbackUptrend, BreakoutFast, VolatilityBreakout,
+                                    RangeBollinger, DualMomentum)}
+
+# Small parameter grids for walk-forward (kept tiny: variants multiply the selection-bias correction).
+GRIDS = {
+    "cand_pullback_uptrend": {"rsi_n": [2, 3], "bounce": [10, 15]},
+    "cand_breakout_fast": {"entry_n": [20, 30], "exit_n": [10]},
+    "cand_vol_breakout": {"k": [1.0, 1.5], "ema_exit": [20]},
+    "cand_range_bollinger": {"n": [20], "k": [2.0, 2.5]},
+    "cand_dual_momentum": {"lookback": [42, 63], "threshold": [0.05, 0.10]},
+}
