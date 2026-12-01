@@ -2662,7 +2662,7 @@
     {
       "id": "N018",
       "format": "wissen",
-      "status": "ready",
+      "status": "scheduled",
       "created": "2026-11-27T07:25:48.527836+01:00",
       "source": "kinetic",
       "topic": "Nikolaus (6.12.): Schokolade in Deutschland, Destatis",
@@ -2676,13 +2676,17 @@
       "text_tiktok": "Was steckt bei dir im Stiefel? Schreib es in die Kommentare 👇 #nikolaus #schokolade #advent #zahlen #fürdich",
       "text_youtube": "Nach dem Statistischen Bundesamt wurden 2024 in Deutschland 12,8 Kilogramm Schokolade pro Kopf hergestellt, exportiert wurden 981 400 Tonnen. Eine Statistik (über evangelisch.de) nennt 2,6 Tafeln pro Kopf und Woche. Das sind Durchschnittswerte, keine Zahlen für den Nikolaustag. Was steckt bei dir im Stiefel? 👇\n\nQuellen: Statistisches Bundesamt (Zahl der Woche), evangelisch.de. Stimme und Grafiken mit KI erstellt.\n\n#shorts #nikolaus #schokolade #advent #wusstestdu",
       "scenes": 7,
-      "buffer": {},
+      "buffer": {
+        "tiktok": "6b0e652bea667602cb922831",
+        "youtube": "6b0e652bcf30ce2bf04727cc"
+      },
       "group": "kin-saison",
       "sources": [
         "https://www.destatis.de/DE/Presse/Pressemitteilungen/Zahl-der-Woche/2025/PD25_49_p002.html",
         "https://www.evangelisch.de/inhalte/236753/03-12-2024/statistik-26-tafeln-schokolade-pro-kopf-und-woche",
         "https://de.statista.com/infografik/amp/26336/produktionsmenge-von-schokoladenfiguren-in-deutschland"
-      ]
+      ],
+      "due": "2026-12-02T10:00:00+01:00"
     },
     {
       "id": "N016",
