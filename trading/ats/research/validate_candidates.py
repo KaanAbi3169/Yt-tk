@@ -9,6 +9,7 @@ outcome (a strategy with no edge after costs must not trade).
 from __future__ import annotations
 
 import itertools
+import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,7 +19,8 @@ from ats.market_data import kraken_history as kh
 from ats.research.candidate_strategies import CANDIDATES, GRIDS
 
 DEFAULT_SYMBOLS = ["XBTUSD", "ETHUSD", "SOLUSD", "XRPUSD"]
-DATA_DIR = Path("data/kraken/ohlcvt")
+# resolved relative to the repo (trading/), so the harness works from any working directory
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "kraken" / "ohlcvt"
 VALIDATION_START = "2018-01-01"
 
 
@@ -41,11 +43,13 @@ def _bt():
     try:
         from ats.cli import _bt_config            # exact production cost parity
         return _bt_config()
-    except Exception:                             # pragma: no cover - fallback if cli/config absent
+    except Exception as e:                        # pragma: no cover - fallback if cli/config absent
         from ats.backtesting.engine import BTConfig, Costs
+        warnings.warn(f"cli._bt_config unavailable ({type(e).__name__}): using documented fallback "
+                      "costs — results may NOT match production cost parity", RuntimeWarning)
         return BTConfig(initial_capital=1000.0, periods_per_year=365, lot_size=1e-8,
                         costs=Costs(spread_bps=2, slippage_bps=5, fee_bps=80, min_fee=0.0, fx_bps=20,
-                                    entry_fee_bps=40, exit_fee_bps=80, participation=0.10))
+                                    entry_fee_bps=40, exit_fee_bps=80, participation=0.001))
 
 
 def run(symbols: list[str] | None = None) -> dict:

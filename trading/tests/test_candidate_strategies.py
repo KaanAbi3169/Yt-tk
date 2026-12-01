@@ -32,8 +32,9 @@ def test_generate_contract(name):
 
 @pytest.mark.parametrize("name", list(CANDIDATES))
 def test_no_lookahead(name):
-    # the real pipeline's look-ahead probe: perturbs future bars and checks signals at t are unchanged
-    assert lookahead_check(_ohlc(), CANDIDATES[name]()) == []
+    # the real pipeline's look-ahead probe: re-runs generate() on truncated history at many as-of
+    # points and checks the signal at each t is unchanged (i.e. uses only bars <= t)
+    assert lookahead_check(_ohlc(n=1500), CANDIDATES[name](), samples=50) == []
 
 
 def test_registration_is_in_process_and_resolvable():
