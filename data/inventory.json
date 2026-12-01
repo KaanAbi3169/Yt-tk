@@ -3087,6 +3087,40 @@
         "https://www.nasa.gov/news-release/nasa-celebrates-as-artemis-accords-surpasses-75-signatories/",
         "https://www.natureworldnews.com/articles/73386/20260929/san-marino-becomes-76th-artemis-accords-signatory-day-after-cote-divoire-joined.htm"
       ]
+    },
+    {
+      "id": "N030",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-12-01T01:12:25.205552+01:00",
+      "source": "kinetic",
+      "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie: Kapitel Sozialabgaben",
+      "hook_type": "Kapitel-Short",
+      "series": null,
+      "episode": null,
+      "duration": 79.8,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N030.mp4",
+      "title_tiktok": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? 💶",
+      "title_youtube": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? #shorts",
+      "text_tiktok": "Wie viel verdienst du im Monat, unter oder über der Grenze? Schreib es in die Kommentare 👇 #wissen #zahlen #fürdich #kapitel #faktencheck",
+      "text_youtube": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? Am Ende rechne ich dir ein Beispiel vor.\n\nAus unserem Langvideo „Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)“ (Kapitel Sozialabgaben). Wie viel verdienst du im Monat, unter oder über der Grenze? 👇\n\nQuellen: siehe Langvideo. Stimme und Grafiken mit KI erstellt.\n\n#shorts #wissen #zahlen #kapitel #wusstestdu",
+      "scenes": 13,
+      "buffer": {},
+      "group": "kin-kapitel",
+      "sources": [
+        "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
+        "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
+        "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+        "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+        "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638",
+        "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260922-sv-rechengroessen-vo-2027",
+        "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026",
+        "https://www.aok.de/pp/gg/update/gkv-schaetzerkreis-2026/",
+        "https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/einkommensteuerreform-2027-2451192",
+        "https://www.finanztip.de/daily/steuerreform-so-gut-wie-durch-das-erwartet-dich-2027-bei-deinen-abgaben/",
+        "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
+        "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
+      ]
     }
   ]
 }
