@@ -94,6 +94,11 @@ sobald ein sicherer Fristen-Pfad existiert.
 - SELL ist auf das **frei verfügbare** Basisguthaben begrenzt (kein Naked Short).
 - `fills_since` wirft bei mehrdeutigem Fehler `BrokerTimeout` (keine stillen verlorenen Fills).
 - Ein Parse-Fehler **nach** erfolgreichem `create_order` wird zu `BrokerTimeout` (die Order lebt).
+- `submit_order` erzwingt `symbol ∈ universe` (sonst könnte eine Order ausserhalb des Scan-Bereichs
+  später fälschlich als „nie gesehen" gemeldet werden).
+- `_find` wertet auch ein **leeres `fetch_order`-Ergebnis** (`None` ohne `OrderNotFound`) als
+  `BrokerTimeout` – nie als „nie gesehen". Ein unbekannter Trade-`side` und ein aktiver Order-Zustand
+  ohne `filled` werden abgelehnt statt mit Default gebucht.
 
 ## Verbleibende Grenzen
 

@@ -198,8 +198,9 @@ class CcxtBroker(BrokerClient):
             raise ValueError("order side missing and no fallback")
         amount = o.get("amount")
         qty = D(str(amount)) if amount is not None else (D(fallback.qty) if fallback else None)
-        if qty is None or (status in (OrderStatus.FILLED, OrderStatus.PARTIALLY_FILLED)
-                           and o.get("filled") is None):
+        active = (OrderStatus.ACCEPTED, OrderStatus.PARTIALLY_FILLED, OrderStatus.FILLED)
+        if qty is None or (status in active and o.get("filled") is None):
+            # a missing 'filled' on a live order could hide a partial fill -> do not assume 0
             raise ValueError("order quantity/filled missing for an active order")
         avg, ts = o.get("average"), o.get("timestamp")
         return BrokerOrder(
@@ -224,17 +225,23 @@ class CcxtBroker(BrokerClient):
         mapped = self._cid_map.get(cid)
         if mapped:  # we hold the exchange order id (this process submitted it) — the reliable path
             try:
-                return self.api.fetch_order(mapped["order_id"], mapped.get("symbol"))
+                o = self.api.fetch_order(mapped["order_id"], mapped.get("symbol"))
             except Exception as e:  # noqa: BLE001
                 raise BrokerTimeout(f"lookup of {mapped['order_id']} failed: {type(e).__name__}") from None
+            if o is None:   # we KNOW this order exists; a None here is undetermined, not 'never seen'
+                raise BrokerTimeout(f"fetch_order returned nothing for {mapped['order_id']}")
+            return o
         clid = ccxt_cl_ord_id(cid)
         if self.profile.fetch_order_by_client_id:
             try:
-                return self.api.fetch_order(None, None, {self.client_id_param: clid})
+                o = self.api.fetch_order(None, None, {self.client_id_param: clid})
             except Exception as e:  # noqa: BLE001
                 if "OrderNotFound" in _exc_names(e):
                     return None   # exchange supports lookup by our id and reports none -> conclusive
                 raise BrokerTimeout(f"client-id lookup failed: {type(e).__name__}") from None
+            if o is None:   # a bare None is not the OrderNotFound signal -> undetermined
+                raise BrokerTimeout("client-id lookup returned nothing")
+            return o
         if self.profile.honors_client_order_id:  # scan open (+closed) and match our id on the order
             fetchers = ["fetch_open_orders"] + (["fetch_closed_orders"]
                                                 if self.profile.has_fetch_closed_orders else [])
@@ -280,6 +287,10 @@ class CcxtBroker(BrokerClient):
             raise BrokerError("CcxtBroker trading is disabled (proposal/not wired)")
         if req.order_type != "limit" or req.limit_price is None:
             raise BrokerError("CcxtBroker accepts limit orders only (no unbounded market orders)")
+        if req.symbol not in self.universe:
+            # the reconcile scan only covers the universe; an off-universe order could later be
+            # mis-reported as 'never seen' -> refuse it up front
+            raise BrokerError(f"{req.symbol} not in configured universe")
         if not self.profile.supports_order_expiry:
             # without a guaranteed server-side expiry, resend_grace_seconds would be a false promise
             raise BrokerError(f"{getattr(self.api, 'id', '?')}: no hard order expiry — unsafe, refused")
@@ -332,7 +343,12 @@ class CcxtBroker(BrokerClient):
             if _exc_names(e) & _AMBIGUOUS:
                 raise BrokerTimeout(f"cancel ambiguous: {type(e).__name__}") from None
             raise BrokerError(f"cancel failed: {e}") from None
-        return self._order_from_ccxt(client_order_id, self._find(client_order_id) or found)
+        try:
+            return self._order_from_ccxt(client_order_id, self._find(client_order_id) or found)
+        except BrokerError:
+            raise
+        except Exception as e:  # noqa: BLE001 — cancel succeeded; never surface a raw parse error
+            raise BrokerTimeout(f"cancelled but response unparsable: {type(e).__name__}") from None
 
     def get_positions(self) -> dict[str, Decimal]:
         """Spot positions = held base-asset TOTAL balances (the engine tracks reservations itself)."""
@@ -371,8 +387,10 @@ class CcxtBroker(BrokerClient):
         for t in trades:
             if str(t.get("order")) != oid:
                 continue
-            if t.get("price") is None or t.get("amount") is None or t.get("side") is None:
-                raise BrokerError(f"fill for {oid} missing price/amount/side – cannot book")
+            if t.get("price") is None or t.get("amount") is None:
+                raise BrokerError(f"fill for {oid} missing price/amount – cannot book")
+            if t.get("side") not in ("buy", "sell"):   # never silently book an unknown side as SELL
+                raise BrokerError(f"fill for {oid}: unknown side {t.get('side')!r}")
             price = D(str(t["price"]))
             fee_info = t.get("fee") or {}
             fee = D(str(fee_info.get("cost") or 0))

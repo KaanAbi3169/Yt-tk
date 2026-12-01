@@ -349,6 +349,33 @@ def test_real_ccxt_find_classification():
         b2.get_order("cid-x")
 
 
+# ---- round-3 hardening (close the latent None paths) ------------------------------------------
+def test_mapped_fetch_returning_none_is_timeout_not_none():
+    ex = FakeExchange("coinbase", honors=False)
+    b = _broker(ex)
+    b.submit_order(_req())
+    ex.fetch_order = lambda *a, **k: None   # we hold the id; a None result is undetermined
+    with pytest.raises(BrokerTimeout):
+        b.get_order("cid-abc")
+
+
+def test_submit_refuses_symbol_outside_universe():
+    b = _broker()
+    out = OrderRequest(client_order_id="o", symbol="ETH/USD", side=Side.BUY, qty=Decimal("0.01"),
+                       order_type="limit", limit_price=Decimal("3000"))
+    with pytest.raises(BrokerError):
+        b.submit_order(out)
+
+
+def test_fills_unknown_side_is_rejected():
+    ex = FakeExchange("coinbase", honors=False)
+    b = _broker(ex)
+    b.submit_order(_req())
+    ex._trades[0]["side"] = "short"          # neither buy nor sell
+    with pytest.raises(BrokerError):
+        b.fills_since("cid-abc")
+
+
 # ---- real ccxt exception hierarchy (only where ccxt is installed) -----------------------------
 def test_real_ccxt_exception_classification():
     ccxt = pytest.importorskip("ccxt")
