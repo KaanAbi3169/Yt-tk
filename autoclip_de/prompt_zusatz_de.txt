@@ -1,0 +1,5 @@
+
+## 输出语言 / Ausgabesprache (verbindlich)
+- 本任务的所有自然语言输出（标题、话题、大纲、推荐理由、分类名称、合集标题、摘要等）必须全部使用**德语**书写，即使上文的示例是中文、即使字幕是其他语言。
+- JSON 的键名、`id`、时间戳格式和字段结构保持完全不变，只把文本值写成德语。
+- Schreibe alle Texte (Titel, Themen, Gliederung, Begründungen, Kategorien, Sammlungstitel) ausschließlich auf **Deutsch**: natürlich, prägnant, wie ein deutscher Social-Media-Redakteur. JSON-Schlüssel, IDs und Zeitstempel bleiben unverändert. Die chinesischen Beispiele oben zeigen nur das Format, nicht die Sprache.
