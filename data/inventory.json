@@ -3121,6 +3121,40 @@
         "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
         "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
       ]
+    },
+    {
+      "id": "N028",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-12-01T01:12:51.237468+01:00",
+      "source": "kinetic",
+      "topic": "Artemis: Zurück zum Mond. Pläne, Zahlen, Kosten und China: Kapitel Die Kosten",
+      "hook_type": "Kapitel-Short",
+      "series": null,
+      "episode": null,
+      "duration": 68.5,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N028.mp4",
+      "title_tiktok": "Ein Start der Mondrakete kostet Milliarden: Wie viele? 🚀",
+      "title_youtube": "Ein Start der Mondrakete kostet Milliarden: Wie viele? #shorts",
+      "text_tiktok": "Findest du das Geld für den Mond gut angelegt? Schreib es in die Kommentare 👇 #wissen #zahlen #fürdich #kapitel #faktencheck",
+      "text_youtube": "Ein Start der Mondrakete kostet Milliarden: Wie viele? Die Zahl kommt gleich, und sie ist älter, als du denkst.\n\nAus unserem Langvideo „Artemis: Wann landen Menschen wieder auf dem Mond? Die Zahlen bis 2028“ (Kapitel Die Kosten). Findest du das Geld für den Mond gut angelegt? 👇\n\nQuellen: siehe Langvideo. Stimme und Grafiken mit KI erstellt.\n\n#shorts #wissen #zahlen #kapitel #wusstestdu",
+      "scenes": 11,
+      "buffer": {},
+      "group": "kin-kapitel",
+      "sources": [
+        "https://www.space.com/space-exploration/artemis/artemis-2-astronauts-return-to-earth-ending-historic-moon-mission",
+        "https://www.opb.org/article/2026/04/10/artemis-ii-astronauts-return-from-moon-with-a-splashdown-to-close-out-a-record-breaking-lunar-voyage",
+        "https://aerospaceamerica.aiaa.org/nasa-eyeing-year-end-tanking-test-and-summer-2027-launch-for-artemis-iii/",
+        "https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/how-nasas-artemis-iii-lander-test-will-pave-way-for-moon-landings/",
+        "https://spaceflightnow.com/2026/02/27/nasa-announces-major-overhaul-of-artemis-moon-program/",
+        "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+        "https://oig.nasa.gov/docs/IG-22-003.pdf",
+        "https://www.universetoday.com/articles/according-to-a-us-auditor-each-launch-of-the-space-launch-system-will-cost-an-unsustainable-4-1-billion",
+        "https://www.scmp.com/news/china/science/article/3321150/china-completes-key-lander-test-preparation-crewed-moon-mission-2030",
+        "https://news.cgtn.com/news/2026-02-28/China-gears-up-for-crewed-moon-landing-by-2030-1L7SwMwUaVa/p.html",
+        "https://www.nasa.gov/news-release/nasa-celebrates-as-artemis-accords-surpasses-75-signatories/",
+        "https://www.natureworldnews.com/articles/73386/20260929/san-marino-becomes-76th-artemis-accords-signatory-day-after-cote-divoire-joined.htm"
+      ]
     }
   ]
 }
