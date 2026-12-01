@@ -120,6 +120,25 @@
   },
   {
    "type": "hook",
+   "text": "BETREUUNG: 2.928 € BLEIBEN",
+   "emoji": "🧸",
+   "hl": "2.928",
+   "at": "^betreuungsfreibetrag$",
+   "fallback": 0.807
+  },
+  {
+   "type": "zahl",
+   "at": "^zehntausendsechsundfünfzig$",
+   "value": 10056,
+   "decimals": 0,
+   "static": true,
+   "text": "10.056",
+   "unit": "EURO FREIBETRAG PRO KIND",
+   "label": "geplant, zusammen",
+   "fallback": 0.843
+  },
+  {
+   "type": "hook",
    "text": "DER HAKEN: NUR GEPLANT",
    "emoji": "⚠",
    "hl": "GEPLANT",

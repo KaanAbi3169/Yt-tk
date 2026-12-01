@@ -73,6 +73,22 @@
   },
   {
    "type": "hook",
+   "text": "FEBRUAR 2026: NOCH EIN TEST",
+   "emoji": "📅",
+   "hl": "TEST",
+   "at": "^februar$",
+   "fallback": 0.517
+  },
+  {
+   "type": "hook",
+   "text": "LANYUE: LANDUNG UND START",
+   "emoji": "🛬",
+   "hl": "LANYUE",
+   "at": "^bestand$",
+   "fallback": 0.587
+  },
+  {
+   "type": "hook",
    "text": "TECHNOLOGIEN NOCH OFFEN",
    "emoji": "⚠",
    "hl": "OFFEN",

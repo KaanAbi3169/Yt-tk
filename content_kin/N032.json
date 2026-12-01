@@ -100,6 +100,33 @@
   },
   {
    "type": "hook",
+   "text": "KEINE SENKUNG FÜR ALLE",
+   "emoji": "🚫",
+   "hl": "SENKUNG",
+   "at": "^senkung$",
+   "fallback": 0.725
+  },
+  {
+   "type": "hook",
+   "text": "VERBRAUCHERSCHÜTZER FORDERN",
+   "emoji": "📣",
+   "hl": "FORDERN",
+   "at": "^verbraucherzentrale$",
+   "fallback": 0.76
+  },
+  {
+   "type": "zahl",
+   "at": "^(einhunderteinundsiebzig|171)$",
+   "value": 171,
+   "decimals": 0,
+   "static": true,
+   "text": "171",
+   "unit": "EURO PRO JAHR (FORDERUNG)",
+   "label": "vzbv-Rechnung, keine Regel",
+   "fallback": 0.87
+  },
+  {
+   "type": "hook",
    "text": "FEHLT: NETZENTGELTE 2027",
    "emoji": "❓",
    "hl": "FEHLT",

@@ -116,14 +116,30 @@
    "fallback": 0.667
   },
   {
+   "type": "hook",
+   "text": "DARÜBER: PRIVATE KASSE MÖGLICH",
+   "emoji": "🔓",
+   "hl": "PRIVATE",
+   "at": "^private$",
+   "fallback": 0.7
+  },
+  {
+   "type": "hook",
+   "text": "DAS BEISPIEL",
+   "emoji": "📌",
+   "hl": "BEISPIEL",
+   "at": "^hier$",
+   "fallback": 0.806
+  },
+  {
    "type": "karten",
-   "at": "^beispiel$",
+   "at": "^(achttausend|8000|8.000)$",
    "title": "BEISPIEL: 8.000 € IM MONAT",
    "items": [
     "Krankenversicherung: bis 6.375 €",
     "Rentenversicherung: voller Betrag"
    ],
-   "fallback": 0.817
+   "fallback": 0.828
   },
   {
    "type": "frage",

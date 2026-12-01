@@ -53,8 +53,16 @@
    "fallback": 0.384
   },
   {
-   "type": "balken",
+   "type": "hook",
+   "text": "SO TEILT SICH DAS AUF",
+   "emoji": "➗",
+   "hl": "AUF",
    "at": "^aufgeteilt$",
+   "fallback": 0.413
+  },
+  {
+   "type": "balken",
+   "at": "^sls-rakete$",
    "title": "KOSTEN PRO START (MIO. $)",
    "items": [
     {
@@ -78,7 +86,15 @@
      "text": "300"
     }
    ],
-   "fallback": 0.413
+   "fallback": 0.448
+  },
+  {
+   "type": "hook",
+   "text": "SERVICEMODUL: 300 MIO. $",
+   "emoji": "🛠",
+   "hl": "300",
+   "at": "^servicemodul$",
+   "fallback": 0.523
   },
   {
    "type": "hook",
