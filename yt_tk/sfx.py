@@ -52,12 +52,18 @@ def fetch(per_cat: int = 3) -> int:
         for q in queries:
             if n >= per_cat:
                 break
-            params = {"q": q, "license": "cc0,pdm", "category": "sound_effect", "page_size": 20}
-            try:
-                res = json.loads(_get(API + "?" + urllib.parse.urlencode(params)))
-            except Exception as e:
-                print(f"Openverse '{q}': {e!r}"[:200])
-                continue
+            res = {}
+            for lic, kat in (("cc0", "sound_effect"), ("cc0", None), ("pdm", "sound_effect"), ("pdm", None)):  # Parameter vorsichtig lockern, bis es Treffer gibt
+                params = {"q": q, "license": lic, "page_size": 20}
+                if kat:
+                    params["category"] = kat
+                try:
+                    res = json.loads(_get(API + "?" + urllib.parse.urlencode(params)))
+                except Exception as e:
+                    print(f"Openverse '{q}' ({lic}, {kat}): {e!r}"[:200])
+                    continue
+                if res.get("results"):
+                    break
             erg = res.get("results", [])
             print(f"Openverse '{q}': {res.get('result_count')} Treffer, {len(erg)} geliefert" + (f", erstes: dauer={erg[0].get('duration')} lizenz={erg[0].get('license')} url={str(erg[0].get('url'))[:70]}" if erg else ""))
             for it in erg:
