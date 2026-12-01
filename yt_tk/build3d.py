@@ -41,6 +41,13 @@ def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
             t = w.word.strip()
             if t:
                 out.append({"w": t, "s": round(w.start, 3), "e": round(w.end, 3)})
+    # Der Hinweistext kann ein erfundenes Wort vor den Anfang setzen (Messung N025: 'Lohns.'): Es wird verworfen, wenn das naechste
+    # Wort das erste Wort des Skripts ist und das erste nicht zu den ersten Skriptwoertern gehoert.
+    if prompt and len(out) > 3:
+        norm = lambda x: re.sub(r"[^\wäöüß]", "", x.lower())
+        first = [norm(x) for x in prompt.split()[:8]]
+        if norm(out[0]["w"]) not in first and norm(out[1]["w"]) == first[0]:
+            out = out[1:]
     return out
 
 
