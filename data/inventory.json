@@ -2462,7 +2462,13 @@
         "https://www.britannica.com/topic/Riemann-hypothesis",
         "https://www.claymath.org/millennium/riemann-hypothesis/"
       ],
-      "due": "2026-12-01T10:00:00+01:00"
+      "due": "2026-12-01T10:00:00+01:00",
+      "errors": [
+        {
+          "at": "2026-12-01T10:34:18.803930+01:00",
+          "reason": "Buffer-Fehler, siehe Bericht"
+        }
+      ]
     },
     {
       "id": "E003",
@@ -2537,7 +2543,7 @@
     {
       "id": "N012",
       "format": "wissen",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-26T07:57:42.871947+01:00",
       "source": "kinetic",
       "topic": "Artemis III landet nicht auf dem Mond: NASA-Plan vom 23.10.2026",
@@ -2597,7 +2603,7 @@
     {
       "id": "N014",
       "format": "wissen",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-26T07:57:24.148273+01:00",
       "source": "kinetic",
       "topic": "Spotify Wrapped 2026: Termin unbestätigt, Zahlen",

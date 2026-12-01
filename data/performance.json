@@ -604,6 +604,14 @@
         "shares": 0,
         "watch_ms": 7980,
         "at": "2026-11-25T04:44:11.079477+01:00"
+      },
+      "7d": {
+        "views": 240,
+        "likes": 4,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 7980,
+        "at": "2026-12-01T10:34:18.828311+01:00"
       }
     },
     {
@@ -620,6 +628,12 @@
         "likes": 1,
         "comments": 0,
         "at": "2026-11-25T04:44:11.081638+01:00"
+      },
+      "7d": {
+        "views": 40,
+        "likes": 2,
+        "comments": 0,
+        "at": "2026-12-01T10:34:18.831336+01:00"
       }
     },
     {
@@ -638,6 +652,14 @@
         "shares": 0,
         "watch_ms": 5490,
         "at": "2026-11-25T04:44:11.083730+01:00"
+      },
+      "7d": {
+        "views": 271,
+        "likes": 6,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 5500,
+        "at": "2026-12-01T10:34:18.834335+01:00"
       }
     },
     {
@@ -654,6 +676,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-11-25T04:44:11.085852+01:00"
+      },
+      "7d": {
+        "views": 28,
+        "likes": 1,
+        "comments": 0,
+        "at": "2026-12-01T10:34:18.837447+01:00"
       }
     },
     {
@@ -672,6 +700,14 @@
         "shares": 1,
         "watch_ms": 4170,
         "at": "2026-11-26T04:04:08.156846+01:00"
+      },
+      "7d": {
+        "views": 375,
+        "likes": 11,
+        "comments": 0,
+        "shares": 1,
+        "watch_ms": 4150,
+        "at": "2026-12-01T10:34:18.822236+01:00"
       }
     },
     {
@@ -688,6 +724,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-11-26T04:04:08.159104+01:00"
+      },
+      "7d": {
+        "views": 36,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-01T10:34:18.825274+01:00"
       }
     },
     {
@@ -926,6 +968,74 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-11-30T03:12:01.136351+01:00"
+      }
+    },
+    {
+      "id": "N012",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Artemis III landet nicht auf dem Mond: NASA-Plan vom 23.10.2026",
+      "hook_type": "Nachricht",
+      "due": "2026-11-30T10:00:00+01:00",
+      "duration": 43.4,
+      "group": "kin-weltraum",
+      "24h": {
+        "views": 209,
+        "likes": 9,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 4980,
+        "at": "2026-12-01T10:34:18.840487+01:00"
+      }
+    },
+    {
+      "id": "N012",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Artemis III landet nicht auf dem Mond: NASA-Plan vom 23.10.2026",
+      "hook_type": "Nachricht",
+      "due": "2026-11-30T10:00:00+01:00",
+      "duration": 43.4,
+      "group": "kin-weltraum",
+      "24h": {
+        "views": 13,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-01T10:34:18.843536+01:00"
+      }
+    },
+    {
+      "id": "N017",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr minus 37,4 Prozent (Nintendo, November 2026)",
+      "hook_type": "Zahl-Schock",
+      "due": "2026-11-29T10:00:00+01:00",
+      "duration": 48.6,
+      "group": "kin-gaming",
+      "24h": {
+        "views": 229,
+        "likes": 9,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 9840,
+        "at": "2026-12-01T10:34:18.846632+01:00"
+      }
+    },
+    {
+      "id": "N017",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr minus 37,4 Prozent (Nintendo, November 2026)",
+      "hook_type": "Zahl-Schock",
+      "due": "2026-11-29T10:00:00+01:00",
+      "duration": 48.6,
+      "group": "kin-gaming",
+      "24h": {
+        "views": 44,
+        "likes": 1,
+        "comments": 0,
+        "at": "2026-12-01T10:34:18.849637+01:00"
       }
     }
   ]

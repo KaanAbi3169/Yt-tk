@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T03:12:01.137333+01:00",
+  "updated": "2026-12-01T10:34:18.850787+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -75,21 +75,7 @@
       "slot:tiktok:Tue 10",
       {
         "n": 2,
-        "avg": 620
-      }
-    ],
-    [
-      "slot:tiktok:Sun 10",
-      {
-        "n": 2,
-        "avg": 600
-      }
-    ],
-    [
-      "hook:Nachricht",
-      {
-        "n": 2,
-        "avg": 578
+        "avg": 621
       }
     ],
     [
@@ -100,10 +86,24 @@
       }
     ],
     [
-      "slot:youtube:Sun 10",
+      "slot:tiktok:Sun 10",
+      {
+        "n": 3,
+        "avg": 491
+      }
+    ],
+    [
+      "hook:Mythos-Frage",
       {
         "n": 2,
-        "avg": 526
+        "avg": 490
+      }
+    ],
+    [
+      "topic:Mythos: Wir nutzen nur 10 Prozent des Gehirns",
+      {
+        "n": 2,
+        "avg": 490
       }
     ]
   ],
@@ -119,7 +119,7 @@
       "slot:youtube:Tue 10",
       {
         "n": 2,
-        "avg": 53
+        "avg": 64
       }
     ],
     [
@@ -130,17 +130,17 @@
       }
     ],
     [
-      "slot:youtube:Mon 10",
-      {
-        "n": 1,
-        "avg": 27
-      }
-    ],
-    [
       "slot:youtube:Mon 16",
       {
         "n": 1,
-        "avg": 24
+        "avg": 33
+      }
+    ],
+    [
+      "slot:youtube:Mon 10",
+      {
+        "n": 2,
+        "avg": 32
       }
     ],
     [
@@ -201,28 +201,28 @@
       "avg": 1
     },
     "format:wissen": {
-      "n": 37,
-      "avg": 366
+      "n": 41,
+      "avg": 345
     },
     "hook:Du machst einen Fehler": {
       "n": 6,
       "avg": 378
     },
     "slot:tiktok:Sun 10": {
-      "n": 2,
-      "avg": 600
+      "n": 3,
+      "avg": 491
     },
     "topic:Tomaten gehören nicht in den Kühlschrank (Aroma-Gene, Textur, Ethylen)": {
       "n": 2,
       "avg": 870
     },
     "slot:youtube:Sun 10": {
-      "n": 2,
-      "avg": 526
+      "n": 3,
+      "avg": 367
     },
     "format:waswaerewenn": {
       "n": 6,
-      "avg": 338
+      "avg": 341
     },
     "hook:Superkraft-Gedankenexperiment": {
       "n": 2,
@@ -262,7 +262,7 @@
     },
     "slot:tiktok:Tue 10": {
       "n": 2,
-      "avg": 620
+      "avg": 621
     },
     "topic:24 Stunden mit dem eigenen 10-jährigen Ich verbringen": {
       "n": 2,
@@ -270,11 +270,11 @@
     },
     "slot:youtube:Tue 10": {
       "n": 2,
-      "avg": 53
+      "avg": 64
     },
     "hook:drive-reserve": {
       "n": 7,
-      "avg": 290
+      "avg": 293
     },
     "slot:tiktok:Wed 16": {
       "n": 2,
@@ -321,8 +321,8 @@
       "avg": 314
     },
     "hook:Nachricht": {
-      "n": 2,
-      "avg": 578
+      "n": 4,
+      "avg": 356
     },
     "topic:GTA 6: Starttermin 19. November 2026 bestätigt (Konsolen, kein PC-Termin)": {
       "n": 2,
@@ -374,43 +374,43 @@
     },
     "hook:Alltags-Gedankenexperiment": {
       "n": 2,
-      "avg": 144
+      "avg": 155
     },
     "slot:tiktok:Mon 10": {
-      "n": 1,
-      "avg": 260
+      "n": 2,
+      "avg": 257
     },
     "topic:Alle Handys funktionieren nur noch eine Stunde pro Tag": {
       "n": 2,
-      "avg": 144
+      "avg": 155
     },
     "slot:youtube:Mon 10": {
-      "n": 1,
-      "avg": 27
+      "n": 2,
+      "avg": 32
     },
     "hook:Überraschung": {
       "n": 2,
-      "avg": 160
+      "avg": 167
     },
     "slot:tiktok:Mon 16": {
       "n": 1,
-      "avg": 297
+      "avg": 301
     },
     "topic:Schneeleopard: kann nicht brüllen, Schwanz, Sprung": {
       "n": 2,
-      "avg": 160
+      "avg": 167
     },
     "slot:youtube:Mon 16": {
       "n": 1,
-      "avg": 24
+      "avg": 33
     },
     "topic:Stosslueften": {
       "n": 2,
-      "avg": 226
+      "avg": 238
     },
     "hook:Zahl-Schock": {
-      "n": 8,
-      "avg": 280
+      "n": 10,
+      "avg": 256
     },
     "slot:tiktok:Tue 16": {
       "n": 1,
@@ -467,6 +467,14 @@
     "slot:youtube:Sat 10": {
       "n": 1,
       "avg": 19
+    },
+    "topic:Artemis III landet nicht auf dem Mond: NASA-Plan vom 23.10.2026": {
+      "n": 2,
+      "avg": 134
+    },
+    "topic:Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr minus 37,4 Prozent (Nintendo, November 2026)": {
+      "n": 2,
+      "avg": 162
     }
   }
 }
