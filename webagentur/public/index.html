@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webagentur-Dashboard</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="app">
+  <div class="brand"><span class="logo" aria-hidden="true">W</span><div><h1>Webagentur</h1><small id="sub">Lokale Geschäfte · Küssnacht am Rigi und Umgebung</small></div></div>
+  <div class="runbar">
+    <span id="runstate" class="runstate" role="status"></span>
+    <button id="btn-run" class="primary">Durchlauf starten</button>
+    <button id="btn-cancel" class="danger" hidden>Abbrechen</button>
+    <button id="btn-resume" hidden>Fortsetzen</button>
+  </div>
+</header>
+<main>
+  <section class="tiles" id="tiles" aria-label="Übersicht"></section>
+  <div id="alert" class="alert" hidden></div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div id="view"></div>
+</main>
+<div id="toast" class="toast" role="alert" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

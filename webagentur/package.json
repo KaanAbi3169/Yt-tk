@@ -1,0 +1,16 @@
+{
+  "name": "webagentur-schweiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatisierte Webagentur für lokale Schweizer Geschäfte (Recherche, Audit, Entwurf, Akquise-Mail, Rechnung)",
+  "type": "commonjs",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/cli.js serve",
+    "daily": "node --disable-warning=ExperimentalWarning src/cli.js daily",
+    "demo": "node --disable-warning=ExperimentalWarning src/cli.js demo",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
+    "e2e": "node --disable-warning=ExperimentalWarning scripts/e2e.js",
+    "maintain": "node --disable-warning=ExperimentalWarning src/cli.js maintain"
+  }
+}

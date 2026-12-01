@@ -1,0 +1,5 @@
+
+> webagentur-schweiz@1.0.0 start
+> node --disable-warning=ExperimentalWarning src/cli.js serve
+
+Dashboard: http://localhost:8787/
