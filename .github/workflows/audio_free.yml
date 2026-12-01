@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: "Video-ID, z. B. N026 oder E006"
+        description: "Video-ID, z. B. N026 oder E006 (mehrere durch Leerzeichen getrennt)"
         required: true
       voice:
         description: "thorsten-high oder thorsten-medium"
@@ -54,10 +54,12 @@ jobs:
           LEN: ${{ inputs.length }}
           TEST: ${{ inputs.test }}
         run: |
-          case "$VID" in [A-Z][0-9][0-9][0-9]) ;; *) echo "ungueltige ID"; exit 1;; esac
           export PATH=/tmp/venv/bin:$PATH
           if [ "$TEST" = "true" ]; then OUT=media/tests/piper; else OUT=media/audio; fi
-          python3 -m yt_tk.tts_free "$VID" --out "$OUT" --voice "$VOICE" --length "$LEN"
+          for ID in $VID; do
+            case "$ID" in [A-Z][0-9][0-9][0-9]) ;; *) echo "ungueltige ID $ID"; exit 1;; esac
+            python3 -m yt_tk.tts_free "$ID" --out "$OUT" --voice "$VOICE" --length "$LEN"
+          done
       - name: Sichern
         env:
           VID: ${{ inputs.id }}
