@@ -1,0 +1,37 @@
+name: sfx_fetch
+
+# Auftrag des Inhabers 01.12.2026 (Openverse, Real SFX, earshot): laedt eine kleine Bibliothek kurzer Soundeffekte
+# (nur CC0 und Public Domain, ueber die Openverse-API) nach media/sfx. Ohne Claude, 0 EUR. kin.yml mischt sie leise unter die Kurzvideos.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: media
+          path: media
+          sparse-checkout: sfx
+          fetch-depth: 1
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Bibliothek laden
+        env:
+          YTTK_DATA: ${{ github.workspace }}/media
+        run: python3 -m yt_tk.sfx fetch
+      - name: Sichern
+        if: always()
+        working-directory: media
+        run: |
+          git config user.name "sfx"
+          git config user.email "sfx@users.noreply.github.com"
+          git add --sparse sfx
+          git commit -qm "SFX-Bibliothek (Openverse, CC0)" || echo "nichts zu committen"
+          for i in 1 2 3 4; do git push origin HEAD:media && break || { git pull -q --rebase origin media; sleep 3; }; done

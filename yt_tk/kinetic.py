@@ -223,12 +223,27 @@ def build(vid: str, dry: bool, fake: bool) -> int:
             return 1
         out = tmp / "out.mp4"
         music = config.ROOT / "assets" / "music" / f"{cfg.get('music', 'wissen')}.mp3"
+        try:  # Soundeffekte (V: earshot, Real SFX, Openverse): nur mit Bibliothek, sonst wie bisher
+            from . import sfx, vad
+            cues = sfx.cues(scenes, [x["s"] for x in scenes], vad.pausen(voice), sfx.bibliothek())
+        except Exception as e:
+            log(f"SFX uebersprungen: {e!r}"[:160])
+            cues = []
+        extra, sx = [], ""
+        if cues:
+            for j, (t, f, g) in enumerate(cues):
+                extra += ["-i", str(f)]
+                ms = int(t * 1000)
+                sx += f"[{3 + j}:a]aresample=48000,adelay={ms}|{ms},volume={g}[s{j}];"
+            sx += "".join(f"[s{j}]" for j in range(len(cues))) + f"amix=inputs={len(cues)}:normalize=0:duration=longest[sx];"
+            log(f"SFX: {len(cues)} Effekte ({', '.join(sorted({Path(f).stem.rsplit('_', 1)[0] for _, f, _ in cues}))})")
         fc = (f"[1:a]aresample=48000,apad,atrim=0:{dur:.2f},asplit=2[v1][vk];"
               f"[2:a]aresample=48000,atrim=0:{dur:.2f},volume=0.10,afade=t=in:st=0:d=0.5,afade=t=out:st={max(dur - 1.5, 0):.2f}:d=1.5[m];"
-              f"[m][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[md];"
-              f"[v1][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I={config.TARGET_LUFS}:TP=-1.5:LRA=11,aresample=48000[aout]")
+              f"[m][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[md];{sx}"
+              + (f"[v1][md][sx]amix=inputs=3:duration=first:normalize=0," if cues else "[v1][md]amix=inputs=2:duration=first:normalize=0,")
+              + f"loudnorm=I={config.TARGET_LUFS}:TP=-1.5:LRA=11,aresample=48000[aout]")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", str(frames / "f%05d.jpg"), "-i", str(voice), "-stream_loop", "-1", "-i", str(music),
-                        "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                        *extra, "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], check=True)
         info = probe(out)
         v = next(s for s in info["streams"] if s["codec_type"] == "video")

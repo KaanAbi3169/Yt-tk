@@ -36,6 +36,7 @@ jobs:
             data
             audio
             images
+            sfx
           fetch-depth: 1
       - name: Git-Benutzer fuer den Daten-Branch
         run: |
@@ -50,7 +51,7 @@ jobs:
       - name: ffmpeg, Schriften, Whisper
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-color-emoji
-          pip install --quiet faster-whisper
+          pip install --quiet faster-whisper earshot
       - name: Chromium
         working-directory: kinetic
         run: |
