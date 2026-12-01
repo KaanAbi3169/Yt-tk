@@ -61,6 +61,39 @@ def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
         first = [norm(x) for x in prompt.split()[:8]]
         if norm(out[0]["w"]) not in first and norm(out[1]["w"]) == first[0]:
             out = out[1:]
+    if prompt and len(out) >= 0.85 * n_script:
+        try:
+            out = align_to_script(out, prompt)
+        except Exception as e:  # Abgleich ist Kuer, Erkennung bleibt Rueckfall
+            print("Skriptabgleich uebersprungen:", repr(e)[:120], flush=True)
+    return out
+
+
+def align_to_script(words: list, script: str) -> list:
+    """Untertitel zeigen den Skripttext, die Spracherkennung liefert nur die Zeiten. Erkannte Woerter werden mit den Skriptwoertern
+    abgeglichen (difflib); wo sie abweichen (Zahlen, Eigennamen: 'vierzehn' statt '14'), bekommen die Skriptwoerter die Zeitspanne
+    der erkannten gleichmaessig. Das erkannte Wort bleibt im Feld 'asr', damit Wortanker beide Schreibweisen treffen."""
+    import difflib
+    toks = script.split()
+    if not toks or not words:
+        return words
+    nrm = lambda x: re.sub(r"[^\wäöüß]", "", x.lower())
+    a, b = [nrm(w["w"]) for w in words], [nrm(t) for t in toks]
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            for k in range(i2 - i1):
+                out.append({**words[i1 + k], "w": toks[j1 + k], "asr": words[i1 + k]["w"]})
+        elif j2 > j1 and i2 > i1:
+            t0, t1 = words[i1]["s"], words[i2 - 1]["e"]
+            n, asr = j2 - j1, " ".join(w["w"] for w in words[i1:i2])
+            for k in range(n):
+                out.append({"w": toks[j1 + k], "s": round(t0 + (t1 - t0) * k / n, 3), "e": round(t0 + (t1 - t0) * (k + 1) / n, 3), "asr": asr})
+        elif j2 > j1:  # Skriptwort ohne erkanntes Wort: Zeit zwischen den Nachbarn
+            t = out[-1]["e"] if out else 0.0
+            for k in range(j2 - j1):
+                out.append({"w": toks[j1 + k], "s": t, "e": t, "asr": ""})
+        # i2 > i1 ohne Skriptwort: erkanntes Fremdwort (Halluzination) wird verworfen
     return out
 
 

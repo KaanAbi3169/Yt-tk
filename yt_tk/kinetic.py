@@ -76,7 +76,7 @@ def check_content(cfg: dict) -> list:
 
 def resolve(scenes: list, words: list, dur: float) -> list:
     """Startzeit je Szene aus dem Wortanker (Regex auf das normalisierte Wort), sonst Anteil der Dauer."""
-    W = [norm(w["w"]) for w in words]
+    W = [(norm(w["w"]), norm(w.get("asr", ""))) for w in words]
     pos, out = 0, []
     for i, s in enumerate(scenes):
         if i == 0:
@@ -86,7 +86,7 @@ def resolve(scenes: list, words: list, dur: float) -> list:
         if pat:
             hits = 0
             for k in range(pos, len(W)):
-                if pat.search(W[k]):
+                if any(pat.search(x) for x in W[k] if x):
                     hits += 1
                     if hits == n:
                         found = k
