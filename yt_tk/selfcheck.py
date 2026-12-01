@@ -126,6 +126,15 @@ def check_3d(inv: list) -> None:
         if errs:
             bad.append(f"{f.stem}: " + ", ".join(errs)[:120])
     add("FEHLER" if bad else "OK", f"3D-Inhalte gueltig ({n})" if not bad else "3D-Inhalte fehlerhaft: " + "; ".join(bad))
+    from . import kinetic
+    kbad, kn = [], 0
+    for f in sorted((base / "content_kin").glob("*.json")):  # alle Kinetic-Inhalte (Kurz und Lang) gegen die aktuelle Pruefung
+        kn += 1
+        c = json.loads(f.read_text(encoding="utf-8"))
+        e = kinetic.check_long(c) if "blocks" in c else kinetic.check_content(c)
+        if e:
+            kbad.append(f"{f.stem}: " + ", ".join(e)[:100])
+    add("FEHLER" if kbad else "OK", f"Kinetic-Inhalte gueltig ({kn})" if not kbad else "Kinetic-Inhalte fehlerhaft: " + "; ".join(kbad))
     from . import doku
     dbad, dn = [], 0
     for f in sorted((base / "content_doku").glob("E*.json")):
