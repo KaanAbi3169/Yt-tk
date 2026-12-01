@@ -25,8 +25,8 @@ SUCHE = {"whoosh": ["whoosh", "swoosh"], "pop": ["pop click", "bubble pop"], "ti
          "hit": ["impact hit", "thud"]}
 # Szenentyp -> Kategorie (nur Uebergaenge mit Bewegung bekommen einen Effekt, nicht jede Szene)
 TYP = {"hook": "whoosh", "zahl": "tick", "karten": "pop", "vs": "hit", "balken": "pop", "frage": "ding", "foto": "whoosh"}
-GAIN = 0.16          # linear, etwa -16 dB, die Stimme bleibt vorn (zusaetzlich Sidechain-Kompression der Musik im Hauptfilter)
-MIN_ABSTAND = 1.6    # Sekunden zwischen zwei Effekten
+GAIN = 0.12          # linear, etwa -18 dB, die Stimme bleibt vorn (zusaetzlich Sidechain-Kompression der Musik im Hauptfilter)
+MIN_ABSTAND = 3.0    # Sekunden zwischen zwei Effekten (Real SFX: sparsam; Probebau N033 mit 1,6 s ergab 17 Effekte in 67 s, zu dicht)
 SNAP = 0.3           # Sekunden: so weit darf ein Effekt in eine Sprechpause rutschen
 
 
