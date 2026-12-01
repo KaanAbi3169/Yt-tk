@@ -40,6 +40,35 @@ def _norm_text(cfg: dict) -> dict:
     return cfg
 
 
+def anchor_problems(cfg: dict) -> list:
+    """Spielt resolve() gegen die Skriptwoerter durch (ohne Bau, ohne Sprache): Findet jeder Wortanker sein Wort, in der Reihenfolge der
+    Szenen? Bei N033 war ein Anker mit n=2 falsch gesetzt, das fiel erst nach einem 7-Minuten-Bau auf."""
+    toks = [norm(t) for t in cfg.get("script", "").split()]
+    pos, out = 0, []
+    for i, s in enumerate(cfg.get("scenes") or []):
+        if i == 0 or not isinstance(s.get("at"), str):
+            continue
+        try:
+            pat = re.compile(s["at"], re.I)
+        except re.error as e:
+            out.append(f"Szene {i}: Anker {s['at']!r} ist kein gueltiger Ausdruck ({e})")
+            continue
+        n, hits, found = int(s.get("n", 1)), 0, None
+        for k in range(pos, len(toks)):
+            if pat.search(toks[k]):
+                hits += 1
+                if hits == n:
+                    found = k
+                    break
+        if found is None:
+            vor = [k for k, t in enumerate(toks) if pat.search(t)]
+            why = "kommt im Skript nicht vor" if not vor else f"kommt nur vor Szene {i - 1} vor (n={n}, Suche ab Wort {pos})"
+            out.append(f"Szene {i}: Anker {s['at']!r} {why}")
+        else:
+            pos = found + 1
+    return out
+
+
 def check_content(cfg: dict) -> list:
     errs = []
     for k in ("id", "topic", "script", "scenes", "title_tiktok", "title_youtube", "text_tiktok", "text_youtube"):
@@ -71,7 +100,37 @@ def check_content(cfg: dict) -> list:
         errs.append("letzte Szene muss frage sein")
     if textcheck.new_standard(cfg) and len(sc) < 10:
         errs.append(f"{len(sc)} Szenen (mindestens 10: ein Bild pro Satz, alle 5 bis 7 s eine neue Info)")
+    m = re.fullmatch(r"N(\d+)", str(cfg.get("id", "")))
+    if m and int(m.group(1)) >= 33 and not cfg.get("blocks"):  # neue Videos: Ankerfehler sind Fehler, aeltere nur Warnung (check-Befehl)
+        errs += anchor_problems(cfg)
     return errs + textcheck.check(cfg)
+
+
+def auto_split(scenes: list, starts: list, words: list, dur: float, limit: float = 8.0) -> tuple:
+    """Szenen laenger als `limit` Sekunden bekommen in der Mitte eine kurze Zwischenszene (hook mit den Woertern dort), statt nur zu warnen.
+    Reicht fuer Kurzvideos; Langvideos haben eigene Bloecke."""
+    out_s, out_t, n_new = [], [], 0
+    for i, sc in enumerate(scenes):
+        t0 = starts[i]
+        t1 = starts[i + 1] if i + 1 < len(starts) else dur
+        out_s.append(sc)
+        out_t.append(t0)
+        if t1 - t0 <= limit:
+            continue
+        mid = (t0 + t1) / 2
+        cand = [k for k, w in enumerate(words) if t0 + 3.0 <= w["s"] <= t1 - 3.0]
+        if not cand:
+            continue
+        k = min(cand, key=lambda j: abs(words[j]["s"] - mid))
+        frag = [re.sub(r"[^\wäöüÄÖÜß-]", "", w["w"]) for w in words[k:k + 3]]
+        frag = [f for f in frag if f]
+        if not frag:
+            continue
+        out_s.append({"type": "hook", "text": " ".join(frag).upper()[:58], "emoji": "💬", "hl": max(frag, key=len).upper(), "auto": True})
+        out_t.append(round(words[k]["s"] - 0.05, 3))
+        n_new += 1
+        log(f"Auto-Szene bei {words[k]['s']:.1f} s in Szene {i} ({t1 - t0:.1f} s lang): {' '.join(frag)}")
+    return out_s, out_t, n_new
 
 
 def resolve(scenes: list, words: list, dur: float) -> list:
@@ -122,7 +181,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
                 log(f"Sprachdatei fehlt: {f}")
                 return 1
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-ar", "48000", "-ac", "1", str(voice)], check=True)
-            orig = whisper_words(voice, cfg["script"])
+            orig = whisper_words(voice, cfg["script"], hint=cfg.get("tts") != "piper")
             words, raw = [], []
             for w in orig:
                 c = clean([w], cfg.get("fix", {}))
@@ -136,6 +195,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
             return 1
         dur = dur_v + 0.9
         starts = resolve(cfg["scenes"], words, dur_v)
+        cfg["scenes"], starts, _n = auto_split(cfg["scenes"], starts, words, dur)
         db = {x["id"]: x for x in inventory._load("images.json", {"images": []})["images"]}
         scenes = []
         for i, s in enumerate(cfg["scenes"]):
@@ -532,6 +592,10 @@ def main(argv: list) -> int:
             c = json.loads(Path(a).read_text(encoding="utf-8"))
             e = check_long(c) if "blocks" in c else check_content(c)
             print(a + ": " + ("ok" if not e else "; ".join(e)))
+            if "blocks" not in c:
+                for w in anchor_problems(c):
+                    if w not in e:
+                        print("  Warnung: " + w)
             bad += bool(e)
         return 1 if bad else 0
     if argv and argv[0] == "build" and "--id" in argv:

@@ -42,7 +42,7 @@ def _whisper_run(audio_mp3: Path, prompt: str) -> list:
     return out
 
 
-def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
+def whisper_words(audio_mp3: Path, prompt: str = "", hint: bool = True) -> list:
     """prompt = der gesprochene Text (Skript): Whisper erkennt Zahlen und Eigennamen damit oft besser (N025: aus '14 Komma' wurde
     'vierzehn Komma'). Messung N028 (Piper): mit Hinweis nur 104 von 172 Woertern erkannt, ohne Hinweis 175. Darum: Ergebnis mit Hinweis
     nur behalten, wenn es mindestens 85 % der Skriptwoerter enthaelt, sonst ohne Hinweis neu erkennen."""
@@ -50,8 +50,12 @@ def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
         return _whisper_run(audio_mp3, "")
     n_script = len(prompt.split())
     script = prompt
-    out = _whisper_run(audio_mp3, prompt)
-    if n_script and len(out) < 0.85 * n_script:
+    if not hint:  # hint=False (Piper): ein Lauf ohne Hinweis, der Skriptabgleich liefert danach den Text (Messung N030: mit Hinweis 22 von 176 Woertern)
+        out = _whisper_run(audio_mp3, "")
+        prompt = ""
+    else:
+        out = _whisper_run(audio_mp3, prompt)
+    if hint and n_script and len(out) < 0.85 * n_script:
         print(f"Whisper mit Hinweis nur {len(out)} von {n_script} Woertern, neuer Lauf ohne Hinweis", flush=True)
         out = _whisper_run(audio_mp3, "")
         prompt = ""
