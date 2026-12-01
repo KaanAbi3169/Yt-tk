@@ -2967,6 +2967,32 @@
         "https://www.tagesspiegel.de/wirtschaft/erhohung-in-zwei-schritten-mindestlohn-soll-bis-2027-auf-1460-euro-steigen-13926205.html",
         "https://www.dgb.de/aktuelles/news/mindestlohn-lohnplus-fuer-viele-millionen-beschaeftigte/"
       ]
+    },
+    {
+      "id": "N027",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-12-01T01:05:28.215735+01:00",
+      "source": "kinetic",
+      "topic": "Mythos Zucker macht Kinder hyperaktiv (Übersichtsarbeit 1996, Auswertung 31 Studien, Ökotest, Barmer)",
+      "hook_type": "Mythos-Frage",
+      "series": null,
+      "episode": null,
+      "duration": 73.3,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N027.mp4",
+      "title_tiktok": "Macht Zucker Kinder hyperaktiv? Der Mythos im Check 🍭",
+      "title_youtube": "Zuckerrausch bei Kindern: Mythos im Check (12 und 31 Studien) #shorts",
+      "text_tiktok": "Glaubst du noch an den Zuckerrausch? Schreib es in die Kommentare 👇 #mythos #zucker #kinder #wissen #fürdich",
+      "text_youtube": "Eine Übersichtsarbeit von 1996 (12 Studien) fand keinen Hinweis, dass Zucker Kinder hyperaktiv macht, auch nicht bei ADHS. Eine Auswertung von 31 Studien mit 1.259 Teilnehmern fand praktisch keinen positiven Effekt auf die Stimmung. Zusatzstoffe wie künstliche Farbstoffe sind eine andere Frage. Allgemeine Information, keine ärztliche Beratung. Glaubst du noch an den Zuckerrausch? 👇\n\nQuellen: Ökotest, Barmer, Spektrum, Echo24. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #zucker #kinder #wusstestdu",
+      "scenes": 13,
+      "buffer": {},
+      "group": "kin-mythos",
+      "sources": [
+        "https://www.oekotest.de/essen-trinken/Irrtum-Zucker-macht-nicht-gluecklich_600909_1.html",
+        "https://www.barmer.de/presse/presseinformationen/newsletter-gesundheit-im-blick/koennen-kinder-wirklich-einen-zuckerschock-bekommen-1288074",
+        "https://www.spektrum.de/frage/ernaehrung-schadet-zucker-dem-gehirn-von-kindern/2069697",
+        "https://www.echo24.de/welt/studie-diese-lebensmittel-koennen-bei-kleinkindern-angst-aggression-und-hyperaktivitaet-beguenstigen-zr-94197960.html"
+      ]
     }
   ]
 }
