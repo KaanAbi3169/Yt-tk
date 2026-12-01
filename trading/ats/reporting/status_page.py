@@ -6,6 +6,7 @@ labels, and the control instructions (PAUSE / STOP files, "Run workflow" actions
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -14,6 +15,47 @@ from ats.core.clock import to_zurich
 from ats.database.db import Database
 from ats.portfolio.accounting import build_book
 from ats.reporting.reports import equity_series, overview, performance
+
+_ROOT = Path(__file__).resolve().parents[2]   # trading/ (for CHANGELOG + committed reports)
+
+
+def _changelog_entries(n: int = 4) -> list[dict]:
+    """The most recent CHANGELOG headings: what was improved / added / replaced / removed."""
+    out: list[dict] = []
+    try:
+        for line in (_ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^##\s+(\S+)\s+[–-]\s+(\d{4}-\d{2}-\d{2})\s*(?:\((.+)\))?", line)
+            if m:
+                out.append({"version": m.group(1), "date": m.group(2), "title": (m.group(3) or "").strip()})
+            if len(out) >= n:
+                break
+    except Exception:
+        pass
+    return out
+
+
+def _latest_report_conclusion(pattern: str) -> str | None:
+    """The 'Fazit' line of the newest report matching pattern under reports/ (honest status surface)."""
+    try:
+        files = sorted((_ROOT / "reports").glob(pattern))
+        if not files:
+            return None
+        for line in reversed(files[-1].read_text(encoding="utf-8").splitlines()):
+            if "Fazit" in line:
+                return re.sub(r"[*_#`]", "", line).strip()
+    except Exception:
+        pass
+    return None
+
+
+def expansion_status() -> dict:
+    """Transparency block: version history + current honest status of the forecasting and strategy
+    work. Everything is read from committed files; no fabricated numbers."""
+    return {
+        "changelog": _changelog_entries(),
+        "forecast": _latest_report_conclusion("forecast_calibration_*.md"),
+        "candidates": _latest_report_conclusion("candidate_strategies_*.md"),
+    }
 
 MODE_TEXT = {
     "PAPER_TRADING": "🟢 Paper Trading (simuliertes Geld)", "SHADOW_TRADING": "🔵 Shadow (nur Entscheidungen)",
@@ -111,6 +153,16 @@ def status_markdown(db: Database, now: datetime, quote_fn=None, fx_fn=None, poli
     L += [f"- {r['severity']} {r['component']}: {r['kind']} ({r['status']}, {r['ts'][:16]})" for r in inc] or ["- Keine offenen Störungen ✅"]
     if extra:
         L += ["", "## Letzter Lauf"] + [f"- {k}: {v}" for k, v in extra.items()]
+    exp = expansion_status()
+    L += ["", "## Erweiterungen & Status"]
+    if exp["changelog"]:
+        L += [f"- {c['version']} ({c['date']}): {c['title']}" for c in exp["changelog"][:4]]
+    if exp["forecast"]:
+        L.append(f"- Prognose: {exp['forecast']}")
+    if exp["candidates"]:
+        L.append(f"- Strategie-Kandidaten: {exp['candidates']}")
+    if not (exp["changelog"] or exp["forecast"] or exp["candidates"]):
+        L.append("- (keine)")
     actions = f"{repo_url}/actions/workflows/trading.yml" if repo_url else "Actions → trading"
     newfile = f"{repo_url}/new/{state_branch}" if repo_url else "Branch trading-state → Datei hinzufügen"
     L += ["", "---", "## 📱 Steuerung (GitHub-App)",
@@ -155,6 +207,7 @@ def dashboard_json(db: Database, now: datetime, quote_fn=None, fx_fn=None, polic
         "strategies": [dict(r) for r in db.q("SELECT name, status FROM strategy_registry")],
         "incidents": [dict(r) for r in db.q("SELECT ts, component, severity, kind, status FROM incidents ORDER BY id DESC LIMIT 10")],
         "last_run": extra or {},
+        "expansion": expansion_status(),
     }
 
 

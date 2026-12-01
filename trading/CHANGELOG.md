@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 – 2026-12-01 (Erweiterung – Teil 3: Dashboard-Transparenz)
+### Neu
+- **Erweiterungs-/Status-Block** in `ats/reporting/status_page.py` (nicht geschützt): `expansion_status()` liest aus CHANGELOG + den committeten Reports und zeigt in der iPhone-`STATUS.md` und in `dashboard.json` die **Versionshistorie** (was verbessert/ergänzt/ersetzt/entfernt wurde) sowie den **ehrlichen Prognose- und Strategie-Kandidaten-Status** (aktuell: kein nachgewiesener Skill, 0/5 Kandidaten bestehen). Keine erfundenen Zahlen. Tests: `tests/test_expansion_dashboard.py`.
+
 ## 0.3.1 – 2026-12-01 (Erweiterung – Teil 2: Kandidaten-Strategien)
 ### Neu
 - **Kandidaten-Strategien** `ats/research/candidate_strategies.py` (VORSCHLAG, nicht verdrahtet): Pullback-im-Aufwärtstrend, schneller Donchian-Breakout, Volatilitäts-Breakout, Range-Bollinger-Mean-Reversion, Dual-Momentum. Gleicher Vertrag wie `ats/strategies/library.Strategy`, look-ahead-sicher.
