@@ -2998,7 +2998,7 @@
       "id": "N026",
       "format": "wissen",
       "status": "ready",
-      "created": "2026-12-01T01:05:56.524822+01:00",
+      "created": "2026-12-01T01:14:55.668768+01:00",
       "source": "kinetic",
       "topic": "Mythos zwei Liter Wasser pro Tag (DGE 1,5 Liter, t3n, Tagesspiegel, DocCheck)",
       "hook_type": "Mythos-Frage",
@@ -3010,7 +3010,7 @@
       "title_youtube": "Zwei Liter Wasser am Tag: Mythos oder Pflicht? Das sagen DGE und Studien #shorts",
       "text_tiktok": "Wie viel trinkst du am Tag? Schreib es in die Kommentare 👇 #mythos #wasser #gesundheit #wissen #fürdich",
       "text_youtube": "Die 2-Liter-Regel stammt laut t3n aus einer US-Ernährungsrichtlinie, ein Nierenspezialist fand keinen wissenschaftlichen Beweis. Die DGE empfiehlt mindestens 1,5 Liter am Tag, der Bedarf hängt von Größe, Bewegung und Temperatur ab. Kaffee und ungesüßter Tee zählen mit. Allgemeine Information, keine ärztliche Beratung. Wie viel trinkst du am Tag? 👇\n\nQuellen: t3n, Tagesspiegel, DocCheck, web.de. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #wasser #gesundheit #wusstestdu",
-      "scenes": 12,
+      "scenes": 13,
       "buffer": {},
       "group": "kin-mythos",
       "sources": [
