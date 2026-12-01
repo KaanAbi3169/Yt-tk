@@ -4,7 +4,7 @@ name: selfcheck
 # Bei FEHLER schlaegt der Lauf fehl (GitHub meldet es). Bericht: Branch media -> data/reports/selfcheck-<Datum>.md
 on:
   schedule:
-    - cron: "40 4 * * *"   # 05:40 MEZ, vor dem Uploader (06:37)
+    - cron: "40 19 * * *"   # V-041: 20:40 MEZ am Vortag; gemessene Startverzoegerung im Mittel 8,1 h (294 bis 632 min), Bericht liegt so vor 07:10 vor
   workflow_dispatch:
     inputs:
       args:

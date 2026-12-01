@@ -7,6 +7,7 @@ on:
   schedule:
     - cron: "37 5 * * *"   # 06:37 MEZ (Winter) / 07:37 MESZ (Sommer)
     - cron: "37 7 * * *"   # zweiter Versuch, harmlos wegen Doppelschutz
+    - cron: "37 19 * * *"  # V-041: dritter Lauf am Vorabend (Startverzoegerung 8 bis 10 h): plant den naechsten Tag vor, harmlos wegen Doppelschutz
   workflow_dispatch:
     inputs:
       args:

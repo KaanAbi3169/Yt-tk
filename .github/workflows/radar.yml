@@ -4,7 +4,7 @@ name: radar
 # Bericht: Branch media -> data/reports/themen-<Datum>.md und data/themen.json.
 on:
   schedule:
-    - cron: "20 4 * * *"   # 05:20 MEZ
+    - cron: "20 19 * * *"   # V-041: 20:20 MEZ am Vortag (Startverzoegerung 8 bis 10 h), Radar liegt vor Themenliste und Tageszyklus vor
   workflow_dispatch:
     inputs:
       args:

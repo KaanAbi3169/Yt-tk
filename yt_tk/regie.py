@@ -119,6 +119,18 @@ def duration_classes(inv: list, perf: list) -> list:
     return [{"platform": k[0], "klasse": k[1], "n": len(v), "avg": round(sum(v) / len(v))} for k, v in sorted(g.items())]
 
 
+def kinetic_vs_alt(perf: list) -> list:
+    """V-040 (Inhaber 01.12.2026): Kinetic (IDs N und E) gegen den alten Stil nur mit 7-Tage-Werten, Entscheidung erst ab n=10 je Plattform und Stil.
+    24-Stunden-Werte werden nicht gezaehlt (neue Posts haben nur diese und verzerren den Vergleich)."""
+    g = {}
+    for p in perf:
+        m = p.get("7d")
+        if m and m.get("views") is not None and p.get("format") != "lang":
+            art = "Kinetic" if p["id"][:1] in "NE" else "alt"
+            g.setdefault((p["platform"], art), []).append(float(m["views"]))
+    return [{"platform": k[0], "art": k[1], "n": len(v), "avg": round(sum(v) / len(v))} for k, v in sorted(g.items())]
+
+
 def report(day: str, d: dict) -> str:
     L = [f"# Regie {day}", "", "Sendereihenfolge der fertigen Kurzvideos (Code, ohne Claude). Regeln: `yt_tk/regie.py`.", "",
          "## Gruppen-Index (Ø Views relativ zum Plattform-Schnitt, zur Mitte gezogen)", "| Gruppe | Posts | Index |", "|---|---|---|"]
@@ -130,6 +142,9 @@ def report(day: str, d: dict) -> str:
         L.append(f"| {i} | {x} | {r['group']} | {r['idx']:.2f} | {r['left'] if r['left'] is not None else '–'} |")
     L += ["", "## Laengenklassen (Ø Views, Stand der Zahlen: 7 Tage sonst 24 h; ab n=5 je Zeile lesbar)", "| Plattform | Klasse | Posts | Ø Views |", "|---|---|---|---|"]
     L += [f"| {r['platform']} | {r['klasse']} | {r['n']} | {r['avg']} |" for r in d.get("dur", [])] or ["| – | – | 0 | n/a |"]
+    L += ["", "## Kinetic gegen alt (V-040: nur 7-Tage-Werte, Entscheidung erst ab n=10 je Zeile)", "| Plattform | Stil | Posts mit 7-Tage-Wert | Ø Views | Urteil |", "|---|---|---|---|---|"]
+    kv = d.get("kv", [])
+    L += [f"| {r['platform']} | {r['art']} | {r['n']} | {r['avg']} | {'n<10, keine Entscheidung' if r['n'] < 10 else 'lesbar'} |" for r in kv] or ["| – | – | 0 | n/a | – |"]
     L += ["", f"Abgelaufen (werden nicht mehr gesendet): {', '.join(d['expired']) or '–'}",
           f"Manuell vorn: {', '.join(d['manuell']) or '–'}", ""]
     return "\n".join(L)
@@ -142,6 +157,7 @@ def main(argv: list) -> int:
     pr = inventory._load("priority.json", {"order": [], "prime": []})
     d = decide(inv, perf, pr, today)
     d["dur"] = duration_classes(inv, perf)
+    d["kv"] = kinetic_vs_alt(perf)
     rep = report(today.isoformat(), d)
     print(rep)
     if "--dry" not in argv:
