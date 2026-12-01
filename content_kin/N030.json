@@ -7,7 +7,7 @@
  "music": "wissen",
  "hl": "\\d|euro|prozent",
  "tts": "piper",
- "script": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? Am Ende rechne ich dir ein Beispiel vor. Jetzt zu den Sozialabgaben. Jedes Jahr werden die sogenannten Rechengrößen angepasst. Wichtig ist die Beitragsbemessungsgrenze: Nur bis zu diesem Einkommen zahlst du Beiträge. Wer mehr verdient, zahlt auf den Rest keine zusätzlichen Beiträge. Nach den Quellen hat das Kabinett die Werte für zweitausendsiebenundzwanzig beschlossen. Die Zustimmung des Bundesrats konnte ich nicht belegen. In der gesetzlichen Krankenversicherung steigt die Grenze auf sechstausenddreihundertfünfundsiebzig Euro im Monat. Das sind sechsundsiebzigtausendfünfhundert Euro im Jahr. Bisher waren es fünftausendachthundertzwölf Komma fünf null Euro im Monat, also neunundsechzigtausendsiebenhundertfünfzig Euro im Jahr. In der Rentenversicherung liegt die Grenze bei achttausendachthundertfünfzig Euro im Monat, das sind hundertsechstausendzweihundert Euro im Jahr. Die Versicherungspflichtgrenze, ab der man in die private Krankenversicherung wechseln darf, steigt auf siebentausendzwölf Komma fünf null Euro im Monat, das sind vierundachtzigtausendeinhundertfünfzig Euro im Jahr. Hier das Beispiel: Wer achttausend Euro verdient, zahlt in der Krankenversicherung nur bis sechstausenddreihundertfünfundsiebzig Euro Beiträge, in der Rentenversicherung aber auf den vollen Betrag. Wie viel verdienst du im Monat, unter oder über der Grenze?",
+ "script": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? Am Ende rechne ich dir ein Beispiel vor. Jetzt zu den Sozialabgaben. Jedes Jahr werden die sogenannten Rechengrößen angepasst. Wichtig ist die Beitragsbemessungsgrenze: Nur bis zu diesem Einkommen zahlst du Beiträge. Wer mehr verdient, zahlt auf den Rest keine zusätzlichen Beiträge. Nach den Quellen hat das Kabinett die Werte für zweitausendsiebenundzwanzig beschlossen. Die Zustimmung des Bundesrats konnte ich nicht belegen. In der gesetzlichen Krankenversicherung steigt die Grenze auf sechstausenddreihundertfünfundsiebzig Euro im Monat. Das sind sechsundsiebzigtausendfünfhundert Euro im Jahr. Bisher waren es fünftausendachthundertzwölf Euro fünfzig im Monat, also neunundsechzigtausendsiebenhundertfünfzig Euro im Jahr. In der Rentenversicherung liegt die Grenze bei achttausendachthundertfünfzig Euro im Monat, das sind hundertsechstausendzweihundert Euro im Jahr. Die Versicherungspflichtgrenze, ab der man in die private Krankenversicherung wechseln darf, steigt auf siebentausendzwölf Euro fünfzig im Monat, das sind vierundachtzigtausendeinhundertfünfzig Euro im Jahr. Hier das Beispiel: Wer achttausend Euro verdient, zahlt in der Krankenversicherung nur bis sechstausenddreihundertfünfundsiebzig Euro Beiträge, in der Rentenversicherung aber auf den vollen Betrag. Wie viel verdienst du im Monat, unter oder über der Grenze?",
  "scenes": [
   {
    "type": "hook",
@@ -23,7 +23,7 @@
     "Am Ende: ein Beispiel",
     "Mit echten Zahlen"
    ],
-   "fallback": 0.05
+   "fallback": 0.051
   },
   {
    "type": "hook",
@@ -31,7 +31,7 @@
    "emoji": "📊",
    "hl": "2027",
    "at": "^sozialabgaben$",
-   "fallback": 0.111
+   "fallback": 0.114
   },
   {
    "type": "hook",
@@ -39,7 +39,7 @@
    "emoji": "📏",
    "hl": "BEITRAG",
    "at": "^beitragsbemessungsgrenze$",
-   "fallback": 0.172
+   "fallback": 0.176
   },
   {
    "type": "hook",
@@ -47,7 +47,7 @@
    "emoji": "🚫",
    "hl": "NICHTS",
    "at": "^verdient$",
-   "fallback": 0.233
+   "fallback": 0.239
   },
   {
    "type": "hook",
@@ -55,7 +55,7 @@
    "emoji": "✅",
    "hl": "BESCHLOSSEN",
    "at": "^kabinett$",
-   "fallback": 0.306
+   "fallback": 0.312
   },
   {
    "type": "hook",
@@ -63,7 +63,7 @@
    "emoji": "❓",
    "hl": "BUNDESRAT",
    "at": "^bundesrats$",
-   "fallback": 0.356
+   "fallback": 0.364
   },
   {
    "type": "zahl",
@@ -74,7 +74,7 @@
    "text": "6.375",
    "unit": "EURO PRO MONAT (KV)",
    "label": "Grenze Krankenversicherung 2027",
-   "fallback": 0.428
+   "fallback": 0.438
   },
   {
    "type": "vs",
@@ -91,7 +91,7 @@
     "text": "6.375 €"
    },
    "win": "b",
-   "fallback": 0.483
+   "fallback": 0.494
   },
   {
    "type": "zahl",
@@ -102,7 +102,7 @@
    "text": "8.850",
    "unit": "EURO PRO MONAT (RV)",
    "label": "Grenze Rentenversicherung 2027",
-   "fallback": 0.578
+   "fallback": 0.58
   },
   {
    "type": "zahl",
@@ -113,7 +113,7 @@
    "text": "7.012,50",
    "unit": "EURO PRO MONAT PFLICHTGRENZE",
    "label": "Wechsel in die PKV möglich",
-   "fallback": 0.667
+   "fallback": 0.67
   },
   {
    "type": "hook",
@@ -121,7 +121,7 @@
    "emoji": "🔓",
    "hl": "PRIVATE",
    "at": "^private$",
-   "fallback": 0.7
+   "fallback": 0.705
   },
   {
    "type": "hook",
@@ -129,7 +129,7 @@
    "emoji": "📌",
    "hl": "BEISPIEL",
    "at": "^hier$",
-   "fallback": 0.806
+   "fallback": 0.801
   },
   {
    "type": "karten",
@@ -139,7 +139,7 @@
     "Krankenversicherung: bis 6.375 €",
     "Rentenversicherung: voller Betrag"
    ],
-   "fallback": 0.828
+   "fallback": 0.824
   },
   {
    "type": "hook",
@@ -147,7 +147,7 @@
    "emoji": "📈",
    "hl": "VOLLER",
    "at": "^rentenversicherung$",
-   "fallback": 0.906
+   "fallback": 0.903
   },
   {
    "type": "frage",
@@ -158,7 +158,7 @@
     "ÜBER",
     "WEISS NICHT"
    ],
-   "fallback": 0.95
+   "fallback": 0.949
   }
  ],
  "title_tiktok": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? 💶",
