@@ -3230,7 +3230,7 @@
     {
       "id": "E007",
       "format": "lang",
-      "status": "ready",
+      "status": "scheduled",
       "created": "2026-12-01T03:08:16.963955+01:00",
       "source": "kinetic",
       "topic": "7 Alltagsmythen im Faktencheck: Gehirn, Kopfwärme, Fingerknacken, Rasur, Blitz, Wasser, Zucker (Stand 1.12.2026)",
@@ -3244,7 +3244,9 @@
       "text_tiktok": "",
       "text_youtube": "Nutzen wir nur 10 Prozent des Gehirns? Geht über den Kopf die meiste Wärme verloren? Macht Fingerknacken Arthrose? Dieses Video prüft sieben Alltagsmythen mit Studien und Quellen und sagt bei jedem, was belegt ist, wo nur eine kleine Studie vorliegt und was offen bleibt. Allgemeine Information, keine ärztliche Beratung (Stand 1.12.2026).\n\nKAPITEL\n0:00 Einleitung\n0:50 Zehn Prozent Gehirn\n1:46 Wärme über den Kopf\n3:09 Fingerknacken\n4:32 Rasur\n5:30 Blitz\n6:22 Zwei Liter Wasser\n7:28 Zucker und Hyperaktivität\n8:44 Zusammenfassung\n\nQuellen: Universität Basel, web.de, Mimikama, Spektrum (Zehn-Prozent-Mythos), Abendzeitung und Live Science (Körperwärme), Correctiv, aponet und infranken (Fingerknacken), Spektrum, infranken und Scientific American (Rasur), wissenschaft.de und donnerwetter.de (Blitz), t3n, Tagesspiegel und DocCheck (Wasser), Ökotest, Barmer und Spektrum (Zucker).\n\nWelcher Mythos hat dich am meisten überrascht? Schreib es in die Kommentare.\n\nStimme und Grafiken mit KI erstellt. Recherche und Skript: eigene Zusammenstellung aus den genannten Quellen.\n\n#mythen #faktencheck #wissen #gesundheit #studien",
       "scenes": 109,
-      "buffer": {},
+      "buffer": {
+        "youtube": "metricool:448832320"
+      },
       "group": "lang-kin",
       "sources": [
         "https://www.unibas.ch/de/Aktuell/Uni-Nova/Uni-Nova-148/Uni-Nova-148-Faktencheck-Nutzen-wir-nur-10-Prozent-Gehirn-Hirnforschung.html",
@@ -3263,7 +3265,8 @@
         "https://www.tagesspiegel.de/gesundheit/uber-den-durst-trinken-1210306.html",
         "https://www.oekotest.de/essen-trinken/Irrtum-Zucker-macht-nicht-gluecklich_600909_1.html",
         "https://www.barmer.de/presse/presseinformationen/newsletter-gesundheit-im-blick/koennen-kinder-wirklich-einen-zuckerschock-bekommen-1288074"
-      ]
+      ],
+      "due": "2026-12-09T16:00:00+01:00"
     }
   ]
 }

@@ -879,6 +879,16 @@
       "source": "tageszyklus",
       "video": "E006",
       "fit": "gut"
+    },
+    {
+      "title": "7 Alltagsmythen im Faktencheck (Langvideo, Piper)",
+      "signal": "Gruppe mythos Index 1,90 (n=8), 5 Websuchen, 16 Quellen",
+      "kind": "mythos",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "E007",
+      "fit": "gut"
     }
   ]
 }
