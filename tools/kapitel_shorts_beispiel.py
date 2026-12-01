@@ -42,7 +42,7 @@ S={
  sp=[F0("STROM 2027: TEURER ODER BILLIGER?","⚡","TEURER"),KA("VERSPROCHEN:",["Am Ende: was fehlt","Eine ehrliche Lücke"],"^am$"),H("CO2-PREIS: KORRIDOR BLEIBT","🛢","KORRIDOR","^co2-preis$"),
  Z(60,0,"55–65","EURO PRO TONNE CO2","Preiskorridor 2027, Gesetzentwurf","^fünfundfünfzig$"),H("NUR EIN ENTWURF","⚠","ENTWURF","^gesetzentwurf$"),H("EU-HANDEL VERSCHOBEN AUF 2028","🇪🇺","2028","^emissionshandel$"),
  Z(5.5,1,"5,5","MRD. € ZUSCHUSS 2027","Bund, Netzkosten","^komma$"),H("EINE MILLIARDE WENIGER","📉","WENIGER","^milliarde$"),H("STROMPREIS: RUND +1 %","💡","1","^strompreise$"),
- Z(2.05,2,"2,05","CENT PRO KWH STROMSTEUER","Haushalte, unverändert","^stromsteuer$"),H("KEINE SENKUNG FÜR ALLE","🚫","SENKUNG","^senkung$"),H("VERBRAUCHERSCHÜTZER FORDERN","📣","FORDERN","^verbraucherzentrale$"),Z(171,0,"171","EURO PRO JAHR (FORDERUNG)","vzbv-Rechnung, keine Regel","^(einhunderteinundsiebzig|171)$"),H("FEHLT: NETZENTGELTE 2027","❓","FEHLT","^fehlt$"),FR("HAT DEIN ANBIETER GESCHRIEBEN?",["JA","NEIN","WEISS NICHT"],"^stromanbieter$")]),
+ Z(2.05,2,"2,05","CENT PRO KWH STROMSTEUER","Haushalte, unverändert","^stromsteuer$"),H("KEINE SENKUNG FÜR ALLE","🚫","SENKUNG","^senkung$"),H("VERBÄNDE FORDERN ES","📣","FORDERN","^verbraucherzentrale$"),Z(171,0,"171","EURO PRO JAHR (FORDERUNG)","vzbv-Rechnung, keine Regel","^(einhunderteinundsiebzig|171)$"),H("FEHLT: ZAHLEN ZUM NETZ","❓","FEHLT","^fehlt$"),FR("HAT DEIN ANBIETER GESCHRIEBEN?",["JA","NEIN","WEISS NICHT"],"^stromanbieter$")]),
 }
 for nid,v in S.items():
     c=k.make(v["l"],v["c"],nid,v["h"],v["lo"],v["f"],words=v["w"],theme=v["th"],emoji=v["em"],aufloesung=v["au"])

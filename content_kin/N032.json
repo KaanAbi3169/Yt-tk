@@ -108,7 +108,7 @@
   },
   {
    "type": "hook",
-   "text": "VERBRAUCHERSCHÜTZER FORDERN",
+   "text": "VERBÄNDE FORDERN ES",
    "emoji": "📣",
    "hl": "FORDERN",
    "at": "^verbraucherzentrale$",
@@ -127,7 +127,7 @@
   },
   {
    "type": "hook",
-   "text": "FEHLT: NETZENTGELTE 2027",
+   "text": "FEHLT: ZAHLEN ZUM NETZ",
    "emoji": "❓",
    "hl": "FEHLT",
    "at": "^fehlt$",
