@@ -25,7 +25,7 @@ from ats.database.db import Database
 from ats.execution.engine import ExecutionEngine, ExecutionError, client_order_id_for
 from ats.market_data.providers import MarketDataProvider, SyntheticProvider
 from ats.market_data.quality import check_bars, check_quote
-from ats.orchestrator.gate import GateInputs, make_decision_id, run_gate
+from ats.orchestrator.gate import GateInputs, run_gate
 from ats.portfolio.accounting import (build_book, consecutive_losses, correlated_exposure, correlation_matrix,
                                       period_starts, pnl_since)
 from ats.risk_management.capital import risk_capital

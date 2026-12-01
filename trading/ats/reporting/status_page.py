@@ -105,7 +105,7 @@ def status_markdown(db: Database, now: datetime, quote_fn=None, fx_fn=None, poli
     pf = performance(db)
     mode = ov.get("mode") or "?"
     z = to_zurich(now)
-    L = [f"# 📈 Trading-Status", "",
+    L = ["# 📈 Trading-Status", "",
          f"**{MODE_TEXT.get(mode, mode)}**  ",
          f"Stand: {z:%d.%m.%Y %H:%M} (Zürich) · KI: {db.get_state('ai_mode', 'ALGORITHM_ONLY')} · Profil: {db.get_state('router_profile', 'ECO')}  ",
          f"Risikokonfiguration: {'✅ signiert' if policy_ok else '⚠️ nicht signiert (nur Paper möglich)'}", "",
@@ -167,7 +167,7 @@ def status_markdown(db: Database, now: datetime, quote_fn=None, fx_fn=None, poli
     newfile = f"{repo_url}/new/{state_branch}" if repo_url else "Branch trading-state → Datei hinzufügen"
     L += ["", "---", "## 📱 Steuerung (GitHub-App)",
           f"- **Pausieren:** im Branch `{state_branch}` eine Datei `PAUSE` anlegen ([hier]({newfile})). Löschen = weiter.",
-          f"- **Notfallstopp:** Datei `STOP` anlegen. Löschen hebt nur einen per Datei ausgelösten Stopp auf.",
+          "- **Notfallstopp:** Datei `STOP` anlegen. Löschen hebt nur einen per Datei ausgelösten Stopp auf.",
           f"- **Sofort ausführen / Aktionen:** [{'Workflow „trading“' if repo_url else actions}]({actions}) → *Run workflow* "
           "(Aktionen: cycle, pause, resume, emergency-stop, approve-risk, profile-eco/balanced/performance).",
           "- **Einstellungen ändern:** `trading/configs/risk_policy.toml` bearbeiten → danach *approve-risk* ausführen.",

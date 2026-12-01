@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 – 2026-12-01 (Erweiterung – Teil 4: Cleanup & Audit)
+### Geändert
+- **Code-Audit** (`reports/audit_20261201.md`): statische Analyse mit `vulture` (kein toter Code) und `pyflakes`. 7 kleine ungenutzte Importe / f-Strings ohne Platzhalter bereinigt – **alle in nicht-geschützten Dateien** (`cli.py`, `orchestrator/system.py`, `reporting/status_page.py`, `forecasting/*`, `research/*`). `strategies/`, `risk_management/`, `execution/`, `gate.py`, `kraken.py`, `configs/` unberührt. Keine Duplikate/Redundanzen zum Entfernen (die beiden `_STATUS`-Maps sind bewusst je Broker getrennt). Suite bleibt grün.
+
 ## 0.3.2 – 2026-12-01 (Erweiterung – Teil 3: Dashboard-Transparenz)
 ### Neu
 - **Erweiterungs-/Status-Block** in `ats/reporting/status_page.py` (nicht geschützt): `expansion_status()` liest aus CHANGELOG + den committeten Reports und zeigt in der iPhone-`STATUS.md` und in `dashboard.json` die **Versionshistorie** (was verbessert/ergänzt/ersetzt/entfernt wurde) sowie den **ehrlichen Prognose- und Strategie-Kandidaten-Status** (aktuell: kein nachgewiesener Skill, 0/5 Kandidaten bestehen). Keine erfundenen Zahlen. Tests: `tests/test_expansion_dashboard.py`.

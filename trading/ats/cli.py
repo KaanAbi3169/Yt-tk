@@ -88,7 +88,6 @@ def _bt_config():
 # ---------------------------------------------------------------- validate
 def cmd_validate(a):
     import numpy as np
-    from ats.backtesting.engine import BTConfig
     from ats.backtesting.validation import validate_strategy
     from ats.strategies.library import REGISTRY
     grids = {

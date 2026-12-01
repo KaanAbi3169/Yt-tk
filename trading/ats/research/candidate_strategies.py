@@ -13,8 +13,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-import pandas as pd
-
 from ats.strategies import indicators as ind
 from ats.strategies.library import Strategy
 
