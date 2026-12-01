@@ -1,0 +1,169 @@
+{
+ "id": "N033",
+ "topic": "Mythos Goldfisch hat ein Drei-Sekunden-Gedächtnis (Live Science, Discover Wildlife, Welt der Wunder)",
+ "hook_type": "Mythos-Frage",
+ "group": "kin-mythos",
+ "theme": "ice",
+ "music": "wissen",
+ "tts": "piper",
+ "hl": "monat|\\d",
+ "title_tiktok": "Goldfisch: nur 3 Sekunden Gedächtnis? Der Mythos im Check 🐟",
+ "title_youtube": "Goldfisch-Gedächtnis: Mythos im Check (Monate statt Sekunden) #shorts",
+ "text_tiktok": "Welchen Mythos über Tiere glaubst du noch? Schreib es in die Kommentare 👇 #mythos #goldfisch #tiere #wissen #fürdich",
+ "text_youtube": "Goldfische sollen nur drei Sekunden Gedächtnis haben. Forschung und Versuche zeigen Erinnerung über Wochen und Monate. Der Mythos kommt vermutlich vom Kreisschwimmen im kleinen Glas. Welchen Mythos über Tiere glaubst du noch? 👇\n\nQuellen: Live Science, Discover Wildlife, Welt der Wunder (über leinetal24). Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #goldfisch #tiere #wusstestdu",
+ "sources": [
+  "https://livescience.com/goldfish-memory.html",
+  "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory",
+  "https://www.leinetal24.de/welt/alltagsmythen-wahr-oder-falsch-mehr-zr-93747745.html"
+ ],
+ "script": "Haben Goldfische wirklich nur drei Sekunden Gedächtnis? Am Ende sage ich dir, woher dieser Mythos kommt. Fast jeder hat ihn schon gehört. Doch Forscher sehen das anders. Sie sprechen von einem Speichervermögen, das mindestens drei Monate zurückreicht. Der Verhaltensbiologe Culum Brown von der Macquarie-Universität sagt sogar: Goldfische erinnern sich über Wochen, Monate und manchmal Jahre. Die Forschung dazu ist mehr als sechzig Jahre alt. Schon neunzehnhundertsechsundsechzig zeigte ein Versuch an der Universität von Michigan, dass Goldfische eine Aufgabe über mehrere Tage immer besser lösten. In anderen Versuchen lernten sie, aus Netzen zu entkommen und Labyrinthe zu durchqueren. Wochen oder Monate später konnten sie es noch. Woher kommt der Mythos dann? Wahrscheinlich aus dem kleinen Glas. Dort schwimmen Goldfische ständig im Kreis, als würden sie ihre Umgebung immer wieder neu entdecken. Brown nennt noch einen Grund: Unwissen über die Intelligenz von Fischen und ein schlechtes Gewissen bei kleinen Aquarien. Hier die versprochene Antwort: Der Drei-Sekunden-Mythos ist widerlegt, Goldfische merken sich Dinge über Monate. Welchen Mythos über Tiere glaubst du noch?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "GOLDFISCH: 3 SEKUNDEN GEDÄCHTNIS?",
+   "emoji": "🐟",
+   "hl": "GEDÄCHTNIS"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.07,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Woher der Mythos kommt",
+    "Was wirklich stimmt"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "FAST JEDER KENNT IHN",
+   "emoji": "🗣",
+   "hl": "JEDER",
+   "at": "^fast$",
+   "fallback": 0.14
+  },
+  {
+   "type": "zahl",
+   "at": "^mindestens$",
+   "fallback": 0.2,
+   "value": 3,
+   "decimals": 0,
+   "static": true,
+   "text": "3",
+   "unit": "MONATE SPEICHERVERMÖGEN",
+   "label": "Forscher laut Welt der Wunder"
+  },
+  {
+   "type": "hook",
+   "text": "WOCHEN, MONATE, JAHRE",
+   "emoji": "🧠",
+   "hl": "MONATE",
+   "at": "^wochen$",
+   "fallback": 0.3
+  },
+  {
+   "type": "zahl",
+   "at": "^sechzig$",
+   "fallback": 0.4,
+   "value": 60,
+   "decimals": 0,
+   "static": true,
+   "text": "60+",
+   "unit": "JAHRE FORSCHUNG",
+   "label": "Culum Brown, Macquarie-Universität"
+  },
+  {
+   "type": "zahl",
+   "at": "^neunzehnhundertsechsundsechzig$",
+   "fallback": 0.47,
+   "value": 1966,
+   "decimals": 0,
+   "static": true,
+   "text": "1966",
+   "unit": "VERSUCH IN MICHIGAN",
+   "label": "Goldfische lösen Aufgabe besser"
+  },
+  {
+   "type": "hook",
+   "text": "AUFGABE: TAG FÜR TAG BESSER",
+   "emoji": "📈",
+   "hl": "BESSER",
+   "at": "^mehrere$",
+   "fallback": 0.53
+  },
+  {
+   "type": "karten",
+   "at": "^anderen$",
+   "fallback": 0.6,
+   "title": "GOLDFISCHE LERNTEN:",
+   "items": [
+    "Aus Netzen entkommen",
+    "Labyrinthe durchqueren"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "MONATE SPÄTER: NOCH DA",
+   "emoji": "✅",
+   "hl": "NOCH",
+   "at": "^später$",
+   "fallback": 0.66
+  },
+  {
+   "type": "hook",
+   "text": "WOHER KOMMT DER MYTHOS?",
+   "emoji": "🤔",
+   "hl": "MYTHOS",
+   "at": "^woher$",
+   "fallback": 0.69
+  },
+  {
+   "type": "hook",
+   "text": "DAS KLEINE GLAS",
+   "emoji": "🫙",
+   "hl": "GLAS",
+   "at": "^glas$",
+   "fallback": 0.74
+  },
+  {
+   "type": "hook",
+   "text": "IM KREIS: WIE NEU",
+   "emoji": "🔄",
+   "hl": "KREIS",
+   "at": "^kreis$",
+   "fallback": 0.8
+  },
+  {
+   "type": "karten",
+   "at": "^brown$",
+   "fallback": 0.86,
+   "title": "WEITERE GRÜNDE:",
+   "items": [
+    "Unwissen über Fische",
+    "Schlechtes Gewissen bei kleinen Aquarien"
+   ],
+   "n": 2
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.91,
+   "title": "DIE ANTWORT",
+   "items": [
+    "Mythos widerlegt",
+    "Gedächtnis: Monate"
+   ]
+  },
+  {
+   "type": "frage",
+   "at": "^welchen$",
+   "fallback": 0.97,
+   "text": "WELCHEN TIERMYTHOS GLAUBST DU NOCH?",
+   "options": [
+    "FAULE KATZEN",
+    "DUMME FISCHE",
+    "KEINEN"
+   ]
+  }
+ ]
+}
