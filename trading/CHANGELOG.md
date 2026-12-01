@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 – 2026-12-01 (Erweiterung – Teil 6: Intraday-Analyse 1h/4h)
+### Analyse
+- **Forecast-Kalibrierung auf Intraday-Bars** (`reports/forecast_calibration_intraday_20261201.md`): der bestehende, QA-geprüfte Forecasting-Code auf echten Kraken-1h- und -4h-Daten (XBTUSD/ETHUSD/SOLUSD), Horizonte 1h–30d, Skill gegen Klimatologie. **Ehrliches Negativergebnis:** auf allen Zeitrahmen/Horizonten **kein** positiver Skill (bestes +0.009 bei XBTUSD 24h = Rauschen). Auch auf kürzeren Zeitfenstern kein nachgewiesener Vorhersage-Vorteil. Kein neuer Code, keine Verdrahtung.
+
 ## 0.4.0 – 2026-12-01 (Erweiterung – Teil 5: Champion-Challenger + Auto-Rollback)
 ### Neu
 - **Champion-Challenger-Gerüst** `ats/research/champion_challenger.py` (VORSCHLAG, nicht verdrahtet, Auftrag §7): ein Challenger wird nur befördert, wenn er (a) **dieselben** Promotion-Gates besteht wie die Produktion **und** (b) den Champion beim robusten Score (Deflated-Sharpe-Wahrscheinlichkeit) um eine Marge schlägt; verschlechtert er sich später, erfolgt **automatischer Rollback** zum vorherigen Champion. Harte Regeln: ein Kandidat, der die Gates **nicht** besteht, wird **nie** befördert (Score −∞); das Modul gibt nur eine **Empfehlung** (promote/keep/rollback/flat) + Entscheidungslog aus und ändert **keine** DB/`configs`/`strategies/` und verdrahtet nichts live.
