@@ -8,6 +8,9 @@ Was passiert (mehrfach ausführbar, ändert nichts doppelt):
 2. Standardsprache: wenn Browser/System keine bekannte Sprache meldet, Deutsch statt Englisch.
 3. KI-Prompts: an jede Datei in backend/prompt/ eine Anweisung anhängen, dass Titel,
    Themen, Begründungen usw. auf Deutsch ausgegeben werden.
+4. Fehler- und Statusmeldungen des Backends (503 Texte aus backend_meldungen_de.json)
+   direkt im Python-Code durch die deutsche Fassung ersetzen. Die 41 Meldungen in
+   backend/core/failure_messages.json bleiben, die übersetzt die Oberfläche schon selbst.
 """
 import json
 import sys
@@ -52,6 +55,30 @@ def prompts(root: Path) -> int:
     return n
 
 
+def meldungen(root: Path) -> int:
+    tabelle = json.loads((HIER / "backend_meldungen_de.json").read_text(encoding="utf-8"))
+    n = 0
+    for datei in sorted((root / "backend").rglob("*.py")):
+        if "tests" in datei.parts:
+            continue
+        text = alt = datei.read_text(encoding="utf-8")
+        for zh, de in tabelle.items():
+            for q in ('"', "'"):
+                if q + zh + q in text and q not in de:
+                    n += text.count(q + zh + q)
+                    text = text.replace(q + zh + q, q + de + q)
+        if text != alt:
+            datei.write_text(text, encoding="utf-8")
+    # Die Oberfläche erkennt diese Meldung am Text: deutsche Fassung zusätzlich erkennen.
+    pfad = root / "frontend/src/utils/subtitleFailure.ts"
+    if pfad.exists():
+        src = pfad.read_text(encoding="utf-8")
+        alt_check = "if (text.includes('字幕文件不存在'))"
+        if alt_check in src:
+            pfad.write_text(src.replace(alt_check, "if (text.includes('字幕文件不存在') || text.includes('Untertiteldatei existiert nicht'))"), encoding="utf-8")
+    return n
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit("Aufruf: python3 deutsch_machen.py <pfad/zu/autoclip>")
@@ -61,6 +88,7 @@ def main() -> None:
     print(f"Oberfläche: {oberflaeche(root)} Texte übersetzt")
     print("Standardsprache Deutsch:", "ja" if standardsprache(root) else "schon gesetzt / nicht gefunden")
     print(f"KI-Prompts auf Deutsch umgestellt: {prompts(root)} Dateien")
+    print(f"Backend-Meldungen übersetzt: {meldungen(root)} Stellen")
 
 
 if __name__ == "__main__":
