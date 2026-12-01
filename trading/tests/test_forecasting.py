@@ -7,7 +7,8 @@ import pandas as pd
 import pytest
 
 from ats.core.types import DataOrigin
-from ats.forecasting import Forecaster, evaluate_walk_forward, Recalibrator, brier_score
+from ats.forecasting import (Forecaster, evaluate_walk_forward, Recalibrator, brier_score,
+                             walk_forward_pairs, climatology_brier)
 from ats.forecasting.calibration import classify_return, reliability_table, expected_calibration_error
 from ats.forecasting.scenarios import SCENARIOS
 
@@ -36,13 +37,14 @@ def test_insufficient_history_returns_none():
     assert Forecaster().forecast(_series(n=8), 5) is None
 
 
-def test_reliability_gate():
-    fc = Forecaster().forecast(_series(), 5)
-    assert fc.is_reliable(min_samples=30, max_uncertainty=0.85) in (True, False)
-    # a forecast with few independent samples is not reliable
+def test_reliability_gate_rejects_few_samples():
+    # few independent samples -> explicitly NOT reliable
     tiny = Forecaster(lookback=30).forecast(_series(n=60), 5)
-    if tiny is not None:
-        assert tiny.sample_size <= 30
+    assert tiny is not None and tiny.sample_size < 30
+    assert tiny.is_reliable(min_samples=30) is False
+    # ample samples -> the gate can pass
+    big = Forecaster(lookback=500).forecast(_series(n=700), 5)
+    assert big.sample_size >= 30
 
 
 def test_uptrend_is_more_bullish_than_bearish():
@@ -95,6 +97,29 @@ def test_walk_forward_runs_and_scores():
     assert abs(sum(res.base_rates.values()) - 1.0) < 1e-6
     s = res.summary()
     assert set(s["base_rates"]) == set(SCENARIOS) and "beats_uninformed" in s
+
+
+def test_walk_forward_no_lookahead_in_predictions():
+    df = _series(n=500, seed=21)
+    f = Forecaster(lookback=200)
+    start, step = 250, 5
+    perturb = start + 5 * step + 1          # strictly after the 6th as-of bar (i = 250..275)
+    df2 = df.copy()
+    df2.iloc[perturb:, 0] = df2.iloc[perturb:, 0] * 5.0
+    p1, _ = walk_forward_pairs(df, 5, f, start=start, step=step)
+    p2, _ = walk_forward_pairs(df2, 5, f, start=start, step=step)
+    assert p1[:6] == p2[:6]                  # forecasts before the perturbation are unchanged
+
+
+def test_climatology_and_skill_are_reported_and_consistent():
+    res = evaluate_walk_forward(_series(n=900, seed=5), 5, Forecaster(lookback=250), step=3)
+    s = res.summary()
+    assert {"climo_brier", "skill_vs_climo", "beats_climatology"} <= set(s)
+    assert abs(res.skill - (1 - res.brier / res.climo_brier)) < 1e-9
+    assert s["beats_climatology"] == (res.brier < res.climo_brier)
+    # climatology_brier of a known distribution equals sum p(1-p)
+    assert abs(climatology_brier({"bull": 0.25, "side": 0.5, "bear": 0.25})
+               - (0.25 * 0.75 + 0.5 * 0.5 + 0.25 * 0.75)) < 1e-12
 
 
 def test_recalibrator_apply_is_bounded_and_identity_without_data():

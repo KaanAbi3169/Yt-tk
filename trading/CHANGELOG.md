@@ -4,8 +4,8 @@
 ### Neu
 - **Forecasting-Modul** `ats/forecasting/` (additiv, nicht verdrahtet, rein klassische Statistik – keine LLM-Aufrufe, kein neuer Netzzugriff):
   - Probabilistische Szenarien bull/side/bear mit Eintrittswahrscheinlichkeiten, Kursbereichen (p10/p50/p90), Forecast-Volatilität (EWMA×√h), statistischen Entry-/Exit-Bändern, Invalidierungslevel, Unsicherheitsmass und Stichprobengrösse; look-ahead-sicher. `is_reliable()` filtert schwache Prognosen.
-  - **Kalibrierung**: Walk-Forward-Auswertung (Brier, ECE, Trefferquote, Basisraten) gegen das uninformierte 1/3-Modell; `Recalibrator` lernt eine Nachkalibrierung aus realen Ergebnissen. Keine Prognose gilt als sichere Tatsache.
-- **Report auf echten Kraken-Daten** `reports/forecast_calibration_20261201.md`: XBTUSD/ETHUSD/SOLUSD schlagen die Basislinie bei 1–7 Tagen (Brier < 0.667), nicht bei 30 Tagen → 30d-Horizont wird nicht verwendet. Kein Gewinnversprechen – gemessen wird Kalibrierung, nicht Profit.
+  - **Kalibrierung**: Walk-Forward-Auswertung (Brier, ECE, Trefferquote, Basisraten) mit **Brier-Skill-Score gegen die Klimatologie** (Basisraten-Modell) als ehrlichem Massstab – das gleichverteilte 1/3-Modell ist auf unausgewogenen Märkten trivial und beweist nichts. `Recalibrator` lernt eine Nachkalibrierung aus realen Ergebnissen. Keine Prognose gilt als sichere Tatsache.
+- **Report auf echten Kraken-Daten** `reports/forecast_calibration_20261201.md`: **ehrliches Negativergebnis** – der Forecaster schlägt die Klimatologie auf XBTUSD/ETHUSD/SOLUSD und allen Horizonten (1d–30d) **nicht** (Skill-Score ≤ 0, Ausnahme SOL 7d +0.009 = Rauschen). Es gibt **keinen nachgewiesenen Vorhersage-Skill**; das Modul bleibt solide, kalibrierte Infrastruktur, wird aber **nicht** zur Trade-Auslösung verdrahtet. Kein Gewinnversprechen.
 - Zusätzlich: `tests/test_forecasting.py`. Keine bestehende Datei geändert; Sicherheitsbereiche unberührt.
 
 ## 0.2.1 – 2026-11-30 (zweite unabhängige Prüfung)

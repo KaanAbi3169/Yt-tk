@@ -63,6 +63,13 @@ def expected_calibration_error(pred_probs: list[dict], realized: list[str], cls:
     return float(sum(b["count"] / n * abs(b["mean_pred"] - b["obs_freq"]) for b in tbl))
 
 
+def climatology_brier(base_rates: dict) -> float:
+    """Brier of the trivial 'climatology' forecast that always predicts the observed base rates.
+    Equals sum_k p_k*(1-p_k). This is the real bar to beat — beating the flat 1/3 forecast is not
+    skill, because an unbalanced market (lots of 'sideways') makes 1/3 easy to beat with no insight."""
+    return float(sum(p * (1.0 - p) for p in base_rates.values()))
+
+
 @dataclass
 class CalibrationResult:
     n: int
@@ -72,23 +79,28 @@ class CalibrationResult:
     mean_pred: dict                       # mean predicted probability per scenario
     ece: dict                             # expected calibration error per scenario
     reliability: dict                     # per-scenario reliability tables
-    uninformed_brier: float = 2.0 / 3.0   # reference: a flat 1/3-each forecast
+    uninformed_brier: float = 2.0 / 3.0   # weak reference: a flat 1/3-each forecast
+    climo_brier: float = float("nan")     # strong reference: always predict the base rates
+    skill: float = float("nan")           # Brier Skill Score vs climatology: 1 - brier/climo_brier
 
     def summary(self) -> dict:
         return {"n": self.n, "brier": round(self.brier, 4),
                 "uninformed_brier": round(self.uninformed_brier, 4),
                 "beats_uninformed": self.brier < self.uninformed_brier,
+                "climo_brier": round(self.climo_brier, 4),
+                "skill_vs_climo": round(self.skill, 4),
+                # real test: only a POSITIVE skill score beats the trivial base-rate model
+                "beats_climatology": bool(self.brier < self.climo_brier),
                 "hit_rate": round(self.hit_rate, 4),
                 "base_rates": {k: round(v, 4) for k, v in self.base_rates.items()},
                 "mean_pred": {k: round(v, 4) for k, v in self.mean_pred.items()},
                 "ece": {k: round(v, 4) for k, v in self.ece.items()}}
 
 
-def evaluate_walk_forward(df: pd.DataFrame, horizon_bars: int, forecaster: Forecaster, *,
-                          start: int | None = None, step: int = 1,
-                          bins: int = 10) -> CalibrationResult | None:
-    """Walk the history: at each as-of bar i make a forecast from df[:i+1] (look-ahead safe), then score
-    it against the realised return from i to i+horizon_bars. Returns None if too few samples."""
+def walk_forward_pairs(df: pd.DataFrame, horizon_bars: int, forecaster: Forecaster, *,
+                       start: int | None = None, step: int = 1) -> tuple[list[dict], list[str]]:
+    """Shared walk: at each as-of bar i, forecast from df[:i+1] (look-ahead safe) and classify the
+    realised return from i to i+horizon_bars (strictly future bars). Returns (predictions, realised)."""
     close = df["Close"] if "Close" in df.columns else df["close"]
     logc = np.log(close.to_numpy(dtype=float))
     n = len(logc)
@@ -99,19 +111,32 @@ def evaluate_walk_forward(df: pd.DataFrame, horizon_bars: int, forecaster: Forec
         fc = forecaster.forecast(df.iloc[:i + 1], horizon_bars)
         if fc is None:
             continue
-        hret = float(logc[i + horizon_bars] - logc[i])      # strictly future bars -> no look-ahead
         band = forecaster.band_k * fc.exp_vol
         preds.append({s.name: s.probability for s in fc.scenarios})
-        realized.append(classify_return(hret, band))
+        realized.append(classify_return(float(logc[i + horizon_bars] - logc[i]), band))
+    return preds, realized
+
+
+def evaluate_walk_forward(df: pd.DataFrame, horizon_bars: int, forecaster: Forecaster, *,
+                          start: int | None = None, step: int = 1,
+                          bins: int = 10) -> CalibrationResult | None:
+    """Walk the history and score forecasts against realised outcomes. Returns None if too few samples.
+    The headline test is `skill` / `beats_climatology`: a POSITIVE Brier Skill Score vs the base-rate
+    (climatology) model. Beating the flat 1/3 model is NOT skill on an unbalanced market."""
+    preds, realized = walk_forward_pairs(df, horizon_bars, forecaster, start=start, step=step)
     if len(preds) < 20:
         return None
     base = {c: float(np.mean([1.0 if r == c else 0.0 for r in realized])) for c in SCENARIOS}
     meanp = {c: float(np.mean([p.get(c, 0.0) for p in preds])) for c in SCENARIOS}
     hits = np.mean([1.0 if max(p, key=p.get) == y else 0.0 for p, y in zip(preds, realized)])
+    brier = brier_score(preds, realized)
+    climo = climatology_brier(base)
+    skill = 1.0 - brier / climo if climo > 0 else float("nan")
     return CalibrationResult(
-        n=len(preds), brier=brier_score(preds, realized), hit_rate=float(hits), base_rates=base,
-        mean_pred=meanp, ece={c: expected_calibration_error(preds, realized, c, bins) for c in SCENARIOS},
-        reliability={c: reliability_table(preds, realized, c, bins) for c in SCENARIOS})
+        n=len(preds), brier=brier, hit_rate=float(hits), base_rates=base, mean_pred=meanp,
+        ece={c: expected_calibration_error(preds, realized, c, bins) for c in SCENARIOS},
+        reliability={c: reliability_table(preds, realized, c, bins) for c in SCENARIOS},
+        climo_brier=climo, skill=skill)
 
 
 @dataclass
@@ -133,19 +158,10 @@ class Recalibrator:
 
     def fit_walk_forward(self, df: pd.DataFrame, horizon_bars: int, forecaster: Forecaster,
                          **kw) -> "Recalibrator":
-        close = df["Close"] if "Close" in df.columns else df["close"]
-        logc = np.log(close.to_numpy(dtype=float))
-        n = len(logc)
-        start = kw.get("start", max(forecaster.lookback // 4, horizon_bars + 5))
-        step = max(1, kw.get("step", 1))
-        preds, realized = [], []
-        for i in range(start, n - horizon_bars, step):
-            fc = forecaster.forecast(df.iloc[:i + 1], horizon_bars)
-            if fc is None:
-                continue
-            band = forecaster.band_k * fc.exp_vol
-            preds.append({s.name: s.probability for s in fc.scenarios})
-            realized.append(classify_return(float(logc[i + horizon_bars] - logc[i]), band))
+        """Fit from a walk over `df`. IMPORTANT: to avoid in-sample optimism, fit on an EARLIER slice
+        of history and evaluate/apply on a LATER one — never fit and judge on the same bars."""
+        preds, realized = walk_forward_pairs(df, horizon_bars, forecaster,
+                                             start=kw.get("start"), step=kw.get("step", 1))
         return self.fit(preds, realized)
 
     def apply(self, raw: dict, horizon_bars: int | None = None) -> dict:

@@ -77,6 +77,9 @@ class ScenarioForecast:
             "invalidation": round(self.invalidation, 8), "uncertainty": round(self.uncertainty, 4),
             "sample_size": self.sample_size, "reliable": self.is_reliable(),
             "data_origin": self.data_origin.value,
+            "note": ("Statistische Bänder/Wahrscheinlichkeiten, KEINE Handelsempfehlung. Nur "
+                     "verwenden, wenn is_reliable() UND für diesen Horizont ein positiver "
+                     "Kalibrierungs-Skill gegen die Klimatologie nachgewiesen ist (siehe calibration.py)."),
         }
 
 
