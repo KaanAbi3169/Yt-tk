@@ -1,0 +1,141 @@
+{
+ "id": "N032",
+ "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie: Kapitel Energie",
+ "hook_type": "Kapitel-Short",
+ "group": "kin-kapitel",
+ "theme": "mono",
+ "music": "wissen",
+ "hl": "\\d|euro|prozent",
+ "tts": "piper",
+ "script": "Wird Strom 2027 teurer oder billiger? Am Ende sage ich dir, was in den Quellen fehlt. Zum Schluss die Energie. Beim CO2-Preis für Benzin, Diesel, Heizöl und Erdgas will die Bundesregierung den Preiskorridor von fünfundfünfzig bis fünfundsechzig Euro pro Tonne auch zweitausendsiebenundzwanzig beibehalten. Das ist ein Gesetzentwurf. Ob er inzwischen verabschiedet ist, konnte ich nicht prüfen. Der Grund: Der neue europäische Emissionshandel für Gebäude und Verkehr, ETS zwei, wurde um ein Jahr auf zweitausendachtundzwanzig verschoben. Ohne die Änderung hätte sich der Preis im Jahr zweitausendsiebenundzwanzig nach dem schwankenden Marktpreis gerichtet. Beim Strom plant der Bund für zweitausendsiebenundzwanzig rund fünf Komma fünf Milliarden Euro, um die Übertragungsnetzkosten zu senken. Das ist eine Milliarde weniger als im laufenden Jahr. Die Quellen erwarten deshalb, dass die Strompreise für Haushalte um rund ein Prozent steigen. Die Stromsteuer bleibt für Haushalte bei zwei Komma null fünf Cent pro Kilowattstunde. Eine Senkung für alle ist nicht geplant. Der Verbraucherzentrale Bundesverband fordert sie trotzdem. Nach seiner Rechnung würde eine Senkung zusammen mit dem Wegfall der Umlagen einen typischen Haushalt um rund einhunderteinundsiebzig Euro im Jahr entlasten. Das ist eine Forderung und keine Regel. Was fehlt: Zahlen zu den Netzentgelten für zweitausendsiebenundzwanzig. Hat dein Stromanbieter dir schon geschrieben?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "STROM 2027: TEURER ODER BILLIGER?",
+   "emoji": "⚡",
+   "hl": "TEURER"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Am Ende: was fehlt",
+    "Eine ehrliche Lücke"
+   ],
+   "fallback": 0.03
+  },
+  {
+   "type": "hook",
+   "text": "CO2-PREIS: KORRIDOR BLEIBT",
+   "emoji": "🛢",
+   "hl": "KORRIDOR",
+   "at": "^co2-preis$",
+   "fallback": 0.105
+  },
+  {
+   "type": "zahl",
+   "at": "^fünfundfünfzig$",
+   "value": 60,
+   "decimals": 0,
+   "static": true,
+   "text": "55–65",
+   "unit": "EURO PRO TONNE CO2",
+   "label": "Preiskorridor 2027, Gesetzentwurf",
+   "fallback": 0.17
+  },
+  {
+   "type": "hook",
+   "text": "NUR EIN ENTWURF",
+   "emoji": "⚠",
+   "hl": "ENTWURF",
+   "at": "^gesetzentwurf$",
+   "fallback": 0.23
+  },
+  {
+   "type": "hook",
+   "text": "EU-HANDEL VERSCHOBEN AUF 2028",
+   "emoji": "🇪🇺",
+   "hl": "2028",
+   "at": "^emissionshandel$",
+   "fallback": 0.305
+  },
+  {
+   "type": "zahl",
+   "at": "^komma$",
+   "value": 5.5,
+   "decimals": 1,
+   "static": true,
+   "text": "5,5",
+   "unit": "MRD. € ZUSCHUSS 2027",
+   "label": "Bund, Netzkosten",
+   "fallback": 0.495
+  },
+  {
+   "type": "hook",
+   "text": "EINE MILLIARDE WENIGER",
+   "emoji": "📉",
+   "hl": "WENIGER",
+   "at": "^milliarde$",
+   "fallback": 0.555
+  },
+  {
+   "type": "hook",
+   "text": "STROMPREIS: RUND +1 %",
+   "emoji": "💡",
+   "hl": "1",
+   "at": "^strompreise$",
+   "fallback": 0.615
+  },
+  {
+   "type": "zahl",
+   "at": "^stromsteuer$",
+   "value": 2.05,
+   "decimals": 2,
+   "static": true,
+   "text": "2,05",
+   "unit": "CENT PRO KWH STROMSTEUER",
+   "label": "Haushalte, unverändert",
+   "fallback": 0.66
+  },
+  {
+   "type": "hook",
+   "text": "FEHLT: NETZENTGELTE 2027",
+   "emoji": "❓",
+   "hl": "FEHLT",
+   "at": "^fehlt$",
+   "fallback": 0.935
+  },
+  {
+   "type": "frage",
+   "at": "^stromanbieter$",
+   "text": "HAT DEIN ANBIETER GESCHRIEBEN?",
+   "options": [
+    "JA",
+    "NEIN",
+    "WEISS NICHT"
+   ],
+   "fallback": 0.98
+  }
+ ],
+ "title_tiktok": "Wird Strom 2027 teurer oder billiger? ⚡",
+ "title_youtube": "Wird Strom 2027 teurer oder billiger? #shorts",
+ "text_tiktok": "Hat dein Stromanbieter dir schon geschrieben? Schreib es in die Kommentare 👇 #wissen #zahlen #fürdich #kapitel #faktencheck",
+ "text_youtube": "Wird Strom 2027 teurer oder billiger? Am Ende sage ich dir, was in den Quellen fehlt.\n\nAus unserem Langvideo „Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)“ (Kapitel Energie). Hat dein Stromanbieter dir schon geschrieben? 👇\n\nQuellen: siehe Langvideo. Stimme und Grafiken mit KI erstellt.\n\n#shorts #wissen #zahlen #kapitel #wusstestdu",
+ "sources": [
+  "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
+  "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
+  "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+  "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+  "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260922-sv-rechengroessen-vo-2027",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026",
+  "https://www.aok.de/pp/gg/update/gkv-schaetzerkreis-2026/",
+  "https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/einkommensteuerreform-2027-2451192",
+  "https://www.finanztip.de/daily/steuerreform-so-gut-wie-durch-das-erwartet-dich-2027-bei-deinen-abgaben/",
+  "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
+  "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
+ ],
+ "long_id": "E006",
+ "gueltig_bis": "2027-01-31"
+}

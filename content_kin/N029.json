@@ -1,0 +1,146 @@
+{
+ "id": "N029",
+ "topic": "Artemis: Zurück zum Mond. Pläne, Zahlen, Kosten und China: Kapitel China",
+ "hook_type": "Kapitel-Short",
+ "group": "kin-kapitel",
+ "theme": "fire",
+ "music": "wissen",
+ "hl": "\\d|milliarde|millionen|prozent|kilometer",
+ "tts": "piper",
+ "script": "Schafft China die Mondlandung vor den USA? Am Ende sage ich dir, ob die Pläne halten. Nun zur Konkurrenz. China will laut offiziellen Angaben vor dem Jahr zweitausenddreißig Menschen auf den Mond bringen. Der Plan sieht zwei Starts der Rakete Langer Marsch zehn vor, eine mit dem Raumschiff Mengzhou, die andere mit dem Lander Lanyue. Beide treffen sich im niedrigen Mondorbit, zwei Astronauten steigen zur Oberfläche ab. Was ist schon getestet? Laut Berichten hat China für das Raumschiff Mengzhou Abbruchtests von der Startrampe und bei maximalem Luftdruck abgeschlossen, im Februar zweitausendsechsundzwanzig folgte ein weiterer Test in geringer Höhe. Der Lander Lanyue bestand einen Test von Landung und Start. Die Behörde sagt selbst, viele neue Technologien müssten noch bestätigt werden. Ein Rennen ist das trotzdem nicht in dem Sinn, dass beide ständig gegeneinander antreten. Aber der Vergleich der Zeitpläne ist klar: Die USA wollen im Jahr zweitausendachtundzwanzig landen, China vor zweitausenddreißig. Ob beide Pläne halten, weiß heute niemand. Ich zähle sie deshalb als Ziele, nicht als Vorhersagen. Wer landet zuerst auf dem Mond?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "CHINA ODER USA ZUERST?",
+   "emoji": "🌙",
+   "hl": "CHINA"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Am Ende: halten die Pläne?",
+    "Eine ehrliche Antwort"
+   ],
+   "fallback": 0.041
+  },
+  {
+   "type": "hook",
+   "text": "ZIEL: VOR 2030",
+   "emoji": "🇨🇳",
+   "hl": "2030",
+   "at": "^zweitausenddreißig$",
+   "fallback": 0.157
+  },
+  {
+   "type": "karten",
+   "at": "^plan$",
+   "title": "DER PLAN (CHINA)",
+   "items": [
+    "Zwei Starts: Langer Marsch 10",
+    "Mengzhou mit der Crew",
+    "Lanyue als Lander"
+   ],
+   "fallback": 0.198
+  },
+  {
+   "type": "hook",
+   "text": "TREFFEN IM MONDORBIT",
+   "emoji": "🛰",
+   "hl": "MONDORBIT",
+   "at": "^mondorbit$",
+   "fallback": 0.349
+  },
+  {
+   "type": "hook",
+   "text": "WAS IST SCHON GETESTET?",
+   "emoji": "🔬",
+   "hl": "GETESTET",
+   "at": "^getestet$",
+   "fallback": 0.407
+  },
+  {
+   "type": "karten",
+   "at": "^abbruchtests$",
+   "title": "ERLEDIGTE TESTS",
+   "items": [
+    "Mengzhou: Abbruch von der Rampe",
+    "Mengzhou: Test bei max. Luftdruck",
+    "Lanyue: Landung und Start"
+   ],
+   "fallback": 0.459
+  },
+  {
+   "type": "hook",
+   "text": "TECHNOLOGIEN NOCH OFFEN",
+   "emoji": "⚠",
+   "hl": "OFFEN",
+   "at": "^technologien$",
+   "fallback": 0.663
+  },
+  {
+   "type": "hook",
+   "text": "KEIN RENNEN IM ENGEREN SINN",
+   "emoji": "🏁",
+   "hl": "RENNEN",
+   "at": "^rennen$",
+   "fallback": 0.698
+  },
+  {
+   "type": "vs",
+   "at": "^vergleich$",
+   "title": "LANDUNG GEPLANT",
+   "a": {
+    "name": "USA",
+    "value": "2028",
+    "text": "2028"
+   },
+   "b": {
+    "name": "China",
+    "value": "2030",
+    "text": "vor 2030"
+   },
+   "win": "a",
+   "fallback": 0.785
+  },
+  {
+   "type": "hook",
+   "text": "PLÄNE = ZIELE",
+   "emoji": "🎯",
+   "hl": "ZIELE",
+   "at": "^ziele$",
+   "fallback": 0.942
+  },
+  {
+   "type": "frage",
+   "at": "^landet$",
+   "text": "WER LANDET ZUERST?",
+   "options": [
+    "USA",
+    "CHINA",
+    "BEIDE SPÄTER"
+   ],
+   "fallback": 0.971
+  }
+ ],
+ "title_tiktok": "Schafft China die Mondlandung vor den USA? 🌙",
+ "title_youtube": "Schafft China die Mondlandung vor den USA? #shorts",
+ "text_tiktok": "Wer landet zuerst auf dem Mond? Schreib es in die Kommentare 👇 #wissen #zahlen #fürdich #kapitel #faktencheck",
+ "text_youtube": "Schafft China die Mondlandung vor den USA? Am Ende sage ich dir, ob die Pläne halten.\n\nAus unserem Langvideo „Artemis: Wann landen Menschen wieder auf dem Mond? Die Zahlen bis 2028“ (Kapitel China). Wer landet zuerst auf dem Mond? 👇\n\nQuellen: siehe Langvideo. Stimme und Grafiken mit KI erstellt.\n\n#shorts #wissen #zahlen #kapitel #wusstestdu",
+ "sources": [
+  "https://www.space.com/space-exploration/artemis/artemis-2-astronauts-return-to-earth-ending-historic-moon-mission",
+  "https://www.opb.org/article/2026/04/10/artemis-ii-astronauts-return-from-moon-with-a-splashdown-to-close-out-a-record-breaking-lunar-voyage",
+  "https://aerospaceamerica.aiaa.org/nasa-eyeing-year-end-tanking-test-and-summer-2027-launch-for-artemis-iii/",
+  "https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/how-nasas-artemis-iii-lander-test-will-pave-way-for-moon-landings/",
+  "https://spaceflightnow.com/2026/02/27/nasa-announces-major-overhaul-of-artemis-moon-program/",
+  "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+  "https://oig.nasa.gov/docs/IG-22-003.pdf",
+  "https://www.universetoday.com/articles/according-to-a-us-auditor-each-launch-of-the-space-launch-system-will-cost-an-unsustainable-4-1-billion",
+  "https://www.scmp.com/news/china/science/article/3321150/china-completes-key-lander-test-preparation-crewed-moon-mission-2030",
+  "https://news.cgtn.com/news/2026-02-28/China-gears-up-for-crewed-moon-landing-by-2030-1L7SwMwUaVa/p.html",
+  "https://www.nasa.gov/news-release/nasa-celebrates-as-artemis-accords-surpasses-75-signatories/",
+  "https://www.natureworldnews.com/articles/73386/20260929/san-marino-becomes-76th-artemis-accords-signatory-day-after-cote-divoire-joined.htm"
+ ],
+ "long_id": "E005"
+}

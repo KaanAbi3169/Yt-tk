@@ -1,0 +1,152 @@
+{
+ "id": "N028",
+ "topic": "Artemis: Zurück zum Mond. Pläne, Zahlen, Kosten und China: Kapitel Die Kosten",
+ "hook_type": "Kapitel-Short",
+ "group": "kin-kapitel",
+ "theme": "ice",
+ "music": "wissen",
+ "hl": "\\d|milliarde|millionen|prozent|kilometer",
+ "tts": "piper",
+ "script": "Ein Start der Mondrakete kostet Milliarden: Wie viele? Die Zahl kommt gleich, und sie ist älter, als du denkst. Jetzt zum Geld. Die NASA-Aufsicht, das Office of Inspector General, rechnete in den Jahren zweitausendeinundzwanzig und zweitausendzweiundzwanzig vor, was ein einzelner Start des Systems aus der Rakete SLS und der Kapsel Orion kostet. Das Ergebnis: rund vier Komma eins Milliarden Dollar pro Start, ohne die Entwicklungskosten. Die Behörde nannte das nicht tragbar. Aufgeteilt ergibt sich folgendes Bild. Die SLS-Rakete macht rund zwei Komma zwei Milliarden aus, die Orion-Kapsel eine Milliarde, ihr Servicemodul dreihundert Millionen und die Bodensysteme fünfhundertachtundsechzig Millionen Dollar. Diese Zahlen sind mehrere Jahre alt. Neuere Zahlen habe ich in den Quellen nicht gefunden, sie gelten als n/a. Für das ganze Programm rechnete die Aufsicht damals mit rund dreiundneunzig Milliarden Dollar bis zum Jahr zweitausendfünfundzwanzig. Etwa vierzig Milliarden waren zum Zeitpunkt der Prüfung schon ausgegeben. Dazu kommt ein Detail, das die Kosten treibt: Fast alles außer der Kapsel wird nach einem Flug weggeworfen. Findest du das Geld für den Mond gut angelegt?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "EIN START: WIE VIELE MILLIARDEN?",
+   "emoji": "🚀",
+   "hl": "MILLIARDEN"
+  },
+  {
+   "type": "karten",
+   "at": "^zahl$",
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Gleich: die Zahl pro Start",
+    "Sie ist älter, als du denkst"
+   ],
+   "fallback": 0.052
+  },
+  {
+   "type": "hook",
+   "text": "DER STAAT RECHNET NACH",
+   "emoji": "🏛",
+   "hl": "RECHNET",
+   "at": "^nasa-aufsicht$",
+   "fallback": 0.134
+  },
+  {
+   "type": "zahl",
+   "at": "^komma$",
+   "value": 4.1,
+   "decimals": 1,
+   "static": true,
+   "text": "4,1",
+   "unit": "MRD. $ PRO START",
+   "label": "SLS und Orion, NASA-Aufsicht 2021/22",
+   "fallback": 0.326
+  },
+  {
+   "type": "hook",
+   "text": "DIE BEHÖRDE: NICHT TRAGBAR",
+   "emoji": "⚠",
+   "hl": "TRAGBAR",
+   "at": "^behörde$",
+   "fallback": 0.384
+  },
+  {
+   "type": "balken",
+   "at": "^aufgeteilt$",
+   "title": "KOSTEN PRO START (MIO. $)",
+   "items": [
+    {
+     "name": "SLS-Rakete",
+     "value": 2200,
+     "text": "2.200"
+    },
+    {
+     "name": "Orion",
+     "value": 1000,
+     "text": "1.000"
+    },
+    {
+     "name": "Boden",
+     "value": 568,
+     "text": "568"
+    },
+    {
+     "name": "Service",
+     "value": 300,
+     "text": "300"
+    }
+   ],
+   "fallback": 0.413
+  },
+  {
+   "type": "hook",
+   "text": "DIE ZAHLEN SIND ÄLTER",
+   "emoji": "📅",
+   "hl": "ÄLTER",
+   "at": "^mehrere$",
+   "fallback": 0.593
+  },
+  {
+   "type": "zahl",
+   "at": "^(dreiundneunzig|93)$",
+   "value": 93,
+   "decimals": 0,
+   "static": true,
+   "text": "93",
+   "unit": "MRD. $ BIS 2025",
+   "label": "Gesamtprogramm laut Aufsicht (Prognose)",
+   "fallback": 0.744
+  },
+  {
+   "type": "zahl",
+   "at": "^(vierzig|40)$",
+   "value": 40,
+   "decimals": 0,
+   "static": true,
+   "text": "40",
+   "unit": "MRD. $ SCHON AUSGEGEBEN",
+   "label": "zum Zeitpunkt der Prüfung",
+   "fallback": 0.791
+  },
+  {
+   "type": "hook",
+   "text": "FAST ALLES: EINMAL BENUTZT",
+   "emoji": "🗑",
+   "hl": "EINMAL",
+   "at": "^detail$",
+   "fallback": 0.86
+  },
+  {
+   "type": "frage",
+   "at": "^angelegt$",
+   "text": "GUT ANGELEGT?",
+   "options": [
+    "JA",
+    "NEIN",
+    "ZU TEUER"
+   ],
+   "fallback": 0.994
+  }
+ ],
+ "title_tiktok": "Ein Start der Mondrakete kostet Milliarden: Wie viele? 🚀",
+ "title_youtube": "Ein Start der Mondrakete kostet Milliarden: Wie viele? #shorts",
+ "text_tiktok": "Findest du das Geld für den Mond gut angelegt? Schreib es in die Kommentare 👇 #wissen #zahlen #fürdich #kapitel #faktencheck",
+ "text_youtube": "Ein Start der Mondrakete kostet Milliarden: Wie viele? Die Zahl kommt gleich, und sie ist älter, als du denkst.\n\nAus unserem Langvideo „Artemis: Wann landen Menschen wieder auf dem Mond? Die Zahlen bis 2028“ (Kapitel Die Kosten). Findest du das Geld für den Mond gut angelegt? 👇\n\nQuellen: siehe Langvideo. Stimme und Grafiken mit KI erstellt.\n\n#shorts #wissen #zahlen #kapitel #wusstestdu",
+ "sources": [
+  "https://www.space.com/space-exploration/artemis/artemis-2-astronauts-return-to-earth-ending-historic-moon-mission",
+  "https://www.opb.org/article/2026/04/10/artemis-ii-astronauts-return-from-moon-with-a-splashdown-to-close-out-a-record-breaking-lunar-voyage",
+  "https://aerospaceamerica.aiaa.org/nasa-eyeing-year-end-tanking-test-and-summer-2027-launch-for-artemis-iii/",
+  "https://www.nasa.gov/directorates/esdmd/artemis-campaign-development-division/human-landing-system-program/how-nasas-artemis-iii-lander-test-will-pave-way-for-moon-landings/",
+  "https://spaceflightnow.com/2026/02/27/nasa-announces-major-overhaul-of-artemis-moon-program/",
+  "https://www.nasa.gov/missions/artemis/nasa-partners-accelerate-lander-development-for-2028-moon-missions/",
+  "https://oig.nasa.gov/docs/IG-22-003.pdf",
+  "https://www.universetoday.com/articles/according-to-a-us-auditor-each-launch-of-the-space-launch-system-will-cost-an-unsustainable-4-1-billion",
+  "https://www.scmp.com/news/china/science/article/3321150/china-completes-key-lander-test-preparation-crewed-moon-mission-2030",
+  "https://news.cgtn.com/news/2026-02-28/China-gears-up-for-crewed-moon-landing-by-2030-1L7SwMwUaVa/p.html",
+  "https://www.nasa.gov/news-release/nasa-celebrates-as-artemis-accords-surpasses-75-signatories/",
+  "https://www.natureworldnews.com/articles/73386/20260929/san-marino-becomes-76th-artemis-accords-signatory-day-after-cote-divoire-joined.htm"
+ ],
+ "long_id": "E005"
+}

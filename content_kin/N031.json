@@ -1,0 +1,161 @@
+{
+ "id": "N031",
+ "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie: Kapitel Steuern",
+ "hook_type": "Kapitel-Short",
+ "group": "kin-kapitel",
+ "theme": "sunset",
+ "music": "wissen",
+ "hl": "\\d|euro|prozent",
+ "tts": "piper",
+ "script": "Steigt dein Kindergeld 2027 wirklich auf 267 Euro? Die Antwort hat einen Haken, den ich am Ende verrate. Jetzt die Steuern. Hier ist wichtig: Die Einkommensteuerreform für zweitausendsiebenundzwanzig ist nach den Quellen noch nicht endgültig beschlossen. Das Kabinett hat sie auf den Weg gebracht, Bundestag und Bundesrat müssen zustimmen, und Details können sich ändern. Alle folgenden Zahlen sind deshalb geplant. Das Kindergeld soll von zweihundertneunundfünfzig Euro auf zweihundertsiebenundsechzig Euro pro Kind und Monat steigen. Für zweitausendachtundzwanzig sind zweihundertzweiundsiebzig Euro vorgesehen. Wer schon Kindergeld bekommt, soll den höheren Betrag automatisch erhalten, ohne neuen Antrag. Der Grundfreibetrag soll von zwölftausenddreihundertachtundvierzig Euro auf zwölftausendfünfhundertvierundsechzig Euro steigen, das sind zweihundertsechzehn Euro mehr. Für zweitausendachtundzwanzig sind zwölftausendneunhundert Euro geplant. Der Arbeitnehmer-Pauschbetrag soll auf eintausendvierhundertdreißig Euro steigen. Der Kinderfreibetrag soll auf siebentausendeinhundertachtundzwanzig Euro pro Kind steigen. Zusammen mit dem unveränderten Betreuungsfreibetrag von zweitausendneunhundertachtundzwanzig Euro sind das zehntausendsechsundfünfzig Euro. Das ist ebenfalls geplant. Der Haken: Das alles ist geplant und braucht die Zustimmung von Bundestag und Bundesrat. Welche Entlastung brauchst du am meisten?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "KINDERGELD 2027: 267 EURO?",
+   "emoji": "👨‍👩‍👧",
+   "hl": "KINDERGELD"
+  },
+  {
+   "type": "karten",
+   "at": "^haken$",
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Die Antwort hat einen Haken",
+    "Ich verrate ihn am Ende"
+   ],
+   "fallback": 0.072
+  },
+  {
+   "type": "hook",
+   "text": "NOCH NICHT BESCHLOSSEN",
+   "emoji": "⚠",
+   "hl": "BESCHLOSSEN",
+   "at": "^einkommensteuerreform$",
+   "fallback": 0.151
+  },
+  {
+   "type": "hook",
+   "text": "DETAILS KÖNNEN SICH ÄNDERN",
+   "emoji": "🔁",
+   "hl": "ÄNDERN",
+   "at": "^details$",
+   "fallback": 0.301
+  },
+  {
+   "type": "zahl",
+   "at": "^kindergeld$",
+   "value": 267,
+   "decimals": 0,
+   "static": true,
+   "text": "267",
+   "unit": "EURO KINDERGELD PRO KIND UND MONAT",
+   "label": "geplant für 2027 (heute 259 €)",
+   "fallback": 0.367
+  },
+  {
+   "type": "hook",
+   "text": "2028: 272 EURO GEPLANT",
+   "emoji": "📅",
+   "hl": "272",
+   "at": "^zweitausendachtundzwanzig$",
+   "fallback": 0.452
+  },
+  {
+   "type": "hook",
+   "text": "AUTOMATISCH, OHNE ANTRAG",
+   "emoji": "✅",
+   "hl": "AUTOMATISCH",
+   "at": "^automatisch$",
+   "fallback": 0.53
+  },
+  {
+   "type": "vs",
+   "at": "^grundfreibetrag$",
+   "title": "GRUNDFREIBETRAG (GEPLANT)",
+   "a": {
+    "name": "heute",
+    "value": 12348,
+    "text": "12.348 €"
+   },
+   "b": {
+    "name": "2027",
+    "value": 12564,
+    "text": "12.564 €"
+   },
+   "win": "b",
+   "fallback": 0.566
+  },
+  {
+   "type": "zahl",
+   "at": "^zweihundertsechzehn$",
+   "value": 216,
+   "decimals": 0,
+   "static": true,
+   "text": "216",
+   "unit": "EURO MEHR FREIBETRAG",
+   "label": "nicht gleich 216 € weniger Steuer",
+   "fallback": 0.633
+  },
+  {
+   "type": "zahl",
+   "at": "^arbeitnehmer-pauschbetrag$",
+   "value": 1430,
+   "decimals": 0,
+   "static": true,
+   "text": "1.430",
+   "unit": "EURO ARBEITNEHMER-PAUSCHBETRAG",
+   "label": "geplant",
+   "fallback": 0.693
+  },
+  {
+   "type": "karten",
+   "at": "^kinderfreibetrag$",
+   "title": "KINDERFREIBETRAG 2027 (GEPLANT)",
+   "items": [
+    "Kinderfreibetrag: 7.128 €",
+    "Betreuungsfreibetrag: 2.928 €",
+    "Zusammen: 10.056 €"
+   ],
+   "fallback": 0.735
+  },
+  {
+   "type": "hook",
+   "text": "DER HAKEN: NUR GEPLANT",
+   "emoji": "⚠",
+   "hl": "GEPLANT",
+   "at": "^haken$",
+   "fallback": 0.886
+  },
+  {
+   "type": "frage",
+   "at": "^entlastung$",
+   "text": "WELCHE ENTLASTUNG?",
+   "options": [
+    "KINDERGELD",
+    "FREIBETRAG",
+    "KEINE"
+   ],
+   "fallback": 0.97
+  }
+ ],
+ "title_tiktok": "Steigt dein Kindergeld 2027 wirklich auf 267 Euro? 👨‍👩‍👧",
+ "title_youtube": "Steigt dein Kindergeld 2027 wirklich auf 267 Euro? #shorts",
+ "text_tiktok": "Welche Entlastung brauchst du am meisten? Schreib es in die Kommentare 👇 #wissen #zahlen #fürdich #kapitel #faktencheck",
+ "text_youtube": "Steigt dein Kindergeld 2027 wirklich auf 267 Euro? Die Antwort hat einen Haken, den ich am Ende verrate.\n\nAus unserem Langvideo „Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)“ (Kapitel Steuern). Welche Entlastung brauchst du am meisten? 👇\n\nQuellen: siehe Langvideo. Stimme und Grafiken mit KI erstellt.\n\n#shorts #wissen #zahlen #kapitel #wusstestdu",
+ "sources": [
+  "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
+  "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
+  "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+  "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+  "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260922-sv-rechengroessen-vo-2027",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026",
+  "https://www.aok.de/pp/gg/update/gkv-schaetzerkreis-2026/",
+  "https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/einkommensteuerreform-2027-2451192",
+  "https://www.finanztip.de/daily/steuerreform-so-gut-wie-durch-das-erwartet-dich-2027-bei-deinen-abgaben/",
+  "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
+  "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
+ ],
+ "long_id": "E006",
+ "gueltig_bis": "2027-01-31"
+}

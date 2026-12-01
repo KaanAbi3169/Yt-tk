@@ -44,6 +44,14 @@ def group_index(perf: list, grp_of: dict) -> dict:
     return {k: ((sum(v) + K * 1.0) / (len(v) + K), len(v)) for k, v in g.items()}
 
 
+def long_id(vid: str):
+    f = ROOT / "content_kin" / f"{vid}.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8")).get("long_id") if f.exists() else None
+    except (ValueError, OSError):
+        return None
+
+
 def gueltig_bis(vid: str):
     f = ROOT / "content_kin" / f"{vid}.json"
     if not f.exists():
@@ -70,7 +78,13 @@ def decide(inv: list, perf: list, pr: dict, today: date) -> dict:
     gi = group_index(perf, grp_of)
     ready = [v for v in inv if v["status"] == "ready" and v["format"] != "lang" and v.get("title_tiktok")]
     rows, expired = [], []
+    by_id = {v["id"]: v for v in inv}
     for v in ready:
+        lid = long_id(v["id"])  # Kapitel-Short: erst senden, wenn das Langvideo veroeffentlicht ist (Status posted oder Slot vorbei)
+        if lid:
+            lv = by_id.get(lid) or {}
+            if not (lv.get("status") == "posted" or (lv.get("due") and datetime.fromisoformat(lv["due"]).date() < today)):
+                continue
         gb = gueltig_bis(v["id"])
         left = (gb - today).days if gb else None
         if left is not None and left < 0:

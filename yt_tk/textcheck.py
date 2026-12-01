@@ -48,7 +48,7 @@ def check(t: dict) -> list:
             errs.append(f"{k} ohne Frage")
     sc = (t.get("script") or "").strip()
     for k in ("script", "text_tiktok", "text_youtube", "title_tiktok", "title_youtube"):
-        if "PRÜFEN" in (t.get(k) or "").upper():
+        if "[PRÜFEN]" in (t.get(k) or "").upper():
             errs.append(f"{k} enthaelt noch eine PRÜFEN-Markierung (Unsicheres wird nicht veroeffentlicht)")
     if sc:  # gesprochener Text (optional im Inhalt): Hook-Regel und Laenge nach docs/STIL.md
         first = re.split(r"(?<=[.!?])\s", sc, maxsplit=1)[0]

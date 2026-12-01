@@ -1,0 +1,160 @@
+{
+ "id": "N030",
+ "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie: Kapitel Sozialabgaben",
+ "hook_type": "Kapitel-Short",
+ "group": "kin-kapitel",
+ "theme": "toxic",
+ "music": "wissen",
+ "hl": "\\d|euro|prozent",
+ "tts": "piper",
+ "script": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? Am Ende rechne ich dir ein Beispiel vor. Jetzt zu den Sozialabgaben. Jedes Jahr werden die sogenannten Rechengrößen angepasst. Wichtig ist die Beitragsbemessungsgrenze: Nur bis zu diesem Einkommen zahlst du Beiträge. Wer mehr verdient, zahlt auf den Rest keine zusätzlichen Beiträge. Nach den Quellen hat das Kabinett die Werte für zweitausendsiebenundzwanzig beschlossen. Die Zustimmung des Bundesrats konnte ich nicht belegen. In der gesetzlichen Krankenversicherung steigt die Grenze auf sechstausenddreihundertfünfundsiebzig Euro im Monat. Das sind sechsundsiebzigtausendfünfhundert Euro im Jahr. Bisher waren es fünftausendachthundertzwölf Komma fünf null Euro im Monat, also neunundsechzigtausendsiebenhundertfünfzig Euro im Jahr. In der Rentenversicherung liegt die Grenze bei achttausendachthundertfünfzig Euro im Monat, das sind hundertsechstausendzweihundert Euro im Jahr. Die Versicherungspflichtgrenze, ab der man in die private Krankenversicherung wechseln darf, steigt auf siebentausendzwölf Komma fünf null Euro im Monat, das sind vierundachtzigtausendeinhundertfünfzig Euro im Jahr. Hier das Beispiel: Wer achttausend Euro verdient, zahlt in der Krankenversicherung nur bis sechstausenddreihundertfünfundsiebzig Euro Beiträge, in der Rentenversicherung aber auf den vollen Betrag. Wie viel verdienst du im Monat, unter oder über der Grenze?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "WANN ZAHLST DU NICHT MEHR?",
+   "emoji": "💶",
+   "hl": "NICHT"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Am Ende: ein Beispiel",
+    "Mit echten Zahlen"
+   ],
+   "fallback": 0.05
+  },
+  {
+   "type": "hook",
+   "text": "RECHENGRÖSSEN 2027",
+   "emoji": "📊",
+   "hl": "2027",
+   "at": "^sozialabgaben$",
+   "fallback": 0.111
+  },
+  {
+   "type": "hook",
+   "text": "BIS HIERHIN ZAHLST DU BEITRAG",
+   "emoji": "📏",
+   "hl": "BEITRAG",
+   "at": "^beitragsbemessungsgrenze$",
+   "fallback": 0.172
+  },
+  {
+   "type": "hook",
+   "text": "DARÜBER: NICHTS ZUSÄTZLICH",
+   "emoji": "🚫",
+   "hl": "NICHTS",
+   "at": "^verdient$",
+   "fallback": 0.233
+  },
+  {
+   "type": "hook",
+   "text": "KABINETT: BESCHLOSSEN",
+   "emoji": "✅",
+   "hl": "BESCHLOSSEN",
+   "at": "^kabinett$",
+   "fallback": 0.306
+  },
+  {
+   "type": "hook",
+   "text": "BUNDESRAT: NICHT BELEGT",
+   "emoji": "❓",
+   "hl": "BUNDESRAT",
+   "at": "^bundesrats$",
+   "fallback": 0.356
+  },
+  {
+   "type": "zahl",
+   "at": "^sechstausenddreihundertfünfundsiebzig$",
+   "value": 6375,
+   "decimals": 0,
+   "static": true,
+   "text": "6.375",
+   "unit": "EURO PRO MONAT, KRANKENVERSICHERUNG",
+   "label": "Grenze 2027",
+   "fallback": 0.428
+  },
+  {
+   "type": "vs",
+   "at": "^bisher$",
+   "title": "KRANKENVERSICHERUNG PRO MONAT",
+   "a": {
+    "name": "2026",
+    "value": 5812.5,
+    "text": "5.812,50 €"
+   },
+   "b": {
+    "name": "2027",
+    "value": 6375,
+    "text": "6.375 €"
+   },
+   "win": "b",
+   "fallback": 0.483
+  },
+  {
+   "type": "zahl",
+   "at": "^rentenversicherung$",
+   "value": 8850,
+   "decimals": 0,
+   "static": true,
+   "text": "8.850",
+   "unit": "EURO PRO MONAT, RENTENVERSICHERUNG",
+   "label": "Grenze 2027",
+   "fallback": 0.578
+  },
+  {
+   "type": "zahl",
+   "at": "^versicherungspflichtgrenze$",
+   "value": 7012.5,
+   "decimals": 1,
+   "static": true,
+   "text": "7.012,50",
+   "unit": "EURO PRO MONAT PFLICHTGRENZE",
+   "label": "Wechsel in die PKV möglich",
+   "fallback": 0.667
+  },
+  {
+   "type": "karten",
+   "at": "^beispiel$",
+   "title": "BEISPIEL: 8.000 € IM MONAT",
+   "items": [
+    "Krankenversicherung: bis 6.375 €",
+    "Rentenversicherung: voller Betrag"
+   ],
+   "fallback": 0.817
+  },
+  {
+   "type": "frage",
+   "at": "^verdienst$",
+   "text": "UNTER ODER ÜBER DER GRENZE?",
+   "options": [
+    "UNTER",
+    "ÜBER",
+    "WEISS NICHT"
+   ],
+   "fallback": 0.95
+  }
+ ],
+ "title_tiktok": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? 💶",
+ "title_youtube": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? #shorts",
+ "text_tiktok": "Wie viel verdienst du im Monat, unter oder über der Grenze? Schreib es in die Kommentare 👇 #wissen #zahlen #fürdich #kapitel #faktencheck",
+ "text_youtube": "Wann zahlst du auf dein Einkommen keine Beiträge mehr? Am Ende rechne ich dir ein Beispiel vor.\n\nAus unserem Langvideo „Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)“ (Kapitel Sozialabgaben). Wie viel verdienst du im Monat, unter oder über der Grenze? 👇\n\nQuellen: siehe Langvideo. Stimme und Grafiken mit KI erstellt.\n\n#shorts #wissen #zahlen #kapitel #wusstestdu",
+ "sources": [
+  "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
+  "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
+  "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+  "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+  "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260922-sv-rechengroessen-vo-2027",
+  "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026",
+  "https://www.aok.de/pp/gg/update/gkv-schaetzerkreis-2026/",
+  "https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/einkommensteuerreform-2027-2451192",
+  "https://www.finanztip.de/daily/steuerreform-so-gut-wie-durch-das-erwartet-dich-2027-bei-deinen-abgaben/",
+  "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
+  "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
+ ],
+ "long_id": "E006",
+ "gueltig_bis": "2027-01-31"
+}
