@@ -789,6 +789,96 @@
       "source": "tageszyklus",
       "video": "N025",
       "angle": "+0,70 Euro, rund 5 Prozent, Monatsrechnung 120 Euro brutto (eigene Rechnung)"
+    },
+    {
+      "title": "Mythos: 2 Liter Wasser pro Tag (DGE 1,5 Liter)",
+      "signal": "Mythos-Gruppe hat in den eigenen Zahlen den hoechsten Index (1,90, n=8)",
+      "kind": "mythos",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N026",
+      "fit": "gut"
+    },
+    {
+      "title": "Mythos: Zucker macht Kinder hyperaktiv",
+      "signal": "Mythos-Gruppe (Index 1,90, n=8), Studienlage 12 und 31 Studien",
+      "kind": "mythos",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N027",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: SLS und Orion Kosten pro Start (aus E005)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E005",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N028",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Chinas Mondplan (aus E005)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E005",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N029",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Beitragsbemessungsgrenzen 2027 (aus E006)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N030",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Kindergeld und Freibetraege 2027 (aus E006)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N031",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Strom und CO2-Preis 2027 (aus E006)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N032",
+      "fit": "gut"
+    },
+    {
+      "title": "Artemis: Wann landen Menschen wieder auf dem Mond? (Langvideo)",
+      "signal": "Nachrichtenlage 29.11. (6 Websuchen)",
+      "kind": "aktuell",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "E005",
+      "fit": "gut"
+    },
+    {
+      "title": "Das aendert sich 2027 bei deinem Geld (Langvideo, Piper-Stimme)",
+      "signal": "Termin 1.1.2027 (6 Websuchen, 12 Quellen)",
+      "kind": "termin",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "E006",
+      "fit": "gut"
     }
   ]
 }
