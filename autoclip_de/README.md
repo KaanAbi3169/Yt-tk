@@ -27,3 +27,14 @@ Nach einem AutoClip-Update (`git pull`) das Skript einfach noch einmal ausführe
 - Die 41 Standard-Fehlermeldungen in `backend/core/failure_messages.json` bleiben im Original: Die Oberfläche übersetzt sie selbst ins Deutsche und erkennt zwei davon am Wortlaut.
 - Interne Log-Ausgaben (nur in Logdateien, nicht in der App) bleiben Chinesisch.
 - Der AutoClip-Test `frontend/tests/i18n.test.cjs` erwartet Englisch als Startsprache und schlägt nach der Umstellung an dieser einen Stelle fehl. Das ist so gewollt.
+
+## Nur mit dem Handy (empfohlen für eigenen Gebrauch)
+Kein Computer, kein eigener KI-Schlüssel nötig. Claude ist das Gehirn, AutoClip die Schnittmaschine:
+1. In der Claude-App (Code-Sitzung mit diesem Repo) schreiben: **„Mach Clips aus <Link>“** oder ein Video anhängen.
+2. Claude führt `autoclip_de/einrichten.sh` aus, liest das Video ein (`ingest`: Download + Untertitel),
+   sucht die besten Stellen aus, schreibt deutsche Titel, Aufhänger und Beschreibungen (`beispiel_plan.json` zeigt das Format)
+   und rendert sie (`render`: 1080×1920 mit Untertiteln).
+3. Die fertigen Clips schickt Claude dir direkt in den Chat; von dort speichern oder teilen.
+
+Grenzen: YouTube blockiert Downloads aus der Cloud manchmal, dann das Video selbst anhängen.
+Eingebrannte Untertitel sind in der Sprache des Videos; Titel und Aufhänger sind Deutsch.
