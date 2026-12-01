@@ -297,6 +297,58 @@ def test_from_config_unknown_exchange():
                                universe=["BTC/USD"], clock=FixedClock(), fx_fn=lambda c: Decimal(1))
 
 
+# ---- round-2 review fixes ---------------------------------------------------------------------
+class RoundingUpExchange(FakeExchange):
+    def price_to_precision(self, symbol, price):
+        return f"{price + 1:.2f}"   # simulate ccxt rounding the price UP past the caller's limit
+
+
+def test_rounding_above_buy_limit_is_refused():
+    with pytest.raises(BrokerError):
+        _broker(RoundingUpExchange("coinbase", honors=False)).submit_order(_req())
+
+
+def test_is_healthy_true_when_fetch_status_unsupported():
+    ex = FakeExchange(); ex.has = {"fetchStatus": None}   # coinbase/bitstamp report None here
+    assert _broker(ex).is_healthy() is True
+
+
+def test_get_order_empty_payload_is_timeout_not_none():
+    b = _broker()
+    b._find = lambda cid: {}          # a non-None but empty payload is not proof of absence
+    with pytest.raises(BrokerTimeout):
+        b.get_order("cid-abc")
+
+
+def test_fills_missing_required_field_is_rejected():
+    ex = FakeExchange("coinbase", honors=False)
+    b = _broker(ex)
+    b.submit_order(_req())
+    ex._trades[0]["price"] = None     # a fill we cannot book must raise, not invent a price of 0
+    with pytest.raises(BrokerError):
+        b.fills_since("cid-abc")
+
+
+def test_real_ccxt_find_classification():
+    ccxt = pytest.importorskip("ccxt")
+
+    class FindRaiser(FakeExchange):
+        def __init__(self, exc):
+            super().__init__("bitstamp", honors=True)
+            self._exc = exc
+
+        def fetch_order(self, oid, symbol=None, params=None):
+            raise self._exc
+
+    # OrderNotFound on the by-client-id path -> conclusive None
+    b1 = _broker(FindRaiser(ccxt.OrderNotFound("no")), profile=EXCHANGE_PROFILES["bitstamp"])
+    assert b1.get_order("cid-x") is None
+    # a transient network error -> BrokerTimeout, never None
+    b2 = _broker(FindRaiser(ccxt.NetworkError("reset")), profile=EXCHANGE_PROFILES["bitstamp"])
+    with pytest.raises(BrokerTimeout):
+        b2.get_order("cid-x")
+
+
 # ---- real ccxt exception hierarchy (only where ccxt is installed) -----------------------------
 def test_real_ccxt_exception_classification():
     ccxt = pytest.importorskip("ccxt")

@@ -54,10 +54,15 @@ Daraus folgen die zwei harten Regeln dieses Adapters:
 **Exchange-Order-ID aus der `create_order`-Antwort**. Solange der Prozess lebt, hält der Adapter die
 Zuordnung `unsere ID → Order-ID` im Speicher. **Ist diese Zuordnung weg** (Timeout im `create_order`,
 also keine Antwort; oder Neustart), kann die Order **nicht** über unsere ID gefunden werden → `get_order`
-**wirft `BrokerTimeout`** (UNKNOWN), statt fälschlich `None` zu liefern. Das ist sicher (keine
-Doppelorder), aber die Order bleibt hängen, bis entweder die GTD-Frist sie serverseitig beendet oder
-die Engine die persistierte `broker_order_id` mitgibt. **Ein „Scan der letzten Orders" ist bewusst
-nicht implementiert** – er wäre heuristisch (Symbol/Seite/Grösse/Zeit) und unsicher.
+**wirft `BrokerTimeout`** (UNKNOWN), statt fälschlich `None` zu liefern. Das ist **fail-safe** (keine
+Doppelorder), aber ein **Liveness-Problem**: Der Adapter kann das serverseitige GTD-Ende **nicht
+beobachten** (ihm fehlt die Order-ID), also bleibt `get_order` dauerhaft bei `BrokerTimeout`; die Engine
+lässt die Order für immer UNKNOWN und **gibt die Reservierung nie frei** – nach jedem `create_order`-Timeout
+oder Neustart sperrt Coinbase also Kapital. Das heutige Interface `get_order(client_order_id)` liefert
+nur diese eine ID, die Engine kann die persistierte `broker_order_id` damit **nicht** mitgeben. **Ein
+„Scan der letzten Orders" ist bewusst nicht implementiert** – er wäre heuristisch (Symbol/Seite/Grösse/Zeit)
+und unsicher. **Folge: Coinbase vor dem Wiring nicht freigeben**, bevor der Vertrag geklärt ist (Reconcile
+über persistierte `broker_order_id`) oder ein Eskalationspfad (Alarm/Kill-Switch) definiert ist.
 
 Post-only ist in diesem Gerüst **abgelehnt**: `'PO'` ist bei Coinbase nicht mit der harten GTD-Frist
 kombinierbar, und eine Maker-Order ohne Frist passt nicht zum Reconcile-Modell.
@@ -92,8 +97,10 @@ sobald ein sicherer Fristen-Pfad existiert.
 
 ## Verbleibende Grenzen
 
-- **Cross-Restart-Reconcile** bei Börsen ohne honors/by-client-id (Coinbase) erfordert, dass die
-  Engine die `broker_order_id` persistiert und beim Nachfassen mitgibt.
+- **Cross-Restart-Reconcile / Liveness** bei Börsen ohne honors/by-client-id (Coinbase): unter dem
+  heutigen Vertrag `get_order(client_order_id)` nicht lösbar – die Order bleibt fail-safe UNKNOWN und
+  bindet Kapital (siehe Coinbase-Abschnitt). Lösung erfordert eine Vertragsänderung (Reconcile über
+  persistierte `broker_order_id`) oder einen definierten Eskalationspfad; bis dahin Coinbase nicht wiren.
 - `float()` an der ccxt-Grenze (`create_order`, `amount_to_precision`) ist unvermeidbar; intern bleibt
   alles `Decimal`.
 - Freigabe durch den Eigentümer, Schlüssel ohne Auszahlungsrecht, `enabled=True` nur durch ihn und ein

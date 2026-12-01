@@ -166,10 +166,16 @@ class CcxtBroker(BrokerClient):
         free = self.api.fetch_balance().get("free", {})
         return D(str(free.get(base, 0) or 0))
 
-    def _normalize(self, symbol: str, qty: Decimal, price: Decimal) -> tuple[Decimal, Decimal]:
+    def _normalize(self, symbol: str, side: Side, qty: Decimal, price: Decimal) -> tuple[Decimal, Decimal]:
+        self._market(symbol)  # spot check
         nqty = D(str(self.api.amount_to_precision(symbol, float(qty))))
         nprice = D(str(self.api.price_to_precision(symbol, float(price))))
-        # rounding must never breach the caller's limit: a BUY above / SELL below the limit is refused
+        # precision rounding must never breach the risk-approved limit: a BUY rounded ABOVE the limit
+        # or a SELL rounded BELOW it is refused (ccxt price_to_precision rounds, it does not truncate).
+        if side == Side.BUY and nprice > price:
+            raise BrokerError(f"{symbol}: rounded price {nprice} exceeds BUY limit {price}")
+        if side == Side.SELL and nprice < price:
+            raise BrokerError(f"{symbol}: rounded price {nprice} below SELL limit {price}")
         limits = (self._market(symbol).get("limits") or {})
         amin = (limits.get("amount") or {}).get("min")
         cmin = (limits.get("cost") or {}).get("min")
@@ -185,11 +191,16 @@ class CcxtBroker(BrokerClient):
         filled = D(str(o.get("filled") or 0))
         if status == OrderStatus.ACCEPTED and filled > 0:
             status = OrderStatus.PARTIALLY_FILLED
-        side = o.get("side")
-        side = Side.BUY if side == "buy" else Side.SELL if side == "sell" \
+        raw_side = o.get("side")
+        side = Side.BUY if raw_side == "buy" else Side.SELL if raw_side == "sell" \
             else (fallback.side if fallback else None)
+        if side is None:
+            raise ValueError("order side missing and no fallback")
         amount = o.get("amount")
-        qty = D(str(amount)) if amount is not None else (D(fallback.qty) if fallback else Decimal(0))
+        qty = D(str(amount)) if amount is not None else (D(fallback.qty) if fallback else None)
+        if qty is None or (status in (OrderStatus.FILLED, OrderStatus.PARTIALLY_FILLED)
+                           and o.get("filled") is None):
+            raise ValueError("order quantity/filled missing for an active order")
         avg, ts = o.get("average"), o.get("timestamp")
         return BrokerOrder(
             client_order_id=cid,
@@ -240,15 +251,21 @@ class CcxtBroker(BrokerClient):
                         got = o.get("clientOrderId") or (o.get("info") or {}).get("client_order_id")
                         if got == clid:
                             return o
-            return None  # full successful scan, no match -> conclusively not present
+            if self.profile.has_fetch_closed_orders:
+                return None  # open+closed scanned successfully, no match -> conclusively absent
+            # open-only scan cannot see a filled/gone order -> cannot prove absence
+            raise BrokerTimeout(f"{getattr(self.api, 'id', '?')}: open-only scan cannot prove {cid} absent")
         # no stored id, no by-client-id lookup, exchange ignores our id -> cannot determine
         raise BrokerTimeout(f"{getattr(self.api, 'id', '?')}: order {cid} not reconcilable by our id")
 
     # ----- BrokerClient contract ----------------------------------------------------------------
     def is_healthy(self) -> bool:
         try:
-            return (self.api.fetch_status().get("status", "ok") in ("ok", None)) \
-                if hasattr(self.api, "fetch_status") else True
+            # has['fetchStatus'] is None on coinbase/bitstamp; hasattr is always True via the base
+            # class and would raise NotSupported -> check the capability, assume healthy if absent.
+            if not (getattr(self.api, "has", {}) or {}).get("fetchStatus"):
+                return True
+            return self.api.fetch_status().get("status", "ok") in ("ok", None)
         except Exception:  # noqa: BLE001
             return False
 
@@ -270,7 +287,7 @@ class CcxtBroker(BrokerClient):
             # post-only ('PO') and a hard GTD expiry are mutually exclusive on Coinbase; a maker-only
             # entry without a deadline is not supported safely yet in this skeleton
             raise BrokerError("post-only together with a hard deadline is not supported yet")
-        qty, price = self._normalize(req.symbol, D(req.qty), D(req.limit_price))
+        qty, price = self._normalize(req.symbol, req.side, D(req.qty), D(req.limit_price))
         if req.side == Side.SELL and qty > self._free_base(req.symbol):
             raise BrokerError("insufficient free balance – short selling not permitted")
         params = dict(self._expiry_params())
@@ -294,7 +311,16 @@ class CcxtBroker(BrokerClient):
 
     def get_order(self, client_order_id: str) -> BrokerOrder | None:
         o = self._find(client_order_id)   # may raise BrokerTimeout (engine keeps it UNKNOWN)
-        return self._order_from_ccxt(client_order_id, o) if o else None
+        if o is None:
+            return None                    # conclusively never seen
+        if not o:                          # empty payload is not proof of absence
+            raise BrokerTimeout(f"empty order payload for {client_order_id}")
+        try:
+            return self._order_from_ccxt(client_order_id, o)
+        except BrokerError:
+            raise
+        except Exception as e:  # noqa: BLE001 — never report a present order as 'never seen'
+            raise BrokerTimeout(f"order present but unparsable: {type(e).__name__}") from None
 
     def cancel_order(self, client_order_id: str) -> BrokerOrder:
         found = self._find(client_order_id)
@@ -336,18 +362,23 @@ class CcxtBroker(BrokerClient):
         quote, base = market.get("quote"), market.get("base")
         since = order.get("timestamp")
         try:
-            trades = self.api.fetch_my_trades(symbol, since)
+            trades = self.api.fetch_my_trades(symbol, since)   # pagination: a very long history may
         except Exception as e:  # noqa: BLE001 — losing fills silently would corrupt accounting
-            if _exc_names(e) & _AMBIGUOUS:
+            if _exc_names(e) & _AMBIGUOUS:                      # need repeated since-windowed calls
                 raise BrokerTimeout(f"fetch_my_trades failed: {type(e).__name__}") from None
-            raise
+            raise BrokerError(f"fetch_my_trades failed: {type(e).__name__}") from None
         fills: list[Fill] = []
         for t in trades:
             if str(t.get("order")) != oid:
                 continue
-            price = D(str(t.get("price") or 0))
-            fee = D(str(((t.get("fee") or {}).get("cost")) or 0))
-            fee_ccy = (t.get("fee") or {}).get("currency")
+            if t.get("price") is None or t.get("amount") is None or t.get("side") is None:
+                raise BrokerError(f"fill for {oid} missing price/amount/side – cannot book")
+            price = D(str(t["price"]))
+            fee_info = t.get("fee") or {}
+            fee = D(str(fee_info.get("cost") or 0))
+            fee_ccy = fee_info.get("currency")
+            if fee > 0 and fee_ccy is None:
+                raise BrokerError(f"fill for {oid}: fee without currency – cannot book")
             if fee_ccy == base:          # fee charged in base -> convert to quote at the fill price
                 fee = fee * price
             elif fee_ccy not in (None, quote):
@@ -355,8 +386,8 @@ class CcxtBroker(BrokerClient):
             ts = t.get("timestamp")
             fills.append(Fill(
                 client_order_id=client_order_id, symbol=symbol,
-                side=Side.BUY if t.get("side") == "buy" else Side.SELL,
-                qty=D(str(t.get("amount") or 0)), price=price, fee=fee,
+                side=Side.BUY if t["side"] == "buy" else Side.SELL,
+                qty=D(str(t["amount"])), price=price, fee=fee,
                 ts=datetime.fromtimestamp(ts / 1000, tz=timezone.utc) if ts else self.clock.now(),
                 exec_id=str(t.get("id") or ""), currency=quote, fx_to_chf=self.fx_fn(quote)))
         return fills
