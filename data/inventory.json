@@ -3023,7 +3023,7 @@
     {
       "id": "E006",
       "format": "lang",
-      "status": "ready",
+      "status": "scheduled",
       "created": "2026-12-01T02:38:17.383517+01:00",
       "source": "kinetic",
       "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie (Stand 30.11.2026)",
@@ -3037,7 +3037,9 @@
       "text_tiktok": "",
       "text_youtube": "Was ändert sich am 1. Januar 2027 bei deinem Geld? Dieses Video ordnet die Änderungen ein: Mindestlohn 14,60 Euro, Deutschlandticket 66,80 Euro, Beitragsbemessungsgrenzen und Zusatzbeitrag, geplante Steuerreform (Kindergeld, Grundfreibetrag), CO2-Preis und Strom. Bei jeder Zahl steht, ob sie beschlossen oder nur geplant ist (Stand 30.11.2026). Information, keine Steuer- oder Rechtsberatung.\n\nKAPITEL\n0:00 Einleitung\n1:01 Mindestlohn\n2:33 Deutschlandticket\n3:47 Sozialabgaben\n5:25 Zusatzbeitrag\n6:16 Steuern\n7:42 Energie\n9:06 Rente\n9:45 Zusammenfassung\n\nQuellen: ZDFheute, Ärzteblatt (Mindestlohnkommission), Bayerisches Staatsministerium (Deutschlandticket), Bundesregierung und Deutsche Rentenversicherung (Rechengrößen 2027, Rentenanpassung 2026), AOK (Schätzerkreis), Bundesregierung und Finanztip (Einkommensteuerreform), Bundestag (CO2-Preis), PwC und vzbv (Strom).\n\nWelche Änderung betrifft dich am meisten? Schreib es in die Kommentare.\n\nStimme und Grafiken mit KI erstellt. Recherche und Skript: eigene Zusammenstellung aus den genannten Quellen.\n\n#2027 #geld #mindestlohn #deutschlandticket #steuern",
       "scenes": 105,
-      "buffer": {},
+      "buffer": {
+        "youtube": "metricool:448715931"
+      },
       "group": "lang-kin",
       "sources": [
         "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
@@ -3052,7 +3054,8 @@
         "https://www.finanztip.de/daily/steuerreform-so-gut-wie-durch-das-erwartet-dich-2027-bei-deinen-abgaben/",
         "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
         "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
-      ]
+      ],
+      "due": "2026-12-03T16:00:00+01:00"
     },
     {
       "id": "N031",
