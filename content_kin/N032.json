@@ -61,6 +61,14 @@
    "fallback": 0.305
   },
   {
+   "type": "hook",
+   "text": "SONST: SCHWANKENDER MARKTPREIS",
+   "emoji": "📉",
+   "hl": "MARKTPREIS",
+   "at": "^ohne$",
+   "fallback": 0.375
+  },
+  {
    "type": "zahl",
    "at": "^komma$",
    "value": 5.5,

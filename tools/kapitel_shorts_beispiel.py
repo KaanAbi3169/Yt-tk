@@ -40,7 +40,7 @@ S={
 "N032":dict(l="E006",c="Energie",w=170,h="Wird Strom 2027 teurer oder billiger?",lo="Am Ende sage ich dir, was in den Quellen fehlt.",f="Hat dein Stromanbieter dir schon geschrieben?",
  au="Was fehlt: Zahlen zu den Netzentgelten für zweitausendsiebenundzwanzig.",th="mono",em="⚡",
  sp=[F0("STROM 2027: TEURER ODER BILLIGER?","⚡","TEURER"),KA("VERSPROCHEN:",["Am Ende: was fehlt","Eine ehrliche Lücke"],"^am$"),H("CO2-PREIS: KORRIDOR BLEIBT","🛢","KORRIDOR","^co2-preis$"),
- Z(60,0,"55–65","EURO PRO TONNE CO2","Preiskorridor 2027, Gesetzentwurf","^fünfundfünfzig$"),H("NUR EIN ENTWURF","⚠","ENTWURF","^gesetzentwurf$"),H("EU-HANDEL VERSCHOBEN AUF 2028","🇪🇺","2028","^emissionshandel$"),
+ Z(60,0,"55–65","EURO PRO TONNE CO2","Preiskorridor 2027, Gesetzentwurf","^fünfundfünfzig$"),H("NUR EIN ENTWURF","⚠","ENTWURF","^gesetzentwurf$"),H("EU-HANDEL VERSCHOBEN AUF 2028","🇪🇺","2028","^emissionshandel$"),H("SONST: SCHWANKENDER MARKTPREIS","📉","MARKTPREIS","^ohne$"),
  Z(5.5,1,"5,5","MRD. € ZUSCHUSS 2027","Bund, Netzkosten","^komma$"),H("EINE MILLIARDE WENIGER","📉","WENIGER","^milliarde$"),H("STROMPREIS: RUND +1 %","💡","1","^strompreise$"),
  Z(2.05,2,"2,05","CENT PRO KWH STROMSTEUER","Haushalte, unverändert","^stromsteuer$"),H("KEINE SENKUNG FÜR ALLE","🚫","SENKUNG","^senkung$"),H("VERBÄNDE FORDERN ES","📣","FORDERN","^verbraucherzentrale$"),Z(171,0,"171","EURO PRO JAHR (FORDERUNG)","vzbv-Rechnung, keine Regel","^(einhunderteinundsiebzig|171)$"),H("FEHLT: ZAHLEN ZUM NETZ","❓","FEHLT","^fehlt$"),FR("HAT DEIN ANBIETER GESCHRIEBEN?",["JA","NEIN","WEISS NICHT"],"^stromanbieter$")]),
 }
