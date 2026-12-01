@@ -31,6 +31,7 @@ function bg(t,th,acc){
   h+=`<div class="fill" style="background:repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 38px,transparent 38px 90px);background-position:${(t*60)%90}px 0"></div>`;
   return h;
 }
+function fitW(txt,size,width,k=.74){const m=Math.max(1,...String(txt).split(' ').map(x=>x.length));return Math.min(size,Math.floor(width/(m*k)))}
 function words(txt,lt,size,hl,acc,step=.11){
   const w=String(txt).split(' ');let h='';
   w.forEach((x,i)=>{const p=clamp((lt-i*step)/.28);if(p<=0)return;const sc=1+(1-ob(p))*1.1;
@@ -40,7 +41,7 @@ function words(txt,lt,size,hl,acc,step=.11){
 }
 const S={
  hook(sc,lt,acc){
-  const L=sc.text.length,size=sc.size||(L<=16?170:L<=28?138:L<=44?112:92);
+  const L=sc.text.length,size=fitW(sc.text,sc.size||(L<=16?170:L<=28?138:L<=44?112:92),930);
   const em=sc.emoji?`<div class="c" style="font-size:300px;height:330px;transform:scale(${1+(1-ob(lt/.35))*1.2}) rotate(${Math.sin(lt*7)*4}deg)">${sc.emoji}</div>`:'';
   const sh=lt<.5?Math.sin(lt*90)*(1-lt*2)*14:0;
   return `<div class="abs c" style="left:40px;top:${sc.emoji?250:360}px;width:1000px;height:${sc.emoji?830:720}px;flex-direction:column;transform:translateX(${sh}px)">${em}<div style="text-align:center;width:1000px">${words(sc.text,lt,size,sc.hl,acc)}</div></div>`},
@@ -50,7 +51,7 @@ const S={
   const n=(sc.text||fmtNum(sc.value,dec)).length,size=n>12?96:n>8?130:n>6?190:n>4?250:320;
   return `<div class="abs c" style="left:20px;top:300px;width:1040px;height:760px;flex-direction:column">
    <div class="stroke" style="font-size:${size}px;line-height:1;white-space:nowrap;color:${acc};transform:scale(${1+(1-ob(lt/.3))*.6})">${txt}</div>
-   <div class="stroke" style="font-size:${size>200?90:72}px;margin-top:20px">${esc(sc.unit||'')}</div>
+   <div class="stroke" style="font-size:${fitW(sc.unit||'',size>200?90:72,980,.7)}px;margin-top:20px">${esc(sc.unit||'')}</div>
    <div style="font-size:58px;margin-top:34px;width:900px;text-align:center;line-height:1.2;opacity:${clamp((lt-.5)/.3)};text-shadow:0 4px 18px #000">${esc(sc.label||'')}</div></div>`},
  karten(sc,lt,acc,th){
   const n=sc.items.length,step=n>4?150:180,y0=330;let h='';
@@ -91,7 +92,7 @@ function captions(t){
   W.forEach((w,i)=>{cur.push(i);const gap=i+1<W.length?W[i+1].s-w.e:9;if(cur.length>=3||gap>.35||/[.?!:]$/.test(J.raw?.[i]||'')){ch.push(cur);cur=[]}});if(cur.length)ch.push(cur);
   let c=null;for(let k=0;k<ch.length;k++){const s=W[ch[k][0]].s,nx=k+1<ch.length?W[ch[k+1][0]].s:J.dur;if(t>=s-.03&&t<nx){c=ch[k];break}}
   if(!c)return '';
-  const tot=c.reduce((a,i)=>a+W[i].w.length,0),fs=tot<=12?100:tot<=18?86:tot<=26?72:60;
+  const tot=c.reduce((a,i)=>a+W[i].w.length,0),fs=Math.min(tot<=12?100:tot<=18?86:tot<=26?72:60,Math.floor(960/(Math.max(...c.map(i=>W[i].w.length))*.64)));
   return `<div class="abs" style="left:30px;top:1230px;width:1020px;height:260px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:0 46px">`+c.map(i=>{const w=W[i],on=t>=w.s&&t<w.e+.12;
     const hl=J.hl&&new RegExp(J.hl,'i').test(w.w);
     return `<span class="stroke" style="display:inline-block;font-size:${fs}px;line-height:1.15;transform:scale(${on?1.12:1});color:${on||hl?'#ffe600':'#fff'}">${esc(w.w)}</span>`}).join('')+`</div>`;

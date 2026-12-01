@@ -28,9 +28,7 @@ def log(m: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {m}", flush=True)
 
 
-def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
-    """prompt = der gesprochene Text (Skript): Whisper erkennt Zahlen, Eigennamen und Fachwoerter damit deutlich besser
-    (Messung 30.11.: ohne Hinweis wurde aus 'drei Komma acht null' ein '3 8 moel')."""
+def _whisper_run(audio_mp3: Path, prompt: str) -> list:
     from faster_whisper import WhisperModel
     model = WhisperModel("small", device="cpu", compute_type="int8")
     segs, _ = model.transcribe(transcribe.extract_audio(audio_mp3), language="de", beam_size=1, word_timestamps=True,
@@ -41,6 +39,21 @@ def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
             t = w.word.strip()
             if t:
                 out.append({"w": t, "s": round(w.start, 3), "e": round(w.end, 3)})
+    return out
+
+
+def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
+    """prompt = der gesprochene Text (Skript): Whisper erkennt Zahlen und Eigennamen damit oft besser (N025: aus '14 Komma' wurde
+    'vierzehn Komma'). Messung N028 (Piper): mit Hinweis nur 104 von 172 Woertern erkannt, ohne Hinweis 175. Darum: Ergebnis mit Hinweis
+    nur behalten, wenn es mindestens 85 % der Skriptwoerter enthaelt, sonst ohne Hinweis neu erkennen."""
+    if not prompt:
+        return _whisper_run(audio_mp3, "")
+    n_script = len(prompt.split())
+    out = _whisper_run(audio_mp3, prompt)
+    if n_script and len(out) < 0.85 * n_script:
+        print(f"Whisper mit Hinweis nur {len(out)} von {n_script} Woertern, neuer Lauf ohne Hinweis", flush=True)
+        out = _whisper_run(audio_mp3, "")
+        prompt = ""
     # Der Hinweistext kann ein erfundenes Wort vor den Anfang setzen (Messung N025: 'Lohns.'): Es wird verworfen, wenn das naechste
     # Wort das erste Wort des Skripts ist und das erste nicht zu den ersten Skriptwoertern gehoert.
     if prompt and len(out) > 3:

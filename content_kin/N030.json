@@ -27,7 +27,7 @@
   },
   {
    "type": "hook",
-   "text": "RECHENGRÖSSEN 2027",
+   "text": "ZAHLEN FÜR 2027",
    "emoji": "📊",
    "hl": "2027",
    "at": "^sozialabgaben$",
@@ -72,8 +72,8 @@
    "decimals": 0,
    "static": true,
    "text": "6.375",
-   "unit": "EURO PRO MONAT, KRANKENVERSICHERUNG",
-   "label": "Grenze 2027",
+   "unit": "EURO PRO MONAT (KV)",
+   "label": "Grenze Krankenversicherung 2027",
    "fallback": 0.428
   },
   {
@@ -100,8 +100,8 @@
    "decimals": 0,
    "static": true,
    "text": "8.850",
-   "unit": "EURO PRO MONAT, RENTENVERSICHERUNG",
-   "label": "Grenze 2027",
+   "unit": "EURO PRO MONAT (RV)",
+   "label": "Grenze Rentenversicherung 2027",
    "fallback": 0.578
   },
   {
@@ -143,7 +143,7 @@
   },
   {
    "type": "hook",
-   "text": "RENTENVERSICHERUNG: VOLLER BETRAG",
+   "text": "RENTE: VOLLER BETRAG",
    "emoji": "📈",
    "hl": "VOLLER",
    "at": "^rentenversicherung$",
