@@ -38,3 +38,17 @@ Kein Computer, kein eigener KI-Schlüssel nötig. Claude ist das Gehirn, AutoCli
 
 Grenzen: YouTube blockiert Downloads aus der Cloud manchmal, dann das Video selbst anhängen.
 Eingebrannte Untertitel sind in der Sprache des Videos; Titel und Aufhänger sind Deutsch.
+
+## Clips automatisch posten (TikTok + YouTube über Buffer)
+Wenn ein Video zum Clippen kommt, wird der fertige Clip **am selben Tag** in die bestehende Automatisierung eingeplant:
+1. Clip mit AutoClip machen (siehe oben), Texte als JSON schreiben (`title_tiktok`, `title_youtube`, `text_tiktok`, `text_youtube`, `topic`).
+2. Daten-Branch holen (nur `data/`, schnell):
+   `git clone --depth 1 --filter=blob:none --sparse -b media https://github.com/KaanAbi3169/yt-tk media && git -C media sparse-checkout set data`
+3. Eintragen: `YTTK_DATA=$PWD/media python3 tools/clip_einplanen.py clip.mp4 texte.json --time 20:00`
+   (ID `C001`, `C002` …, Status `clip`, feste Termine in `data/pins.json`; die normale Tagesplanung fasst Clips nie an.)
+4. Uploader sofort live starten (statt auf den nächsten Zeitplan-Lauf zu warten):
+   `gh api -X POST repos/KaanAbi3169/yt-tk/actions/workflows/uploader.yml/dispatches -f ref=claude/faceless-video-automation-pc59ot -f 'inputs[args]=--day <HEUTE>' -F 'inputs[live]=true'`
+
+Standardzeit 20:00 (nach den festen Slots 10:00, 16:00 und 18:00). Der Not-Aus (`PAUSE`/`STOP`) gilt auch für Clips.
+Achtung: An Tagen mit schon zwei YouTube-Uploads kann YouTube den dritten mit „daily posting limit“ ablehnen; die Selbstheilung
+(`repair_failed`) plant ihn dann bis zu zweimal neu.
