@@ -37,7 +37,7 @@
    "text": "KEIN BEWEIS GEFUNDEN",
    "emoji": "🔬",
    "hl": "BEWEIS",
-   "at": "^nierenspezialist$",
+   "at": "^studien$",
    "fallback": 0.2
   },
   {
@@ -99,6 +99,14 @@
     "Auf Durst und Hitze achten",
     "Nichts auf einen Schlag nachholen"
    ]
+  },
+  {
+   "type": "hook",
+   "text": "ZU VIEL AUF EINMAL: NICHT HARMLOS",
+   "emoji": "🚰",
+   "hl": "HARMLOS",
+   "at": "^gleiche$",
+   "fallback": 0.86
   },
   {
    "type": "hook",

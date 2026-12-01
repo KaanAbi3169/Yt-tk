@@ -64,9 +64,9 @@
   },
   {
    "type": "hook",
-   "text": "WENIGER AUFMERKSAM",
+   "text": "WENIGER FOKUS",
    "emoji": "👀",
-   "hl": "AUFMERKSAM",
+   "hl": "FOKUS",
    "at": "^und$",
    "fallback": 0.55
   },
@@ -106,6 +106,14 @@
     "Zucker allein: nicht hyperaktiv",
     "Zusatzstoffe: weniger klar"
    ]
+  },
+  {
+   "type": "hook",
+   "text": "ZUCKER ALLEIN: NEIN",
+   "emoji": "🚫",
+   "hl": "NEIN",
+   "at": "^allein$",
+   "fallback": 0.8
   },
   {
    "type": "karten",
