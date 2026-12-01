@@ -4,65 +4,97 @@ Diese Notizen gehören zum **Vorschlag** `ats/clients/ccxt_broker.py` (nicht ver
 Default gesperrt). Für Kraken bleibt der handgeschriebene Adapter `ats/clients/kraken.py` der primäre
 Weg; CCXT ist nur die Option für **zusätzliche** Spot-Börsen.
 
-Die folgenden Angaben wurden **aus `ccxt` 4.5.95 ausgelesen** (nicht aus dem Gedächtnis): aus
-`exchange.describe()['has']` sowie dem Quelltext von `create_order`, `fetch_order`, `parse_order` und
-`parse_trade`. **Bei jedem ccxt-Upgrade neu prüfen** – diese Details ändern sich.
+Die Angaben wurden **aus `ccxt` 4.5.95 ausgelesen** (nicht geraten): aus `describe()['has']` und dem
+Quelltext von `create_order`, `fetch_order`, `parse_order`, `parse_trade`. **Bei jedem ccxt-Upgrade
+neu prüfen.**
 
-## Warum ein Profil pro Börse nötig ist
+## Der Reconcile-Vertrag der Engine (warum das alles zählt)
 
-Die „unified" CCXT-Schicht vereinheitlicht vieles, aber nicht alles. Für die Ausführungssicherheit
-(Idempotenz, Reconcile ohne Doppelorder) zählen vier Eigenschaften, die pro Börse abweichen. Sie sind
-in `EXCHANGE_PROFILES` kodiert:
+`ats/execution/engine.py:reconcile_order` behandelt den Rückgabewert von `get_order(cid)` so:
+
+- **`None` = „der Broker hat diese Order nachweislich nie gesehen"**. Nach Ablauf von
+  `resend_grace_seconds` schliesst die Engine eine solche Order lokal (`orphan_order_closed`), gibt
+  die Reservierung frei und erlaubt eine neue Order. Gibt der Adapter hier fälschlich `None` zurück,
+  obwohl die Order in Wahrheit lebt, ist das die **Doppelorder-Konstellation**.
+- **Geworfener `BrokerError`/`BrokerTimeout`** = „Zustand unklar" → die Engine lässt die Order UNKNOWN
+  und fasst später nach. Kein Schliessen, kein Resend.
+
+Daraus folgen die zwei harten Regeln dieses Adapters:
+
+1. `get_order`/`_find` geben `None` **nur** nach einer vollständigen, erfolgreichen Abfrage zurück,
+   die beweist, dass die Order nicht existiert. Jeder transiente Fehler **und** jede Börse, bei der
+   die Order nicht über unsere ID auffindbar ist, führen zu `BrokerTimeout` (nicht `None`).
+2. `resend_grace_seconds` ist nur ehrlich, wenn die Order nach Ablauf serverseitig **garantiert tot**
+   ist. Der Adapter sendet deshalb mit **jeder** Order eine harte Frist
+   (`timeInForce='GTD'` + `end_time = now + order_deadline_s`). Eine Börse, die keine harte Frist
+   ausdrücken kann, wird **abgelehnt** (`supports_order_expiry=False`).
+
+## Profil-Felder (`EXCHANGE_PROFILES`)
 
 | Feld | Bedeutung |
 |---|---|
 | `honors_client_order_id` | Sendet `create_order` **unsere** `clientOrderId` – oder erzeugt die Börse eine eigene? |
 | `fetch_order_by_client_id` | Kann `fetch_order` eine Order über die `client_order_id` finden? |
-| `has_fetch_closed_orders` | Gibt es `fetch_closed_orders` (sonst nur offene Orders + Einzelabfrage)? |
-| `supports_post_only` | Wird Maker-only (Post-only) unterstützt? |
+| `has_fetch_closed_orders` | Gibt es `fetch_closed_orders`? |
+| `supports_post_only` | Wird Maker-only grundsätzlich unterstützt? |
+| `supports_order_expiry` | Lässt sich eine harte serverseitige Frist (GTD + `end_time`) setzen? |
 
 ## Coinbase (Advanced Trade)
 
 | Eigenschaft | Wert | Quelle |
 |---|---|---|
-| `honors_client_order_id` | **nein** | `create_order` setzt hart `client_order_id = '<brokerId>-'+uuid()` und liest keinen übergebenen Wert |
+| `honors_client_order_id` | **nein** | `create_order` setzt hart `client_order_id = '<brokerId>-'+uuid()` |
 | `fetch_order_by_client_id` | nein | `fetch_order` nimmt nur die Exchange-Order-ID |
 | `has_fetch_closed_orders` | ja | `has['fetchClosedOrders'] = True` |
-| `supports_post_only` | ja | `has['createPostOnlyOrder'] = True`; `params={'postOnly': True}` → `post_only` |
+| `supports_post_only` | ja (`createPostOnlyOrder`) | aber `'PO'` und `'GTD'` schliessen sich aus |
+| `supports_order_expiry` | **ja** | `timeInForce='GTD'` + `end_time` (ISO8601 `…Z`) |
 | Präzision | `SIGNIFICANT_DIGITS` | `precisionMode` |
-| Fill→Order-Verknüpfung | `trade['order'] = order_id` | `parse_trade` |
 
-**Wichtigste Konsequenz:** Unsere deterministische ID ist bei Coinbase **nicht** der Reconcile-Schlüssel.
-Der Wrapper muss die von der Börse erzeugte `client_order_id` **und** die Order-ID aus der
-`create_order`-Antwort auslesen und darüber abgleichen. Kommt bei einem Timeout **keine** Antwort
-zurück, gibt es keine ID → die Order ist UNKNOWN und darf innerhalb von `resend_grace_seconds`
-**niemals** erneut gesendet werden; sie lässt sich dann nur über einen Scan der letzten Orders
-(Symbol/Seite/Grösse/Zeitfenster) heuristisch wiederfinden.
+**Konsequenz / Grenze (wichtig):** Weil Coinbase unsere ID ignoriert, ist der Reconcile-Schlüssel die
+**Exchange-Order-ID aus der `create_order`-Antwort**. Solange der Prozess lebt, hält der Adapter die
+Zuordnung `unsere ID → Order-ID` im Speicher. **Ist diese Zuordnung weg** (Timeout im `create_order`,
+also keine Antwort; oder Neustart), kann die Order **nicht** über unsere ID gefunden werden → `get_order`
+**wirft `BrokerTimeout`** (UNKNOWN), statt fälschlich `None` zu liefern. Das ist sicher (keine
+Doppelorder), aber die Order bleibt hängen, bis entweder die GTD-Frist sie serverseitig beendet oder
+die Engine die persistierte `broker_order_id` mitgibt. **Ein „Scan der letzten Orders" ist bewusst
+nicht implementiert** – er wäre heuristisch (Symbol/Seite/Grösse/Zeit) und unsicher.
+
+Post-only ist in diesem Gerüst **abgelehnt**: `'PO'` ist bei Coinbase nicht mit der harten GTD-Frist
+kombinierbar, und eine Maker-Order ohne Frist passt nicht zum Reconcile-Modell.
 
 ## Bitstamp
 
 | Eigenschaft | Wert | Quelle |
 |---|---|---|
-| `honors_client_order_id` | **ja** | `request['client_order_id'] = clientOrderId` (aus `params`) |
+| `honors_client_order_id` | **ja** | `request['client_order_id'] = clientOrderId` |
 | `fetch_order_by_client_id` | ja | `fetch_order` akzeptiert `client_order_id` |
-| `has_fetch_closed_orders` | **nein** | `has['fetchClosedOrders']` ist `None` → Reconcile über offene Orders + Einzelabfrage |
-| `supports_post_only` | **nein** | kein `createPostOnlyOrder`; eine Maker-only-Garantie fehlt |
+| `has_fetch_closed_orders` | **nein** | `has['fetchClosedOrders']` ist `None` |
+| `supports_post_only` | nein | kein `createPostOnlyOrder` |
+| `supports_order_expiry` | **nein** | keine unified GTD/Frist |
 | Präzision | `SIGNIFICANT_DIGITS` | `precisionMode` |
-| Fill→Order-Verknüpfung | `trade['order'] = order_id` | `parse_trade` |
 
-**Konsequenzen:** Bitstamp honoriert unsere ID und kann sogar per `client_order_id` abfragen – damit
-übersteht der Abgleich einen Neustart. Dafür fehlt `fetch_closed_orders` (eine gefüllte/verschwundene
-Order wird über `fetch_order(client_order_id)` gefunden), und **Post-only** gibt es nicht: Der Wrapper
-**verweigert** eine Post-only-Order, statt die Maker-only-Zusage still fallen zu lassen (sonst könnte
-sie unerwartet Liquidität nehmen).
+**Konsequenz:** Bitstamp honoriert unsere ID und kann per `client_order_id` abfragen – der Abgleich
+überstünde also einen Neustart. **Aber** Bitstamp kann keine harte Frist setzen, deshalb **lehnt der
+Adapter `submit_order` ganz ab**, statt eine unhaltbare `resend_grace_seconds`-Zusage zu machen. Die
+Reconcile-Fähigkeit (per Client-ID) ist umgesetzt und getestet, damit Bitstamp sofort nutzbar wäre,
+sobald ein sicherer Fristen-Pfad existiert.
 
-## Grenzen dieses Gerüsts
+## Weitere umgesetzte Punkte (aus dem QA-Review)
 
-- **Cross-Restart-Reconcile** bei Börsen ohne `honors_client_order_id`/`fetch_order_by_client_id`
-  (z. B. Coinbase) erfordert, dass die Engine die `broker_order_id` persistiert und beim Nachfassen
-  mitgibt. In-Process hält der Wrapper die Zuordnung `unsere ID → Order-ID`; über einen Neustart
-  hinweg ist sie leer (getestet in `tests/test_ccxt_broker.py`).
-- `SIGNIFICANT_DIGITS`-Präzision und Mindestgrössen/-Notional stammen aus `load_markets()` und sind
-  pro Börse gegen die Live-Daten zu prüfen, bevor echtes Geld fliesst.
+- `get_cash` nutzt **`total`** (nicht `free`) – die Engine zieht ihre Reservierungen selbst ab.
+- `fx_fn` ist **Pflicht** (kein stilles 1:1-Buchen von Fremdwährung als CHF).
+- Fills werden in der **Quote-Währung** gebucht; eine Gebühr in Base-Währung wird über den Fill-Preis
+  in die Quote-Währung umgerechnet.
+- **Spot-only erzwungen**: `market['spot']` muss `True` sein; `from_config` setzt `defaultType='spot'`.
+- SELL ist auf das **frei verfügbare** Basisguthaben begrenzt (kein Naked Short).
+- `fills_since` wirft bei mehrdeutigem Fehler `BrokerTimeout` (keine stillen verlorenen Fills).
+- Ein Parse-Fehler **nach** erfolgreichem `create_order` wird zu `BrokerTimeout` (die Order lebt).
+
+## Verbleibende Grenzen
+
+- **Cross-Restart-Reconcile** bei Börsen ohne honors/by-client-id (Coinbase) erfordert, dass die
+  Engine die `broker_order_id` persistiert und beim Nachfassen mitgibt.
+- `float()` an der ccxt-Grenze (`create_order`, `amount_to_precision`) ist unvermeidbar; intern bleibt
+  alles `Decimal`.
 - Freigabe durch den Eigentümer, Schlüssel ohne Auszahlungsrecht, `enabled=True` nur durch ihn und ein
-  Review durch `independent-qa` bleiben Voraussetzung (siehe `docs/BROKER_INTEGRATION.md`).
+  Review bleiben Voraussetzung (siehe `docs/BROKER_INTEGRATION.md`).
