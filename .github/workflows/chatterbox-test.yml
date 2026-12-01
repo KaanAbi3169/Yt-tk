@@ -32,7 +32,7 @@ jobs:
           python3 -m venv /tmp/venv
           /tmp/venv/bin/pip install -q --upgrade pip
           /tmp/venv/bin/pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          /tmp/venv/bin/pip install -q chatterbox-tts 2>&1 | tail -3
+          /tmp/venv/bin/pip install -q chatterbox-tts soundfile 2>&1 | tail -3
       - name: Hoerprobe erzeugen
         env:
           VID: ${{ inputs.id }}
@@ -52,9 +52,9 @@ jobs:
           except Exception as e:
               print("Multilingual nicht verfuegbar:", repr(e)[:300])
               raise
-          import torchaudio as ta
+          import soundfile as sf
           out = f"media/tests/chatterbox/{vid}_chatterbox.wav"
-          ta.save(out, wav, model.sr)
+          sf.write(out, wav.squeeze().cpu().numpy(), model.sr)
           dur = wav.shape[-1] / model.sr
           print(f"{name}: {len(text.split())} Woerter, Audio {dur:.1f} s, Rechenzeit {time.time()-t0:.0f} s (CPU), Echtzeitfaktor {(time.time()-t0)/dur:.1f}")
           PY
