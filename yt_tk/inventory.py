@@ -343,6 +343,10 @@ def plan(day: str) -> list:
                                                          "madeForKids": False, "privacy": "public",
                                                          "isAiGenerated": True, "notifySubscribers": True}}}
         posts.append(entry)
+    # Langvideo-Tag (auch wenn das Langvideo noch nicht eingetragen ist, aber im Plan steht): nur ein Kurzvideo, sonst liegen Langvideo
+    # und zweites Short im selben YouTube-Slot (Selbstpruefung 01.12.: zwei Posts im selben Slot, Tageslimit)
+    if any(p["format"] == "lang" for p in posts):
+        posts = [p for p in posts if p["format"] == "lang" or not config.skips_on_long_day(p["format"])]
     return posts
 
 
