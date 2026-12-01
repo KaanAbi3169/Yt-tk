@@ -134,6 +134,14 @@
    "fallback": 0.8
   },
   {
+   "type": "hook",
+   "text": "ALLES IMMER WIEDER NEU?",
+   "emoji": "🔁",
+   "hl": "NEU",
+   "at": "^immer$",
+   "fallback": 0.83
+  },
+  {
    "type": "karten",
    "at": "^brown$",
    "fallback": 0.86,
@@ -141,8 +149,7 @@
    "items": [
     "Unwissen über Fische",
     "Schlechtes Gewissen bei kleinen Aquarien"
-   ],
-   "n": 2
+   ]
   },
   {
    "type": "karten",
