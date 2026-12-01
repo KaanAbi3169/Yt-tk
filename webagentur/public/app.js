@@ -60,7 +60,7 @@ async function viewFirmen() {
     h('div', { class: 'm' }, `${c.industry_label} · ${c.place || '–'} · `, h('b', {}, STATUS[c.status]), c.dup_review ? ' · Dublette prüfen' : '', c.contact_state !== 'offen' ? ' · gesperrt' : ''))) : h('p', { class: 'muted', style: 'padding:14px' }, 'Keine Firmen gefunden. Unter «Import & Suche» eine CSV hochladen, die OpenStreetMap-Suche starten oder die Demo-Firmen anlegen.'));
   const det = h('div', { class: 'detail', id: 'detail' });
   const wrap = h('div', { class: 'split' + (S.sel ? ' has-sel' : '') }, listEl, det);
-  if (S.sel) { S.detail = await api('/api/companies/' + S.sel).catch(() => null); if (S.detail) det.append(h('button', { class: 'back', onclick: () => { S.sel = null; render(); } }, '← Zurück zur Liste'), renderDetail(S.detail)); }
+  if (S.sel) { S.detail = await api('/api/companies/' + S.sel).catch(() => null); S.golive = S.detail ? await api('/api/companies/' + S.sel + '/golive').catch(() => null) : null; if (S.detail) det.append(h('button', { class: 'back', onclick: () => { S.sel = null; render(); } }, '← Zurück zur Liste'), renderDetail(S.detail)); }
   else det.append(h('p', { class: 'muted' }, 'Firma links auswählen.'));
   return [filters, wrap];
 }
@@ -105,12 +105,64 @@ function renderDetail(d) {
   if (d.draft) out.push(draftBlock(d));
   if (d.mail) out.push(mailBlock(d, blocked));
   if (['entwurf_fertig', 'kontaktiert', 'auftrag', 'fakturiert'].includes(c.status) || d.orders.length) out.push(orderBlock(d));
+  if (S.golive && ['entwurf_fertig', 'kontaktiert', 'auftrag', 'fakturiert'].includes(c.status)) out.push(goliveBlock(d, S.golive));
   out.push(h('section', { class: 'card' }, h('h3', {}, 'Aktionen'), h('div', { class: 'bar' },
     h('button', { id: 'btn-rerun', disabled: blocked && c.contact_state !== 'offen', onclick: act(() => api(`/api/companies/${c.id}/rerun`, {}), 'Prüfung neu gestartet') }, 'Prüfung & Entwurf neu erstellen'),
     h('button', { class: 'danger', id: 'btn-block', disabled: c.status === 'gesperrt' || ['auftrag', 'fakturiert'].includes(c.status), onclick: act(async () => { if (!confirm('Firma dauerhaft sperren? Sie wird nie wieder kontaktiert.')) throw new Error('Abgebrochen'); return api(`/api/companies/${c.id}/block`, { reason: 'nicht mehr kontaktieren' }); }, 'Firma gesperrt') }, 'Nicht mehr kontaktieren (sperren)')),
     d.jobs.some((j) => j.status === 'failed') ? h('p', { class: 'small' }, 'Fehlgeschlagene Aufgaben: ', d.jobs.filter((j) => j.status === 'failed').map((j) => `${j.agent}: ${j.cause}`).join(' · ')) : ''));
   out.push(h('section', { class: 'card', id: 'd-events' }, h('h3', {}, 'Verlauf'), h('table', {}, h('tbody', {}, d.events.map((e) => h('tr', {}, h('td', { class: 'small muted' }, dt(e.ts)), h('td', {}, e.text)))))));
   return h('div', {}, out);
+}
+
+
+function goliveBlock(d, G) {
+  const c = d.company; const st = G.state; const steps = st ? st.steps : {};
+  const file = h('input', { type: 'file', id: 'ap-file', accept: '.pdf,.png,.jpg,.jpeg,.txt,.eml' });
+  const amount = h('input', { id: 'ap-amount', value: '1500.00', inputmode: 'decimal', style: 'width:120px' });
+  const title = h('input', { id: 'ap-title', value: 'Webauftritt ' + c.name.replace(/\s*\(FIKTIV\)/, ''), style: 'width:100%' });
+  const upload = act(async () => {
+    const f = file.files[0]; if (!f) throw new Error('Bitte zuerst die Freigabe-Datei wählen');
+    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(new Error('Datei nicht lesbar')); r.readAsDataURL(f); });
+    return api(`/api/companies/${c.id}/approval`, { filename: f.name, data_base64: b64, order: { title: title.value, service_date: new Date().toLocaleDateString('sv-SE'), vat_bp: Math.round(d.settings_vat), positions: [{ text: title.value, qty: 1, unit_chf: amount.value }] } });
+  }, (r) => r.created ? 'Freigabe gespeichert, Schritte ausgeführt' : 'Diese Freigabe war schon gespeichert – nichts doppelt angelegt');
+  const stepLabel = { freigabe: 'Freigabe', rechnung: 'Auftrag & Rechnung', paket: 'Produktionspaket', hosting: 'Hosting', dns: 'Domain / DNS' };
+  const out = [h('h3', {}, 'Freigabe & Go-live'),
+    h('p', { class: 'small muted' }, 'Mit der Kundenfreigabe erledigt das System: Auftrag, Rechnung, Produktionsfassung, Hosting-Empfehlung und DNS-Mail. Die Veröffentlichung bleibt Ihre bewusste Entscheidung.'),
+    h('div', { class: 'grid2' }, h('label', {}, 'Freigabe des Kunden (PDF, Bild, E-Mail)', file), h('label', {}, 'Betrag netto CHF', amount)), h('label', {}, 'Auftragsbezeichnung', title),
+    h('div', { class: 'bar' }, h('button', { class: 'primary', id: 'btn-approval', onclick: upload }, 'Freigabe speichern & alles erledigen')),
+    G.approvals.length ? h('p', { class: 'small' }, 'Gespeichert: ', G.approvals.map((a) => h('a', { href: `/approvals/${a.id}`, class: 'ap-link' }, `${a.filename} (${dt(a.uploaded_at)}) `))) : ''];
+  if (st) {
+    out.push(h('div', { id: 'golive-steps' }, Object.entries(steps).map(([k, v]) => h('div', { class: 'finding ' + (v.ok ? 'ok' : 'beobachtet'), 'data-step': k }, h('span', { class: 'tag' }, v.ok ? 'Erledigt' : 'Offen'), h('b', {}, stepLabel[k] || k), h('small', {}, v.detail)))));
+    // Inhalte ergänzen
+    const ex = G.extra; const f = {};
+    const inp = (k, label, val, ph) => { f[k] = h('input', { value: val || '', placeholder: ph || '', style: 'width:100%' }); return h('label', {}, label, f[k]); };
+    const omitAbout = h('input', { type: 'checkbox', checked: (ex.omit || []).includes('about') }), omitRefs = h('input', { type: 'checkbox', checked: (ex.omit || []).includes('references') });
+    const svc = h('textarea', { rows: 3, style: 'min-height:70px;font:inherit' }); svc.value = (ex.services || []).join('\n');
+    out.push(h('details', { open: G.blockers.length > 0 }, h('summary', {}, G.blockers.length ? `Fehlende Angaben ergänzen (${G.blockers.length}: ${G.blockers.join(', ')})` : 'Inhalte ändern'),
+      h('div', { class: 'grid2' }, inp('description', 'Kurzbeschreibung', ex.description), inp('about', 'Text «Über uns»', ex.about), inp('impressum_url', 'Impressum-Adresse (https://…)', ex.impressum_url), inp('datenschutz_url', 'Datenschutz-Adresse (https://…)', ex.datenschutz_url), inp('live_domain', 'Domain (z. B. beispiel.ch)', ex.live_domain || G.domain), inp('phone', 'Telefon', c.phone), inp('email', 'E-Mail', c.email), inp('opening_hours', 'Öffnungszeiten (z. B. Mo-Fr 08:00-12:00,13:30-17:00; Sa off)', c.opening_hours)),
+      h('label', {}, 'Leistungen (eine pro Zeile)', svc),
+      h('label', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, omitAbout, 'Bereich «Über uns» weglassen'), h('label', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, omitRefs, 'Bereich «Referenzen» weglassen'),
+      h('div', { class: 'bar' }, h('button', { id: 'btn-content', onclick: act(async () => { const p = { omit: [omitAbout.checked && 'about', omitRefs.checked && 'references'].filter(Boolean), services: svc.value }; for (const k of Object.keys(f)) p[k] = f[k].value; await api(`/api/companies/${c.id}/golive-content`, p); return api(`/api/companies/${c.id}/golive-run`, {}); }, 'Inhalte gespeichert, Entwurf neu erstellt') }, 'Speichern & Entwurf neu erstellen'))));
+    // Hosting
+    const req = st.requirements || {}; const cb = (k, label, def) => { const e = h('input', { type: 'checkbox', checked: req[k] ?? def, 'data-req': k }); return h('label', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, e, label); };
+    const boxes = [cb('swissData', 'Schweizer Datenstandort', true), cb('cheap', 'möglichst kostenlos/günstig', false), cb('forms', 'Formular-Versand nötig', true), cb('autoDeploy', 'automatisch veröffentlichen können', false)];
+    out.push(h('div', { id: 'golive-hosting' }, h('h4', {}, 'Hosting-Empfehlung'), h('div', { class: 'grid2' }, boxes),
+      h('div', { class: 'bar' }, h('button', { onclick: act(() => api(`/api/companies/${c.id}/golive-run`, { requirements: Object.fromEntries(boxes.map((b) => { const i = b.querySelector('input'); return [i.getAttribute('data-req'), i.checked]; })) }), 'Empfehlung aktualisiert') }, 'Neu bewerten')),
+      h('table', {}, h('thead', {}, h('tr', {}, ['', 'Anbieter', 'Warum', 'Vorgehen'].map((x) => h('th', {}, x)))), h('tbody', {}, G.hosting.slice(0, 4).map((x, i) => h('tr', {}, h('td', {}, i === 0 ? h('span', { class: 'badge gruen' }, 'Empfohlen') : ''), h('td', {}, h('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.name)), h('td', { class: 'small' }, x.why.join(' · ')), h('td', { class: 'small' }, x.how))))),
+      h('p', { class: 'small muted' }, 'Regelwerk nach Standort, Kosten und Technik. Aktuelle Preise und Konditionen vor dem Vertrag beim Anbieter prüfen.')));
+    // DNS-Mail
+    const dnsT = h('textarea', { readonly: 'readonly', rows: 9, 'aria-label': 'DNS-Mail' }); dnsT.value = G.dns.subject + '\n\n' + G.dns.body;
+    out.push(h('details', {}, h('summary', {}, 'Mail an Domain-Verwalter (DNS-Eintrag)'), dnsT, h('div', { class: 'bar' }, h('button', { onclick: async () => { try { await navigator.clipboard.writeText(dnsT.value); toast('Kopiert'); } catch { dnsT.select(); } } }, 'Kopieren'))));
+    // Checkliste + Veröffentlichen
+    const chk = G.checks_def.map(([k, label]) => { const e = h('input', { type: 'checkbox', checked: !!st.checks[k], 'data-chk': k, onchange: act(() => api(`/api/companies/${c.id}/golive-checks`, { checks: { [k]: e.checked } })) }); return h('label', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, e, label); });
+    const rd = G.readiness;
+    out.push(h('div', { id: 'golive-publish' }, h('h4', {}, 'Checkliste vor der Veröffentlichung'), chk,
+      rd.published_at ? h('p', { class: 'badge gruen' }, 'Veröffentlicht am ' + dt(rd.published_at)) : rd.ready ? h('p', { class: 'badge gruen' }, 'Bereit zur Veröffentlichung') : h('ul', { class: 'small' }, rd.reasons.map((r) => h('li', {}, r))),
+      h('div', { class: 'bar' }, G.blockers.length ? '' : h('a', { href: `/export/${c.id}/live.zip`, id: 'dl-live' }, 'Produktionspaket (ZIP) laden'),
+        h('button', { id: 'btn-publish-manual', disabled: !rd.ready || !!rd.published_at, onclick: act(async () => { if (!confirm('Bestätigen: Das Paket wurde von Hand hochgeladen und ist online?')) throw new Error('Abgebrochen'); return api(`/api/companies/${c.id}/golive-publish`, { via: 'manual', confirm: true }); }, 'Als veröffentlicht festgehalten') }, 'Als veröffentlicht bestätigen (von Hand hochgeladen)'),
+        h('button', { id: 'btn-publish-netlify', disabled: !rd.ready || !!rd.published_at || !G.env_netlify, title: G.env_netlify ? '' : 'NETLIFY_TOKEN und NETLIFY_SITE_ID nicht gesetzt', onclick: act(async () => { if (!confirm('Jetzt öffentlich bei Netlify veröffentlichen?')) throw new Error('Abgebrochen'); return api(`/api/companies/${c.id}/golive-publish`, { via: 'netlify', confirm: true }); }, 'Veröffentlicht') }, 'Jetzt automatisch veröffentlichen (Netlify)'))));
+  }
+  return h('section', { class: 'card', id: 'd-golive' }, out);
 }
 
 function websiteBlock(d) {

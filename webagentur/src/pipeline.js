@@ -84,7 +84,8 @@ H.audit = async (job, ctx) => {
 H.design = async (job, ctx) => {
   const db = ctx.db;
   const c = getCompany(db, job.company_id);
-  if (!c || isLocked(c)) return { skipped: 'Firma gesperrt/kontaktiert oder nicht mehr vorhanden' };
+  const customer = c && c.status !== 'gesperrt' && c.contact_state !== 'nicht_kontaktieren' && !!db.get('SELECT 1 x FROM approvals WHERE company_id=?', c.id);   // Kunde mit Freigabe: Entwurf darf überarbeitet werden
+  if (!c || (isLocked(c) && !customer)) return { skipped: 'Firma gesperrt/kontaktiert oder nicht mehr vorhanden' };
   const decision = parse(c.decision);
   if (!decision?.worthDraft) return { skipped: 'Entwurf lohnt sich laut Entscheidung nicht' };
   const audit = db.get('SELECT * FROM audits WHERE company_id=? ORDER BY id DESC LIMIT 1', c.id);
@@ -234,4 +235,4 @@ class Pipeline {
   }
 }
 
-module.exports = { Pipeline, enqueue, scanForWork, auditHash, AGENTS, CATEGORY_AGENTS, getCompany, parse, isLocked };
+module.exports = { Pipeline, enqueue, scanForWork, auditHash, designHash, AGENTS, CATEGORY_AGENTS, getCompany, parse, isLocked };

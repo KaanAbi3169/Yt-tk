@@ -125,6 +125,28 @@ async function until(fn, ms = 30000) { const t = Date.now(); while (Date.now() -
   await page.click(`[data-job="${jid}"] .retry`); await until(() => db.get('SELECT status FROM jobs WHERE id=?', jid).status === 'done');
   check('«Erneut ausführen» führt die Aufgabe erfolgreich aus', db.get('SELECT status FROM jobs WHERE id=?', jid).status === 'done');
 
+
+  // 9b. Freigabe → Rechnung → Produktionsfassung → Go-live (über die Oberfläche)
+  const gid2 = db.get("SELECT id FROM companies WHERE name LIKE 'Abbruchtest A%'").id; const inv0 = cnt('invoices');
+  await page.click('[data-tab=firmen]'); await page.waitForSelector('#company-list .row'); await page.click(`[data-company="${gid2}"]`); await page.waitForSelector('#ap-file');
+  await page.setInputFiles('#ap-file', { name: 'Freigabe-Kunde.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 Freigabe E2E') });
+  await page.click('#btn-approval'); await until(() => cnt('approvals') === 1); await page.waitForSelector('#golive-steps');
+  check('Freigabe hochgeladen: Rechnung automatisch erstellt (genau 1 neue)', cnt('invoices') === inv0 + 1 && /Auftrag & Rechnung/.test(await page.textContent('#golive-steps')), `Rechnungen ${inv0} → ${cnt('invoices')}`);
+  await page.setInputFiles('#ap-file', { name: 'Freigabe-Kunde-kopie.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 Freigabe E2E') }); await page.click('#btn-approval'); await sleep(800);
+  check('Dieselbe Freigabe erneut hochgeladen: weder zweite Freigabe noch zweite Rechnung', cnt('approvals') === 1 && cnt('invoices') === inv0 + 1);
+  check('Produktionspaket zunächst blockiert (fehlende Angaben werden genannt)', /Noch fehlende Angaben/.test(await page.textContent('#golive-steps')) && !(await page.$('#dl-live')));
+  check('Hosting-Empfehlung mit Begründung sichtbar (Schweizer Anbieter zuerst)', /Empfohlen/.test(await page.textContent('#golive-hosting')) && /Schweizer/.test(await page.textContent('#golive-hosting')));
+  await page.getByLabel('Impressum-Adresse (https://…)').fill('https://beispiel.invalid/impressum'); await page.getByLabel('Datenschutz-Adresse (https://…)').fill('https://beispiel.invalid/datenschutz');
+  await page.getByLabel('Bereich «Über uns» weglassen').check(); await page.getByLabel('Bereich «Referenzen» weglassen').check(); await page.getByLabel('Domain (z. B. beispiel.ch)').fill('abbruchtest-demo.ch'); await page.getByLabel('Telefon', { exact: true }).fill('041 000 11 11'); await page.getByLabel('E-Mail', { exact: true }).fill('info@abbruchtest-demo.invalid'); await page.getByLabel(/^Öffnungszeiten \(z\. B\./).fill('Mo-Fr 07:30-12:00,13:00-17:00'); await page.getByLabel('Kurzbeschreibung').fill('Fiktiver Beispielbetrieb für den Test.');
+  await page.click('#btn-content'); await until(async () => !!(await page.$('#dl-live')), 40000);
+  check('Nach Ergänzung: Produktionspaket (ZIP) verfügbar', !!(await page.$('#dl-live')), JSON.stringify((await api(`/api/companies/${gid2}/golive`)).blockers) + ' ' + JSON.stringify(db.all("select kind,status,error,cause,result from jobs order by id desc limit 3")));
+  const zres = await fetch(`${base}/export/${gid2}/live.zip`); const zbuf = Buffer.from(await zres.arrayBuffer()); check('Produktionspaket ist gültiges ZIP', zres.status === 200 && zbuf.readUInt32LE(0) === 0x04034b50 && zbuf.includes('robots.txt'));
+  check('Veröffentlichen ist gesperrt, solange die Checkliste offen ist', await page.isDisabled('#btn-publish-manual'));
+  for (const k of ['fotorechte', 'impressum', 'domain', 'kunde']) { await page.check(`[data-chk=${k}]`); await sleep(300); }
+  await until(async () => !(await page.isDisabled('#btn-publish-manual')));
+  await page.click('#btn-publish-manual'); await until(() => db.get('SELECT published_at p FROM golive WHERE company_id=?', gid2)?.p);
+  check('Nach Checkliste und Bestätigung: als veröffentlicht festgehalten (nie automatisch)', !!db.get('SELECT published_at p FROM golive WHERE company_id=?', gid2)?.p);
+
   // 10. Tabs & Handy-Ansicht
   for (const t of ['rechnungen', 'kosten', 'wartung', 'dubletten', 'einstellungen']) { await page.click(`[data-tab=${t}]`); await sleep(250); }
   await page.click('[data-tab=rechnungen]'); await sleep(300); check('Rechnungsliste zeigt die Rechnung', /RE-\d{4}-0001/.test(await page.textContent('#view')));

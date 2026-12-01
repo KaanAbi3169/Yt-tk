@@ -126,7 +126,8 @@ function render(company, facts, brief) {
   S.hoursFirst = () => `<section id="zeiten" class="sec sprech">${hoursBlock('big')}<div class="notice"><h3>Notfall</h3><p>${ph('Notfallhinweis der Praxis')}</p></div></section>`;
   S.tiles = () => `<section id="sortiment" class="sec tiles"><h2>${company.industry === 'baeckerei' ? 'Sortiment' : 'Angebot'}</h2><div class="grid4">${(svc.length ? svc : ['a', 'b', 'c', 'd']).map((s) => `<div class="tile">${svc.length ? esc(s) : ph('Produktgruppe')}</div>`).join('')}</div></section>`;
   S.rooms = () => `<section id="zimmer" class="sec rooms"><h2>Zimmer &amp; Angebot</h2><div class="grid3">${[1, 2, 3].map(() => `<article class="room"><div class="img">${ph('Foto')}</div><h3>${ph('Zimmertyp')}</h3><p>${ph('Ausstattung und Preis')}</p></article>`).join('')}</div></section>`;
-  S.about = () => `<section id="ueber" class="sec"><h2>Über uns</h2><p>${ph('Text über den Betrieb (Geschichte, Team)')}</p></section>`;
+  const omit = Array.isArray(extra.omit) ? extra.omit : [];
+  S.about = () => `<section id="ueber" class="sec"><h2>Über uns</h2><p>${extra.about ? esc(extra.about) : ph('Text über den Betrieb (Geschichte, Team)')}</p></section>`;
   S.contact = () => `<section id="kontakt" class="sec contactsec"><h2>Kontakt &amp; Anfahrt</h2>${contactLines()}${addr ? `<p><a class="btn ghost" href="${esc(mapUrl)}" target="_blank" rel="noopener">Route in Google Maps</a></p>` : ''}</section>`;
 
   const RECIPES = {
@@ -141,10 +142,14 @@ function render(company, facts, brief) {
     dienstleistung: ['services:cards', 'contactForm', 'hours', 'contact'],
   };
   const recipe = RECIPES[company.industry] || RECIPES.dienstleistung;
-  const body = recipe.map((r) => { const [k, arg] = r.split(':'); return S[k === 'services' ? 'services' : k](arg); }).join('\n');
+  const OMITTABLE = { about: 'about', references: 'references' };
+  const recipeShown = recipe.filter((r) => !omit.some((o) => OMITTABLE[o] === r.split(':')[0]));
+  const body = recipeShown.map((r) => { const [k, arg] = r.split(':'); return S[k === 'services' ? 'services' : k](arg); }).join('\n');
   const navItems = { menu: ['Speisekarte', '#karte'], hoursAndForm: ['Reservation', '#anfrage'], services: ['Leistungen', '#leistungen'], priceList: ['Leistungen', '#leistungen'], references: ['Referenzen', '#referenzen'], quote: ['Offerte', '#anfrage'], book: ['Termin', '#anfrage'], hotelForm: ['Anfrage', '#anfrage'], contactForm: ['Kontakt', '#anfrage'], tiles: ['Angebot', '#sortiment'], rooms: ['Zimmer', '#zimmer'], hoursFirst: ['Sprechzeiten', '#zeiten'], hours: ['Öffnungszeiten', '#zeiten'], contact: ['Kontakt', '#kontakt'] };
-  const nav = [...new Map(recipe.map((r) => navItems[r.split(':')[0]]).filter(Boolean).map((n) => [n[1], n])).values()];
-  const imprint = ph('Impressum und Datenschutz');
+  const nav = [...new Map(recipeShown.map((r) => navItems[r.split(':')[0]]).filter(Boolean).map((n) => [n[1], n])).values()];
+  const okUrl = (u) => /^https?:\/\//i.test(String(u || ''));
+  const imprint = okUrl(extra.impressum_url) && okUrl(extra.datenschutz_url)
+    ? `<a href="${esc(extra.impressum_url)}">Impressum</a> · <a href="${esc(extra.datenschutz_url)}">Datenschutz</a>` : ph('Impressum und Datenschutz');
   const missingUnique = [...new Set(missing)];
 
   const css = `

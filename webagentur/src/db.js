@@ -83,6 +83,14 @@ CREATE TABLE IF NOT EXISTS invoices (
   issued_at TEXT NOT NULL, due_at TEXT NOT NULL, net_rappen INTEGER NOT NULL, vat_rappen INTEGER NOT NULL, total_rappen INTEGER NOT NULL, snapshot TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS approvals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, company_id INTEGER NOT NULL REFERENCES companies(id), filename TEXT NOT NULL, mime TEXT, size INTEGER NOT NULL,
+  sha TEXT NOT NULL, path TEXT NOT NULL, note TEXT, order_id INTEGER, uploaded_at TEXT NOT NULL, UNIQUE(company_id, sha)
+);
+CREATE TABLE IF NOT EXISTS golive (
+  company_id INTEGER PRIMARY KEY REFERENCES companies(id), requirements TEXT NOT NULL DEFAULT '{}', checks TEXT NOT NULL DEFAULT '{}',
+  steps TEXT NOT NULL DEFAULT '{}', published_at TEXT, published_via TEXT, updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS maintenance_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, title TEXT NOT NULL, reason TEXT, branch TEXT, base_commit TEXT, merge_commit TEXT,
   status TEXT NOT NULL, files TEXT, test_output TEXT, restore TEXT, data_check TEXT

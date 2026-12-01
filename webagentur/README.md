@@ -23,6 +23,12 @@ Daten liegen in `data/agentur.db` (SQLite, nicht im Git).
 | Absender/IBAN auf Rechnungen und Mails | Dashboard → Einstellungen → «Absender & Rechnung» | Rechnung wird verweigert, solange Name/Strasse/PLZ fehlen |
 | Modellpreise für Kostenanzeige | Einstellungen (Preis pro Mio. Tokens) | nur Tokens werden angezeigt |
 
+## Freigabe → Go-live
+Beim Kunden im Dashboard unter «Freigabe & Go-live» die Freigabe des Kunden (PDF/Bild/E-Mail) hochladen und den Betrag eintragen. Das System erledigt danach:
+1. Freigabe sicher ablegen (Prüfsumme, jede Datei nur einmal), 2. Auftrag + Rechnung (idempotent), 3. Produktionsfassung ohne Entwurfsmarkierungen (nur wenn keine Angaben mehr fehlen – sonst Liste, was zu ergänzen ist),
+4. Hosting-Empfehlung (Regelwerk: Schweizer Datenstandort, Kosten, Formulare, Automatisierbarkeit), 5. DNS-Mail an den Domain-Verwalter, 6. Checkliste (Fotorechte, Impressum/Datenschutz, Domain, Kunde hat Endfassung gesehen).
+**Veröffentlicht wird nie automatisch:** erst nach Checkliste und ausdrücklicher Bestätigung. Entweder Paket (ZIP) selbst hochladen und «als veröffentlicht bestätigen», oder mit `NETLIFY_TOKEN` + `NETLIFY_SITE_ID` direkt bei Netlify (nur mit Mocks getestet).
+
 ## Aufbau (Agenten)
 | Aufgabe | Umsetzung |
 |---|---|

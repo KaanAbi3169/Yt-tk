@@ -8,6 +8,7 @@ const { importRecord, resolveDuplicate, canContact, markContacted, blockCompany 
 const { Pipeline, enqueue, scanForWork, AGENTS, parse, getCompany } = require('./pipeline');
 const sources = require('./sources');
 const actions = require('./actions');
+const golive = require('./golive');
 const inv = require('./invoice');
 const design = require('./design');
 const llm = require('./llm');
@@ -31,9 +32,9 @@ function createApp(db, opts = {}) {
     res.writeHead(code, { 'x-content-type-options': 'nosniff', 'cache-control': 'no-store', ...(isObj ? { 'content-type': 'application/json; charset=utf-8' } : {}), ...headers });
     res.end(isObj ? JSON.stringify(body) : body);
   };
-  const readBody = (req) => new Promise((resolve, reject) => {
+  const readBody = (req, limit = 3_000_000) => new Promise((resolve, reject) => {
     const chunks = []; let n = 0;
-    req.on('data', (c) => { n += c.length; if (n > 3_000_000) { reject(new HttpError(413, 'Anfrage zu gross')); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { n += c.length; if (n > limit) { reject(new HttpError(413, 'Anfrage zu gross')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { const s = Buffer.concat(chunks).toString('utf8'); resolve(s ? JSON.parse(s) : {}); } catch { reject(new HttpError(400, 'Ungültiges JSON')); } });
   });
 
@@ -112,6 +113,22 @@ function createApp(db, opts = {}) {
         if (g[2] === 'html') return send(res, 200, d.html, { 'content-type': 'text/html; charset=utf-8', 'content-disposition': `attachment; filename="${base}.html"` });
         return send(res, 200, design.zip(design.exportFiles(c, d.html)), { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${base}-entwurf.zip"` });
       }
+      if ((g = p.match(/^\/api\/companies\/(\d+)\/golive$/))) {
+        const id = +g[1]; const c = getCompany(db, id); if (!c) throw new HttpError(404, 'Firma nicht gefunden');
+        const st = golive.state(db, id); const draft = db.get('SELECT html FROM drafts WHERE company_id=? ORDER BY id DESC LIMIT 1', id);
+        const blockers = draft ? golive.toProduction(draft.html).blockers : [];
+        const req = st?.requirements || {}; const host = golive.recommendHosting(req);
+        const domain = c.domain && !/\.invalid$/.test(c.domain) ? c.domain : parse(c.extra, {}).live_domain || null;
+        return send(res, 200, { dns: golive.dnsMail(c, domain, host[0]), state: st, readiness: golive.readiness(db, id), blockers, hosting: host, checks_def: golive.CHECKS, approvals: db.all('SELECT id,filename,size,sha,uploaded_at,order_id FROM approvals WHERE company_id=? ORDER BY id DESC', id), domain, extra: parse(c.extra, {}), env_netlify: !!(process.env.NETLIFY_TOKEN && process.env.NETLIFY_SITE_ID) });
+      }
+      if ((g = p.match(/^\/export\/(\d+)\/live\.zip$/))) {
+        const c = getCompany(db, +g[1]); if (!c) throw new HttpError(404, 'Firma nicht gefunden');
+        return send(res, 200, golive.productionZip(db, +g[1]), { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${U.slug(c.name)}-live.zip"` });
+      }
+      if ((g = p.match(/^\/approvals\/(\d+)$/))) {
+        const a = db.get('SELECT * FROM approvals WHERE id=?', +g[1]); if (!a || !fs.existsSync(a.path)) throw new HttpError(404, 'Nicht gefunden');
+        return send(res, 200, fs.readFileSync(a.path), { 'content-type': a.mime || 'application/octet-stream', 'content-disposition': `attachment; filename="${a.filename}"`, 'content-security-policy': "default-src 'none'" });
+      }
       if ((g = p.match(/^\/invoice\/(\d+)$/))) {
         const i = db.get('SELECT * FROM invoices WHERE id=?', +g[1]); if (!i) throw new HttpError(404, 'Rechnung nicht gefunden');
         return send(res, 200, inv.invoiceHtml(i), { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'", 'x-frame-options': 'SAMEORIGIN' });
@@ -124,7 +141,7 @@ function createApp(db, opts = {}) {
     }
     if (m !== 'POST') throw new HttpError(405, 'Methode nicht erlaubt');
     if (!/application\/json/.test(req.headers['content-type'] || '')) throw new HttpError(415, 'Nur JSON erlaubt');
-    const b = await readBody(req);
+    const b = await readBody(req, /\/approval$/.test(p) ? 15_000_000 : 3_000_000);
 
     if (p === '/api/settings') {
       const prev = getSettings(db); const out = setSettings(db, b); let warning = null;
@@ -180,6 +197,22 @@ function createApp(db, opts = {}) {
           const { auditHash } = require('./pipeline');
           enqueue(db, 'audit', id, auditHash(c), { force: true, priority: 2000 });
           if (b.run !== false && !pipeline.running) pipeline.runPending().catch(() => {});
+          return send(res, 200, { ok: true });
+        }
+        case 'approval': {
+          const a = golive.recordApproval(db, id, b);
+          const out = golive.runGoLive(db, id, { order: b.order, requirements: b.requirements });
+          return send(res, a.created ? 201 : 200, { approval_id: a.approval.id, created: a.created, steps: out.steps, blockers: out.blockers });
+        }
+        case 'golive-run': return send(res, 200, golive.runGoLive(db, id, { requirements: b.requirements }));
+        case 'golive-checks': return send(res, 200, { checks: golive.setChecks(db, id, b.checks || {}) });
+        case 'golive-publish': return send(res, 200, await golive.publish(db, id, { via: b.via || 'manual', confirm: b.confirm === true, fetchImpl: opts.fetchImpl }));
+        case 'golive-content': {
+          golive.setContent(db, id, b);
+          const { auditHash } = require('./pipeline'); const { designHash } = require('./pipeline');
+          const c2 = getCompany(db, id); const au = db.get('SELECT input_hash FROM audits WHERE company_id=? ORDER BY id DESC LIMIT 1', id);
+          if (au) enqueue(db, 'design', id, designHash(c2, au), { priority: 3000 });
+          if (!pipeline.running) await pipeline.runPending();
           return send(res, 200, { ok: true });
         }
         case 'orders': {
