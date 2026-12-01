@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "videos": [
     {
       "yt_id": "BibnA5CKqjE",
@@ -57,9 +57,9 @@
       "format": "wissen",
       "hook": "Zahl-Schock",
       "title": "ChatGPT knackt eine Milliarde Nutzer: So schnell ging das #shorts",
-      "views": 286,
+      "views": 292,
       "avg_s": 18.0,
-      "avg_pct": 44.1
+      "avg_pct": 44.0
     },
     {
       "yt_id": "eorK5WL2_as",
@@ -97,7 +97,7 @@
       "format": "wissen",
       "hook": "Staunen + Ergebnis",
       "title": "Dieses Metall schmilzt in deiner Hand: Gallium und das Periodensystem 🧪 #shorts",
-      "views": 140,
+      "views": 141,
       "avg_s": 18.0,
       "avg_pct": 46.3
     },
@@ -187,9 +187,9 @@
       "format": "wissen",
       "hook": "drive-reserve",
       "title": "Stoßlüften oder Fenster kippen? Was wirklich besser ist 🪟 #shorts",
-      "views": 32,
-      "avg_s": 46.0,
-      "avg_pct": 75.0
+      "views": 34,
+      "avg_s": 42.0,
+      "avg_pct": 68.0
     },
     {
       "yt_id": "rndZejCndSw",
@@ -232,6 +232,16 @@
       "avg_pct": 41.6
     },
     {
+      "yt_id": "Zzqo7oItN4s",
+      "id": "N013",
+      "format": "wissen",
+      "hook": "Zahl-Schock",
+      "title": "Black Friday und Cyber Monday 2026: Das erwartet der Handel #shorts",
+      "views": 19,
+      "avg_s": 8.0,
+      "avg_pct": 20.6
+    },
+    {
       "yt_id": "sIG9byeJjCc",
       "id": "L001",
       "format": "lang",
@@ -240,6 +250,16 @@
       "views": 18,
       "avg_s": 175.0,
       "avg_pct": 28.2
+    },
+    {
+      "yt_id": "WwV00e-HCbc",
+      "id": "N011",
+      "format": "wissen",
+      "hook": "Du machst einen Fehler",
+      "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
+      "views": 17,
+      "avg_s": 18.0,
+      "avg_pct": 51.3
     },
     {
       "yt_id": "dxoQebLi_lM",
@@ -260,16 +280,6 @@
       "views": 13,
       "avg_s": 38.0,
       "avg_pct": 62.0
-    },
-    {
-      "yt_id": "WwV00e-HCbc",
-      "id": "N011",
-      "format": "wissen",
-      "hook": "Du machst einen Fehler",
-      "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
-      "views": 12,
-      "avg_s": 18.0,
-      "avg_pct": 48.7
     },
     {
       "yt_id": "szP_rCoJBGE",
@@ -340,6 +350,16 @@
       "views": 2,
       "avg_s": 6.0,
       "avg_pct": 9.7
+    },
+    {
+      "yt_id": "vt7UasBfnQc",
+      "id": "E002",
+      "format": "lang",
+      "hook": "Kinetic-Doku Nachrichten",
+      "title": "GTA 6: Rekord-Start? Alle Zahlen im Check (Wartezeit, Trailer, Preis, Umsatz)",
+      "views": 2,
+      "avg_s": 527.0,
+      "avg_pct": 73.9
     },
     {
       "yt_id": "o-o69fu5XBA",
