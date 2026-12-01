@@ -40,6 +40,8 @@ def test_cycle_writes_status_page_and_report(state):
     assert "Paper Trading" in (d / "STATUS.md").read_text()
     assert list((d / "reports").glob("daily_*.md"))
     assert json.loads((d / "alerts.json").read_text()) == []
+    dash = json.loads((d / "dashboard.json").read_text())
+    assert dash["kpi"]["equity"] == 1000.0 and dash["mode"] == "PAPER_TRADING" and "equity" in dash
 
 
 def test_stop_and_pause_files_and_owner_actions(state):

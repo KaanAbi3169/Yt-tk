@@ -123,8 +123,44 @@ def status_markdown(db: Database, now: datetime, quote_fn=None, fx_fn=None, poli
     return "\n".join(L) + "\n"
 
 
+def dashboard_json(db: Database, now: datetime, quote_fn=None, fx_fn=None, policy_ok: bool = False,
+                   extra: dict | None = None, **_) -> dict:
+    """Compact machine-readable snapshot for the claude.ai dashboard (numbers only, no secrets)."""
+    ov = overview(db, now, quote_fn, fx_fn=fx_fn)
+    pf = performance(db)
+    eq = equity_series(db)
+    if len(eq) > 2:
+        eq = eq.resample("1D").last().dropna()
+    book = build_book(db)
+    meta = db.get_state("position_meta", {}) or {}
+    num = lambda x: None if x is None else float(x)
+    return {
+        "generated_at": now.isoformat(), "generated_at_zurich": to_zurich(now).strftime("%d.%m.%Y %H:%M"),
+        "mode": ov.get("mode"), "origin": ov.get("origin"), "policy_signed": policy_ok,
+        "ai_mode": db.get_state("ai_mode", "ALGORITHM_ONLY"), "router_profile": db.get_state("router_profile", "ECO"),
+        "kpi": {k: num(ov[k]) for k in ("start_capital", "equity", "cash", "invested", "pnl_today", "pnl_week", "pnl_month",
+                                        "pnl_year", "realized_total", "unrealized", "broker_fees", "ai_costs_chf_estimate",
+                                        "infra_costs_chf", "net_profit_after_costs", "total_return_pct")},
+        "performance": {k: (num(v) if isinstance(v, (int, float, Decimal)) else v) for k, v in pf.items()
+                        if k in ("trades", "win_rate", "profit_factor", "sharpe", "sortino", "max_drawdown")},
+        "equity": [{"d": to_zurich(t.to_pydatetime()).strftime("%Y-%m-%d"), "v": round(float(v), 2)} for t, v in eq.items()][-400:],
+        "positions": [{"symbol": s, "qty": float(p.qty), "avg_cost_chf": round(float(p.avg_cost), 2),
+                       "stop": meta.get(s, {}).get("stop"), "strategy": meta.get(s, {}).get("strategy")}
+                      for s, p in book.positions.items()],
+        "closed_trades": [{"symbol": t["symbol"], "net_chf": round(float(t["pnl_gross"] - t["fee"]), 2), "date": t["ts"][:10]}
+                          for t in book.closed_trades[-20:]][::-1],
+        "decisions": [{"date": r["ts"][:16], "symbol": r["symbol"], "strategy": r["strategy"], "decision": r["decision"],
+                       "reasons": json.loads(r["reasons"])[:3]}
+                      for r in db.q("SELECT ts, symbol, strategy, decision, reasons FROM decisions ORDER BY ts DESC LIMIT 15")],
+        "strategies": [dict(r) for r in db.q("SELECT name, status FROM strategy_registry")],
+        "incidents": [dict(r) for r in db.q("SELECT ts, component, severity, kind, status FROM incidents ORDER BY id DESC LIMIT 10")],
+        "last_run": extra or {},
+    }
+
+
 def write_status(db: Database, out_dir: Path, now: datetime, **kw) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "equity.svg").write_text(equity_svg(db))
     (out_dir / "STATUS.md").write_text(status_markdown(db, now, **kw))
-    return [out_dir / "STATUS.md", out_dir / "equity.svg"]
+    (out_dir / "dashboard.json").write_text(json.dumps(dashboard_json(db, now, **kw), ensure_ascii=False, indent=1, default=str))
+    return [out_dir / "STATUS.md", out_dir / "equity.svg", out_dir / "dashboard.json"]
