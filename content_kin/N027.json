@@ -56,6 +56,14 @@
   },
   {
    "type": "hook",
+   "text": "KEIN POSITIVER EFFEKT",
+   "emoji": "😐",
+   "hl": "EFFEKT",
+   "at": "^praktisch$",
+   "fallback": 0.42
+  },
+  {
+   "type": "hook",
    "text": "ERSTE HALBE STUNDE: MÜDER",
    "emoji": "😴",
    "hl": "MÜDER",
