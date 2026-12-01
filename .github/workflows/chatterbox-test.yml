@@ -1,0 +1,70 @@
+name: chatterbox-test
+
+# V-045 (Auftrag des Inhabers 01.12.2026): Hoertest fuer eine bessere kostenlose deutsche Stimme (Chatterbox Multilingual, MIT).
+# NUR EIN TEST: nichts wird veroeffentlicht, kein Einfluss auf Videos. Ergebnis auf dem Branch media unter tests/chatterbox/
+# (Hoerprobe, Laufzeitmessung, Log). Laeuft auf der CPU des Runners, deshalb langsam. 0 EUR, ohne Claude.
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Video-ID, deren Skript (erste 60 Woerter) gesprochen wird"
+        required: false
+        default: "N025"
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: media
+          path: media
+          sparse-checkout: tests
+          fetch-depth: 1
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q --upgrade pip
+          /tmp/venv/bin/pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          /tmp/venv/bin/pip install -q chatterbox-tts 2>&1 | tail -3
+      - name: Hoerprobe erzeugen
+        env:
+          VID: ${{ inputs.id }}
+        run: |
+          mkdir -p media/tests/chatterbox
+          /tmp/venv/bin/python - <<'PY' 2>&1 | tee media/tests/chatterbox/log.txt
+          import json, os, time
+          import torch
+          vid = os.environ["VID"]
+          text = " ".join(json.load(open(f"content_kin/{vid}.json"))["script"].split()[:60])
+          t0 = time.time()
+          try:
+              from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+              model = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
+              name = "multilingual"
+              wav = model.generate(text, language_id="de")
+          except Exception as e:
+              print("Multilingual nicht verfuegbar:", repr(e)[:300])
+              raise
+          import torchaudio as ta
+          out = f"media/tests/chatterbox/{vid}_chatterbox.wav"
+          ta.save(out, wav, model.sr)
+          dur = wav.shape[-1] / model.sr
+          print(f"{name}: {len(text.split())} Woerter, Audio {dur:.1f} s, Rechenzeit {time.time()-t0:.0f} s (CPU), Echtzeitfaktor {(time.time()-t0)/dur:.1f}")
+          PY
+          ffmpeg -v error -y -i media/tests/chatterbox/${VID}_chatterbox.wav -b:a 128k media/tests/chatterbox/${VID}_chatterbox.mp3 && rm media/tests/chatterbox/${VID}_chatterbox.wav
+      - name: Sichern
+        if: always()
+        working-directory: media
+        run: |
+          git config user.name "chatterbox-test"
+          git config user.email "chatterbox-test@users.noreply.github.com"
+          git add --sparse tests
+          git commit -qm "Chatterbox-Hoertest (V-045)" || echo "nichts zu committen"
+          for i in 1 2 3 4; do git push origin HEAD:media && break || { git pull -q --rebase origin media; sleep 3; }; done
