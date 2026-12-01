@@ -22,7 +22,7 @@ class Maintainer {
     this.projectDir = opts.projectDir || path.resolve(__dirname, '..');
     this.repoRoot = git(this.projectDir, ['rev-parse', '--show-toplevel']);
     this.rel = path.relative(this.repoRoot, this.projectDir) || '.';
-    this.testArgs = opts.testArgs || ['--disable-warning=ExperimentalWarning', '--test', '--test-concurrency=1', 'test/util_qa.test.js', 'test/dedupe.test.js', 'test/invoice.test.js', 'test/pipeline.test.js', 'test/sources.test.js', 'test/server.test.js', 'test/llm.test.js', 'test/golive.test.js'];
+    this.testArgs = opts.testArgs || ['--disable-warning=ExperimentalWarning', '--test', '--test-concurrency=1', 'test/util_qa.test.js', 'test/dedupe.test.js', 'test/invoice.test.js', 'test/pipeline.test.js', 'test/sources.test.js', 'test/server.test.js', 'test/llm.test.js', 'test/golive.test.js', 'test/redaktion.test.js'];
     this.testTimeoutMs = opts.testTimeoutMs || 10 * 60 * 1000;
   }
 

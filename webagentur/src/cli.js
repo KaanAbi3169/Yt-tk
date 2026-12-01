@@ -51,7 +51,10 @@ async function dailyRun(app) {
     app.pipeline.recoverStale(0);
     process.on('SIGINT', () => { app.pipeline.cancel(); setTimeout(() => process.exit(0), 300); });
   } else if (cmd === 'daily') { await dailyRun(app); }
-  else if (cmd === 'demo') {
+  else if (cmd === 'redaktion') {   // öffentlich erreichbarer Mini-Server NUR für Redaktion + Feed
+    const { createRedaktionServer } = require('./redaktion'); const r = createRedaktionServer(db); const rp = await r.listen(Number(process.env.AGENCY_REDAKTION_PORT || flag('port', 8788)));
+    console.log(`Redaktion + Feed: http://0.0.0.0:${rp}/  (hinter HTTPS-Proxy betreiben; das Dashboard ist hier NICHT erreichbar)`);
+  } else if (cmd === 'demo') {
     const port = await app.listen(PORT);
     const s0 = getSettings(db);
     if (!s0.sender_name) setSettings(db, { sender_name: 'Muster Webagentur (DEMO-Absender)', sender_company: 'Muster Webagentur', sender_street: 'Beispielstrasse 10', sender_zip_city: '6403 Küssnacht am Rigi', sender_email: 'hallo@webagentur-demo.invalid', sender_iban: 'CH00 0000 0000 0000 0000 0' });
@@ -71,5 +74,5 @@ async function dailyRun(app) {
       console.log(JSON.stringify(m.apply({ ...patch, autoMerge: !!patch.auto_merge || getSettings(db).auto_merge_maintenance }), null, 2));
     } else if (args[1] === 'improve') console.log(JSON.stringify(await m.improve(args.slice(2).join(' ')), null, 2));
     else console.log(JSON.stringify(m.list(), null, 2));
-  } else { console.log('Befehle: serve | daily | demo | import-csv <datei> | maintain [apply <patch.json> | improve <ziel>]'); }
+  } else { console.log('Befehle: serve | redaktion | daily | demo | import-csv <datei> | maintain [apply <patch.json> | improve <ziel>]'); }
 })().catch((e) => { console.error(e.message); process.exit(1); });

@@ -89,8 +89,9 @@ H.design = async (job, ctx) => {
   const decision = parse(c.decision);
   if (!decision?.worthDraft) return { skipped: 'Entwurf lohnt sich laut Entscheidung nicht' };
   const audit = db.get('SELECT * FROM audits WHERE company_id=? ORDER BY id DESC LIMIT 1', c.id);
-  const facts = { extra: parse(c.extra, {}), services: parse(audit?.facts, {})?.serviceItems || [] };
-  const company = { ...c, extra: facts.extra };
+  const posts = require('./redaktion').publishedFor(db, c.id);
+  const facts = { extra: parse(c.extra, {}), services: parse(audit?.facts, {})?.serviceItems || [], posts };
+  const company = { ...c, extra: facts.extra, posts };
   let brief = design.codeBrief(company); let engine = 'Code';
   const r = await llm.ask(db, {
     task: 'design', tier: 'strong', companyId: c.id, maxTokens: 400,

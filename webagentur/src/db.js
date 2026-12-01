@@ -12,7 +12,7 @@ const DEFAULTS = {
   price_in_per_mtok: '', price_out_per_mtok: '',
   browser_audit: true, daily_run_time: '06:30', auto_merge_maintenance: false,
   sender_name: '', sender_company: '', sender_street: '', sender_zip_city: '', sender_email: '', sender_phone: '',
-  sender_uid: '', sender_vat_no: '', sender_iban: '', payment_days: 30, vat_bp: 810,
+  sender_uid: '', sender_vat_no: '', sender_iban: '', public_base_url: '', payment_days: 30, vat_bp: 810,
 };
 
 const SCHEMA = `
@@ -91,6 +91,15 @@ CREATE TABLE IF NOT EXISTS golive (
   company_id INTEGER PRIMARY KEY REFERENCES companies(id), requirements TEXT NOT NULL DEFAULT '{}', checks TEXT NOT NULL DEFAULT '{}',
   steps TEXT NOT NULL DEFAULT '{}', published_at TEXT, published_via TEXT, updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS editors (
+  company_id INTEGER PRIMARY KEY REFERENCES companies(id), token_hash TEXT NOT NULL UNIQUE, public_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, rotated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, company_id INTEGER NOT NULL REFERENCES companies(id), kind TEXT NOT NULL CHECK (kind IN ('news','event')),
+  title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', link TEXT, date_from TEXT NOT NULL, date_to TEXT, time TEXT, place TEXT,
+  published INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_posts_company ON posts(company_id, kind, published);
 CREATE TABLE IF NOT EXISTS maintenance_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, title TEXT NOT NULL, reason TEXT, branch TEXT, base_commit TEXT, merge_commit TEXT,
   status TEXT NOT NULL, files TEXT, test_output TEXT, restore TEXT, data_check TEXT

@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/cli.js serve",
     "daily": "node --disable-warning=ExperimentalWarning src/cli.js daily",
+    "redaktion": "node --disable-warning=ExperimentalWarning src/cli.js redaktion",
     "demo": "node --disable-warning=ExperimentalWarning src/cli.js demo",
     "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
     "e2e": "node --disable-warning=ExperimentalWarning scripts/e2e.js",

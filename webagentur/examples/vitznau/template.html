@@ -174,22 +174,12 @@ section{position:relative}.pad{padding:clamp(64px,11vw,130px) 0}
   <div>
     <div class="sub rv"><h2 style="font-size:clamp(1.7rem,4.5vw,2.5rem)">Neuigkeiten</h2><a href="https://www.vitznau.ch/aktuellesinformationen" target="_blank" rel="noopener">Alle News →</a></div>
     <p class="lead rv" style="font-size:1rem">Seien Sie stets informiert und verpassen Sie keine aktuelle Information der Gemeinde Vitznau.</p>
-    <ul class="list rv">
-      <li><a href="https://www.vitznau.ch/_rte/information/3065995" target="_blank" rel="noopener"><time>30. Nov<br>2026</time><div><h3>Öffnungszeiten Maria Empfängnis 8. Dezember 2…</h3></div></a></li>
-      <li><a href="https://www.vitznau.ch/_rte/information/3063802" target="_blank" rel="noopener"><time>29. Nov<br>2026</time><div><h3>Ergebnisse eidg. und kant. Volksabstimmungen …</h3></div></a></li>
-      <li><a href="https://www.vitznau.ch/_rte/information/3040210" target="_blank" rel="noopener"><time>6. Nov<br>2026</time><div><h3>Wilenstrasse, Vitznau: Verkehrseinschränkunge…</h3></div></a></li>
-      <li><a href="https://www.vitznau.ch/_rte/information/3041485" target="_blank" rel="noopener"><time>5. Nov<br>2026</time><div><h3>Publikation Gemeindeinitiative «Wohnen in Vit…»</h3></div></a></li>
-    </ul>
+    <ul class="list rv" id="newsList" aria-live="polite"></ul>
   </div>
   <div>
     <div class="sub rv"><h2 style="font-size:clamp(1.7rem,4.5vw,2.5rem)">Anlässe</h2><a href="https://www.vitznau.ch/anlaesseaktuelles" target="_blank" rel="noopener">Alle Anlässe →</a></div>
     <p class="lead rv" style="font-size:1rem">Botanische Entdeckungsreisen am Rigi-Südhang, Kunst und Kultur im alten Schulhaus, Sportevents: Da ist für jedes Interesse etwas dabei.</p>
-    <ul class="list rv">
-      <li><a href="https://www.vitznau.ch/_rte/anlass/7772896" target="_blank" rel="noopener"><time>3. Dez<br>2026</time><div><h3>Kriminell gute Weihnachten – Mafiadinner auf …</h3><p>18.30 Uhr · Hotel Vitznauerhof</p></div></a></li>
-      <li><a href="https://www.vitznau.ch/_rte/anlass/7799539" target="_blank" rel="noopener"><time>4.–6. Dez<br>2026</time><div><h3>Cheese, please! Fondue Ahoi! – Fondueschiff</h3><p>Hotel Vitznauerhof</p></div></a></li>
-      <li><a href="https://www.vitznau.ch/_rte/anlass/7716061" target="_blank" rel="noopener"><time>4.–6. Dez<br>2026</time><div><h3>WeekendKrimi by Peter Denlo Floraalpina Vitzn…</h3><p>ab 19.30 Uhr · Hotel FloraAlpina</p></div></a></li>
-      <li><a href="https://www.vitznau.ch/_rte/anlass/7307474" target="_blank" rel="noopener"><time>18. Feb – 30. Dez<br>2026</time><div><h3>ZUMBA® Fitness</h3><p>19.00 – 20.00 Uhr · Schulhaus Vitznau</p></div></a></li>
-    </ul>
+    <ul class="list rv" id="evList" aria-live="polite"></ul>
   </div>
 </div></div></section>
 
@@ -289,6 +279,36 @@ section{position:relative}.pad{padding:clamp(64px,11vw,130px) 0}
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(frameTick); } }
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); frameTick();
+
+
+  // ---- Neuigkeiten & Anlässe: Daten kommen aus der Redaktion (Feed) oder aus diesem Stand ----
+  var FEED = ''; // z. B. 'https://redaktion.meine-agentur.ch/feed/<id>.json' – dann pflegt die Gemeinde die Einträge selbst
+  var NEWS = [
+    { t: 'Öffnungszeiten Maria Empfängnis 8. Dezember 2…', d: '2026-11-30', u: 'https://www.vitznau.ch/_rte/information/3065995' },
+    { t: 'Ergebnisse eidg. und kant. Volksabstimmungen …', d: '2026-11-29', u: 'https://www.vitznau.ch/_rte/information/3063802' },
+    { t: 'Wilenstrasse, Vitznau: Verkehrseinschränkunge…', d: '2026-11-06', u: 'https://www.vitznau.ch/_rte/information/3040210' },
+    { t: 'Publikation Gemeindeinitiative «Wohnen in Vit…»', d: '2026-11-05', u: 'https://www.vitznau.ch/_rte/information/3041485' }];
+  var EVENTS = [
+    { t: 'Kriminell gute Weihnachten – Mafiadinner auf …', d: '2026-12-03', s: '18.30 Uhr · Hotel Vitznauerhof', u: 'https://www.vitznau.ch/_rte/anlass/7772896' },
+    { t: 'Cheese, please! Fondue Ahoi! – Fondueschiff', d: '2026-12-04', d2: '2026-12-06', s: 'Hotel Vitznauerhof', u: 'https://www.vitznau.ch/_rte/anlass/7799539' },
+    { t: 'WeekendKrimi by Peter Denlo Floraalpina Vitzn…', d: '2026-12-04', d2: '2026-12-06', s: 'ab 19.30 Uhr · Hotel FloraAlpina', u: 'https://www.vitznau.ch/_rte/anlass/7716061' },
+    { t: 'ZUMBA® Fitness', d: '2026-02-18', d2: '2026-12-30', s: '19.00 – 20.00 Uhr · Schulhaus Vitznau', u: 'https://www.vitznau.ch/_rte/anlass/7307474' }];
+  var MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  function dshort(d) { var p = d.split('-'); return +p[2] + '. ' + MON[+p[1] - 1]; }
+  function renderList(ul, items) {
+    ul.textContent = '';
+    if (!items.length) { var e = document.createElement('li'); e.style.padding = '18px 0'; e.style.color = 'var(--muted)'; e.textContent = 'Aktuell keine Einträge.'; ul.append(e); return; }
+    items.forEach(function (it) {
+      var li = document.createElement('li'), a = document.createElement('a'); a.href = it.u || 'https://www.vitznau.ch/aktuellesinformationen'; a.target = '_blank'; a.rel = 'noopener';
+      var tm = document.createElement('time'); tm.append(dshort(it.d) + (it.d2 ? ' – ' + dshort(it.d2) : '')); tm.append(document.createElement('br')); tm.append(it.d.slice(0, 4));
+      var dv = document.createElement('div'), h = document.createElement('h3'); h.textContent = it.t; dv.append(h);
+      if (it.s) { var p = document.createElement('p'); p.textContent = it.s; dv.append(p); } a.append(tm, dv); li.append(a); ul.append(li); });
+  }
+  renderList($('newsList'), NEWS); renderList($('evList'), EVENTS);
+  if (FEED && window.fetch) fetch(FEED).then(function (r) { return r.json(); }).then(function (j) {
+    renderList($('newsList'), (j.news || []).map(function (n) { return { t: n.title, d: n.date, s: n.body, u: n.link }; }));
+    renderList($('evList'), (j.events || []).map(function (n) { return { t: n.title, d: n.date, d2: n.date_to, s: [n.time, n.place].filter(Boolean).join(' · '), u: n.link }; }));
+  }).catch(function () { /* bleibt beim eingebetteten Stand */ });
 
   // ---- Einblenden & Zählen ----
   var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); if (en.target.hasAttribute('data-count')) count(en.target); } }); }, { threshold: .15 });

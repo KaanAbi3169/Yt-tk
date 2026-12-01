@@ -15,7 +15,8 @@ function checkSite(html, company, brief) {
   const pairs = [['Text auf Hintergrund', P.ink, P.bg, 4.5], ['Text auf Karte', P.ink, P.surface, 4.5], ['Schaltfläche', P.accentInk, P.accent, 4.5], ['Akzent auf Hintergrund', P.accent, P.bg, 3]];
   for (const [n, a, b, min] of pairs) { const c = contrast(a, b); if (c < min) errors.push(`Kontrast zu schwach (${n}: ${c.toFixed(1)} < ${min})`); }
   if (/(?:\bsrc\s*=|<link[^>]+href\s*=)\s*["']https?:\/\//i.test(html)) errors.push('Externe Ressource eingebunden (Entwurf muss ohne Fremdserver funktionieren)');
-  const body = html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script>[\s\S]*?<\/script>/, '').replace(/<[^>]+>/g, ' ');
+  const ownPosts = JSON.stringify(company.posts || {});
+  const body = html.replace(/<section id="aktuell"[\s\S]*?<\/section>/, '').replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script>[\s\S]*?<\/script>/, '').replace(/<[^>]+>/g, ' ');
   if (/bewertung|rezension|kundenstimm|sterne|★|testimonial|auszeichnung|seit \d{4}|jahrelange erfahrung|günstig|bester|nr\. ?1|garantie/i.test(body)) errors.push('Unbelegte Werbe-/Bewertungsaussage im Text');
   // Zeiten und Preise dürfen nur aus belegten Daten stammen
   const hoursSrc = String(company.opening_hours || '');

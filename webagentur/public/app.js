@@ -153,6 +153,7 @@ function goliveBlock(d, G) {
     // DNS-Mail
     const dnsT = h('textarea', { readonly: 'readonly', rows: 9, 'aria-label': 'DNS-Mail' }); dnsT.value = G.dns.subject + '\n\n' + G.dns.body;
     out.push(h('details', {}, h('summary', {}, 'Mail an Domain-Verwalter (DNS-Eintrag)'), dnsT, h('div', { class: 'bar' }, h('button', { onclick: async () => { try { await navigator.clipboard.writeText(dnsT.value); toast('Kopiert'); } catch { dnsT.select(); } } }, 'Kopieren'))));
+    out.push(redaktionBlock(d, G));
     // Checkliste + Veröffentlichen
     const chk = G.checks_def.map(([k, label]) => { const e = h('input', { type: 'checkbox', checked: !!st.checks[k], 'data-chk': k, onchange: act(() => api(`/api/companies/${c.id}/golive-checks`, { checks: { [k]: e.checked } })) }); return h('label', { style: 'flex-direction:row;display:flex;gap:8px;align-items:center' }, e, label); });
     const rd = G.readiness;
@@ -163,6 +164,21 @@ function goliveBlock(d, G) {
         h('button', { id: 'btn-publish-netlify', disabled: !rd.ready || !!rd.published_at || !G.env_netlify, title: G.env_netlify ? '' : 'NETLIFY_TOKEN und NETLIFY_SITE_ID nicht gesetzt', onclick: act(async () => { if (!confirm('Jetzt öffentlich bei Netlify veröffentlichen?')) throw new Error('Abgebrochen'); return api(`/api/companies/${c.id}/golive-publish`, { via: 'netlify', confirm: true }); }, 'Veröffentlicht') }, 'Jetzt automatisch veröffentlichen (Netlify)'))));
   }
   return h('section', { class: 'card', id: 'd-golive' }, out);
+}
+
+
+function redaktionBlock(d, G) {
+  const c = d.company; const R = G.redaktion; const out = [h('h4', {}, 'Redaktion: Kunde pflegt News selbst'),
+    h('p', { class: 'small muted' }, 'Der Kunde bekommt einen geheimen Link mit einfachem Formular (Handy und PC). Seine Beiträge erscheinen innerhalb einer Minute auf der Website, ohne dass die Seite neu veröffentlicht werden muss.')];
+  if (!R.base_set) out.push(h('p', { class: 'badge rot' }, 'Zuerst unter «Einstellungen» die öffentliche Adresse der Redaktion eintragen.'));
+  const box = h('div', { id: 'red-link' });
+  const show = (r) => { const t = h('textarea', { readonly: 'readonly', rows: 2, id: 'red-url', 'aria-label': 'Redaktionslink' }); t.value = r.link; box.replaceChildren(h('p', { class: 'small' }, h('b', {}, 'Link für den Kunden (wird nur jetzt angezeigt, danach nicht mehr abrufbar):')), t, h('div', { class: 'bar' }, h('button', { onclick: async () => { try { await navigator.clipboard.writeText(r.link); toast('Kopiert'); } catch { t.select(); } } }, 'Link kopieren')), h('p', { class: 'small muted' }, 'Feed der Website: ' + r.feed_url)); };
+  if (S.redLink && S.redLink.company === c.id) show(S.redLink);
+  out.push(h('div', { class: 'bar' }, h('button', { id: 'btn-redaktion', disabled: !R.base_set, onclick: act(async () => {
+    if (R.exists && !confirm('Neuen Link erzeugen? Der bisherige Link des Kunden wird ungültig.')) throw new Error('Abgebrochen');
+    const r = await api(`/api/companies/${c.id}/redaktion`, {}); S.redLink = { company: c.id, link: r.link, feed_url: r.feed_url }; return r; }, 'Redaktionszugang erzeugt') }, R.exists ? 'Neuen Zugangslink erzeugen' : 'Redaktionszugang erzeugen')), box,
+    R.exists ? h('p', { class: 'small' }, `Beiträge: ${R.posts} (davon veröffentlicht: ${R.published}). Feed: ${R.feed_url || '–'}`) : '');
+  return h('div', { id: 'golive-redaktion' }, out);
 }
 
 function websiteBlock(d) {
@@ -295,13 +311,14 @@ function viewEinstellungen() {
     const num = (k) => Number(String(f[k].value).replace(',', '.'));
     const p = { place: f.place.value, radius_km: num('radius_km'), daily_limit: num('daily_limit'), concurrency: num('concurrency'), min_priority: num('min_priority'), daily_token_budget: num('daily_token_budget'), industries: [...document.querySelectorAll('.ind:checked')].map((x) => x.value), vat_bp: Math.round(parseFloat(vat.value.replace(',', '.')) * 100), browser_audit: br.checked };
     for (const k of ['lat', 'lon']) if (f[k].value !== '') p[k] = num(k);
-    for (const k of ['model_cheap', 'model_strong', 'price_in_per_mtok', 'price_out_per_mtok', 'daily_run_time', 'sender_name', 'sender_company', 'sender_street', 'sender_zip_city', 'sender_email', 'sender_phone', 'sender_uid', 'sender_vat_no', 'sender_iban']) p[k] = f[k].value;
+    for (const k of ['public_base_url', 'model_cheap', 'model_strong', 'price_in_per_mtok', 'price_out_per_mtok', 'daily_run_time', 'sender_name', 'sender_company', 'sender_street', 'sender_zip_city', 'sender_email', 'sender_phone', 'sender_uid', 'sender_vat_no', 'sender_iban']) p[k] = f[k].value;
     p.payment_days = num('payment_days'); p.strong_top_n = num('strong_top_n');
     const r = await api('/api/settings', p); S.settings = r.settings; if (r.warning) toast(r.warning, true); return r;
   }, 'Einstellungen gespeichert');
   return h('div', {}, h('div', { class: 'card' }, h('h2', {}, 'Suche'), h('div', { class: 'grid2' }, field('place', 'Ort', 'text', { id: 's-place' }), field('lat', 'Breite (lat)', 'number', { step: 'any' }), field('lon', 'Länge (lon)', 'number', { step: 'any' }), field('radius_km', 'Radius (km)', 'number', { id: 's-radius' }), field('daily_limit', 'Tageslimit neue Firmen', 'number', { id: 's-limit' }), field('min_priority', 'Mindestpriorität für Entwurf (0–100)', 'number')), h('h4', {}, 'Branchen'), h('div', { class: 'grid2' }, inds), h('label', { style: 'display:flex;gap:8px;flex-direction:row;align-items:center;margin-top:8px' }, br, 'Handy-Test mit echtem Browser, falls installiert')),
     h('div', { class: 'card' }, h('h2', {}, 'Kosten & Parallelität'), h('div', { class: 'grid2' }, field('concurrency', 'Parallele Aufgaben (1–8)', 'number', { id: 's-conc' }), field('daily_token_budget', 'Token-Tageslimit (Claude)', 'number'), field('strong_top_n', 'Starkes Modell: max. Aufrufe pro Tag', 'number'), field('model_cheap', 'Günstiges Modell'), field('model_strong', 'Starkes Modell'), field('price_in_per_mtok', 'Preis Eingabe pro Mio. Tokens (optional)'), field('price_out_per_mtok', 'Preis Ausgabe pro Mio. Tokens (optional)'), field('daily_run_time', 'Tagesdurchlauf um (hh:mm, Zürcher Zeit)'))),
     h('div', { class: 'card' }, h('h2', {}, 'Absender & Rechnung'), h('div', { class: 'grid2' }, field('sender_name', 'Ihr Name'), field('sender_company', 'Firma'), field('sender_street', 'Strasse'), field('sender_zip_city', 'PLZ Ort'), field('sender_email', 'E-Mail'), field('sender_phone', 'Telefon'), field('sender_uid', 'UID'), field('sender_vat_no', 'MWST-Nr.'), field('sender_iban', 'IBAN'), field('payment_days', 'Zahlungsfrist (Tage)', 'number'), h('label', {}, 'Standard-MWST in %', vat))),
+    h('div', { class: 'card' }, h('h2', {}, 'Redaktion für Kunden'), h('p', { class: 'small muted' }, 'Öffentliche Adresse, unter der der Redaktions-Server (npm run redaktion, hinter HTTPS) erreichbar ist. Kunden pflegen dort ihre News selbst.'), h('div', { class: 'grid2' }, field('public_base_url', 'Öffentliche Adresse (https://…, ohne Pfad)', 'text', { id: 's-base', placeholder: 'https://redaktion.meine-agentur.ch' }))),
     h('button', { class: 'primary', id: 'btn-save-settings', onclick: save }, 'Speichern'));
 }
 

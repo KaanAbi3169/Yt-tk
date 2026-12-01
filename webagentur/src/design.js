@@ -142,10 +142,20 @@ function render(company, facts, brief) {
     dienstleistung: ['services:cards', 'contactForm', 'hours', 'contact'],
   };
   const recipe = RECIPES[company.industry] || RECIPES.dienstleistung;
+  const okFeed = /^https:\/\/[^\s"'<>]+\.json$/i.test(String(extra.feed_url || '')) ? extra.feed_url : null;
+  const posts = facts.posts || { news: [], events: [] };
+  const dch = (d) => (d ? String(d).split('-').reverse().join('.') : '');
+  S.news = () => {
+    const nl = (posts.news || []).map((n) => `<li><time>${esc(dch(n.date_from || n.date))}</time><div><h3>${n.link ? `<a href="${esc(n.link)}" rel="noopener">${esc(n.title)}</a>` : esc(n.title)}</h3>${n.body ? `<p>${esc(n.body)}</p>` : ''}</div></li>`).join('');
+    const el = (posts.events || []).map((n) => `<li><time>${esc(dch(n.date_from || n.date))}${n.date_to ? ' – ' + esc(dch(n.date_to)) : ''}</time><div><h3>${n.link ? `<a href="${esc(n.link)}" rel="noopener">${esc(n.title)}</a>` : esc(n.title)}</h3><p>${esc([n.time, n.place].filter(Boolean).join(' · '))}</p></div></li>`).join('');
+    return `<section id="aktuell" class="sec newsec"${okFeed ? ` data-feed="${esc(okFeed)}"` : ''}><h2>Aktuell</h2><div class="grid2n"><div><h3 class="nh">Neuigkeiten</h3><ul class="nl" id="nl-news">${nl || '<li class="leer">Aktuell keine Meldungen.</li>'}</ul></div><div><h3 class="nh">Anlässe</h3><ul class="nl" id="nl-events">${el || '<li class="leer">Aktuell keine Anlässe.</li>'}</ul></div></div></section>`;
+  };
   const OMITTABLE = { about: 'about', references: 'references' };
   const recipeShown = recipe.filter((r) => !omit.some((o) => OMITTABLE[o] === r.split(':')[0]));
+  const withNews = okFeed || (posts.news || []).length || (posts.events || []).length;
+  if (withNews) { const ci = recipeShown.indexOf('contact'); recipeShown.splice(ci < 0 ? recipeShown.length : ci, 0, 'news'); }
   const body = recipeShown.map((r) => { const [k, arg] = r.split(':'); return S[k === 'services' ? 'services' : k](arg); }).join('\n');
-  const navItems = { menu: ['Speisekarte', '#karte'], hoursAndForm: ['Reservation', '#anfrage'], services: ['Leistungen', '#leistungen'], priceList: ['Leistungen', '#leistungen'], references: ['Referenzen', '#referenzen'], quote: ['Offerte', '#anfrage'], book: ['Termin', '#anfrage'], hotelForm: ['Anfrage', '#anfrage'], contactForm: ['Kontakt', '#anfrage'], tiles: ['Angebot', '#sortiment'], rooms: ['Zimmer', '#zimmer'], hoursFirst: ['Sprechzeiten', '#zeiten'], hours: ['Öffnungszeiten', '#zeiten'], contact: ['Kontakt', '#kontakt'] };
+  const navItems = { menu: ['Speisekarte', '#karte'], hoursAndForm: ['Reservation', '#anfrage'], services: ['Leistungen', '#leistungen'], priceList: ['Leistungen', '#leistungen'], references: ['Referenzen', '#referenzen'], quote: ['Offerte', '#anfrage'], book: ['Termin', '#anfrage'], hotelForm: ['Anfrage', '#anfrage'], contactForm: ['Kontakt', '#anfrage'], tiles: ['Angebot', '#sortiment'], rooms: ['Zimmer', '#zimmer'], hoursFirst: ['Sprechzeiten', '#zeiten'], news: ['Aktuell', '#aktuell'], hours: ['Öffnungszeiten', '#zeiten'], contact: ['Kontakt', '#kontakt'] };
   const nav = [...new Map(recipeShown.map((r) => navItems[r.split(':')[0]]).filter(Boolean).map((n) => [n[1], n])).values()];
   const okUrl = (u) => /^https?:\/\//i.test(String(u || ''));
   const imprint = okUrl(extra.impressum_url) && okUrl(extra.datenschutz_url)
@@ -182,6 +192,8 @@ mark.fehlt{background:#fff3b0;color:#4a3b00;padding:0 .3em;border-radius:3px;out
 form{display:grid;gap:12px;max-width:560px}label{display:grid;gap:4px;font-weight:600;font-size:.92rem}input,textarea{font:inherit;padding:.7em .8em;border:1px solid var(--muted);border-radius:var(--r);background:var(--surface);color:var(--ink);width:100%;min-height:46px}.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .contact{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}.contact strong{display:inline-block;min-width:5.5em}
 .fehlend{background:#fffbe0;border:2px dashed #b38f00;color:#4a3b00;margin:30px auto;max-width:1040px;padding:18px 22px;border-radius:8px}.fehlend h2{font-size:1.15rem}
+.grid2n{display:grid;gap:22px}.nl{list-style:none;margin:0;padding:0}.nl li{display:grid;grid-template-columns:5.5em 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.nl time{font-size:.82rem;color:var(--muted)}.nl h3{margin:0 0 2px;font-size:1rem}.nl p{margin:0;color:var(--muted);font-size:.9rem}.nl .leer{display:block;color:var(--muted)}.nh{margin-bottom:6px}
+@media(min-width:760px){.grid2n{grid-template-columns:1fr 1fr}}
 footer{border-top:1px solid var(--line);padding:22px 18px 30px;text-align:center;color:var(--muted);font-size:.88rem}
 .mbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 10px;background:var(--surface);border-top:1px solid var(--line);z-index:9}.mbar .btn{flex:1;text-align:center;padding:.65em .5em}
 @media(min-width:760px){body{padding-bottom:0}.mbar{display:none}.hero-split .wrap{grid-template-columns:1.5fr 1fr;align-items:center}.grid3{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}.menu .cols{grid-template-columns:repeat(3,1fr)}.split2{grid-template-columns:1fr 1fr}.sprech{grid-template-columns:1fr 1fr}.svcs.rows .grid3{grid-template-columns:1fr 1fr}.hero{padding:70px 0 56px}}
@@ -199,6 +211,7 @@ ${body}
 ${missingUnique.length ? `<aside class="fehlend"><h2>Fehlende Angaben (nur im Entwurf sichtbar)</h2><ul>${missingUnique.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></aside>` : ''}
 <footer>© ${name} · Impressum und Datenschutz: ${imprint}</footer>
 <div class="mbar">${tel ? `<a class="btn ghost" href="tel:${esc(tel)}">Anrufen</a>` : ''}<a class="btn" href="${ctaHref}">${esc(prof.cta)}</a></div>
+${okFeed ? `<script>(function(){var s=document.getElementById('aktuell');if(!s||!window.fetch)return;function f(d){return d?d.split('-').reverse().join('.'):''}function r(id,items,ev){var ul=document.getElementById(id);if(!ul)return;ul.textContent='';if(!items.length){var l=document.createElement('li');l.className='leer';l.textContent=ev?'Aktuell keine Anlässe.':'Aktuell keine Meldungen.';ul.appendChild(l);return}items.forEach(function(n){var li=document.createElement('li'),t=document.createElement('time');t.textContent=f(n.date)+(n.date_to?' – '+f(n.date_to):'');var dv=document.createElement('div'),h=document.createElement('h3');if(n.link&&/^https:/.test(n.link)){var a=document.createElement('a');a.href=n.link;a.rel='noopener';a.textContent=n.title;h.appendChild(a)}else h.textContent=n.title;dv.appendChild(h);var tx=ev?[n.time,n.place].filter(Boolean).join(' · '):n.body;if(tx){var p=document.createElement('p');p.textContent=tx;dv.appendChild(p)}li.appendChild(t);li.appendChild(dv);ul.appendChild(li)})}fetch(s.getAttribute('data-feed')).then(function(x){return x.json()}).then(function(j){r('nl-news',j.news||[],false);r('nl-events',j.events||[],true)}).catch(function(){})})();</script>` : ''}
 <script>(function(){var d=['So','Mo','Di','Mi','Do','Fr','Sa'],t=d[new Date().getDay()],o={Mo:0,Di:1,Mi:2,Do:3,Fr:4,Sa:5,So:6};document.querySelectorAll('.hours tr').forEach(function(r){var s=r.getAttribute('data-days')||'',p=s.split('–');if(p.length===2&&o[p[0]]!==undefined&&o[p[1]]!==undefined){var a=o[p[0]],b=o[p[1]],x=o[t];if(a<=b?(x>=a&&x<=b):(x>=a||x<=b))r.className='heute'}else if(s.split(',').indexOf(t)>-1)r.className='heute'})})();</script>
 </body></html>`;
   return { html, missing: missingUnique, css, recipe };

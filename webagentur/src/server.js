@@ -9,6 +9,7 @@ const { Pipeline, enqueue, scanForWork, AGENTS, parse, getCompany } = require('.
 const sources = require('./sources');
 const actions = require('./actions');
 const golive = require('./golive');
+const redaktion = require('./redaktion');
 const inv = require('./invoice');
 const design = require('./design');
 const llm = require('./llm');
@@ -119,7 +120,7 @@ function createApp(db, opts = {}) {
         const blockers = draft ? golive.toProduction(draft.html).blockers : [];
         const req = st?.requirements || {}; const host = golive.recommendHosting(req);
         const domain = c.domain && !/\.invalid$/.test(c.domain) ? c.domain : parse(c.extra, {}).live_domain || null;
-        return send(res, 200, { dns: golive.dnsMail(c, domain, host[0]), state: st, readiness: golive.readiness(db, id), blockers, hosting: host, checks_def: golive.CHECKS, approvals: db.all('SELECT id,filename,size,sha,uploaded_at,order_id FROM approvals WHERE company_id=? ORDER BY id DESC', id), domain, extra: parse(c.extra, {}), env_netlify: !!(process.env.NETLIFY_TOKEN && process.env.NETLIFY_SITE_ID) });
+        return send(res, 200, { dns: golive.dnsMail(c, domain, host[0]), state: st, readiness: golive.readiness(db, id), blockers, hosting: host, checks_def: golive.CHECKS, approvals: db.all('SELECT id,filename,size,sha,uploaded_at,order_id FROM approvals WHERE company_id=? ORDER BY id DESC', id), domain, extra: parse(c.extra, {}), env_netlify: !!(process.env.NETLIFY_TOKEN && process.env.NETLIFY_SITE_ID), redaktion: (() => { const e = db.get('SELECT public_id,created_at,rotated_at FROM editors WHERE company_id=?', id); const base = String(getSettings(db).public_base_url || '').replace(/\/+$/, ''); return { exists: !!e, public_id: e?.public_id || null, feed_url: e && base ? `${base}/feed/${e.public_id}.json` : null, base_set: !!base, posts: db.get('SELECT COUNT(*) n FROM posts WHERE company_id=?', id).n, published: db.get('SELECT COUNT(*) n FROM posts WHERE company_id=? AND published=1', id).n }; })() });
       }
       if ((g = p.match(/^\/export\/(\d+)\/live\.zip$/))) {
         const c = getCompany(db, +g[1]); if (!c) throw new HttpError(404, 'Firma nicht gefunden');
@@ -204,6 +205,15 @@ function createApp(db, opts = {}) {
           const out = golive.runGoLive(db, id, { order: b.order, requirements: b.requirements });
           return send(res, a.created ? 201 : 200, { approval_id: a.approval.id, created: a.created, steps: out.steps, blockers: out.blockers });
         }
+        case 'redaktion': {
+          const base = String(getSettings(db).public_base_url || '').replace(/\/+$/, '');
+          if (!/^https:\/\/[^\s/]+$/i.test(base)) throw new HttpError(400, 'Bitte zuerst unter «Einstellungen» die öffentliche Adresse der Redaktion eintragen (https://…, ohne Pfad).');
+          const e = redaktion.createEditor(db, id); const feed_url = `${base}/feed/${e.public_id}.json`;
+          const c0 = getCompany(db, id); const ex = { ...parse(c0.extra, {}), feed_url }; db.run('UPDATE companies SET extra=? WHERE id=?', JSON.stringify(ex), id);
+          const { auditHash, designHash } = require('./pipeline'); const au = db.get('SELECT input_hash FROM audits WHERE company_id=? ORDER BY id DESC LIMIT 1', id);
+          if (au) { enqueue(db, 'design', id, designHash(getCompany(db, id), au), { priority: 3000 }); if (!pipeline.running) pipeline.runPending().catch(() => {}); }
+          return send(res, 200, { link: `${base}/redaktion/${e.token}`, feed_url, rotated: e.rotated });
+        }
         case 'golive-run': return send(res, 200, golive.runGoLive(db, id, { requirements: b.requirements }));
         case 'golive-checks': return send(res, 200, { checks: golive.setChecks(db, id, b.checks || {}) });
         case 'golive-publish': return send(res, 200, await golive.publish(db, id, { via: b.via || 'manual', confirm: b.confirm === true, fetchImpl: opts.fetchImpl }));
@@ -245,7 +255,9 @@ function createApp(db, opts = {}) {
       if (!['localhost', '127.0.0.1', '[::1]'].includes(host) && !process.env.AGENCY_ALLOW_HOST) throw new HttpError(403, 'Host nicht erlaubt');
       const origin = req.headers.origin;
       if (origin && req.method !== 'GET' && new URL(origin).host !== req.headers.host) throw new HttpError(403, 'Fremde Herkunft nicht erlaubt');
-      await route(req, res, new URL(req.url, 'http://x'));
+      const u = new URL(req.url, 'http://x');
+      if (await redaktion.handle(db, req, res, u)) return;
+      await route(req, res, u);
     } catch (e) {
       const code = e.code && Number.isInteger(e.code) ? e.code : (/UNIQUE|CHECK|nicht erlaubt|ungültig|fehlt|gesperrt|Gesperrt|Bereits|bereits|nicht möglich|Zuerst|Bitte|unvollständig|Mindestens|Position|Dublett|Sperre|Kontakt erst|Statuswechsel|Nur |zu lang|Leistungsdatum|MWST|order_key|Test/.test(e.message) ? 400 : 500);
       if (code === 500) console.error(e);

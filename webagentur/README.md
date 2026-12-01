@@ -29,6 +29,12 @@ Beim Kunden im Dashboard unter «Freigabe & Go-live» die Freigabe des Kunden (P
 4. Hosting-Empfehlung (Regelwerk: Schweizer Datenstandort, Kosten, Formulare, Automatisierbarkeit), 5. DNS-Mail an den Domain-Verwalter, 6. Checkliste (Fotorechte, Impressum/Datenschutz, Domain, Kunde hat Endfassung gesehen).
 **Veröffentlicht wird nie automatisch:** erst nach Checkliste und ausdrücklicher Bestätigung. Entweder Paket (ZIP) selbst hochladen und «als veröffentlicht bestätigen», oder mit `NETLIFY_TOKEN` + `NETLIFY_SITE_ID` direkt bei Netlify (nur mit Mocks getestet).
 
+## Redaktion: Kunden pflegen News selbst
+Beim Kunden im Dashboard («Freigabe & Go-live» → «Redaktionszugang erzeugen») entsteht ein geheimer Link zu einem einfachen Formular (Handy/PC) für Neuigkeiten und Anlässe.
+Die Kunden-Website lädt ihre Einträge zur Laufzeit aus einem öffentlichen JSON-Feed – ohne neue Veröffentlichung der Seite.
+Betrieb: `npm run redaktion` startet einen schlanken Server NUR für Redaktion + Feed (Dashboard bleibt privat). Ihn hinter HTTPS (z. B. Reverse Proxy) erreichbar machen und die Adresse unter Einstellungen → «Redaktion für Kunden» eintragen.
+Der Link wird nur einmal angezeigt (in der Datenbank steht nur ein Hash) und lässt sich jederzeit erneuern; falsche Links werden gedrosselt.
+
 ## Aufbau (Agenten)
 | Aufgabe | Umsetzung |
 |---|---|

@@ -73,7 +73,8 @@ function packageFiles(company, html, domain) {
   const origin = domain ? `https://${domain}` : null;
   f['robots.txt'] = `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`;
   if (origin) f['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc><lastmod>${U.today()}</lastmod></url></urlset>\n`;
-  f['_headers'] = `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'\n`;
+  let feedOrigin = ''; try { const fu = parse(company.extra, {}).feed_url; if (fu) feedOrigin = ' ' + new URL(fu).origin; } catch { /* kein Feed */ }
+  f['_headers'] = `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'${feedOrigin}; base-uri 'none'\n`;
   f['LIESMICH.txt'] = `Website für ${company.name}\n\nEnthält: index.html, style.css, robots.txt${origin ? ', sitemap.xml' : ''}, _headers (Sicherheits-Header für Netlify/Cloudflare Pages).\nHochladen: gesamten Inhalt dieses Ordners in den Webordner des Hostings legen.\nFormulare öffnen das E-Mail-Programm (mailto). Für eigenen Formular-Versand Formular-Dienst anbinden.\n`;
   return f;
 }

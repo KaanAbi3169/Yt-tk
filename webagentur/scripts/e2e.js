@@ -147,6 +147,25 @@ async function until(fn, ms = 30000) { const t = Date.now(); while (Date.now() -
   await page.click('#btn-publish-manual'); await until(() => db.get('SELECT published_at p FROM golive WHERE company_id=?', gid2)?.p);
   check('Nach Checkliste und Bestätigung: als veröffentlicht festgehalten (nie automatisch)', !!db.get('SELECT published_at p FROM golive WHERE company_id=?', gid2)?.p);
 
+  // 9c. Redaktion: Kunde pflegt News selbst (Handy)
+  setSettings(db, { public_base_url: 'https://redaktion.example.invalid' }); await page.click('[data-tab=firmen]'); await page.waitForSelector('#company-list .row'); await page.click(`[data-company="${gid2}"]`); await page.waitForSelector('#btn-redaktion');
+  await page.click('#btn-redaktion'); await page.waitForSelector('#red-url'); const redLink = await page.inputValue('#red-url');
+  check('Redaktionslink wird erzeugt (https, geheimer Token)', /^https:\/\/redaktion\.example\.invalid\/redaktion\/[\w-]{30,}$/.test(redLink));
+  const editorCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const ep = await editorCtx.newPage(); ep.on('dialog', (d) => d.accept()); const eerrs = []; ep.on('pageerror', (e) => eerrs.push(e.message));
+  await ep.goto(base + new URL(redLink).pathname); await ep.waitForSelector('#new-news');
+  check('Kunde öffnet den Link auf dem Handy: Redaktion mit Firmenname', /Redaktion/.test(await ep.textContent('#name')));
+  await ep.click('#new-news'); await ep.fill('#f-title', 'Neue Öffnungszeiten im Dezember'); await ep.fill('#f-body', 'Am 8. Dezember bleibt der Schalter geschlossen.'); await ep.click('#btn-pub'); await ep.waitForSelector('[data-post]', { timeout: 8000 }).catch(async () => { console.log('EDITOR-DEBUG', await ep.textContent('#msg'), eerrs.join('|'), (await ep.textContent('#app')).slice(0, 200)); throw new Error('Editor speichert nicht'); });
+  await ep.click('#new-event'); await ep.fill('#f-title', 'Adventsfenster'); await ep.fill('#f-date_from', '2999-12-01'); await ep.fill('#f-time', '18.00 Uhr'); await ep.fill('#f-place', 'Dorfplatz'); await ep.click('#btn-pub'); await ep.waitForFunction(() => document.querySelectorAll('[data-post]').length === 2);
+  const pubId = (await api(`/api/companies/${gid2}/golive`)).redaktion.public_id; const feed1 = await (await fetch(`${base}/feed/${pubId}.json`)).json();
+  check('Meldung und Anlass vom Kunden erscheinen im öffentlichen Feed der Website', feed1.news.length === 1 && feed1.events.length === 1 && feed1.news[0].title === 'Neue Öffnungszeiten im Dezember' && feed1.events[0].place === 'Dorfplatz');
+  await ep.screenshot({ path: path.join(shots, 'redaktion-handy.png') });
+  await ep.click('[data-post]'); await ep.fill('#f-title', 'Nur Entwurf'); await ep.click('#btn-draft'); await ep.waitForSelector('[data-post]');
+  const feed2 = await (await fetch(`${base}/feed/${pubId}.json`)).json(); check('Als Entwurf gespeicherter Beitrag verschwindet aus dem Feed', feed2.news.length + feed2.events.length === 1);
+  await ep.click('[data-post]'); await ep.click('#btn-del'); await until(() => cnt('posts', `WHERE company_id=${gid2}`) === 1);
+  check('Löschen funktioniert; keine Skriptfehler im Redaktionsformular', cnt('posts', `WHERE company_id=${gid2}`) === 1 && eerrs.length === 0, eerrs.join(' | '));
+  const old = await fetch(base + '/redaktion-api/state', { headers: { 'x-redaktion-token': 'x'.repeat(40) } }); check('Falscher Zugangslink wird abgewiesen', old.status === 404);
+  await editorCtx.close();
+
   // 10. Tabs & Handy-Ansicht
   for (const t of ['rechnungen', 'kosten', 'wartung', 'dubletten', 'einstellungen']) { await page.click(`[data-tab=${t}]`); await sleep(250); }
   await page.click('[data-tab=rechnungen]'); await sleep(300); check('Rechnungsliste zeigt die Rechnung', /RE-\d{4}-0001/.test(await page.textContent('#view')));
