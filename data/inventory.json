@@ -3019,6 +3019,40 @@
         "https://www.doccheck.com/de/detail/articles/185-trinkempfehlung-das-2-liter-maerchen",
         "https://web.de/magazine/gesundheit/echter-ernaehrungstipp-mythos-trinken-durst-30864318"
       ]
+    },
+    {
+      "id": "E006",
+      "format": "lang",
+      "status": "ready",
+      "created": "2026-12-01T01:08:30.544768+01:00",
+      "source": "kinetic",
+      "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie (Stand 30.11.2026)",
+      "hook_type": "Kinetic-Doku Alltag",
+      "series": null,
+      "episode": null,
+      "duration": 673.4,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/E006.mp4",
+      "title_tiktok": "",
+      "title_youtube": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)",
+      "text_tiktok": "",
+      "text_youtube": "Was ändert sich am 1. Januar 2027 bei deinem Geld? Dieses Video ordnet die Änderungen ein: Mindestlohn 14,60 Euro, Deutschlandticket 66,80 Euro, Beitragsbemessungsgrenzen und Zusatzbeitrag, geplante Steuerreform (Kindergeld, Grundfreibetrag), CO2-Preis und Strom. Bei jeder Zahl steht, ob sie beschlossen oder nur geplant ist (Stand 30.11.2026). Information, keine Steuer- oder Rechtsberatung.\n\nKAPITEL\n0:00 Einleitung\n1:00 Mindestlohn\n2:32 Deutschlandticket\n3:48 Sozialabgaben\n5:28 Zusatzbeitrag\n6:18 Steuern\n7:44 Energie\n9:08 Rente\n9:47 Zusammenfassung\n\nQuellen: ZDFheute, Ärzteblatt (Mindestlohnkommission), Bayerisches Staatsministerium (Deutschlandticket), Bundesregierung und Deutsche Rentenversicherung (Rechengrößen 2027, Rentenanpassung 2026), AOK (Schätzerkreis), Bundesregierung und Finanztip (Einkommensteuerreform), Bundestag (CO2-Preis), PwC und vzbv (Strom).\n\nWelche Änderung betrifft dich am meisten? Schreib es in die Kommentare.\n\nStimme und Grafiken mit KI erstellt. Recherche und Skript: eigene Zusammenstellung aus den genannten Quellen.\n\n#2027 #geld #mindestlohn #deutschlandticket #steuern",
+      "scenes": 104,
+      "buffer": {},
+      "group": "lang-kin",
+      "sources": [
+        "https://www.zdfheute.de/politik/deutschland/mindestlohn-komission-deutschland-beschluss-100.html",
+        "https://www.aerzteblatt.de/news/mindestlohnkommission-schlagt-1460-euro-ab-dem-jahr-2027-vor-a17c5e93-1f02-409e-8d46-23398d55387d",
+        "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+        "https://www.zdfheute.de/politik/deutschland/deutschlandticket-preis-2027-regionalverkehr-nahverkehr-100.html",
+        "https://www.bundesregierung.de/breg-de/aktuelles/beitragsbemessungsgrenzen-2027-2454638",
+        "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260922-sv-rechengroessen-vo-2027",
+        "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/260305-rentenanpassung-2026",
+        "https://www.aok.de/pp/gg/update/gkv-schaetzerkreis-2026/",
+        "https://www.bundesregierung.de/breg-de/schwerpunkte/deutsche-einheit/einkommensteuerreform-2027-2451192",
+        "https://www.finanztip.de/daily/steuerreform-so-gut-wie-durch-das-erwartet-dich-2027-bei-deinen-abgaben/",
+        "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
+        "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
+      ]
     }
   ]
 }
