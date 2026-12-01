@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 – 2026-12-01 (Erweiterung – Teil 2: Kandidaten-Strategien)
+### Neu
+- **Kandidaten-Strategien** `ats/research/candidate_strategies.py` (VORSCHLAG, nicht verdrahtet): Pullback-im-Aufwärtstrend, schneller Donchian-Breakout, Volatilitäts-Breakout, Range-Bollinger-Mean-Reversion, Dual-Momentum. Gleicher Vertrag wie `ats/strategies/library.Strategy`, look-ahead-sicher.
+- **Validierungs-Harness** `ats/research/validate_candidates.py`: registriert die Kandidaten nur im Speicher in die Library-Registry und nutzt die **echte** Pipeline (`validate_strategy`) mit den **Produktionskosten** (`cli._bt_config`) und denselben Promotion-Gates. Keine Datei-/DB-/Config-Änderung, nichts in Live/Paper verdrahtet. `ats/strategies/` bleibt unberührt (schreibgeschützt).
+- **Report auf echten Daten** `reports/candidate_strategies_20261201.md`: **ehrliches Negativergebnis** – **kein** Kandidat besteht die Gates auf XBTUSD/ETHUSD/SOLUSD/XRPUSD (durchgängig `deflated_sharpe` und `beats_benchmark_risk_adj` nicht bestanden). Nach Kraken-Gebühren (0.40/0.80 %) kein belegter Vorteil → keine Aufnahme, kein Handel. Tests: `tests/test_candidate_strategies.py` (Contract + Look-ahead via echtem `lookahead_check`).
+
 ## 0.3.0 – 2026-12-01 (Erweiterung – Teil 1: Predictive Forecasting)
 ### Neu
 - **Forecasting-Modul** `ats/forecasting/` (additiv, nicht verdrahtet, rein klassische Statistik – keine LLM-Aufrufe, kein neuer Netzzugriff):
