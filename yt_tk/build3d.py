@@ -28,10 +28,13 @@ def log(m: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {m}", flush=True)
 
 
-def whisper_words(audio_mp3: Path) -> list:
+def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
+    """prompt = der gesprochene Text (Skript): Whisper erkennt Zahlen, Eigennamen und Fachwoerter damit deutlich besser
+    (Messung 30.11.: ohne Hinweis wurde aus 'drei Komma acht null' ein '3 8 moel')."""
     from faster_whisper import WhisperModel
     model = WhisperModel("small", device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(transcribe.extract_audio(audio_mp3), language="de", beam_size=1, word_timestamps=True)
+    segs, _ = model.transcribe(transcribe.extract_audio(audio_mp3), language="de", beam_size=1, word_timestamps=True,
+                               initial_prompt=(prompt[:600] or None))
     out = []
     for s in segs:
         for w in s.words or []:

@@ -122,13 +122,14 @@ def build(vid: str, dry: bool, fake: bool) -> int:
                 log(f"Sprachdatei fehlt: {f}")
                 return 1
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-ar", "48000", "-ac", "1", str(voice)], check=True)
-            orig = whisper_words(voice)
+            orig = whisper_words(voice, cfg["script"])
             words, raw = [], []
             for w in orig:
                 c = clean([w], cfg.get("fix", {}))
                 if c:
                     words.append(c[0])
                     raw.append(w["w"])
+            log("Whisper (erste 25 Woerter): " + " ".join(raw[:25]))
             dur_v = float(probe(voice)["format"]["duration"])
         if len(words) < 40:
             log("Zu wenige Woerter erkannt")
@@ -359,7 +360,7 @@ def build_long(vid: str, dry: bool, fake: bool) -> int:
             listing.write_text("".join(f"file '{f}'\n" for f in files), encoding="utf-8")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-ar", "48000", "-ac", "1", str(voice)], check=True)
             log("Wortzeiten (Whisper) ...")
-            orig = whisper_words(voice)
+            orig = whisper_words(voice, " ".join(b["text"] for b in cfg.get("blocks", [])))
             words, raw = [], []
             for w in orig:
                 c = clean([w], cfg.get("fix", {}))
