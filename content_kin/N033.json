@@ -55,6 +55,14 @@
   },
   {
    "type": "hook",
+   "text": "VERHALTENSBIOLOGE: JA, MONATE",
+   "emoji": "🔬",
+   "hl": "MONATE",
+   "at": "^verhaltensbiologe$",
+   "fallback": 0.27
+  },
+  {
+   "type": "hook",
    "text": "WOCHEN, MONATE, JAHRE",
    "emoji": "🧠",
    "hl": "MONATE",
