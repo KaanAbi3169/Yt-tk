@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 – 2026-12-01 (Erweiterung – Teil 5: Champion-Challenger + Auto-Rollback)
+### Neu
+- **Champion-Challenger-Gerüst** `ats/research/champion_challenger.py` (VORSCHLAG, nicht verdrahtet, Auftrag §7): ein Challenger wird nur befördert, wenn er (a) **dieselben** Promotion-Gates besteht wie die Produktion **und** (b) den Champion beim robusten Score (Deflated-Sharpe-Wahrscheinlichkeit) um eine Marge schlägt; verschlechtert er sich später, erfolgt **automatischer Rollback** zum vorherigen Champion. Harte Regeln: ein Kandidat, der die Gates **nicht** besteht, wird **nie** befördert (Score −∞); das Modul gibt nur eine **Empfehlung** (promote/keep/rollback/flat) + Entscheidungslog aus und ändert **keine** DB/`configs`/`strategies/` und verdrahtet nichts live.
+- **Echter End-to-End-Lauf** (XBTUSD, echte Daten, Produktionskosten): kein Kandidat besteht die Gates → **Champion = None → „flat" (kein Handel)**. Beispiel abgesichert: `cand_breakout_fast` hat DSR 0.99, scheitert aber an anderen Gates → Score −∞, wird nie Champion. Tests: `tests/test_champion_challenger.py` (10, Entscheidungslogik inkl. Rollback, State-Roundtrip).
+
 ## 0.3.3 – 2026-12-01 (Erweiterung – Teil 4: Cleanup & Audit)
 ### Geändert
 - **Code-Audit** (`reports/audit_20261201.md`): statische Analyse mit `vulture` (kein toter Code) und `pyflakes`. 7 kleine ungenutzte Importe / f-Strings ohne Platzhalter bereinigt – **alle in nicht-geschützten Dateien** (`cli.py`, `orchestrator/system.py`, `reporting/status_page.py`, `forecasting/*`, `research/*`). `strategies/`, `risk_management/`, `execution/`, `gate.py`, `kraken.py`, `configs/` unberührt. Keine Duplikate/Redundanzen zum Entfernen (die beiden `_STATUS`-Maps sind bewusst je Broker getrennt). Suite bleibt grün.
