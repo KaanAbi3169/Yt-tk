@@ -17,7 +17,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _cfg() -> dict:
-    return tomllib.loads((ROOT / "configs" / "app.toml").read_text())
+    """App config. ATS_STATE_DIR (cloud/iPhone operation) relocates DB, state and reports to a
+    separate directory (the `trading-state` branch checkout)."""
+    cfg = tomllib.loads((ROOT / "configs" / "app.toml").read_text())
+    state = os.environ.get("ATS_STATE_DIR")
+    if state:
+        cfg["runtime"]["data_dir"] = state
+        cfg["runtime"]["db_file"] = str(Path(state) / "ats.sqlite")
+    return cfg
+
+
+def _reports_dir() -> Path:
+    state = os.environ.get("ATS_STATE_DIR")
+    return Path(state) / "reports" if state else ROOT / "reports"
 
 
 def _db():
@@ -128,9 +140,10 @@ def cmd_validate(a):
             lines.append(f"| {s} | {m['trades']} | {m['sharpe']:.2f} | {m['profit_factor']:.2f} | {m['max_drawdown']:.1%} | "
                          f"{r.details['deflated_sharpe_prob']:.2f} | {r.details['benchmark']['sharpe']:.2f} | {failed} |")
         lines.append("")
-    rp = ROOT / "reports" / f"validation_{datetime.now(timezone.utc):%Y%m%d}.md"
+    _reports_dir().mkdir(parents=True, exist_ok=True)
+    rp = _reports_dir() / f"validation_{datetime.now(timezone.utc):%Y%m%d}.md"
     rp.write_text("\n".join(lines))
-    (ROOT / "reports" / "validation_latest.json").write_text(json.dumps(out, indent=1, default=str))
+    (_reports_dir() / "validation_latest.json").write_text(json.dumps(out, indent=1, default=str))
     print(f"report: {rp}")
 
 
@@ -448,6 +461,104 @@ def _logger(name: str, log_file: str | None):
     return lg
 
 
+def cmd_cycle(a):
+    """ONE complete cycle for cloud/iPhone operation (GitHub Actions, hourly). No PC needed.
+    1. owner action from the iPhone (workflow input)   2. PAUSE / STOP control files
+    3. paper trading cycle on LIVE Kraken prices       4. STATUS.md + equity.svg + daily report
+    5. alerts.json for push notifications (GitHub issue / Telegram)"""
+    from ats.core.clock import Clock
+    from ats.core.types import OperatingMode as M
+    from ats.reporting.reports import write_daily_report
+    from ats.reporting.status_page import write_status
+    from ats.risk_management.policy import approve_policy, is_policy_approved
+    cfg = _cfg()
+    state = Path(cfg["runtime"]["data_dir"])
+    state.mkdir(parents=True, exist_ok=True)
+    log = _logger("cycle", None)
+    clock = Clock()
+    system, md, db, broker = _paper_system(clock, live=True)
+    modes = system.modes
+    mode_before = modes.mode.value
+    alerts = []
+    act = (a.action or "cycle").strip().lower()
+    owner = os.environ.get("ATS_ACTOR", "owner")
+    # ---- 1. owner actions (only repository owners/collaborators can start a workflow run)
+    if act == "pause":
+        modes.owner_set_mode(M.PAUSED, owner_verified=True, policy_approved=False, reason=f"iPhone: pause by {owner}")
+    elif act == "resume":
+        modes.owner_set_mode(M.PAPER_TRADING, owner_verified=True, policy_approved=False, reason=f"iPhone: resume by {owner}")
+        db.set_state("stop_by_file", False); db.set_state("pause_by_file", False)
+    elif act == "emergency-stop":
+        modes.emergency_stop(f"iPhone: emergency stop by {owner}", actor=f"owner:{owner}")
+    elif act.startswith("profile-"):
+        prof = act.split("-", 1)[1].upper()
+        if prof in ("ECO", "BALANCED", "PERFORMANCE"):
+            db.set_state("router_profile", prof); db.audit(f"owner:{owner}", "router_profile", {"profile": prof})
+    elif act == "approve-risk":
+        key = os.environ.get("OWNER_APPROVAL_KEY", "")
+        if os.environ.get("ATS_CONFIRM", "") != "GENEHMIGT":
+            alerts.append("approve-risk abgelehnt: Bestätigung 'GENEHMIGT' fehlt")
+        elif len(key) < 16:
+            alerts.append("approve-risk abgelehnt: Secret OWNER_APPROVAL_KEY fehlt oder zu kurz")
+        else:
+            rec = approve_policy(system.policy, owner, key.encode())
+            db.audit(f"owner:{owner}", "risk_policy_approved", {"sha256": rec["policy_sha256"]})
+            alerts.append(f"Risikokonfiguration signiert ({rec['policy_sha256'][:12]}…) – Live bleibt gesperrt, solange live_capital = 0")
+    # ---- 2. control files (GitHub app: create / delete a file in the state branch)
+    stop_f, pause_f = state / "STOP", state / "PAUSE"
+    if stop_f.exists() and modes.mode != M.EMERGENCY_STOP:
+        modes.emergency_stop("STOP-Datei (iPhone)", actor="owner:file"); db.set_state("stop_by_file", True)
+    elif not stop_f.exists() and db.get_state("stop_by_file") and modes.mode == M.EMERGENCY_STOP:
+        modes.owner_set_mode(M.PAPER_TRADING, True, False, "STOP-Datei gelöscht (iPhone)"); db.set_state("stop_by_file", False)
+    if pause_f.exists() and modes.mode in (M.PAPER_TRADING, M.SHADOW_TRADING, M.RUNNING):
+        modes.owner_set_mode(M.PAUSED, True, False, "PAUSE-Datei (iPhone)"); db.set_state("pause_by_file", True)
+    elif not pause_f.exists() and db.get_state("pause_by_file") and modes.mode == M.PAUSED:
+        modes.owner_set_mode(M.PAPER_TRADING, True, False, "PAUSE-Datei gelöscht (iPhone)"); db.set_state("pause_by_file", False)
+    # ---- 3. trading cycle
+    crit_before = db.q("SELECT COUNT(*) n FROM incidents WHERE severity='CRITICAL'")[0]["n"]
+    extra = {}
+    try:
+        n_new = md.refresh(clock.now()) if hasattr(md, "refresh") else 0
+        rep = system.run_cycle()
+        db.set_state("paper_cash", str(broker.get_cash()))
+        extra = {"Zeit (UTC)": rep.ts[:19], "Aktionen": "; ".join(rep.actions) or "–", "Hinweise": "; ".join(rep.issues) or "–",
+                 "neue Tageskerzen": n_new}
+        log.info(json.dumps({"mode": rep.mode, "actions": rep.actions, "issues": rep.issues}))
+    except Exception as e:
+        from ats.monitoring.health import Supervisor
+        Supervisor(db, modes).handle("orchestrator", type(e).__name__, str(e)[:500], fix=None, severity="HIGH")
+        alerts.append(f"Zyklusfehler: {type(e).__name__}: {str(e)[:200]}")
+        extra = {"Fehler": f"{type(e).__name__}: {str(e)[:200]}"}
+    # ---- 4. reports
+    from ats.core.clock import to_zurich
+    today = to_zurich(clock.now()).date().isoformat()
+    quote = lambda s: md.quote(s)
+    fx = lambda s: md.fx_to_chf(s)
+    if db.get_state("last_daily_report") != today or act == "report":
+        try:
+            write_daily_report(db, clock.now(), _reports_dir(), quote)
+            db.set_state("last_daily_report", today)
+        except Exception as e:
+            alerts.append(f"Tagesbericht fehlgeschlagen: {e}")
+    ok, _ = is_policy_approved(system.policy)
+    repo = os.environ.get("GITHUB_SERVER_URL", "") and f"{os.environ['GITHUB_SERVER_URL']}/{os.environ.get('GITHUB_REPOSITORY', '')}"
+    write_status(db, state, clock.now(), quote_fn=quote, fx_fn=fx, policy_ok=ok, repo_url=repo or "",
+                 state_branch=os.environ.get("ATS_STATE_BRANCH", "trading-state"), extra=extra)
+    # ---- 5. alerts
+    mode_after = modes.mode.value
+    if mode_after != mode_before and mode_after in ("EMERGENCY_STOP", "SAFE_MODE", "PAUSED"):
+        why = db.q("SELECT payload FROM audit_log WHERE event IN ('mode_change','EMERGENCY_STOP') ORDER BY id DESC LIMIT 1")
+        alerts.append(f"Modus {mode_before} → {mode_after}" + (f": {why[0]['payload'][:200]}" if why else ""))
+    crit_after = db.q("SELECT COUNT(*) n FROM incidents WHERE severity='CRITICAL'")[0]["n"]
+    if crit_after > crit_before:
+        alerts.append(f"{crit_after - crit_before} neue kritische Störung(en) – siehe STATUS.md")
+    (state / "alerts.json").write_text(json.dumps(alerts, ensure_ascii=False))
+    if alerts and os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
+        from ats.clients.notify import TelegramNotifier
+        TelegramNotifier().send("ATS Trading", "\n".join(alerts))
+    print(json.dumps({"mode": mode_after, "alerts": alerts}, ensure_ascii=False))
+
+
 def cmd_doctor(a):
     """Automatic dependency & environment check. Exit code 1 if a REQUIRED item fails."""
     import importlib.metadata as md_
@@ -653,6 +764,8 @@ def main(argv=None):
     sp.add_parser("status").set_defaults(f=cmd_status)
     d = sp.add_parser("dashboard"); d.add_argument("--host", default="127.0.0.1"); d.add_argument("--port", type=int, default=8080); d.set_defaults(f=cmd_dashboard)
     sp.add_parser("backup").set_defaults(f=cmd_backup)
+    cy = sp.add_parser("cycle"); cy.add_argument("--action", default=os.environ.get("ATS_ACTION", "cycle"))
+    cy.set_defaults(f=cmd_cycle)
     sp.add_parser("doctor").set_defaults(f=cmd_doctor)
     sp.add_parser("setup").set_defaults(f=cmd_setup)
     sp.add_parser("init-db").set_defaults(f=cmd_init_db)

@@ -6,7 +6,10 @@ Live-Trading ist technisch gesperrt (`live_capital = 0`, keine signierte Risikop
 
 > Keine Gewinngarantie. Auf echten Kraken-Daten 2018–2026 hat mit den aktuellen Gebühren (0.40 % Maker / 0.80 % Taker) **keine** der fünf Strategien die Validierung bestanden – das System handelt deshalb derzeit korrekt **nicht**.
 
-## Schnellstart
+## Nur iPhone? → [IPHONE.md](IPHONE.md)
+Das System läuft stündlich in der Cloud (GitHub Actions), ohne PC und ohne Claude-Kosten. Status, Pause, Notfallstopp und Freigaben steuerst du über die GitHub-App.
+
+## Schnellstart mit eigenem Rechner (optional)
 ```bash
 cd trading
 bash scripts/install.sh      # Windows: powershell -ExecutionPolicy Bypass -File scripts\install.ps1

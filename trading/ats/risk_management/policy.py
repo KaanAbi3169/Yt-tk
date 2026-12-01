@@ -22,6 +22,14 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_POLICY = ROOT / "configs" / "risk_policy.toml"
 DEFAULT_APPROVAL = ROOT / "configs" / "risk_policy.approval.json"
 
+
+def _approval_path(p: Path | None) -> Path:
+    """ATS_APPROVAL_FILE lets cloud operation keep the owner signature in the state branch."""
+    if p is not None:
+        return p
+    env = os.environ.get("ATS_APPROVAL_FILE")
+    return Path(env) if env else DEFAULT_APPROVAL
+
 # Absolute ceilings compiled into code. Even an approved policy cannot exceed these.
 HARD_CEILINGS = {
     "per_trade.max_risk_pct": Decimal("0.02"),
@@ -81,19 +89,21 @@ def _sign(key: bytes, digest: str) -> str:
 
 
 def approve_policy(policy: RiskPolicy, owner: str, key: bytes,
-                   approval_path: Path = DEFAULT_APPROVAL) -> dict:
+                   approval_path: Path | None = None) -> dict:
     """Owner-only action (CLI). Writes an approval record bound to the exact policy bytes."""
     if len(key) < 16:
         raise PolicyError("OWNER_APPROVAL_KEY too short (min 16 bytes)")
     record = {"policy_sha256": policy.sha256, "approved_by": owner,
               "signature": _sign(key, policy.sha256)}
+    approval_path = _approval_path(approval_path)
     approval_path.write_text(json.dumps(record, indent=2))
     return record
 
 
 def is_policy_approved(policy: RiskPolicy, key: bytes | None = None,
-                       approval_path: Path = DEFAULT_APPROVAL) -> tuple[bool, str]:
+                       approval_path: Path | None = None) -> tuple[bool, str]:
     key = key if key is not None else os.environ.get("OWNER_APPROVAL_KEY", "").encode()
+    approval_path = _approval_path(approval_path)
     if not approval_path.exists():
         return False, "no approval record – policy is a PROPOSAL only"
     if not key:

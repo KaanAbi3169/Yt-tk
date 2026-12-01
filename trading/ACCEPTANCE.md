@@ -58,9 +58,18 @@ Testlauf 30.11.2026: `python -m pytest -rs` → **131 bestanden, 0 übersprungen
 | Installation A Windows | 🟡 | CI-Job `windows`, hier kein PowerShell |
 | Variante B Docker: statische Prüfung | ✅ | `docker compose config`, `tests/test_deploy.py` |
 | Variante B Docker: Build & Integration | 🟡 | CI-Job `docker`, hier kein Docker-Daemon |
+| **iPhone-/Cloud-Betrieb**: einmaliger Zyklus mit Live-Kursen, STATUS.md + Kapitalkurve, PAUSE/STOP-Dateien, Aktionen (pause/resume/emergency-stop/approve-risk/Profile) | ✅ | `tests/test_cloud.py` (echte Kraken-Kurse) |
+| Zustands-Branch: Zustand bleibt über Läufe erhalten, genau 1 Commit | ✅ | lokale Nachstellung des Workflow-Ablaufs mit Test-Remote (3 Läufe) |
+| Workflow `trading.yml` auf GitHub (Zeitplan, Run-workflow-Knopf, Tickets/Push) | 🔑 / 🟡 | YAML geprüft; braucht deine Zustimmung, um auf den Standard-Branch zu kommen; erster echter Lauf danach |
 | Unabhängige Prüfung (2 Runden) | ✅ | Runde 1: 10 Befunde (R1–R10), Runde 2: 12 Befunde (R11–R22) – alle behoben, je ein Regressionstest, der auf dem alten Code fehlschlägt |
 
-## Verbleibende manuelle Schritte (nur du)
+## Verbleibende manuelle Schritte – nur iPhone (siehe IPHONE.md)
+1. Zustimmen, dass Claude `trading.yml` auf den Standard-Branch legt.
+2. Secret `OWNER_APPROVAL_KEY` in GitHub anlegen (Safari → Settings → Secrets → Actions).
+3. Repository in der GitHub-App beobachten (Push bei Notfällen) und einmal *Run workflow* → `validate`.
+4. Später: Risikowerte prüfen und mit *Run workflow* → `approve-risk` signieren. Für Live: Repository auf privat stellen.
+
+## Verbleibende manuelle Schritte mit eigenem Rechner (alternativ)
 1. **Dashboard-Zugang & Signaturschlüssel:** `bash scripts/install.sh` führt den Assistenten aus (oder später `python -m ats.cli setup`).
 2. **Paper Trading starten:** `bash scripts/start.sh` – läuft ohne Zugangsdaten und ohne KI-Kosten. Es wird erst gehandelt, wenn eine Strategie die Validierung besteht.
 3. **Risikowerte prüfen und signieren**, wenn du zufrieden bist: Dashboard → Einstellungen, dann `python -m ats.cli approve-risk --owner "Dein Name"`.
