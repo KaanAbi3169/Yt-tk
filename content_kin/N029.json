@@ -122,6 +122,14 @@
   },
   {
    "type": "hook",
+   "text": "WEISS HEUTE NIEMAND",
+   "emoji": "🤷",
+   "hl": "NIEMAND",
+   "at": "^niemand$",
+   "fallback": 0.907
+  },
+  {
+   "type": "hook",
    "text": "PLÄNE = ZIELE",
    "emoji": "🎯",
    "hl": "ZIELE",

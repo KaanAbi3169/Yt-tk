@@ -34,6 +34,14 @@
    "fallback": 0.134
   },
   {
+   "type": "hook",
+   "text": "SLS PLUS ORION: EIN SYSTEM",
+   "emoji": "🚀",
+   "hl": "SYSTEM",
+   "at": "^kapsel$",
+   "fallback": 0.285
+  },
+  {
    "type": "zahl",
    "at": "^komma$",
    "value": 4.1,

@@ -35,6 +35,14 @@
   },
   {
    "type": "hook",
+   "text": "KABINETT: AUF DEM WEG",
+   "emoji": "🏛",
+   "hl": "KABINETT",
+   "at": "^kabinett$",
+   "fallback": 0.223
+  },
+  {
+   "type": "hook",
    "text": "DETAILS KÖNNEN SICH ÄNDERN",
    "emoji": "🔁",
    "hl": "ÄNDERN",
