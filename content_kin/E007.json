@@ -1,0 +1,740 @@
+{
+ "id": "E007",
+ "topic": "7 Alltagsmythen im Faktencheck: Gehirn, Kopfwärme, Fingerknacken, Rasur, Blitz, Wasser, Zucker (Stand 1.12.2026)",
+ "hook_type": "Kinetic-Doku Mythen",
+ "group": "lang-kin",
+ "theme": "toxic",
+ "music": "wissen",
+ "hl": "mythos|prozent|\\d",
+ "tts": "piper",
+ "gueltig_bis": "2027-12-31",
+ "title_youtube": "7 Alltagsmythen im Faktencheck: Was Studien wirklich sagen (Gehirn, Blitz, Wasser, Zucker)",
+ "text_youtube": "Nutzen wir nur 10 Prozent des Gehirns? Geht über den Kopf die meiste Wärme verloren? Macht Fingerknacken Arthrose? Dieses Video prüft sieben Alltagsmythen mit Studien und Quellen und sagt bei jedem, was belegt ist, wo nur eine kleine Studie vorliegt und was offen bleibt. Allgemeine Information, keine ärztliche Beratung (Stand 1.12.2026).\n\n{KAPITEL}\n\nQuellen: Universität Basel, web.de, Mimikama, Spektrum (Zehn-Prozent-Mythos), Abendzeitung und Live Science (Körperwärme), Correctiv, aponet und infranken (Fingerknacken), Spektrum, infranken und Scientific American (Rasur), wissenschaft.de und donnerwetter.de (Blitz), t3n, Tagesspiegel und DocCheck (Wasser), Ökotest, Barmer und Spektrum (Zucker).\n\nWelcher Mythos hat dich am meisten überrascht? Schreib es in die Kommentare.\n\nStimme und Grafiken mit KI erstellt. Recherche und Skript: eigene Zusammenstellung aus den genannten Quellen.\n\n#mythen #faktencheck #wissen #gesundheit #studien",
+ "sources": [
+  "https://www.unibas.ch/de/Aktuell/Uni-Nova/Uni-Nova-148/Uni-Nova-148-Faktencheck-Nutzen-wir-nur-10-Prozent-Gehirn-Hirnforschung.html",
+  "https://web.de/magazine/wissen/psychologie/prozent-mythos-bruchteil-gehirns-32616806",
+  "https://www.mimikama.org/?p=177586",
+  "https://www.spektrum.de/magazin/warum-wir-mit-dem-ganzen-hirn-denken/1635802",
+  "https://www.abendzeitung-muenchen.de/panorama/zerstoerte-mythen-art-88354",
+  "https://www.livescience.com/34411-body-heat-loss-head.html",
+  "https://correctiv.org/faktencheck/2025/12/08/geruechtekiller-8-ist-es-schaedlich-mit-den-fingerknoecheln-zu-knacken/",
+  "https://www.aponet.de/artikel/fingerknacken-ist-das-schaedlich-fuer-die-gelenke-33971",
+  "https://www.spektrum.de/frage/wachsen-haare-nach-dem-rasieren-schneller/1327360",
+  "https://www.scientificamerican.com/article/fact-or-fiction-if-you-shave-or-wax-your-hair-will-come-back-thicker/",
+  "https://wissenschaft.de/artikel/blitze-schlagen-oft-an-zwei-stellen-gleichzeitig-ein",
+  "https://www.donnerwetter.de/wetter-aktuell/schlaegt-der-blitz-mehrmals-in-der-naehe-ein_cid_31948.html",
+  "https://t3n.de/news/2-liter-trinken-1695199/",
+  "https://www.tagesspiegel.de/gesundheit/uber-den-durst-trinken-1210306.html",
+  "https://www.oekotest.de/essen-trinken/Irrtum-Zucker-macht-nicht-gluecklich_600909_1.html",
+  "https://www.barmer.de/presse/presseinformationen/newsletter-gesundheit-im-blick/koennen-kinder-wirklich-einen-zuckerschock-bekommen-1288074"
+ ],
+ "thumb": {
+  "title": "7 Mythen",
+  "sub": "im Faktencheck",
+  "big": "7"
+ },
+ "blocks": [
+  {
+   "text": "Du hast sie bestimmt schon gehört: Wir nutzen nur zehn Prozent unseres Gehirns. Über den Kopf geht die meiste Wärme verloren. Fingerknacken macht Arthrose. In diesem Video prüfe ich sieben solcher Alltagsmythen und sage bei jedem, was die Quellen belegen. Am Ende fasse ich zusammen, bei welchem Mythos du am häufigsten falsch lagst.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "7 MYTHEN IM FAKTENCHECK",
+     "emoji": "🔍",
+     "hl": "MYTHEN"
+    },
+    {
+     "type": "hook",
+     "text": "WAS STIMMT WIRKLICH?",
+     "emoji": "❓",
+     "hl": "WIRKLICH"
+    }
+   ],
+   "part": 1,
+   "chapter": "Einleitung"
+  },
+  {
+   "text": "Das sind die sieben Mythen in der Reihenfolge des Videos: Erstens die zehn Prozent Gehirn, zweitens die Wärme über den Kopf, drittens das Fingerknacken, viertens die Rasur, fünftens der Blitz, sechstens die zwei Liter Wasser und siebtens der Zucker. Schreib dir ruhig auf, wo du sicher bist, und vergleiche am Ende.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "DIE SIEBEN MYTHEN",
+     "items": [
+      "1 Gehirn und 2 Kopfwärme",
+      "3 Fingerknacken und 4 Rasur",
+      "5 Blitz und 6 Wasser",
+      "7 Zucker"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Drei Regeln dafür. Erstens: Ich nenne bei jeder Aussage die Quelle. Zweitens: Wo es nur eine kleine Studie gibt, sage ich es. Drittens: Wo mir eine Zahl fehlt, rate ich nicht. Alles hier ist allgemeine Information und keine ärztliche Beratung.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "MEINE REGELN",
+     "items": [
+      "Quelle bei jeder Aussage",
+      "Kleine Studie = kleine Studie",
+      "Fehlt eine Zahl, rate ich nicht"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Mythos eins: Wir nutzen nur zehn Prozent unseres Gehirns. Die Universität Basel schreibt in ihrem Faktencheck, die Behauptung sei wissenschaftlich widerlegt. Bildgebende Verfahren wie die funktionelle Magnetresonanztomografie zeigen, dass selbst bei einfachen Tätigkeiten oder im Schlaf fast alle Bereiche des Gehirns aktiv sind.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "1",
+     "title": "Zehn Prozent Gehirn"
+    },
+    {
+     "type": "zahl",
+     "value": 10,
+     "text": "10",
+     "unit": "% GEHIRN – MYTHOS",
+     "label": "Universität Basel: wissenschaftlich widerlegt",
+     "static": true
+    }
+   ],
+   "part": 1,
+   "chapter": "Zehn Prozent Gehirn"
+  },
+  {
+   "text": "Woher kommt die Zahl? Der Psychologe William James schrieb um neunzehnhundertacht, dass Menschen nur einen Bruchteil ihrer geistigen Ressourcen nutzen. Eine Prozentzahl nannte er nie. Die zehn Prozent wurden ihm später angedichtet. Dass Einstein das gesagt haben soll, ist laut Mimikama nicht belegt.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "WOHER DIE ZAHL KOMMT",
+     "events": [
+      {
+       "year": "1908",
+       "text": "James: nur ein Bruchteil"
+      },
+      {
+       "year": "Später",
+       "text": "10 % dazugedichtet"
+      },
+      {
+       "year": "Einstein",
+       "text": "Zitat nicht belegt"
+      }
+     ],
+     "focus": 1
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Dazu kommt ein Energieargument. Das Gehirn braucht etwa ein Fünftel des gesamten Energiebedarfs des Körpers. Wäre ein Großteil nutzlos, hätte die Evolution diese Verschwendung längst abgestellt. Spektrum weist außerdem darauf hin, dass unklar ist, worauf sich die Zehn-Prozent-These überhaupt bezieht: Nervenzellen, Areale oder Gedächtnis.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 20,
+     "text": "1/5",
+     "unit": "DES ENERGIEBEDARFS",
+     "label": "Gehirn, etwa ein Fünftel (Uni Basel, web.de)",
+     "static": true
+    },
+    {
+     "type": "hook",
+     "text": "URTEIL: MYTHOS",
+     "emoji": "❌",
+     "hl": "MYTHOS"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Warum hält sich der Mythos so hartnäckig? Eine runde Zahl ist leicht zu merken, und der Gedanke, dass in uns noch viel Potenzial schlummert, ist verlockend. Bessere Leistung entsteht aber nicht dadurch, dass du angeblich ungenutzte Teile einschaltest. Sie entsteht durch Übung, Schlaf und Training der Bereiche, die du ohnehin nutzt.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "WARUM HÄLT DER MYTHOS?",
+     "emoji": "🤔",
+     "hl": "MYTHOS"
+    },
+    {
+     "type": "karten",
+     "title": "DIE VERLOCKUNG",
+     "items": [
+      "Runde Zahl, leicht zu merken",
+      "Versprechen von Potenzial",
+      "Echte Wirkung: Übung und Schlaf"
+     ]
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Mythos zwei: Über den Kopf geht die meiste Körperwärme verloren. Die Zahl stammt laut Abendzeitung aus einem alten Handbuch der US-Armee, das vierzig Prozent nannte. Zwei britische Forscher erklärten diese Zahl im British Medical Journal für falsch.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "2",
+     "title": "Wärme über den Kopf"
+    },
+    {
+     "type": "zahl",
+     "value": 40,
+     "text": "40",
+     "unit": "% – ARMEE-HANDBUCH",
+     "label": "Behauptung, laut BMJ-Autoren falsch (Abendzeitung)",
+     "static": true
+    }
+   ],
+   "part": 1,
+   "chapter": "Wärme über den Kopf"
+  },
+  {
+   "text": "Vermutlich geht der Irrtum auf Versuche aus den Fünfzigerjahren zurück. Die Probanden waren warm eingepackt, nur der Kopf war frei. Dann verliert natürlich der Kopf die meiste Wärme. Eine Studie von zweitausendsechs kam laut Live Science zu dem Ergebnis, dass der Kopf rund sieben Prozent der Körperoberfläche ausmacht und der Wärmeverlust ungefähr dazu passt.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "KÖRPEROBERFLÄCHE (%)",
+     "items": [
+      {
+       "name": "Kopf",
+       "value": 7,
+       "text": "7"
+      },
+      {
+       "name": "Rest",
+       "value": 93,
+       "text": "93"
+      }
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "MÜTZE HILFT TROTZDEM",
+     "emoji": "🧢",
+     "hl": "MÜTZE"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Die Einordnung: Der Kopf verliert nicht überproportional viel Wärme, sondern so viel wie jede andere unbedeckte Stelle. Eine Mütze hilft trotzdem, weil Kopf und Gesicht im Winter oft die einzigen freien Stellen sind. Auch die Wärmebildbilder täuschen, auf denen der Kopf besonders hell leuchtet.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "URTEIL: HALB MYTHOS",
+     "emoji": "🟡",
+     "hl": "MYTHOS"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Was daraus folgt: Entscheidend ist nicht die Körperstelle, sondern wie viel Haut unbedeckt ist. Eine Mütze schützt also nicht deshalb besonders gut, weil der Kopf ein Sonderfall wäre, sondern weil sie eine große freie Fläche abdeckt. Handschuhe oder ein Schal helfen aus demselben Grund.",
+   "scenes": [
+    {
+     "type": "zitat",
+     "text": "Nicht die Körperstelle zählt, sondern die unbedeckte Fläche.",
+     "hl": "unbedeckte"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "text": "Mythos drei: Fingerknacken macht Arthrose. Mehrere Ratgeberseiten fassen den Stand so zusammen, dass sich die Annahme mit den bisherigen Studien nicht bestätigen lässt. Ein Arzt hat laut einem Bericht von neunzehnhundertachtundneunzig fünfzig Jahre lang eine Hand mindestens zweimal täglich geknackt, und keine seiner Hände hatte Arthrose.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "3",
+     "title": "Fingerknacken"
+    },
+    {
+     "type": "zeit",
+     "title": "SELBSTVERSUCH",
+     "events": [
+      {
+       "year": "50 Jahre",
+       "text": "eine Hand, 2 mal täglich"
+      },
+      {
+       "year": "Ergebnis",
+       "text": "keine Arthrose, beide Hände"
+      }
+     ],
+     "focus": 1
+    }
+   ],
+   "part": 2,
+   "chapter": "Fingerknacken"
+  },
+  {
+   "text": "Correctiv ordnet das ein: Ein einzelner Teilnehmer ist nicht repräsentativ. Eine Studie von zweitausendelf mit zweihundertfünfzehn Personen fand Arthrose bei achtzehn Komma eins Prozent der Knacker und bei einundzwanzig Komma fünf Prozent derer, die nicht knackten. Einen Beleg für einen Schaden liefert das nicht.",
+   "scenes": [
+    {
+     "type": "balken",
+     "title": "ARTHROSE IN DER STUDIE (%)",
+     "items": [
+      {
+       "name": "Knacker",
+       "value": 18.1,
+       "text": "18,1"
+      },
+      {
+       "name": "Nicht-Knacker",
+       "value": 21.5,
+       "text": "21,5"
+      }
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "N = 215 PERSONEN",
+     "emoji": "👥",
+     "hl": "215"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Ganz ohne Haken ist es nicht. Wer kräftig und sehr oft knackt, dehnt Gelenk und Bänder, und das kann sie auf Dauer lockern. Tut das Knacken weh, sollte ein Arzt nachsehen. Ein bewiesener Nutzen existiert laut Correctiv auch nicht.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "DER HAKEN",
+     "items": [
+      "Kräftig und oft: Bänder belastet",
+      "Schmerz: zum Arzt",
+      "Nutzen: nicht belegt"
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "URTEIL: MEIST MYTHOS",
+     "emoji": "🟢",
+     "hl": "MYTHOS"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Zur Beweglichkeit: Einige Studien fanden bei Knackern eine leicht erhöhte Beweglichkeit der Finger. Correctiv betont aber, dass dadurch kein medizinischer Nutzen bewiesen ist. Wer knackt, tut sich damit also weder etwas Gutes noch, soweit die Studien reichen, etwas Schlimmes.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "FINGERKNACKEN",
+     "a": {
+      "name": "Nutzen",
+      "value": "?",
+      "text": "nicht bewiesen"
+     },
+     "b": {
+      "name": "Schaden",
+      "value": "?",
+      "text": "nicht belegt"
+     },
+     "win": "a"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Kurzer Zwischenstand nach drei Mythen: Die zehn Prozent sind eindeutig falsch. Beim Kopf stimmt die Zahl nicht, aber die Mütze bleibt sinnvoll. Und Fingerknacken ist nach der Studienlage meist harmlos. Jetzt wird es noch eindeutiger, denn bei den nächsten Mythen gibt es sogar historische Versuche.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "ZWISCHENSTAND",
+     "items": [
+      "Gehirn: Mythos",
+      "Kopf: halb Mythos",
+      "Fingerknacken: meist harmlos"
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "WEITER: MYTHOS 4",
+     "emoji": "▶",
+     "hl": "MYTHOS"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Mythos vier: Haare wachsen nach dem Rasieren dicker und schneller nach. Schon neunzehnhundertachtundzwanzig nahmen vier Männer an einer Studie der Anthropologin Mildred Trotter teil. Ergebnis: kein Hinweis, dass der Bartwuchs mit jeder Rasur stärker wird.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "4",
+     "title": "Rasur"
+    },
+    {
+     "type": "hook",
+     "text": "1928: VIER MÄNNER",
+     "emoji": "📜",
+     "hl": "1928"
+    }
+   ],
+   "part": 2,
+   "chapter": "Rasur"
+  },
+  {
+   "text": "Eine Studie von neunzehnhundertsiebzig mit fünf Probanden, die jeweils ein Bein rasierten, kam zum gleichen Ergebnis: Rasierte Haare wachsen wie unrasierte. Beide Studien sind klein und alt, aber die Befunde passen zusammen.",
+   "scenes": [
+    {
+     "type": "zeit",
+     "title": "ZWEI KLEINE STUDIEN",
+     "events": [
+      {
+       "year": "1928",
+       "text": "4 Männer: kein Effekt"
+      },
+      {
+       "year": "1970",
+       "text": "5 Probanden: kein Effekt"
+      }
+     ],
+     "focus": 1
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Warum glauben es trotzdem so viele? Nachwachsende Stoppeln wirken dicker, weil Körperhaare an der Wurzel breiter sind als an der Spitze. Die Spitze wird beim Rasieren abgeschnitten, und die Stoppel hat keine feine Spitze mehr. Dazu hellt Sonnenlicht ungeschnittene Haare auf, so wirken sie weicher.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "WARUM ES SO WIRKT",
+     "items": [
+      "Wurzel breiter als Spitze",
+      "Stoppeln ohne feine Spitze",
+      "Sonne hellt lange Haare auf"
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "URTEIL: MYTHOS",
+     "emoji": "❌",
+     "hl": "MYTHOS"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Das Ergebnis ist deutlich: Weder schneller noch dichter wachsen die Haare nach dem Rasieren, und einzelne Haare werden auch nicht dicker. Wer auf Stoppeln achtet, sieht nur die dicke Wurzelseite des abgeschnittenen Haars. Das Gefühl täuscht, die Messung nicht.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "NACH DER RASUR",
+     "items": [
+      "Nicht schneller",
+      "Nicht dichter",
+      "Nicht dicker"
+     ]
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Mythos fünf: Der Blitz schlägt nie zweimal an derselben Stelle ein. Wissenschaft.de berichtet über eine Studie von William Valine und Philip Krider von der University of Arizona. Von dreihundertsechsundachtzig beobachteten Blitzen schlugen einhundertsechsunddreißig an mehr als einer Stelle am Boden ein.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "5",
+     "title": "Blitz"
+    },
+    {
+     "type": "zahl",
+     "value": 136,
+     "text": "136",
+     "unit": "VON 386 BLITZEN",
+     "label": "trafen mehrere Stellen (Valine und Krider, über wissenschaft.de)",
+     "static": true
+    }
+   ],
+   "part": 2,
+   "chapter": "Blitz"
+  },
+  {
+   "text": "Rechnen wir das nach: Einhundertsechsunddreißig von dreihundertsechsundachtzig Blitzen sind rund fünfunddreißig Prozent, also gut ein Drittel. Das ist meine eigene Rechnung aus den Zahlen der Studie. Wer behauptet, ein Blitz schlage nie zweimal ein, übersieht also eine ganze Menge Blitze.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 35,
+     "text": "35",
+     "unit": "% TRAFEN MEHRERE STELLEN",
+     "label": "Eigene Rechnung: 136 von 386",
+     "static": true
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Der zweite Einschlag nimmt dabei oft einen anderen Weg, der dritte und vierte folgen häufig dem zweiten. Und das Empire State Building wird laut dem Wetterportal donnerwetter.de rund fünfundzwanzig Mal pro Jahr getroffen. Diese Zahl stammt nur aus dieser einen Quelle, eine Originalstudie dazu habe ich nicht gefunden.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 25,
+     "text": "25",
+     "unit": "BLITZE PRO JAHR",
+     "label": "Empire State Building (donnerwetter.de, eine Quelle)",
+     "static": true
+    },
+    {
+     "type": "hook",
+     "text": "URTEIL: MYTHOS",
+     "emoji": "❌",
+     "hl": "MYTHOS"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "text": "Mythos sechs: Man muss zwei Liter Wasser am Tag trinken. Die Regel stammt laut t3n aus einer Ernährungsrichtlinie in den USA. Ein Nierenspezialist suchte nach Studien dazu und fand keinen wissenschaftlichen Beweis. Die Deutsche Gesellschaft für Ernährung empfiehlt mindestens eineinhalb Liter am Tag.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "6",
+     "title": "Zwei Liter Wasser"
+    },
+    {
+     "type": "zahl",
+     "value": 1.5,
+     "text": "1,5",
+     "unit": "LITER PRO TAG MINDESTENS",
+     "label": "Empfehlung der DGE (Tagesspiegel, t3n)",
+     "static": true,
+     "decimals": 1
+    }
+   ],
+   "part": 2,
+   "chapter": "Zwei Liter Wasser"
+  },
+  {
+   "text": "Je nach Alter nennt DocCheck zwischen zwölfhundert und fünfzehnhundert Millilitern. Dein Bedarf hängt von Körpergröße, Bewegung und Temperatur ab. Wenig aktive Frauen kommen laut t3n mit eins Komma drei Litern gut aus. Und Kaffee und ungesüßter Tee zählen mit.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "DEIN BEDARF HÄNGT AB VON",
+     "items": [
+      "Körpergröße",
+      "Bewegung",
+      "Temperatur"
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "KAFFEE UND TEE ZÄHLEN MIT",
+     "emoji": "☕",
+     "hl": "KAFFEE"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Eine Ausnahme sind ältere Menschen, denn bei ihnen funktioniert das Durstgefühl oft nicht zuverlässig. Wer glaubt, zu wenig getrunken zu haben, sollte das nicht auf einen Schlag ausgleichen. Zu viel auf einmal ist nicht harmlos. Das Urteil: Die Zwei-Liter-Regel ist nicht belegt, aber ein Mindestmaß gibt es.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "URTEIL: NICHT BELEGT",
+     "emoji": "🟡",
+     "hl": "BELEGT"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Zwischenstand nach sechs Mythen: Vier davon sind eindeutig widerlegt oder nicht belegt, beim Kopf stimmt nur ein Teil, und beim Fingerknacken sprechen die Studien eher für Entwarnung. Zum Schluss kommt ein Mythos, der viele Eltern betrifft und an dem besonders viel Forschung hängt.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "ZWISCHENSTAND",
+     "items": [
+      "Eindeutig: Gehirn, Rasur, Blitz",
+      "Nicht belegt: zwei Liter",
+      "Teilweise: Kopf, Fingerknacken"
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "LETZTER MYTHOS: ZUCKER",
+     "emoji": "🍭",
+     "hl": "ZUCKER"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Mythos sieben: Zucker macht Kinder hyperaktiv. Eine Übersichtsarbeit von neunzehnhundertsechsundneunzig wertete zwölf Studien aus und fand keinen Hinweis darauf. Das galt für Kinder mit und ohne ADHS.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "7",
+     "title": "Zucker und Hyperaktivität"
+    },
+    {
+     "type": "zahl",
+     "value": 12,
+     "text": "12",
+     "unit": "STUDIEN IM ÜBERBLICK (1996)",
+     "label": "„Hyperactivity: is candy causal?“",
+     "static": true
+    }
+   ],
+   "part": 3,
+   "chapter": "Zucker und Hyperaktivität"
+  },
+  {
+   "text": "Eine spätere Auswertung von einunddreißig Studien mit eintausendzweihundertneunundfünfzig Teilnehmern fand laut Ökotest praktisch keinen positiven Effekt von Zucker auf die Stimmung. Im Gegenteil: Die Teilnehmer waren in der ersten halben Stunde müder und in der ersten Stunde weniger aufmerksam als mit einem Scheinpräparat.",
+   "scenes": [
+    {
+     "type": "zahl",
+     "value": 31,
+     "text": "31",
+     "unit": "STUDIEN, 1.259 TEILNEHMER",
+     "label": "Auswertung zu Stimmung (Ökotest)",
+     "static": true
+    },
+    {
+     "type": "hook",
+     "text": "MÜDER, NICHT WILDER",
+     "emoji": "😴",
+     "hl": "MÜDER"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Der Mythos stammt aus den Siebzigerjahren und geht vermutlich auf einen kalifornischen Arzt zurück. Seine Theorie drehte sich aber um Zusatzstoffe wie künstliche Aromen und Farbstoffe, nicht um Zucker. Eine weitere Studie deutet darauf hin, dass künstliche Farbstoffe mit mehr Hyperaktivität zusammenhängen könnten. Hier ist die Lage weniger klar.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "DIE THEORIE HIESS: ZUSATZSTOFFE",
+     "items": [
+      "Künstliche Aromen",
+      "Farbstoffe",
+      "Nicht: Zucker"
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Beachte die Entwicklung der Daten: Neunzehnhundertsechsundneunzig waren es zwölf Studien, später dann einunddreißig. Die Datenlage wurde also breiter, und das Ergebnis blieb gleich. Genau so sieht ein stabiler Befund aus. Bei den Zusatzstoffen ist die Lage weniger klar.",
+   "scenes": [
+    {
+     "type": "vs",
+     "title": "ZUCKER-STUDIEN",
+     "a": {
+      "name": "1996",
+      "value": 12,
+      "text": "12 Studien"
+     },
+     "b": {
+      "name": "später",
+      "value": 31,
+      "text": "31 Studien"
+     },
+     "win": "b"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Gesund ist viel Zucker trotzdem nicht. Die Risiken sind Übergewicht, Typ-zwei-Diabetes und Karies. Das Urteil: Zucker allein macht Kinder nicht hyperaktiv, bei Zusatzstoffen ist die Lage weniger klar.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "ABER: RISIKEN VON ZUVIEL ZUCKER",
+     "items": [
+      "Übergewicht",
+      "Typ-2-Diabetes",
+      "Karies"
+     ]
+    },
+    {
+     "type": "hook",
+     "text": "URTEIL: MYTHOS",
+     "emoji": "❌",
+     "hl": "MYTHOS"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Fassen wir zusammen. Eindeutig Mythos sind die zehn Prozent Gehirn, das Rasieren, der Blitz und der Zucker. Beim Kopf stimmt etwas, aber nicht das, was alle sagen. Fingerknacken ist nach der Studienlage meist harmlos, und bei den zwei Litern Wasser fehlt der Beleg.",
+   "scenes": [
+    {
+     "type": "kapitel",
+     "nr": "8",
+     "title": "Zusammenfassung"
+    },
+    {
+     "type": "karten",
+     "title": "DAS URTEIL IM ÜBERBLICK",
+     "items": [
+      "Eindeutig Mythos: Gehirn, Rasur, Blitz, Zucker",
+      "Teilweise: Kopf, Fingerknacken",
+      "Nicht belegt: zwei Liter Wasser"
+     ]
+    }
+   ],
+   "part": 3,
+   "chapter": "Zusammenfassung"
+  },
+  {
+   "text": "Was bleibt? Ein paar einfache Gewohnheiten: Trink, wenn du Durst hast, und achte bei Hitze mehr darauf. Zieh im Winter eine Mütze an, weil sie hilft. Knacke nicht schmerzhaft. Und glaub nicht jeder Zahl, die ohne Quelle auftaucht, auch nicht den zehn Prozent.",
+   "scenes": [
+    {
+     "type": "karten",
+     "title": "WAS DU MITNEHMEN KANNST",
+     "items": [
+      "Trinken bei Durst",
+      "Mütze im Winter",
+      "Nicht schmerzhaft knacken",
+      "Zahlen ohne Quelle prüfen"
+     ]
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Und noch ein Gedanke: Auch ein Faktencheck ist kein letztes Wort. Studien können neue Ergebnisse bringen, und was heute als Stand der Forschung gilt, kann sich ändern. Deshalb stehen bei jedem Mythos die Quelle und, wo nötig, der Zusatz kleine Studie dabei. So kannst du selbst nachlesen und dir ein Urteil bilden.",
+   "scenes": [
+    {
+     "type": "hook",
+     "text": "KEIN LETZTES WORT",
+     "emoji": "📚",
+     "hl": "WORT"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Noch ein Hinweis zu meinen Quellen. Ich habe Faktenchecks von Universitäten, Verbraucherzentren, Fachportalen und Nachrichtenseiten verglichen. Wo es nur eine Quelle oder eine kleine Studie gibt, steht das dabei. Alle Links stehen in der Beschreibung, und das hier bleibt eine allgemeine Information.",
+   "scenes": [
+    {
+     "type": "zitat",
+     "text": "Wo es nur eine Quelle gibt, steht das dabei.",
+     "hl": "Quelle"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "text": "Welcher Mythos hat dich am meisten überrascht? Schreib es in die Kommentare. Und wenn du noch einen Mythos hast, den ich prüfen soll, schreib ihn dazu. Abonniere den Kanal, damit du den nächsten Faktencheck nicht verpasst.",
+   "scenes": [
+    {
+     "type": "frage",
+     "text": "WELCHER MYTHOS ÜBERRASCHT DICH?",
+     "options": [
+      "GEHIRN",
+      "KOPF",
+      "FINGER",
+      "BLITZ"
+     ]
+    }
+   ],
+   "part": 3
+  }
+ ]
+}
