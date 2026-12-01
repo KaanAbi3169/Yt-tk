@@ -49,6 +49,7 @@ def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
     if not prompt:
         return _whisper_run(audio_mp3, "")
     n_script = len(prompt.split())
+    script = prompt
     out = _whisper_run(audio_mp3, prompt)
     if n_script and len(out) < 0.85 * n_script:
         print(f"Whisper mit Hinweis nur {len(out)} von {n_script} Woertern, neuer Lauf ohne Hinweis", flush=True)
@@ -61,9 +62,9 @@ def whisper_words(audio_mp3: Path, prompt: str = "") -> list:
         first = [norm(x) for x in prompt.split()[:8]]
         if norm(out[0]["w"]) not in first and norm(out[1]["w"]) == first[0]:
             out = out[1:]
-    if prompt and len(out) >= 0.85 * n_script:
+    if script and len(out) >= 0.85 * n_script:
         try:
-            out = align_to_script(out, prompt)
+            out = align_to_script(out, script)
         except Exception as e:  # Abgleich ist Kuer, Erkennung bleibt Rueckfall
             print("Skriptabgleich uebersprungen:", repr(e)[:120], flush=True)
     return out
