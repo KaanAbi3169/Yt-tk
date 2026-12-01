@@ -1,0 +1,211 @@
+<title>Gemeinde Vitznau Neu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: Foto-Hero mit Glasplatte, darunter Glas-Kacheln auf weichem See-Verlauf. Aktion Nr. 1: Schalter, Öffnungszeiten, Suche. */
+:root{--bg:#eaf2f6;--bg2:#fdeedd;--ink:#0d1b24;--muted:#4b5f6c;--glass:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.78);--edge:rgba(255,255,255,.75);--line:rgba(13,27,36,.10);--accent:#0a6e96;--accent-ink:#fff;--warm:#e8862a;--ok:#1a8a4a;--shadow:0 10px 40px -12px rgba(10,50,80,.28);--blob1:#7cc8e8;--blob2:#ffc48a;--blob3:#a9d8c4;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a141b;--bg2:#1b1410;--ink:#eef4f8;--muted:#a2b4c0;--glass:rgba(30,46,58,.55);--glass-strong:rgba(30,46,58,.78);--edge:rgba(255,255,255,.14);--line:rgba(255,255,255,.12);--accent:#5cc4ec;--accent-ink:#06222e;--warm:#ffab5c;--ok:#6fd49a;--shadow:0 10px 40px -12px rgba(0,0,0,.6);--blob1:#124a66;--blob2:#5a3414;--blob3:#16483a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a141b;--bg2:#1b1410;--ink:#eef4f8;--muted:#a2b4c0;--glass:rgba(30,46,58,.55);--glass-strong:rgba(30,46,58,.78);--edge:rgba(255,255,255,.14);--line:rgba(255,255,255,.12);--accent:#5cc4ec;--accent-ink:#06222e;--warm:#ffab5c;--ok:#6fd49a;--shadow:0 10px 40px -12px rgba(0,0,0,.6);--blob1:#124a66;--blob2:#5a3414;--blob3:#16483a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;padding-left:0;padding-right:0}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 50vmax at 8% 12%,var(--blob1),transparent 60%),radial-gradient(55vmax 45vmax at 95% 40%,var(--blob2),transparent 60%),radial-gradient(60vmax 50vmax at 30% 95%,var(--blob3),transparent 60%),var(--bg)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px}
+.w{width:100%;max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2.5rem,8vw,4.6rem)}h2{font-size:clamp(1.55rem,4.2vw,2.2rem);margin-bottom:.5em}h3{font-size:1.1rem;letter-spacing:-.01em;line-height:1.25}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600;margin:0 0 .6em}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:24px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.bar,.sheet{background:var(--glass-strong)}}
+/* Kopfzeile */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin:0 auto;max-width:1120px;background:var(--glass);border:1px solid var(--edge);border-radius:0 0 22px 22px;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--shadow)}
+body::after{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:19;background:var(--glass);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.bar .in{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 max(14px,env(safe-area-inset-left,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+.brand{font-weight:700;font-size:1.15rem;letter-spacing:-.02em;color:var(--ink);margin-right:auto;display:flex;align-items:baseline;gap:8px}.brand small{font-weight:500;color:var(--muted);font-size:.78rem}
+.nav{display:none;gap:4px}.nav a{color:var(--ink);padding:8px 12px;border-radius:99px;font-size:.92rem}.nav a:hover{background:var(--line);text-decoration:none}
+.pill{border:1px solid var(--edge);background:var(--glass-strong);color:var(--ink);font:600 .9rem var(--sans);padding:9px 16px;border-radius:99px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:8px}.pill:hover{border-color:var(--accent)}
+.pill.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+/* Hero */
+.hero{margin-top:-58px;position:relative;color:#fff;background:#12384c url(__HERO__) center 55%/cover;border-radius:0 0 36px 36px;overflow:hidden;min-height:560px;display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,36,.35) 0%,rgba(6,24,36,0) 30%,rgba(6,24,36,.62) 100%)}
+.hero .w{position:relative;z-index:1;padding-top:110px;padding-bottom:28px;display:grid;gap:20px}
+.hero h1{text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.hero .plate{max-width:640px;padding:20px 22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:24px;-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);font-size:1.05rem;line-height:1.5}
+.hero .eyebrow{color:rgba(255,255,255,.85)}.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero .pill{background:rgba(255,255,255,.9);color:#0d1b24;border-color:transparent}.hero .pill.primary{background:#fff;color:#0a4f6e}
+/* Abschnitte */
+section{padding:44px 0 6px}
+.tiles{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.tile{display:flex;flex-direction:column;gap:10px;padding:18px;color:var(--ink);min-height:150px;transition:transform .25s ease,box-shadow .25s ease}
+.tile:hover{transform:translateY(-3px);text-decoration:none}.tile svg{width:34px;height:34px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile span{color:var(--muted);font-size:.9rem;line-height:1.35;margin-top:auto}
+.service{display:grid;gap:14px}.service .glass{padding:22px}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:600;border-radius:99px;padding:6px 14px;background:var(--glass-strong);border:1px solid var(--edge)}.status i{width:10px;height:10px;border-radius:50%;background:var(--muted)}.status.open i{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+.hours{width:100%;border-collapse:collapse;margin:14px 0 6px}.hours td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}.hours td:last-child{white-space:nowrap;padding-left:12px;text-align:right;font-variant-numeric:tabular-nums}.hours tr.today td{font-weight:650;color:var(--accent)}
+.contact{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}.contact li{display:flex;gap:12px;align-items:flex-start;min-width:0}.contact strong{min-width:5.4em;color:var(--muted);font-weight:500;font-size:.88rem;padding-top:.15em}.contact span,.contact a{min-width:0;overflow-wrap:anywhere}
+.news{display:grid;gap:12px}.item{display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:center;padding:14px 16px;color:var(--ink)}.item:hover{text-decoration:none;transform:translateY(-2px)}.item{transition:transform .25s}
+.date{display:grid;place-items:center;text-align:center;width:58px;height:62px;border-radius:16px;background:var(--glass-strong);border:1px solid var(--edge);line-height:1.05}.date b{font-size:1.5rem;font-variant-numeric:tabular-nums}.date small{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--warm);font-weight:700}
+.item h3{font-weight:600}.item p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;margin:0 -2px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.ev{flex:0 0 min(300px,80%);scroll-snap-align:start;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--ink)}.ev:hover{text-decoration:none}.ev .when{color:var(--warm);font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}.ev p{margin:0;color:var(--muted);font-size:.9rem}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:6px}.head h2{margin:0}
+.topics{display:grid;gap:14px}.topic{padding:20px}.topic h3{margin-bottom:10px;font-size:1.2rem}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{padding:7px 13px;border-radius:99px;background:var(--glass-strong);border:1px solid var(--edge);color:var(--ink);font-size:.88rem}.chips a:hover{border-color:var(--accent);text-decoration:none}
+.photo{border-radius:28px;overflow:hidden;position:relative;min-height:340px;background:#12384c url(__DORF__) center/cover;color:#fff;display:flex;align-items:flex-end}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,20,30,.7))}.photo .in{position:relative;z-index:1;padding:22px;display:grid;gap:10px;max-width:560px}.photo p{margin:0}.photo .chips a{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+footer{padding:34px 0 120px;color:var(--muted);font-size:.9rem}footer .row{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.draft{margin-top:22px;padding:16px 18px;border:2px dashed #b38f00;border-radius:18px;background:rgba(255,243,176,.55);color:#3d3200;font-size:.88rem}.draft h3{font-size:.95rem;margin-bottom:6px}.draft ul{margin:0;padding-left:1.2em}
+/* Menü- und Suchblatt */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(5,20,30,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 12px}
+.sheet{width:100%;max-width:640px;max-height:calc(100dvh - 40px);overflow:auto;padding:18px;background:var(--glass-strong);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+.sheet input{width:100%;font:inherit;font-size:1.05rem;padding:13px 16px;border-radius:16px;border:1px solid var(--line);background:var(--glass);color:var(--ink);min-height:48px}
+.sheet ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}.sheet li a{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:12px;color:var(--ink)}.sheet li a:hover,.sheet li a:focus-visible{background:var(--line);text-decoration:none}.sheet li small{color:var(--muted)}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+/* Handy-Leiste */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:0 max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-right,0px));pointer-events:none}
+.dock .glass{pointer-events:auto;display:flex;gap:6px;padding:6px;border-radius:99px;width:100%;max-width:420px}.dock a,.dock button{flex:1;text-align:center;padding:11px 6px;border-radius:99px;color:var(--ink);font:600 .85rem var(--sans);border:0;background:transparent;cursor:pointer;min-height:44px}.dock a.p{background:var(--accent);color:var(--accent-ink)}.dock a:hover{text-decoration:none}
+@media(min-width:760px){body{font-size:18px}.nav{display:flex}.menuBtn{display:none}.tiles{grid-template-columns:repeat(4,1fr)}.service{grid-template-columns:1.1fr 1fr}.news{grid-template-columns:1fr 1fr}.topics{grid-template-columns:1fr 1fr 1fr}.hero{min-height:640px}.hero .w{padding-bottom:44px}.dock{display:none}footer{padding-bottom:50px}.ev{flex-basis:300px}.photo .in{padding:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<div class="bar"><div class="in">
+  <a class="brand" href="#top">Vitznau <small>Gemeinde</small></a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="#dorfleben">Dorfleben</a><a href="#verwaltung">Verwaltung</a><a href="#veranstaltungen">Anlässe</a><a href="#themen">Themen</a><a href="#kontakt">Kontakt</a>
+  </nav>
+  <button class="pill" id="openSearch" type="button" aria-haspopup="dialog">Suche</button>
+  <button class="pill menuBtn" id="openMenu" type="button" aria-haspopup="dialog">Menü</button>
+</div></div>
+
+<header class="hero" id="top">
+  <div class="w">
+    <div>
+      <p class="eyebrow">Luzerner Riviera · Vierwaldstättersee</p>
+      <h1>Herzlich willkommen in Vitznau</h1>
+    </div>
+    <div class="plate">Vitznau liegt an der Luzerner Riviera eingebettet zwischen dem Südhang der Rigi und dem weltbekannten Vierwaldstättersee. Der Ort im Herzen der Schweiz hat, trotz starker Veränderungen in den letzten Jahren, seinen ganz eigenen Charme bewahrt. Vitznau ist ein weltoffenes Dorf, an unvergleichlicher Lage.</div>
+    <div class="cta"><a class="pill primary" href="https://www.vitznau.ch/online-schalter" target="_blank" rel="noopener">Zum Online-Schalter</a><a class="pill" href="https://www.vitznau.ch/willkommeninvitznau" target="_blank" rel="noopener">Willkommen in Vitznau</a></div>
+  </div>
+</header>
+
+<main>
+<section><div class="w">
+  <div class="tiles">
+    <a class="glass tile" href="https://www.vitznau.ch/willkommeninvitznau" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><h3>Neuzuzüger</h3><span>Willkommen in Vitznau</span></a>
+    <a class="glass tile" href="https://www.vitznau.ch/online-schalter" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h10M7 13h6"/></svg><h3>Dienstleistungen</h3><span>Online-Schalter</span></a>
+    <a class="glass tile" href="https://www.vitznau.ch/ortsplanungred" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg><h3>Bauen &amp; Infrastruktur</h3><span>Ortsplanung Vitznau</span></a>
+    <a class="glass tile" href="https://www.vitznau.ch/sicherheit" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg><h3>Sicherheit</h3><span>Verhalten bei Alarm</span></a>
+  </div>
+</div></section>
+
+<section id="verwaltung"><div class="w">
+  <p class="eyebrow">Gemeindeverwaltung</p>
+  <div class="service">
+    <div class="glass">
+      <h2>Schalter &amp; Öffnungszeiten</h2>
+      <div class="status" id="status" aria-live="polite"><i></i><span>Status wird geprüft …</span></div>
+      <table class="hours" id="hours"><tbody>
+        <tr data-d="1,5"><td>Montag &amp; Freitag</td><td>08.00 – 11.45 Uhr</td></tr>
+        <tr data-d="2,3,4"><td>Dienstag, Mittwoch &amp; Donnerstag</td><td>08.00 – 11.45 Uhr<br>13.30 – 16.30 Uhr</td></tr>
+      </tbody></table>
+      <p style="margin:6px 0 0;color:var(--muted);font-size:.92rem">Termine ausserhalb der Öffnungszeiten mit vorgängiger Vereinbarung möglich.</p>
+    </div>
+    <div class="glass" id="kontakt">
+      <h2>Info &amp; Kontakt</h2>
+      <ul class="contact">
+        <li><strong>Anschrift</strong><span>Gemeinde Vitznau<br>Dorfplatz 6<br>6354 Vitznau</span></li>
+        <li><strong>Telefon</strong><a href="tel:+41413990220">041 399 02 20</a></li>
+        <li><strong>E-Mail</strong><a href="mailto:gemeindeverwaltung@vitznau.ch">gemeindeverwaltung@vitznau.ch</a></li>
+      </ul>
+      <p style="margin:18px 0 0;display:flex;gap:10px;flex-wrap:wrap"><a class="pill primary" href="https://www.vitznau.ch/kontaktformular" target="_blank" rel="noopener">Zum Kontaktformular</a><a class="pill" href="https://www.google.com/maps/search/?api=1&query=Gemeinde+Vitznau+Dorfplatz+6+6354+Vitznau" target="_blank" rel="noopener">Route</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <div class="head"><h2>Neuigkeiten</h2><a href="https://www.vitznau.ch/aktuellesinformationen" target="_blank" rel="noopener">Weitere aktuelle Nachrichten →</a></div>
+  <p style="margin:0 0 14px;color:var(--muted)">Seien Sie stets informiert und verpassen Sie keine aktuelle Information der Gemeinde Vitznau.</p>
+  <div class="news">
+    <a class="glass item" href="https://www.vitznau.ch/_rte/information/3065995" target="_blank" rel="noopener"><div class="date"><b>30</b><small>Nov</small></div><div><h3>Öffnungszeiten Maria Empfängnis 8. Dezember 2…</h3><p>30. November 2026</p></div></a>
+    <a class="glass item" href="https://www.vitznau.ch/_rte/information/3063802" target="_blank" rel="noopener"><div class="date"><b>29</b><small>Nov</small></div><div><h3>Ergebnisse eidg. und kant. Volksabstimmungen …</h3><p>29. November 2026</p></div></a>
+    <a class="glass item" href="https://www.vitznau.ch/_rte/information/3040210" target="_blank" rel="noopener"><div class="date"><b>6</b><small>Nov</small></div><div><h3>Wilenstrasse, Vitznau: Verkehrseinschränkunge…</h3><p>6. November 2026</p></div></a>
+    <a class="glass item" href="https://www.vitznau.ch/_rte/information/3041485" target="_blank" rel="noopener"><div class="date"><b>5</b><small>Nov</small></div><div><h3>Publikation Gemeindeinitiative «Wohnen in Vit…»</h3><p>5. November 2026</p></div></a>
+  </div>
+</div></section>
+
+<section id="veranstaltungen"><div class="w">
+  <div class="head"><h2>Veranstaltungen in Vitznau</h2><a href="https://www.vitznau.ch/anlaesseaktuelles" target="_blank" rel="noopener">Zu allen Anlässen →</a></div>
+  <p style="margin:0 0 14px;color:var(--muted)">Eine botanische Entdeckungsreise am Rigi-Südhang, Kunst- und Kulturveranstaltungen im geschichtsträchtigen alten Schulhaus oder auch Sportevents. Da ist für jedes Interesse etwas dabei!</p>
+  <div class="rail" tabindex="0" aria-label="Anlässe, seitlich scrollbar">
+    <a class="glass ev" href="https://www.vitznau.ch/_rte/anlass/7799539" target="_blank" rel="noopener"><span class="when">4. – 6. Dez 2026</span><h3>Cheese, please! Fondue Ahoi! – Fondueschiff</h3><p>Hotel Vitznauerhof</p></a>
+    <a class="glass ev" href="https://www.vitznau.ch/_rte/anlass/7716061" target="_blank" rel="noopener"><span class="when">4. – 6. Dez 2026 · ab 19.30 Uhr</span><h3>WeekendKrimi by Peter Denlo Floraalpina Vitzn…</h3><p>Hotel FloraAlpina</p></a>
+    <a class="glass ev" href="https://www.vitznau.ch/_rte/anlass/7772896" target="_blank" rel="noopener"><span class="when">3. Dez 2026 · 18.30 Uhr</span><h3>Kriminell gute Weihnachten – Mafiadinner auf …</h3><p>Hotel Vitznauerhof</p></a>
+    <a class="glass ev" href="https://www.vitznau.ch/_rte/anlass/7307474" target="_blank" rel="noopener"><span class="when">18. Feb – 30. Dez 2026 · 19.00 – 20.00 Uhr</span><h3>ZUMBA® Fitness</h3><p>Schulhaus Vitznau</p></a>
+  </div>
+</div></section>
+
+<section id="dorfleben"><div class="w">
+  <div class="photo"><div class="in"><p class="eyebrow" style="color:rgba(255,255,255,.85)">Dorfleben</p><h2 style="margin:0">Unser Dorf</h2>
+    <div class="chips"><a href="https://www.vitznau.ch/willkommeninvitznau" target="_blank" rel="noopener">Willkommen</a><a href="https://www.vitznau.ch/impressionen" target="_blank" rel="noopener">Impressionen</a><a href="https://www.vitznau.ch/webcams" target="_blank" rel="noopener">Webcams</a><a href="https://www.vitznau.ch/geografie" target="_blank" rel="noopener">Geografie</a><a href="https://www.vitznau.ch/geschichte" target="_blank" rel="noopener">Geschichte</a><a href="https://www.vitznau.ch/tourismus" target="_blank" rel="noopener">Tourismus</a></div></div></div>
+</div></section>
+
+<section id="themen"><div class="w">
+  <h2>Alles auf einen Blick</h2>
+  <div class="topics">
+    <div class="glass topic"><h3>Freizeit &amp; Kultur</h3><div class="chips"><a href="https://www.vitznau.ch/schwimmen-im-see" target="_blank" rel="noopener">Schwimmen im See</a><a href="https://www.vitznau.ch/spielundsportplaetze" target="_blank" rel="noopener">Spiel- &amp; Sportplätze</a><a href="https://www.vitznau.ch/vereine" target="_blank" rel="noopener">Vereine</a><a href="https://www.vitznau.ch/bibliothek" target="_blank" rel="noopener">Bibliothek</a><a href="https://www.vitznau.ch/bootshafen" target="_blank" rel="noopener">Bootshafen</a><a href="https://www.vitznau.ch/kurpark" target="_blank" rel="noopener">Kurpark</a><a href="https://www.vitznau.ch/museum" target="_blank" rel="noopener">Museum</a><a href="https://www.vitznau.ch/altesschulhaus" target="_blank" rel="noopener">Altes Schulhaus</a></div></div>
+    <div class="glass topic"><h3>Leben &amp; Soziales</h3><div class="chips"><a href="https://www.vitznau.ch/zuzugumzugwegzug" target="_blank" rel="noopener">Zuzug. Umzug. Wegzug</a><a href="https://www.vitznau.ch/kinderbetreuung-familie" target="_blank" rel="noopener">Kinderbetreuung. Familie</a><a href="https://www.vitznau.ch/gesundheitkrankheitpflege" target="_blank" rel="noopener">Gesundheit. Pflege</a><a href="https://www.vitznau.ch/einbuergerungen" target="_blank" rel="noopener">Einbürgerungen</a><a href="https://www.vitznau.ch/freiwilligenarbeit" target="_blank" rel="noopener">Freiwilligenarbeit</a></div></div>
+    <div class="glass topic"><h3>Bauen &amp; Infrastruktur</h3><div class="chips"><a href="https://www.vitznau.ch/baubewilligungsverfahren" target="_blank" rel="noopener">Baugesuche</a><a href="https://www.vitznau.ch/geoportalvitznau" target="_blank" rel="noopener">Geoportal</a><a href="https://www.vitznau.ch/gefahrenkarte" target="_blank" rel="noopener">Gefahrenkarte</a><a href="https://www.vitznau.ch/parkieren" target="_blank" rel="noopener">Parkieren</a><a href="https://www.vitznau.ch/oev" target="_blank" rel="noopener">ÖV</a><a href="https://www.vitznau.ch/trinkwasser" target="_blank" rel="noopener">Trinkwasser</a><a href="https://www.vitznau.ch/abfalldaten" target="_blank" rel="noopener">Abfallsammlungen</a></div></div>
+    <div class="glass topic"><h3>Bildung</h3><div class="chips"><a href="https://www.vitznau.ch/laufendes-schuljahr" target="_blank" rel="noopener">Laufendes Schuljahr</a><a href="https://www.vitznau.ch/schulportrait" target="_blank" rel="noopener">Schulportrait</a><a href="https://www.vitznau.ch/tagesstruktur" target="_blank" rel="noopener">Tagesstruktur</a><a href="https://www.vitznau.ch/musikschule" target="_blank" rel="noopener">Musikschule</a><a href="https://www.vitznau.ch/offene-stellen" target="_blank" rel="noopener">Offene Stellen</a></div></div>
+    <div class="glass topic"><h3>Politik &amp; Recht</h3><div class="chips"><a href="https://www.vitznau.ch/gemeinderat" target="_blank" rel="noopener">Gemeinderat</a><a href="https://www.vitznau.ch/sitzung" target="_blank" rel="noopener">Gemeindeversammlung</a><a href="https://www.vitznau.ch/abstimmungen" target="_blank" rel="noopener">Abstimmungen und Wahlen</a><a href="https://www.vitznau.ch/reglemente" target="_blank" rel="noopener">Reglemente</a><a href="https://www.vitznau.ch/parteien" target="_blank" rel="noopener">Parteien</a></div></div>
+    <div class="glass topic"><h3>Sicherheit &amp; Notfall</h3><div class="chips"><a href="https://www.vitznau.ch/aedstandorte" target="_blank" rel="noopener">AED Standorte</a><a href="https://www.vitznau.ch/notfallversorgung" target="_blank" rel="noopener">Ambulante Notfallversorgung</a><a href="https://www.vitznau.ch/feuerwehr" target="_blank" rel="noopener">Feuerwehr</a><a href="https://www.vitznau.ch/polizei" target="_blank" rel="noopener">Polizei</a><a href="https://www.vitznau.ch/zivilschutz" target="_blank" rel="noopener">Zivilschutz</a></div></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <div class="row"><span>© Gemeinde Vitznau · Dorfplatz 6 · 6354 Vitznau</span><span><a href="https://www.vitznau.ch/_rtr/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="https://www.vitznau.ch/_rtr/agb" target="_blank" rel="noopener">AGB</a> · <a href="https://www.vitznau.ch/_rtr/datenschutz" target="_blank" rel="noopener">Datenschutz</a> · <a href="https://www.vitznau.ch/_rtr/login" target="_blank" rel="noopener">Login</a></span></div>
+  <div class="draft"><h3>Entwurfshinweise (nur im privaten Entwurf sichtbar)</h3><ul>
+    <li>Nur die Startseite ist neu gestaltet. Alle Links führen zu den bestehenden Seiten auf vitznau.ch.</li>
+    <li>News- und Anlass-Titel sind so gekürzt, wie sie auf der bisherigen Startseite stehen. Volltitel fehlen.</li>
+    <li>Logo und Wappen sind nicht übernommen, Fotos sind die der bisherigen Seite (Rechte klären). Statistik-Einwilligung, Login und Formulare sind nicht nachgebaut.</li>
+    <li>Der Status «jetzt geöffnet» wird aus den Öffnungszeiten berechnet (Feiertage nicht berücksichtigt).</li>
+  </ul></div>
+</div></footer>
+
+<div class="dock"><div class="glass"><a href="tel:+41413990220">Anrufen</a><button type="button" id="dockSearch">Suche</button><a class="p" href="https://www.vitznau.ch/online-schalter" target="_blank" rel="noopener">Online-Schalter</a></div></div>
+<div id="layer"></div>
+
+<script>
+(function () {
+  var B = 'https://www.vitznau.ch/';
+  var IDX = [['Dorfleben','dorfleben'],['Unser Dorf','unserdorf'],['Willkommen in Vitznau','willkommeninvitznau'],['Impressionen','impressionen'],['Webcams','webcams'],['Mitteilungen','mitteilungen'],['Alle News','aktuellesinformationen'],['Baupublikationen','baupublikation'],['Virtuelle Dienste','profile'],['Veranstaltungen','anlaesseaktuelles'],['Zahlen und Fakten','zahlenundfaktenrd'],['Geografie','geografie'],['Bevölkerung','bevoelkerung'],['Finanzen','finanzen'],['Landwirtschaft','landwirtschaft'],['Wirtschaft','wirtschaft'],['Sicherheit & Notfall','sicherheit'],['AED Standorte','aedstandorte'],['Ambulante Notfallversorgung','notfallversorgung'],['Feuerwehr','feuerwehr'],['Polizei','polizei'],['Zivilschutz','zivilschutz'],['Geschichte','geschichte'],['Freizeit','freizeit'],['Schwimmen im See','schwimmen-im-see'],['Spiel- & Sportplätze','spielundsportplaetze'],['Vereine','vereine'],['Vereinsliste','vereinsliste'],['Jugendangebot','jugendangebot'],['Bibliothek','bibliothek'],['Bootshafen','bootshafen'],['Markt','markt'],['Kurpark','kurpark'],['Kultur','kultur'],['Museum','museum'],['Altes Schulhaus','altesschulhaus'],['Kirchen','kirchen'],['Gewerbe','gewerbe'],['Firmenverzeichnis','firmenverzeichnis'],['Gewerbegutscheine','gewerbeliste'],['Tourismus','tourismus'],['Politik & Recht','politikrecht'],['Gemeinderat','gemeinderat'],['Kommissionen','kommissionen'],['Gemeindeversammlung','sitzung'],['Abstimmungen und Wahlen','abstimmungen'],['Reglemente','reglemente'],['Parteien','parteien'],['Friedensrichter','friedensrichter'],['Verwaltung','verwaltung'],['Online-Schalter','online-schalter'],['Abteilungen','abteilungen'],['Mitarbeitende','mitarbeitende'],['Publikationen','publikationen'],['Stellen','stellen'],['Ticket Verkehrshaus Luzern','ticketverkehrshausluzern'],['Raumreservation','raumreservation'],['Einbürgerungen','einbuergerungen'],['Finanzielle & persönliche Not','finanziellepersoenlichenot'],['Freiwilligenarbeit','freiwilligenarbeit'],['Gesundheit. Krankheit. Pflege','gesundheitkrankheitpflege'],['Kinderbetreuung. Familie','kinderbetreuung-familie'],['Zivilstand. Geburt. Todesfall','zivilstandgeburttodesfall'],['Zuzug. Umzug. Wegzug','zuzugumzugwegzug'],['Baugesuche & Baubewilligungsverfahren','baubewilligungsverfahren'],['Geoportal','geoportalvitznau'],['Ortsplanung','ortsplanungred'],['Gefahrenkarte','gefahrenkarte'],['Energie','energie'],['Strassen','strassen'],['Parkieren','parkieren'],['ÖV','oev'],['Trinkwasser','trinkwasser'],['Siedlungsentwässerung','siedlungsentwaesserung'],['Lärm','laerm'],['Abfallsammlungen','abfalldaten'],['Abfallarten','abfallarten'],['Sammelstellen','abfallorte'],['Wald','wald'],['Bildung','bildung'],['Laufendes Schuljahr','laufendes-schuljahr'],['Schulportrait','schulportrait'],['Schulleitung','schulleitung'],['Tagesstruktur','tagesstruktur'],['Musikschule','musikschule'],['Offene Stellen','offene-stellen'],['Kontaktformular','kontaktformular']];
+  var layer = document.getElementById('layer'), last = null;
+  function close() { layer.replaceChildren(); document.body.style.overflow = ''; if (last) last.focus(); }
+  function sheet(title, withSearch) {
+    var scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.addEventListener('click', function (e) { if (e.target === scrim) close(); });
+    var s = document.createElement('div'); s.className = 'sheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', title);
+    var top = document.createElement('div'); top.className = 'top'; var h = document.createElement('strong'); h.textContent = title; var x = document.createElement('button'); x.className = 'pill'; x.type = 'button'; x.textContent = 'Schliessen'; x.addEventListener('click', close); top.append(h, x); s.append(top);
+    var ul = document.createElement('ul'); var inp = null;
+    function fill(q) { ul.replaceChildren(); q = (q || '').toLowerCase().trim(); var n = 0;
+      IDX.forEach(function (e) { if (n < 12 && (!q || e[0].toLowerCase().indexOf(q) > -1)) { n++; var li = document.createElement('li'), a = document.createElement('a'); a.href = B + e[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = e[0]; var sm = document.createElement('small'); sm.textContent = 'vitznau.ch/' + e[1]; a.append(sm); li.append(a); ul.append(li); } });
+      if (!n) { var li2 = document.createElement('li'); li2.style.padding = '12px'; li2.textContent = 'Nichts gefunden. Versuchen Sie «Abfall», «Bauen» oder «Schule».'; ul.append(li2); } }
+    if (withSearch) { inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Thema, Dienstleistung oder Verein suchen'; inp.id = 'q'; inp.setAttribute('aria-label', 'Suche'); inp.addEventListener('input', function () { fill(inp.value); }); s.append(inp); fill(''); }
+    else { [['Dorfleben','#dorfleben'],['Verwaltung & Öffnungszeiten','#verwaltung'],['Veranstaltungen','#veranstaltungen'],['Alle Themen','#themen'],['Kontakt','#kontakt']].forEach(function (e) { var li = document.createElement('li'), a = document.createElement('a'); a.href = e[1]; a.textContent = e[0]; a.addEventListener('click', close); li.append(a); ul.append(li); }); }
+    s.append(ul); scrim.append(s); layer.replaceChildren(scrim); document.body.style.overflow = 'hidden'; (inp || x).focus();
+  }
+  function bind(id, fn) { var e = document.getElementById(id); if (e) e.addEventListener('click', function () { last = e; fn(); }); }
+  bind('openSearch', function () { sheet('Suche auf vitznau.ch', true); }); bind('dockSearch', function () { sheet('Suche auf vitznau.ch', true); }); bind('openMenu', function () { sheet('Menü', false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && layer.firstChild) close(); });
+  // Schalter-Status (Zürcher Zeit)
+  function zurich() { var p = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()), o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+    var map = { Mo: 1, Di: 2, Mi: 3, Do: 4, Fr: 5, Sa: 6, So: 0 }; var wd = map[o.weekday.replace('.', '')]; return { d: wd, m: (+o.hour % 24) * 60 + +o.minute }; }
+  var SLOTS = { 1: [[480, 705]], 2: [[480, 705], [810, 990]], 3: [[480, 705], [810, 990]], 4: [[480, 705], [810, 990]], 5: [[480, 705]], 0: [], 6: [] };
+  var DAYN = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  var hm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  function status() { var z = zurich(), el = document.getElementById('status'), t = el.querySelector('span'); var cur = (SLOTS[z.d] || []).filter(function (s) { return z.m >= s[0] && z.m < s[1]; })[0];
+    document.querySelectorAll('#hours tr').forEach(function (r) { r.className = r.getAttribute('data-d').split(',').indexOf(String(z.d)) > -1 ? 'today' : ''; });
+    if (cur) { el.className = 'status open'; t.textContent = 'Jetzt geöffnet bis ' + hm(cur[1]) + ' Uhr'; return; }
+    el.className = 'status'; for (var i = 0; i < 8; i++) { var d = (z.d + i) % 7, sl = SLOTS[d] || []; for (var j = 0; j < sl.length; j++) { if (i > 0 || sl[j][0] > z.m) { t.textContent = 'Geschlossen · öffnet ' + (i === 0 ? 'heute' : i === 1 ? 'morgen' : DAYN[d]) + ' um ' + hm(sl[j][0]) + ' Uhr'; return; } } } }
+  status(); setInterval(status, 60000);
+})();
+</script>
