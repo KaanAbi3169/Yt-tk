@@ -58,7 +58,9 @@ def fetch(per_cat: int = 3) -> int:
             except Exception as e:
                 print(f"Openverse '{q}': {e!r}"[:200])
                 continue
-            for it in res.get("results", []):
+            erg = res.get("results", [])
+            print(f"Openverse '{q}': {res.get('result_count')} Treffer, {len(erg)} geliefert" + (f", erstes: dauer={erg[0].get('duration')} lizenz={erg[0].get('license')} url={str(erg[0].get('url'))[:70]}" if erg else ""))
+            for it in erg:
                 dur = (it.get("duration") or 0) / 1000
                 if n >= per_cat:
                     break
