@@ -121,8 +121,8 @@ function makeFork(){
  for(const z of [-.7,.5])for(const x of [-.65,.65])mb.Ch(x,.35,z,.35,.3,'x','#1d1f27',8);
  g.add(mb.mesh());const pal=new MB();pal.B(0,.2,1.5,1.0,.9,1.0,'#e8d4a8');pal.B(0,.15,1.5,1.0,.12,1.0,'#a98a56');const pm=pal.mesh();g.add(pm);g.userData.pal=pm;
  g.traverse(o=>{if(o.isMesh)o.castShadow=true;});return g;}
-const truckVars=[['#d93a3a','#f4f6fa'],['#2f6fb5','#e8f0fa'],['#e8a02a','#f6f1e2'],['#2a8a42','#eef5ee']];
-for(let k=0;k<10;k++){const v=truckVars[k%4],g=makeTruck(v[0],v[1]);g.visible=false;scene.add(g);vehicles.trucks.push({g,on:false,kind:'',x:0,z:0,state:'',t:0,tr:g.userData.tr});}
+const truckVars=[['#d93a3a','#f4f6fa'],['#2f6fb5','#e8f0fa'],['#e8a02a','#f6f1e2'],['#2a8a42','#eef5ee'],['#7a4bc4','#f1ecf8'],['#1f9db0','#e6f3f6'],['#c9c9d1','#ffffff'],['#e05a8a','#f9eef2']];
+for(let k=0;k<12;k++){const v=truckVars[k%8],g=makeTruck(v[0],v[1]);g.visible=false;scene.add(g);vehicles.trucks.push({g,on:false,kind:'',x:0,z:0,state:'',t:0,tr:g.userData.tr});}
 for(let k=0;k<3;k++){const g=makeLoader();g.visible=false;scene.add(g);vehicles.loaders.push({g,ph:k*.33,arm:g.userData.arm});}
 for(let k=0;k<3;k++){const g=makeFork();g.visible=false;scene.add(g);vehicles.forks.push({g,ph:k*.37,pal:g.userData.pal});}
 const LANE={chips:{z:-10.2,stopX:-27},prod:{z:7.6,stopX:-9},fuel:{z:7.6,stopX:-27}};
@@ -199,8 +199,13 @@ W3.thumb=function(i,t){const key=i+'_'+t;if(thumbCache[key])return thumbCache[ke
 /* ---------- Frame-Update ---------- */
 const crateMat=new THREE.Matrix4();let tAll=0,frameN=0,fpsAcc=0,fpsN=0,lowT=0,highT=0;
 W3.vis={q:0,sp:0.2,util:new Array(N).fill(0),bott:-1};
+const DAYC=[new THREE.Color('#9fd6f5'),new THREE.Color('#34487a')],HS=[new THREE.Color('#d6ecff'),new THREE.Color('#5a6aa0')];
+W3.setTime=t=>{tAll=t;};
+function dayNight(){const ph=(tAll/300)%1;const n=clampf((Math.cos(ph*Math.PI*2)*-1+.2)/1.2,0,1)*0+clampf(.5-.5*Math.cos(ph*Math.PI*2)*1.4,0,1);
+ const k=n;scene.background.copy(DAYC[0]).lerp(DAYC[1],k);scene.fog.color.copy(scene.background);W3.hemi.color.copy(HS[0]).lerp(HS[1],k);W3.hemi.intensity=.85-.2*k;sun.intensity=1.05-.6*k;
+ sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;W3.glowMat.color.setScalar(1.0+0*k);}
 W3.update=function(dt){
- tAll+=dt;frameN++;
+ tAll+=dt;frameN++;if(frameN%6===0)dayNight();
  const lq=lineQ(),q=lq.q;const sp=q>0?clampf(.35+Math.log10(1+q)*.55,.35,3):.2;
  const V=W3.vis;V.q=q;V.sp=sp;V.bott=lq.who;
  // Umbau prüfen
@@ -218,6 +223,7 @@ W3.update=function(dt){
    else if(k==='slideX'){a.ph+=a.spd*act*dt;a.obj.position.x=a.base.x+(a.ph%1)*a.len;}
    else if(k==='press'){a.ph+=dt*act*1.8;a.obj.position.y=a.base0+a.amp*(.5+.5*Math.sin(a.ph));}
    else if(k==='sawrail'){a.ph+=dt*act*.9;const s=.5+.5*Math.sin(a.ph);a.obj.position.set(lerp(-.6,.6,s),lerp(4.6,1.9,s),lerp(-2.2,2.0,s));a.obj.rotation.z+=dt*22*act;}
+   else if(k==='silo'){const f=clampf(S.lv[0]?(.25+.6*Math.min(1,cap(0)/Math.max(1e-9,cap(IDX.refiner)||cap(0)))*.8+.1*Math.sin(tAll*.5+a.i)):.5,.1,.95);a.obj.scale.y=Math.max(.05,f*(a.hs-3));}
    else if(k==='flicker'){a.obj.visible=act>.05;a.obj.scale.set(1,.75+.35*Math.random(),1);}
    else if(k==='pile'){
     let tgt;if(a.i===0){const nx=cap(IDX.refiner);tgt=nx>0?clampf(.55+.45*(cap(0)-nx)/(cap(0)+nx),.12,1):.85;}

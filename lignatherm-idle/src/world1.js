@@ -9,12 +9,12 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'h
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#9fd6f5');scene.fog=new THREE.Fog('#9fd6f5',260,420);
 const cam=new THREE.OrthographicCamera(-50,50,50,-50,-300,600);
-const hemi=new THREE.HemisphereLight('#d6ecff','#6e9a5a',0.85);scene.add(hemi);
+const hemi=new THREE.HemisphereLight('#d6ecff','#6e9a5a',0.85);scene.add(hemi);W3.hemi=hemi;
 const sun=new THREE.DirectionalLight('#fff1d6',1.05);sun.position.set(-40,70,35);sun.castShadow=true;
 sun.shadow.camera.left=-54;sun.shadow.camera.right=54;sun.shadow.camera.top=54;sun.shadow.camera.bottom=-54;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
 scene.add(sun);scene.add(sun.target);
 const MAT=new THREE.MeshLambertMaterial({vertexColors:true});
-const MATG=new THREE.MeshBasicMaterial({vertexColors:true});
+const MATG=new THREE.MeshBasicMaterial({vertexColors:true});W3.glowMat=MATG;
 W3.renderer=renderer;W3.scene=scene;W3.cam=cam;W3.sun=sun;W3.MAT=MAT;
 /* ---------- Geometrie-Baukasten ---------- */
 const GC={};

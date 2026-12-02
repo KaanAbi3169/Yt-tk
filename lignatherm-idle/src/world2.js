@@ -11,7 +11,8 @@ function solarRow(mb,x,y,z,w,d,n){for(let i=0;i<n;i++)mb.B(x-w/2+(i+.5)*w/n,y,z,
 function hazard(mb,x,y,z,w,d){const n=Math.round(w/.6);for(let i=0;i<n;i++)mb.B(x-w/2+(i+.5)*w/n,y,z,w/n,.22,d,i%2?'#ffc61a':'#2a2d36');}
 /* ======== 1. Hackschnitzel-Annahme mit Walzensieb + Silos ======== */
 function annahme(t){const c=newCtx(),mb=new MB();const hs=9+t*2;
- for(let i=0;i<3;i++){const x=-2.7+i*2.7;mb.C(x,0,-2.6,1.22,hs,'#dfe4ec',12);for(const y of [2,4.5,7]){if(y<hs)mb.C(x,y,-2.6,1.26,.18,'#9aa3b2',12);}mb.K(x,hs,-2.6,1.3,1.1,'#7d8798',12);mb.B(x,2.2,-1.38,.5,3,.1,'#5fd07a',0,true);}
+ for(let i=0;i<3;i++){const x=-2.7+i*2.7;mb.C(x,0,-2.6,1.22,hs,'#dfe4ec',12);for(const y of [2,4.5,7]){if(y<hs)mb.C(x,y,-2.6,1.26,.18,'#9aa3b2',12);}mb.K(x,hs,-2.6,1.3,1.1,'#7d8798',12);}
+ const lv=new MB();lv.B(0,0,0,.5,1,.1,'#5fd07a',0,true);for(let i=0;i<3;i++){const l=lv.mesh();l.position.set(-2.7+i*2.7,1.2,-1.38);l.userData.silo=i;c.grp.add(l);c.anim.push({k:'silo',obj:l,i,hs});}
  ladder(mb,3.9,0,hs,-2.6,C.steelD);
  if(t>=2){mb.C(5.2,0,-2.6,1.22,hs,'#dfe4ec',12);mb.K(5.2,hs,-2.6,1.3,1.1,'#7d8798',12);}
  mb.Beam(-3.4,2.4,0.4,-2.7,hs+.7,-2.6,.55,'#5a6372');mb.B(0,hs+.7,-2.6,6,.35,.9,'#4a5262');
