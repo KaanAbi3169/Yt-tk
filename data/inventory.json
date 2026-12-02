@@ -3314,6 +3314,32 @@
         "https://www.discoverwildlife.com/animal-facts/fish/goldfish-memory",
         "https://www.leinetal24.de/welt/alltagsmythen-wahr-oder-falsch-mehr-zr-93747745.html"
       ]
+    },
+    {
+      "id": "N034",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-12-02T08:12:32.072618+01:00",
+      "source": "kinetic",
+      "topic": "Was wäre, wenn der Mond verschwindet (Spektrum, dpa/Berliner Zeitung, Live Science, Physics World)",
+      "hook_type": "Was-wäre-wenn",
+      "series": null,
+      "episode": null,
+      "duration": 72.3,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N034.mp4",
+      "title_tiktok": "Was wäre, wenn der Mond verschwindet? 🌕",
+      "title_youtube": "Was wäre, wenn der Mond verschwindet? Gezeiten, Nächte, Erdachse #shorts",
+      "text_tiktok": "Welche Folge würde dich am meisten beunruhigen? Schreib es in die Kommentare 👇 #waswärewenn #mond #weltraum #wissen #fürdich",
+      "text_youtube": "Ohne Mond würden die Nächte dunkler und Ebbe und Flut deutlich schwächer (nach der dpa auf etwa ein Drittel). Die Erdachse könnte langfristig stark schwanken, das geschähe aber sehr langsam. Wie sich die Tageslänge langfristig ändert, sagen die Quellen unterschiedlich. Welche Folge würde dich am meisten beunruhigen? 👇\n\nQuellen: Spektrum, dpa (über Berliner Zeitung und Volksstimme), Live Science, Physics World. Stimme und Grafiken mit KI erstellt.\n\n#shorts #waswärewenn #mond #weltraum #wusstestdu\n\nBilder: Bild: unbekannt / CC0 1.0 / rawpixel (https://www.rawpixel.com/image/3282983/free-photo-image-sea-night-moon); Bild: rickpilot_2000 / CC BY 2.0 / flickr (https://www.flickr.com/photos/26531284@N02/7303123102); Bild: NASA Goddard Photo and Video / CC BY 2.0 / flickr (https://www.flickr.com/photos/24662369@N07/14990033062)",
+      "scenes": 19,
+      "buffer": {},
+      "group": "kin-wasseiwenn",
+      "sources": [
+        "https://www.spektrum.de/frage/was-passiert-wenn-der-mond-verschwindet/1223162",
+        "https://www.berliner-zeitung.de/article/was-ware-wenn-es-den-mond-nicht-gabe-287440",
+        "https://www.livescience.com/55477-what-if-the-moon-disappeared.html",
+        "https://physicsworld.com/a/whats-in-a-moon/"
+      ]
     }
   ]
 }
