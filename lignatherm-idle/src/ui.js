@@ -52,7 +52,7 @@ gl.addEventListener('wheel',e=>{e.preventDefault();W3.zoomBy(e.deltaY<0?1.12:.9)
 function openSheet(k){UI.sheet=k;UI.col=false;W3.setShift(k==='closed'?0:.42);render(true);}
 function selectStation(i){W3.userMoved=true;UI.st=i;UI.sheet='st';UI.col=false;W3.focus(i,2.0);W3.setShift(.42);render(true);}
 function closeSheet(){UI.sheet='closed';W3.setShift(0);render(true);}
-function toggleCol(){UI.col=!UI.col;render(true);}
+function toggleCol(){UI.col=!UI.col;W3.setShift(UI.col?.06:.42);render(true);}
 function navTo(k){if(UI.sheet===k)closeSheet();else openSheet(k);}
 function stepSt(d){let i=UI.st;for(let n=0;n<ST.length;n++){i=(i+d+ST.length)%ST.length;break;}selectStation(i);}
 function setBuy(m){S.buyMul=m;render(true);}
