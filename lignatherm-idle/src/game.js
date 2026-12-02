@@ -146,9 +146,10 @@ function checkTimers(){const t=now();
 function boost(){const t=now();if(t<S.boostCd)return;S.boostUntil=t+120000;S.boostCd=t+600000;dirty();SFX.build();toast('Schichtprämie: ×2 Einnahmen für 2 Minuten!');render(true);}
 /* ---------- Kundenaufträge ---------- */
 const ORD_MAX=()=>2+(rl('ord')>=5?1:0);
-function genOffer(){const lq=lineQ().q;if(lq<=0)return;const hard=Math.random();const dur=Math.round((150+Math.random()*330));const f=1.2+hard*.7+0.02*rl('ord');
+const VARIANTS=[{n:'Dämmplatte glatt',need:'presse',m:1},{n:'Dämmplatte mit Latex-Beschichtung',need:'presse',m:1.25},{n:'Dämmplatte mit Nut & Feder',need:'profil',m:1.4},{n:'Nut & Feder, Latex, palettiert',need:'verpack',m:1.7}];
+function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(v=>typeBuilt(TI[v.need]));if(!vs.length)return;const vr=vs[Math.floor(Math.random()*vs.length)];const hard=Math.random();const dur=Math.round((150+Math.random()*330));const f=1.2+hard*.7+0.02*rl('ord');
  const names=['Holzbau Huber','Baustoffhandel Nord','Sanierungs-GU','Baumarkt-Kette','Fertighaus Süd','Zimmerei Alpina'];
- S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:lq*dur*f,reward:income()*dur*(2.4+f*2.2)*(1+.08*rl('ord')),f,exp:now()+150000});}
+ S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:lq*dur*f,variant:vr.n,reward:income()*dur*(2.4+f*2.2)*vr.m*(1+.08*rl('ord')),f,exp:now()+150000});}
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){

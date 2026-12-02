@@ -128,9 +128,9 @@ Preise, Löhne, Plattenformat und Spielwerte sind frei erfunden und müssen im S
 
 1. Messung der Framerate auf einem echten iPhone (bisher nur Software-Rendering). Wenn nötig LOD und weniger Details.
 2. EVOjet-Modell ist nach dem Dieffenbacher-Produkttext gebaut; mit echten Anlagenunterlagen gegenprüfen. Ebenso Refiner/Blowline/Vorpresse/Dampfpresse/Latex (keine belastbaren Webquellen gefunden).
-3. LKW fahren geradeaus auf und ab, keine Kurven. Waage und Pförtner sind Deko ohne Funktion.
+3. LKW wechseln sanft in die Ladebucht, echte Kurven fehlen weiter; Waage und Pförtner sind Deko.
 4. Balance mit echten Spielern abstimmen (Bot ohne Kreis-Abholung und Aufträge: Refiner nach ca. 1 h, Lager nach über 60 h).
-5. Kundenaufträge mit konkreten Produkten (mit/ohne Profil, mit/ohne Latex) verknüpfen.
+5. (erledigt) Kundenaufträge nennen jetzt Produktvarianten (glatt, Latex, Nut & Feder, palettiert) je nach gebauter Anlage.
 
 ## 7. Akzeptanzkriterien
 

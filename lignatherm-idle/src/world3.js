@@ -310,7 +310,7 @@ function updateVehicles(dt,sp,q){
   if(tk.state==='drive'){const d=tk.stopZ-tk.z;if(d<20)v=Math.min(v,Math.max(.9,d*.9));if(d<=.25){tk.z=tk.stopZ;tk.state='dock';tk.t=0;v=0;}tk.z+=v*dt;}
   else if(tk.state==='dock'){tk.t+=dt*(.5+.5*sp);const u=tk.t<1.6?tk.t/1.6:tk.t<4?1:Math.max(0,1-(tk.t-4)/1.2);tk.tr.rotation.z=.5*u;if(tk.t>5.5){tk.state='leave';tk.tr.rotation.z=0;}}
   else{tk.z+=Math.min(vmax,7.5)*dt;if(tk.z>90){tk.on=false;tk.g.visible=false;}}
-  tk.g.position.set(tk.x,0,tk.z);tk.g.rotation.y=0;
+  {const pu=tk.state==='dock'?1:tk.state==='drive'?clampf(1-(tk.stopZ-tk.z)/18,0,1):1-clampf((tk.z-tk.stopZ)/14,0,1);const e=pu*pu*(3-2*pu);const side=tk.kind==='chips'?-2.2:-2.2;tk.g.position.set(tk.x+side*e,0,tk.z);tk.g.rotation.y=(tk.state==='leave'?-1:1)*0.0;}
  }
  // Radlader zwischen Haufen und Aufgabetrichter (Gasse südlich der Annahme)
  const nl=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;

@@ -305,9 +305,10 @@ function checkTimers(){const t=now();
 function boost(){const t=now();if(t<S.boostCd)return;S.boostUntil=t+120000;S.boostCd=t+600000;dirty();SFX.build();toast('Schichtprämie: ×2 Einnahmen für 2 Minuten!');render(true);}
 /* ---------- Kundenaufträge ---------- */
 const ORD_MAX=()=>2+(rl('ord')>=5?1:0);
-function genOffer(){const lq=lineQ().q;if(lq<=0)return;const hard=Math.random();const dur=Math.round((150+Math.random()*330));const f=1.2+hard*.7+0.02*rl('ord');
+const VARIANTS=[{n:'Dämmplatte glatt',need:'presse',m:1},{n:'Dämmplatte mit Latex-Beschichtung',need:'presse',m:1.25},{n:'Dämmplatte mit Nut & Feder',need:'profil',m:1.4},{n:'Nut & Feder, Latex, palettiert',need:'verpack',m:1.7}];
+function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(v=>typeBuilt(TI[v.need]));if(!vs.length)return;const vr=vs[Math.floor(Math.random()*vs.length)];const hard=Math.random();const dur=Math.round((150+Math.random()*330));const f=1.2+hard*.7+0.02*rl('ord');
  const names=['Holzbau Huber','Baustoffhandel Nord','Sanierungs-GU','Baumarkt-Kette','Fertighaus Süd','Zimmerei Alpina'];
- S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:lq*dur*f,reward:income()*dur*(2.4+f*2.2)*(1+.08*rl('ord')),f,exp:now()+150000});}
+ S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:lq*dur*f,variant:vr.n,reward:income()*dur*(2.4+f*2.2)*vr.m*(1+.08*rl('ord')),f,exp:now()+150000});}
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
@@ -1267,7 +1268,7 @@ function updateVehicles(dt,sp,q){
   if(tk.state==='drive'){const d=tk.stopZ-tk.z;if(d<20)v=Math.min(v,Math.max(.9,d*.9));if(d<=.25){tk.z=tk.stopZ;tk.state='dock';tk.t=0;v=0;}tk.z+=v*dt;}
   else if(tk.state==='dock'){tk.t+=dt*(.5+.5*sp);const u=tk.t<1.6?tk.t/1.6:tk.t<4?1:Math.max(0,1-(tk.t-4)/1.2);tk.tr.rotation.z=.5*u;if(tk.t>5.5){tk.state='leave';tk.tr.rotation.z=0;}}
   else{tk.z+=Math.min(vmax,7.5)*dt;if(tk.z>90){tk.on=false;tk.g.visible=false;}}
-  tk.g.position.set(tk.x,0,tk.z);tk.g.rotation.y=0;
+  {const pu=tk.state==='dock'?1:tk.state==='drive'?clampf(1-(tk.stopZ-tk.z)/18,0,1):1-clampf((tk.z-tk.stopZ)/14,0,1);const e=pu*pu*(3-2*pu);const side=tk.kind==='chips'?-2.2:-2.2;tk.g.position.set(tk.x+side*e,0,tk.z);tk.g.rotation.y=(tk.state==='leave'?-1:1)*0.0;}
  }
  // Radlader zwischen Haufen und Aufgabetrichter (Gasse südlich der Annahme)
  const nl=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;
@@ -1418,10 +1419,10 @@ function resSheet(){
 function ordSheet(){
  let h=`<h3>Aktive Aufträge (${S.orders.length}/${ORD_MAX()})</h3>`;
  if(!S.orders.length)h+='<div class="card">Keine aktiven Aufträge. Nimm eine Anfrage an – Kunden zahlen gut, wenn du die Liefermenge in der Zeit schaffst.</div>';
- S.orders.forEach(o=>{const left=(o.end-now())/1000,p=o.prog/o.target;h+=`<div class="card goal"><div class="nm" style="font-size:14px">${o.cust}</div><div class="kv" style="margin-top:6px">Fortschritt <b>${fmt(o.prog)} / ${fmt(o.target)}</b></div><div class="pb y"><i style="width:${Math.min(100,p*100)}%"></i></div><div class="kv" style="margin-top:6px">Restzeit <b>${fmtT(left)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)} + 1 Ruf</b></div></div>`;});
+ S.orders.forEach(o=>{const left=(o.end-now())/1000,p=o.prog/o.target;h+=`<div class="card goal"><div class="nm" style="font-size:14px">${o.cust}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv" style="margin-top:6px">Fortschritt <b>${fmt(o.prog)} / ${fmt(o.target)}</b></div><div class="pb y"><i style="width:${Math.min(100,p*100)}%"></i></div><div class="kv" style="margin-top:6px">Restzeit <b>${fmtT(left)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)} + 1 Ruf</b></div></div>`;});
  h+=`<h3>Neue Anfragen</h3>`;
  if(!S.offers.length)h+='<div class="card">Aktuell keine Anfragen. Neue kommen alle paar Minuten.</div>';
- S.offers.forEach(o=>{h+=`<div class="card"><div class="nm" style="font-size:14px">${o.cust}</div><div class="kv">Menge <b>${fmt(o.target)} in ${fmtT(o.dur)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)}</b></div><div class="kv">Schwierigkeit <b>${o.f<1.45?'mittel':o.f<1.7?'schwer':'sehr schwer'}</b></div><div class="kv">Verfällt in <b>${fmtT((o.exp-now())/1000)}</b></div><div class="btnrow"><button class="btn gr" ${S.orders.length>=ORD_MAX()?'disabled':''} onclick="acceptOffer(${o.id})">Annehmen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="declineOffer(${o.id})">Ablehnen</button></div></div>`;});
+ S.offers.forEach(o=>{h+=`<div class="card"><div class="nm" style="font-size:14px">${o.cust}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv">Menge <b>${fmt(o.target)} in ${fmtT(o.dur)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)}</b></div><div class="kv">Schwierigkeit <b>${o.f<1.45?'mittel':o.f<1.7?'schwer':'sehr schwer'}</b></div><div class="kv">Verfällt in <b>${fmtT((o.exp-now())/1000)}</b></div><div class="btnrow"><button class="btn gr" ${S.orders.length>=ORD_MAX()?'disabled':''} onclick="acceptOffer(${o.id})">Annehmen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="declineOffer(${o.id})">Ablehnen</button></div></div>`;});
  h+=`<p class="small">Tipp: Du brauchst mehr Durchsatz als jetzt. Verbessere die Engpass-Anlage, während der Auftrag läuft. Erfüllte Aufträge steigern deinen Ruf (+2 % Einnahmen je Punkt).</p>`;
  return h;}
 function goalSheet(){const a=activeGoals();let h=`<h3>Ziele</h3>`;if(!a.length)h+='<div class="card">Alle Ziele erledigt!</div>';
