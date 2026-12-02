@@ -249,7 +249,9 @@ function dayNight(){const ph=(tAll/300)%1;const k=clampf(.5-.5*Math.cos(ph*Math.
  scene.background.copy(DAYC[0]).lerp(DAYC[1],k);scene.fog.color.copy(scene.background);W3.hemi.color.copy(HS[0]).lerp(HS[1],k);W3.hemi.intensity=.62-.1*k;sun.intensity=.9-.5*k;
  sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;}
 let nextAcc=0,tcap=[];
-W3.update=function(dt){updLand();if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
+const SEASC=['#f4ffe8','#fffbe0','#ffe9cc','#eef4ff'];
+W3.update=function(dt){updLand();
+ if(W3.ground&&W3._sc!==season()+'|'+S.theme){W3._sc=season()+'|'+S.theme;const c=new THREE.Color(SEASC[season()]).multiply(new THREE.Color(THEMES[S.theme||0][1]).lerp(new THREE.Color(1,1,1),.6));W3.ground.material.color.copy(c);}if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
  tAll+=dt;frameN++;if(frameN%6===0)dayNight();
  const lq=lineQ(),q=lq.q;const sp=q>0?clampf(.35+Math.log10(1+q)*.55,.35,3):.2;
  const V=W3.vis;V.q=q;V.sp=sp;V.bott=lq.who;

@@ -42,7 +42,13 @@ Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt 
 - Nachtrag (erledigt): A*-Wegfindung auf dem Gassennetz (Abbiege-Strafe), Anschlussseiten pro Anlage (Drehen: Auto → Nord → Ost → Süd → West; Anlage wird mitgedreht), Grundstückskauf (Reihen 4 und 5 gesperrt, 2 Ausbaustufen, Preis skaliert mit Einkommen), 5 speicherbare Layouts (mit Umbaugebühr, rückgängig machbar), 10 Farbschemata (Shader-Tönung), Innenansicht (Dächer/hohe Aufbauten ausblenden). Menü: Baumodus → „Werk anpassen“.
 - Nicht umgesetzt: Geländeformen/Höhenunterschiede, Tönung des Bodens im Farbschema.
 
-## Bekannte Lücken / noch nicht implementiert (aus dem Master-Prompt)
+## Schritte 6–8 (Prestige, Forschung, Wirtschaft, Betrieb – erledigt)
+- 5 Prestigestufen (Bonus +10…+50 %, Fähigkeitspunkte, 5 Fähigkeiten, Vorschau-Dialog, Personal bleibt ab Stufe 2, Branchenwahl: Dämmplatten / MDF / Pellets als Wirtschafts-Varianten mit gleicher 3D-Anlage).
+- Forschungsbaum mit Voraussetzungen (14 Techs): Energieeffizienz, Wartung, Spedition, Qualitätslabor, Personal, Marktzugang.
+- Finanzen: Kredit mit Zins, 3 Konkurrenten + Preisindex, Einnahmen-Statistik, Rahmenvertrag.
+- Betrieb: Jahreszeiten (20 min) und Wetter mit Kosten-/Preiswirkung (Bodenfarbe wechselt), Schichtmodelle, Produkt-Rezepte (Dichte), Holz-Lieferant (Preis/Qualität), Ersatzteile (Reparatur braucht Teile), Pausenraum, Tagesaufgaben, Meldungszentrale, abgeleitetes Prozessfenster (Druck/Temperatur), dynamische Hilfe-Tipps.
+- Ehrlich: Prozessfenster ist eine Anzeige, keine physikalische Simulation; Branchen ändern nur Wirtschaftswerte, nicht die 3D-Modelle; Wetter hat keine Partikeleffekte.
+ / noch nicht implementiert (aus dem Master-Prompt)
 Nicht begonnen: Temperatur-/Druck-Simulation, Schichten und Pausenräume, Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
 Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Rendering getestet.
 

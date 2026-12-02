@@ -1,0 +1,64 @@
+/* ===== Erweiterungen: Jahreszeiten/Wetter, Schichten, Ersatzteile, Rezepte, Lieferanten,
+   Branchen, Rahmenverträge, Tagesaufgaben, Meldungszentrale, Prozessfenster ===== */
+const SEASONS=['Frühling','Sommer','Herbst','Winter'],SEASON_LEN=1200;
+const SEAS_M=[{o:1,p:1},{o:.95,p:1.03},{o:1.02,p:1},{o:1.12,p:.97}];
+const season=()=>(Math.floor((S.gt||0)/SEASON_LEN)%4+4)%4||0;
+function weather(){const b=Math.floor((S.gt||0)/300),h=Math.abs(Math.sin(b*12.9898+season()*78.233)*43758.5453)%1;const s=season();
+ if(h<.5)return {n:'klar',o:1,p:1};if(h<.8)return s===3?{n:'Schnee',o:1.05,p:.99}:{n:'Regen',o:1.02,p:1};return {n:'Sturm',o:1.04,p:.97};}
+const SHIFT=[{n:'1 Schicht',q:.85,w:.7},{n:'2 Schichten',q:1,w:1},{n:'3 Schichten',q:1.12,w:1.6}];
+const REC=[{n:'Leicht (110 kg/m³)',o:.9,p:1},{n:'Standard (160 kg/m³)',o:1,p:1},{n:'Dicht (230 kg/m³)',o:1.15,p:1.04}];
+const SUP=[{n:'Günstig',c:.8,q:-.04},{n:'Standard',c:1,q:0},{n:'Premium',c:1.25,q:.05}];
+const WORLDS=[{n:'Holzfaser-Dämmplatten',val:1,opex:1,pl:0},{n:'MDF-Platten',val:1.3,opex:1.25,pl:1},{n:'Holzpellets',val:.8,opex:.65,pl:3}];
+const BRK=[0,1,2,3],brkCost=l=>income()*1800*Math.pow(3,l)+500;
+const sM=()=>SHIFT[S.shift==null?1:S.shift];
+function ctrM(){const c=S.ctr;return c&&now()<c.end&&quality()>=c.minq?c.m:1;}
+const wd=()=>WORLDS[S.world||0];
+const xM=()=>SEAS_M[season()].p*weather().p*(REC[S.rec==null?1:S.rec].p)*wd().val*sM().q*ctrM();
+const opexX=()=>SEAS_M[season()].o*weather().o*REC[S.rec==null?1:S.rec].o*wd().opex;
+const supQ=()=>SUP[S.sup==null?1:S.sup].q,supC=()=>SUP[S.sup==null?1:S.sup].c;
+const partCost=()=>Math.max(40,income()*45);
+function buyParts(n){const c=partCost()*n;if(S.money<c)return SFX.err();S.money-=c;S.parts=(S.parts||0)+n;SFX.up();render(true);}
+function setShift(k){S.shift=k;dirty();SFX.up();render(true);}
+function setRec(k){S.rec=k;dirty();SFX.up();render(true);}
+function setSup(k){S.sup=k;dirty();SFX.up();render(true);}
+function buyBrk(){const l=S.brk||0;if(l>=3||S.money<brkCost(l))return SFX.err();S.money-=brkCost(l);S.brk=l+1;SFX.build();render(true);}
+function pickWorld(k){if(WORLDS[k].pl>(S.pl||0))return SFX.err();S.nw=k;SFX.up();prestige();}
+function acceptContract(){if(S.ctr&&now()<S.ctr.end||now()<(S.ctrCd||0))return SFX.err();S.ctr={m:1.12+.02*(S.pl||0),minq:.9,end:now()+30*60000};S.ctrCd=now()+45*60000;dirty();toast('Rahmenvertrag: +'+nf0((S.ctr.m-1)*100)+' % solange Qualität ≥ 90 %');render(true);}
+/* Tagesaufgaben */
+const CHT=[
+ {k:'collects',d:n=>'Kasse '+n+'× auszahlen',tg:()=>3+Math.floor(Math.random()*4),cur:()=>S.stats.collects||0},
+ {k:'orders',d:n=>n+' Kundenaufträge erfüllen',tg:()=>1+Math.floor(Math.random()*3),cur:()=>S.stats.orders||0},
+ {k:'earn',d:n=>'Einnahmen von '+eur(n)+' erwirtschaften',tg:()=>Math.max(100,income()*(300+Math.random()*600)),cur:()=>S.run}];
+function chGen(){const t=CHT[Math.floor(Math.random()*CHT.length)];const n=t.tg();return {k:t.k,n,base:t.cur(),rw:Math.max(200,income()*420)};}
+function chTick(){if(!S.ch)S.ch=[];while(S.ch.length<3)S.ch.push(chGen());
+ for(let i=0;i<S.ch.length;i++){const c=S.ch[i],t=CHT.find(x=>x.k===c.k);if(t.cur()-c.base>=c.n){S.money+=c.rw;toast('Aufgabe erledigt: +'+eur(c.rw));SFX.up();S.ch[i]=chGen();}}}
+function chText(c){const t=CHT.find(x=>x.k===c.k);return t.d(c.k==='earn'?c.n:Math.round(c.n));}
+function exTick(dt){
+ if(dt>0)S.gt=(S.gt||0)+dt;
+ const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
+ const w=weather().n;if(exTick.lw!==w){if(exTick.lw!=null&&w!=='klar')toast('Wetter: '+w);exTick.lw=w;}
+ if((S.brk||0)>0)for(const e of S.staff)if(e.morale<100)e.morale=Math.min(100,e.morale+.004*S.brk*dt);
+ exTick.c=(exTick.c||0)+dt;if(exTick.c>3){exTick.c=0;chTick();}}
+function extraTip(){
+ if(S.ev&&S.ev.end>now())return null;
+ if((S.parts||0)<1&&S.u.some(u=>u.br))return 'Keine Ersatzteile! Reparaturen kosten jetzt mehr – kaufe Teile in der Leitwarte.';
+ if(!S.rq.length&&S.stats.collects>5)return 'Ein Labor ist frei – starte eine Forschung im Tab „Forschung“.';
+ if(!S.ctr&&now()>=(S.ctrCd||0)&&quality()>=.9&&S.stats.collects>8)return 'Ein Rahmenvertrag ist verfügbar (Finanzen): Bonus auf alle Einnahmen.';
+ if(S.land===0&&S.money>landCost()*1.5)return 'Du kannst Grundstück kaufen (Baumodus → Werk anpassen).';
+ return null;}
+function procWindow(){const m=modeM().cap,t=(now()/1000)%60,w=Math.sin(t/60*6.283)*.5;
+ return [['Refiner-Druck',8+3*m+w,'bar',11],['Refiner-Temperatur',170+8*m+w*3,'°C',182],['Trockner-Eintritt',140+10*m+w*4,'°C',158],['Pressentemperatur',185+6*m+w*2,'°C',195]];}
+function opsCard(){
+ const sel=(arr,cur,fn)=>`<div class="seg">${arr.map((x,k)=>`<button class="${cur===k?'on':''}" onclick="${fn}(${k})">${x.n}</button>`).join('')}</div>`;
+ let h=`<div class="card"><div class="nm" style="font-size:14px">Betrieb</div>
+ <div class="kv">Schichtmodell <b>×${sM().q} Leistung · ×${sM().w} Lohn</b></div>${sel(SHIFT,S.shift==null?1:S.shift,'setShift')}
+ <div class="kv" style="margin-top:6px">Produkt-Rezept <b>×${REC[S.rec==null?1:S.rec].o} Energie</b></div>${sel(REC,S.rec==null?1:S.rec,'setRec')}
+ <div class="kv" style="margin-top:6px">Holz-Lieferant <b>${nf0(supC()*100)} % Preis · Qualität ${supQ()>=0?'+':''}${nf0(supQ()*100)} %</b></div>${sel(SUP,S.sup==null?1:S.sup,'setSup')}
+ <div class="kv" style="margin-top:6px">Ersatzteile <b>${S.parts||0}</b></div><div class="btnrow"><button class="btn" onclick="buyParts(5)">5 Teile<small>${eur(partCost()*5)}</small></button></div>
+ <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
+ h+=`<div class="card"><div class="nm" style="font-size:14px">Umwelt</div><div class="kv">Jahreszeit <b>${SEASONS[season()]}</b></div><div class="kv">Wetter <b>${weather().n}</b></div><div class="kv">Branche <b>${wd().n}</b></div></div>`;
+ h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster <span class="tag" style="background:#8d96a6">abgeleitet</span></div>`+procWindow().map(([n,v,u,lim])=>`<div class="kv">${n}<b style="color:${v>lim?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u}</b></div>`).join('')+`</div>`;
+ return h;}
+function chCard(){return `<div class="card"><div class="nm" style="font-size:14px">Tagesaufgaben</div>`+(S.ch||[]).map(c=>{const t=CHT.find(x=>x.k===c.k),p=Math.min(1,(t.cur()-c.base)/c.n);return `<div class="kv">${chText(c)}<b>${eur(c.rw)}</b></div><div class="pb"><i style="width:${p*100}%"></i></div>`;}).join('')+`</div>`;}
+function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${n.x}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
+function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${fmtT((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+fmtT(cd):'Annehmen'}</button></div></div>`;}

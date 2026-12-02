@@ -40,6 +40,10 @@ t('land/layouts/theme',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mk
  saveLayout('a');const u0=S.u[0].slot;const fs=freeSlots();moveUnit(0,fs[0]);if(S.u[0].slot===u0)return false;saveLayout('b');
  applyLayout(0);if(S.u[0].slot!==u0)return false;undo();if(S.u[0].slot!==fs[0])return false;redo();if(S.u[0].slot!==u0)return false;
  setTheme(3);if(S.theme!==3)return false;W3.setCut(true);W3.setCut(false);const m=S.money;applyLayout(5);return S.money===m;}));
+t('betrieb/vertrag/aufgaben/kredit',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mkUnit(k,TYPES[k].slot,40,0));S.money=1e9;dirty();
+ setShift(2);setRec(0);setSup(2);buyParts(5);const pa=S.parts;S.u[2].br=1;repair(2);if(S.parts!==pa-1||S.u[2].br)return false;
+ S.stats.collects=9;S.ctrCd=0;acceptContract();if(!S.ctr)return false;chTick();S.ch[0].base=-1e30;chTick();
+ borrow(100);repay(S.loan);openSheet('fin');openSheet('warte');if(!document.getElementById('sbody').innerHTML.includes('Prozessfenster'))return false;setShift(1);setRec(1);setSup(1);return S.ch.length===3;}));
 await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.u.length===1));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);

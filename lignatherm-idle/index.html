@@ -230,8 +230,8 @@ function newState(keep){
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
-  land:0,loan:0,hist:[],histT:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
- if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=40+skv('cash');s.layouts=keep.layouts||[];}
+  land:0,parts:3,loan:0,hist:[],histT:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=40+skv('cash');s.layouts=keep.layouts||[];}
  return s;}
 /* Einheiten (Units) */
 const TY=i=>TYPES[S.u[i].t];
@@ -259,7 +259,7 @@ function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){c
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
 const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp*(1+.06*rl('mkt'));          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
-const unitCost=k=>chipPrice()*(k==='chips'?0.35:0.25);                                 // Einkaufspreis je Einheit
+const unitCost=k=>chipPrice()*(k==='chips'?0.35:0.25)*(k==='chips'?supC():1);                                 // Einkaufspreis je Einheit
 const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
 const mktCost=t=>chipPrice()*400*Math.pow(6,t);
 const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
@@ -333,7 +333,7 @@ const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10
 function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv('inc'))*(1+.03*rl('qlab'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult()*mktIdx();}
 let _inc=0,_incT=0;
-function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
+function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;return _inc;}
 function dirty(){_incT=0;_layDirty=true;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'))*(1+0.1*skv('pot'));
@@ -398,7 +398,7 @@ const SFX={
  fix(){this._b(660,.1,'square',.05);this._b(990,.12,'square',.05,.08);}};
 function unlockAudio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
 /* ---------- Aktionen ---------- */
-function toast(t){const tb=$('toast');const d=document.createElement('div');d.textContent=t;tb.appendChild(d);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>d.remove(),3700);}
+function toast(t){try{if(S){(S.notes=S.notes||[]).unshift({x:t});if(S.notes.length>30)S.notes.pop();}}catch(e){}const tb=$('toast');const d=document.createElement('div');d.textContent=t;tb.appendChild(d);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>d.remove(),3700);}
 function buy(i,mul){const u=S.u[i],room=lvCap(i)-u.lv;if(room<=0)return SFX.err();let n=mul==='max'?maxBuy(i):Math.min(mul,room);if(n<1)return SFX.err();const c=upCost(i,n);if(S.money<c)return SFX.err();
  const before=msMult(u.lv);S.money-=c;u.lv+=n;dirty();if(msMult(u.lv)>before){toast('Meilenstein: '+TY(i).n+' ×'+(msMult(u.lv)/before));SFX.build();}else SFX.up();
  FX.pop(i,'Lv '+u.lv,'#fff');render(true);}
@@ -409,7 +409,7 @@ function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
-function repair(i){if(!S.u[i].br)return;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
+function repair(i){if(!S.u[i].br)return;if((S.parts||0)>0)S.parts--;else{const c=partCost()*4;if(S.money<c)return SFX.err();S.money-=c;}S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
 function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
@@ -435,7 +435,7 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
  if(layoutExtra()>20)push(1,'Lange Rohr-/Bandwege (+'+Math.round(layoutExtra())+' m) kosten '+Math.round((1-layoutEff())*100)+' % Leistung. Im Baumodus Anlagen näher zusammenstellen.');
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
-const opexRate=()=>income()*modeM().opex*(1-.06*rl('eff'));
+const opexRate=()=>income()*modeM().opex*(1-.06*rl('eff'))*opexX();
 
 /* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
 const S4=[[0,-1],[1,0],[0,1],[-1,0]];                       // Anschlussseiten: Nord, Ost, Süd, West
@@ -520,7 +520,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
- labTick(dt);finTick(dt);
+ labTick(dt);finTick(dt);exTick(dt);
  staffTick(dt);applicantTick(dt);
  { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
@@ -549,9 +549,9 @@ const skCost=l=>l+1;
 function buySkill(id){const s=SKILLS.find(x=>x.id===id),l=(S.sk[id]||0);if(l>=s.max||S.sp<skCost(l))return SFX.err();S.sp-=skCost(l);S.sk[id]=l+1;dirty();SFX.up();render(true);}
 const pReady=()=>(S.pl||0)<5&&S.run>=PNEED(S.pl||0)&&aktienGain()>=1;
 function prestige(){if(!pReady())return;const g=aktienGain(),np=(S.pl||0)+1;
- showModal(`<h1>Stufe ${np}: ${PNAME[np]}</h1><p>Vorschau:</p><div class="card"><div class="kv">Aktien<b>+${g} (je +10 % Einnahmen)</b></div><div class="kv">Dauerbonus Stufe ${np}<b>+${PBONUS[np]*100} % Einnahmen</b></div><div class="kv">Fähigkeitspunkte<b>+${np}</b></div>${np>=2?'<div class="kv">Personal<b>bleibt erhalten</b></div>':'<div class="kv">Personal<b>wird entlassen (ab Stufe 2 bleibt es)</b></div>'}</div><p>Zurückgesetzt: Anlagen, Geld, Forschung, Grundstück. Es bleiben: Ziele, Ruf, Aktien, Zertifikate, Fähigkeiten, Layouts, Farben.</p><div class="btnrow"><button class="btn gr" onclick="doPrestige()">Ja, Stufe ${np} starten</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
+ showModal(`<h1>Stufe ${np}: ${PNAME[np]}</h1><p>Vorschau:</p><div class="card"><div class="kv">Aktien<b>+${g} (je +10 % Einnahmen)</b></div><div class="kv">Dauerbonus Stufe ${np}<b>+${PBONUS[np]*100} % Einnahmen</b></div><div class="kv">Fähigkeitspunkte<b>+${np}</b></div>${np>=2?'<div class="kv">Personal<b>bleibt erhalten</b></div>':'<div class="kv">Personal<b>wird entlassen (ab Stufe 2 bleibt es)</b></div>'}</div><p>Branche für das neue Werk:</p><div class="seg">${WORLDS.map((w,k)=>`<button class="${(S.nw!=null?S.nw:(S.world||0))===k?'on':''}" ${w.pl>np?'disabled':''} onclick="pickWorld(${k})">${w.n}</button>`).join('')}</div><p>Zurückgesetzt: Anlagen, Geld, Forschung, Grundstück. Es bleiben: Ziele, Ruf, Aktien, Zertifikate, Fähigkeiten, Layouts, Farben.</p><div class="btnrow"><button class="btn gr" onclick="doPrestige()">Ja, Stufe ${np} starten</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 function doPrestige(){if(!pReady())return closeModal();const g=aktienGain(),np=(S.pl||0)+1;
- S=newState({res:{fsc:S.res.fsc||0,nat:S.res.nat||0,epd:S.res.epd||0},aktien:S.aktien+g,total:S.total,goals:S.goals,mute:S.mute,rep:S.rep,stats:S.stats,theme:S.theme,layouts:[],pl:np,sp:(S.sp||0)+np,sk:S.sk,staff:np>=2?S.staff:null});
+ S=newState({res:{fsc:S.res.fsc||0,nat:S.res.nat||0,epd:S.res.epd||0},aktien:S.aktien+g,total:S.total,goals:S.goals,mute:S.mute,rep:S.rep,stats:S.stats,theme:S.theme,world:S.nw!=null?S.nw:(S.world||0),layouts:[],pl:np,sp:(S.sp||0)+np,sk:S.sk,staff:np>=2?S.staff:null});
  closeModal();FX.clear();dirty();render(true);toast('Stufe '+np+': '+PNAME[np]+' · +'+g+' Aktien');}
 function resetAll(){try{localStorage.removeItem(KEY);}catch(e){}S=newState();closeModal();FX.clear();dirty();render(true);}
 
@@ -648,7 +648,7 @@ function staffTick(dt){
  dirty();
 }
 const breakFactor=()=>1/(1+0.25*ELEC);
-const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageOf(e),0)*(1-.05*rl('stf'));
+const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageOf(e),0)*(1-.05*rl('stf'))*SHIFT[S.shift==null?1:S.shift].w;
 let _ap=0;
 function applicantTick(dt){_ap+=dt;if(_ap>150){_ap=0;if(S.apps.length<6&&S.u.length>0)S.apps.push(genApplicant());S.apps=S.apps.filter(a=>Math.random()>.1);}}
 function migrateStaff(){if(!S.staff)S.staff=[];if(!S.apps)S.apps=[];if(S.pt===undefined)S.pt=0;
@@ -680,6 +680,7 @@ function qualityParts(){labInit();const p=[];const add=(n,v)=>p.push({n,v});
  const labw=S.staff.filter(e=>e.role==='lab'&&e.unit!==-2&&!e.absent).reduce((a,e)=>a+.02*eff(e),0);if(labw)add('Labormitarbeiter',labw);
  const ops=S.staff.filter(e=>e.role==='operator'&&e.unit>=0);if(ops.length){const aq=ops.reduce((a,e)=>a+e.quality,0)/ops.length;add('Operator-Qualifikation',.06*(aq-1));}
  if(S.staff.length&&MORALE_AVG<40)add('Niedrige Moral',-.05);
+ if(supQ())add('Holz-Lieferant',supQ());
  return p;}
 let _q=1.0,_qT=0;
 function quality(){const n=performance.now();if(n-_qT<500)return _q;_qT=n;_q=Math.max(.3,Math.min(1.3,qualityParts().reduce((a,x)=>a+x.v,0)));return _q;}
@@ -703,6 +704,71 @@ function labTick(dt){labInit();if(!labActive())return;
  // zufällige Reklamation bei schlechter Qualität
  const q=quality();if(q<0.9&&Math.random()<dt*(0.9-q)*0.02*(S.lab.lv>=5?.5:1)){complain('Kunde meldet Mängel (Q '+nf0(q*100)+' %)',income()*30*(0.9-q)*3,weakest());}
 }
+
+/* ===== Erweiterungen: Jahreszeiten/Wetter, Schichten, Ersatzteile, Rezepte, Lieferanten,
+   Branchen, Rahmenverträge, Tagesaufgaben, Meldungszentrale, Prozessfenster ===== */
+const SEASONS=['Frühling','Sommer','Herbst','Winter'],SEASON_LEN=1200;
+const SEAS_M=[{o:1,p:1},{o:.95,p:1.03},{o:1.02,p:1},{o:1.12,p:.97}];
+const season=()=>(Math.floor((S.gt||0)/SEASON_LEN)%4+4)%4||0;
+function weather(){const b=Math.floor((S.gt||0)/300),h=Math.abs(Math.sin(b*12.9898+season()*78.233)*43758.5453)%1;const s=season();
+ if(h<.5)return {n:'klar',o:1,p:1};if(h<.8)return s===3?{n:'Schnee',o:1.05,p:.99}:{n:'Regen',o:1.02,p:1};return {n:'Sturm',o:1.04,p:.97};}
+const SHIFT=[{n:'1 Schicht',q:.85,w:.7},{n:'2 Schichten',q:1,w:1},{n:'3 Schichten',q:1.12,w:1.6}];
+const REC=[{n:'Leicht (110 kg/m³)',o:.9,p:1},{n:'Standard (160 kg/m³)',o:1,p:1},{n:'Dicht (230 kg/m³)',o:1.15,p:1.04}];
+const SUP=[{n:'Günstig',c:.8,q:-.04},{n:'Standard',c:1,q:0},{n:'Premium',c:1.25,q:.05}];
+const WORLDS=[{n:'Holzfaser-Dämmplatten',val:1,opex:1,pl:0},{n:'MDF-Platten',val:1.3,opex:1.25,pl:1},{n:'Holzpellets',val:.8,opex:.65,pl:3}];
+const BRK=[0,1,2,3],brkCost=l=>income()*1800*Math.pow(3,l)+500;
+const sM=()=>SHIFT[S.shift==null?1:S.shift];
+function ctrM(){const c=S.ctr;return c&&now()<c.end&&quality()>=c.minq?c.m:1;}
+const wd=()=>WORLDS[S.world||0];
+const xM=()=>SEAS_M[season()].p*weather().p*(REC[S.rec==null?1:S.rec].p)*wd().val*sM().q*ctrM();
+const opexX=()=>SEAS_M[season()].o*weather().o*REC[S.rec==null?1:S.rec].o*wd().opex;
+const supQ=()=>SUP[S.sup==null?1:S.sup].q,supC=()=>SUP[S.sup==null?1:S.sup].c;
+const partCost=()=>Math.max(40,income()*45);
+function buyParts(n){const c=partCost()*n;if(S.money<c)return SFX.err();S.money-=c;S.parts=(S.parts||0)+n;SFX.up();render(true);}
+function setShift(k){S.shift=k;dirty();SFX.up();render(true);}
+function setRec(k){S.rec=k;dirty();SFX.up();render(true);}
+function setSup(k){S.sup=k;dirty();SFX.up();render(true);}
+function buyBrk(){const l=S.brk||0;if(l>=3||S.money<brkCost(l))return SFX.err();S.money-=brkCost(l);S.brk=l+1;SFX.build();render(true);}
+function pickWorld(k){if(WORLDS[k].pl>(S.pl||0))return SFX.err();S.nw=k;SFX.up();prestige();}
+function acceptContract(){if(S.ctr&&now()<S.ctr.end||now()<(S.ctrCd||0))return SFX.err();S.ctr={m:1.12+.02*(S.pl||0),minq:.9,end:now()+30*60000};S.ctrCd=now()+45*60000;dirty();toast('Rahmenvertrag: +'+nf0((S.ctr.m-1)*100)+' % solange Qualität ≥ 90 %');render(true);}
+/* Tagesaufgaben */
+const CHT=[
+ {k:'collects',d:n=>'Kasse '+n+'× auszahlen',tg:()=>3+Math.floor(Math.random()*4),cur:()=>S.stats.collects||0},
+ {k:'orders',d:n=>n+' Kundenaufträge erfüllen',tg:()=>1+Math.floor(Math.random()*3),cur:()=>S.stats.orders||0},
+ {k:'earn',d:n=>'Einnahmen von '+eur(n)+' erwirtschaften',tg:()=>Math.max(100,income()*(300+Math.random()*600)),cur:()=>S.run}];
+function chGen(){const t=CHT[Math.floor(Math.random()*CHT.length)];const n=t.tg();return {k:t.k,n,base:t.cur(),rw:Math.max(200,income()*420)};}
+function chTick(){if(!S.ch)S.ch=[];while(S.ch.length<3)S.ch.push(chGen());
+ for(let i=0;i<S.ch.length;i++){const c=S.ch[i],t=CHT.find(x=>x.k===c.k);if(t.cur()-c.base>=c.n){S.money+=c.rw;toast('Aufgabe erledigt: +'+eur(c.rw));SFX.up();S.ch[i]=chGen();}}}
+function chText(c){const t=CHT.find(x=>x.k===c.k);return t.d(c.k==='earn'?c.n:Math.round(c.n));}
+function exTick(dt){
+ if(dt>0)S.gt=(S.gt||0)+dt;
+ const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
+ const w=weather().n;if(exTick.lw!==w){if(exTick.lw!=null&&w!=='klar')toast('Wetter: '+w);exTick.lw=w;}
+ if((S.brk||0)>0)for(const e of S.staff)if(e.morale<100)e.morale=Math.min(100,e.morale+.004*S.brk*dt);
+ exTick.c=(exTick.c||0)+dt;if(exTick.c>3){exTick.c=0;chTick();}}
+function extraTip(){
+ if(S.ev&&S.ev.end>now())return null;
+ if((S.parts||0)<1&&S.u.some(u=>u.br))return 'Keine Ersatzteile! Reparaturen kosten jetzt mehr – kaufe Teile in der Leitwarte.';
+ if(!S.rq.length&&S.stats.collects>5)return 'Ein Labor ist frei – starte eine Forschung im Tab „Forschung“.';
+ if(!S.ctr&&now()>=(S.ctrCd||0)&&quality()>=.9&&S.stats.collects>8)return 'Ein Rahmenvertrag ist verfügbar (Finanzen): Bonus auf alle Einnahmen.';
+ if(S.land===0&&S.money>landCost()*1.5)return 'Du kannst Grundstück kaufen (Baumodus → Werk anpassen).';
+ return null;}
+function procWindow(){const m=modeM().cap,t=(now()/1000)%60,w=Math.sin(t/60*6.283)*.5;
+ return [['Refiner-Druck',8+3*m+w,'bar',11],['Refiner-Temperatur',170+8*m+w*3,'°C',182],['Trockner-Eintritt',140+10*m+w*4,'°C',158],['Pressentemperatur',185+6*m+w*2,'°C',195]];}
+function opsCard(){
+ const sel=(arr,cur,fn)=>`<div class="seg">${arr.map((x,k)=>`<button class="${cur===k?'on':''}" onclick="${fn}(${k})">${x.n}</button>`).join('')}</div>`;
+ let h=`<div class="card"><div class="nm" style="font-size:14px">Betrieb</div>
+ <div class="kv">Schichtmodell <b>×${sM().q} Leistung · ×${sM().w} Lohn</b></div>${sel(SHIFT,S.shift==null?1:S.shift,'setShift')}
+ <div class="kv" style="margin-top:6px">Produkt-Rezept <b>×${REC[S.rec==null?1:S.rec].o} Energie</b></div>${sel(REC,S.rec==null?1:S.rec,'setRec')}
+ <div class="kv" style="margin-top:6px">Holz-Lieferant <b>${nf0(supC()*100)} % Preis · Qualität ${supQ()>=0?'+':''}${nf0(supQ()*100)} %</b></div>${sel(SUP,S.sup==null?1:S.sup,'setSup')}
+ <div class="kv" style="margin-top:6px">Ersatzteile <b>${S.parts||0}</b></div><div class="btnrow"><button class="btn" onclick="buyParts(5)">5 Teile<small>${eur(partCost()*5)}</small></button></div>
+ <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
+ h+=`<div class="card"><div class="nm" style="font-size:14px">Umwelt</div><div class="kv">Jahreszeit <b>${SEASONS[season()]}</b></div><div class="kv">Wetter <b>${weather().n}</b></div><div class="kv">Branche <b>${wd().n}</b></div></div>`;
+ h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster <span class="tag" style="background:#8d96a6">abgeleitet</span></div>`+procWindow().map(([n,v,u,lim])=>`<div class="kv">${n}<b style="color:${v>lim?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u}</b></div>`).join('')+`</div>`;
+ return h;}
+function chCard(){return `<div class="card"><div class="nm" style="font-size:14px">Tagesaufgaben</div>`+(S.ch||[]).map(c=>{const t=CHT.find(x=>x.k===c.k),p=Math.min(1,(t.cur()-c.base)/c.n);return `<div class="kv">${chText(c)}<b>${eur(c.rw)}</b></div><div class="pb"><i style="width:${p*100}%"></i></div>`;}).join('')+`</div>`;}
+function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${n.x}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
+function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${fmtT((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+fmtT(cd):'Annehmen'}</button></div></div>`;}
 
 /* =====================  3D-WELT  (Three.js, orthografische Iso-Kamera)  =====================
    Teil 1: Renderer, Geometrie-Baukasten (gemergte Low-Poly-Modelle), Bodentextur, statische Deko */
@@ -1007,7 +1073,7 @@ function buildSite(){
  const sgn=new THREE.Mesh(new THREE.PlaneGeometry(7.2,2.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(lb)}));sgn.rotation.y=Math.PI/2;sgn.position.set(50.72,4.6,-3.8);scene.add(sgn);
 }
 W3.buildStatic=function(){
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:groundTex()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:groundTex()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);W3.ground=ground;
  const ter=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);
  const far=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshLambertMaterial({color:'#6a9a4e'}));far.rotation.x=-Math.PI/2;far.position.y=-.3;scene.add(far);
  buildHills();buildForest();buildSite();
@@ -1599,7 +1665,9 @@ function dayNight(){const ph=(tAll/300)%1;const k=clampf(.5-.5*Math.cos(ph*Math.
  scene.background.copy(DAYC[0]).lerp(DAYC[1],k);scene.fog.color.copy(scene.background);W3.hemi.color.copy(HS[0]).lerp(HS[1],k);W3.hemi.intensity=.62-.1*k;sun.intensity=.9-.5*k;
  sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;}
 let nextAcc=0,tcap=[];
-W3.update=function(dt){updLand();if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
+const SEASC=['#f4ffe8','#fffbe0','#ffe9cc','#eef4ff'];
+W3.update=function(dt){updLand();
+ if(W3.ground&&W3._sc!==season()+'|'+S.theme){W3._sc=season()+'|'+S.theme;const c=new THREE.Color(SEASC[season()]).multiply(new THREE.Color(THEMES[S.theme||0][1]).lerp(new THREE.Color(1,1,1),.6));W3.ground.material.color.copy(c);}if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
  tAll+=dt;frameN++;if(frameN%6===0)dayNight();
  const lq=lineQ(),q=lq.q;const sp=q>0?clampf(.35+Math.log10(1+q)*.55,.35,3):.2;
  const V=W3.vis;V.q=q;V.sp=sp;V.bott=lq.who;
@@ -1795,7 +1863,7 @@ function stSheet(i){
  const msH=MS.slice(mi,mi+5).map(m=>`<div class="${L>=m[0]?'done':''}"><span>${L>=m[0]?'✓':IC.lock}</span>${m[0]}<br><b>×${m[1]}</b></div>`).join('');
  const mod=modernizing(i);
  let act;
- if(u.br)act=`<button class="btn red" onclick="repair(${i})">${IC.wrench} Reparieren<small>kostenlos</small></button>`;
+ if(u.br)act=`<button class="btn red" onclick="repair(${i})">${IC.wrench} Reparieren<small>${(S.parts||0)>0?'1 Ersatzteil':eur(partCost()*4)}</small></button>`;
  else if(mod){const sec=(u.ut-now())/1000;act=`<button class="btn or" ${S.money>=speedCost(sec)?'':'disabled'} onclick="speedMod(${i})">${IC.bolt} Umbau beschleunigen<small>${eur(speedCost(sec))}</small></button>`;}
  else if(atCap){act=u.ct>=LVCAP.length-1?`<button class="btn" disabled>Maximale Ausbaustufe</button>`:`<button class="btn gr" ${S.money>=modCost(i)?'':'disabled'} onclick="modernize(${i})">${IC.hammer} Modernisieren<small>${eur(modCost(i))} · ${fmtT(modTime(i))}</small></button>`;}
  else act=`<button class="btn" ${S.money>=cost?'':'disabled'} onclick="buy(${i},'${mul}')">${IC.up} Verbessern${mul==='max'||mul>1?' ×'+n:''}<small>${eur(cost)}</small></button>`;
@@ -1867,6 +1935,7 @@ function warteSheet(){
  const en=typeCap(TI.energie),use=['refiner','trockner','presse'].reduce((a,id)=>a+(typeBuilt(TI[id])?typeCap(TI[id]):0),0)*.6;
  const ratio=en>0?Math.min(1.2,en/Math.max(use,1e-9)):0;
  if(typeBuilt(TI.energie))h+=`<div class="card"><div class="nm" style="font-size:14px">Energie & Dampf <span class="tag" style="background:#8d96a6">abgeleitet</span></div><div class="kv">Kesselauslastung <b>${nf0(Math.min(100,100/Math.max(ratio,.01)*.8))} %</b></div>${bar(Math.min(1,.8/Math.max(ratio,.01)),'g')}<div class="kv">Dampfdruck <b>${nf0(14+6*Math.min(1,ratio))} bar</b></div><div class="kv">Feuerleistung <b>${nf0(23.1*Math.min(1,.4+.6*Math.min(1,.8/Math.max(ratio,.01))))} MW</b></div></div>`;
+ h+=opsCard();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Silos & Logistik</div>`+KINDS.filter(logActive).map(k=>`<div class="kv">${KN[k]}-Silo <b>${nf0(siloFrac(k)*100)} % · ${S.fleet[k].d.length} LKW</b></div>${bar(siloFrac(k),siloFrac(k)<.1?'r':siloFrac(k)<.3?'y':'g')}`).join('')+`</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Anlagen</div>`+S.u.map((u,i)=>{const st=constructing(i)?'Bau':u.br?'Störung':modernizing(i)?'Umbau':S.halt.chips||S.halt.fuel?'steht':lq.who===u.t&&chainTypes().length>2?'Engpass':'läuft';const col=st==='läuft'?'#2f8a46':st==='Engpass'?'#b86b00':'#c1281d';
   return `<div class="row" style="margin:4px 0;padding:6px" onclick="selectStation(${i})"><div class="mid"><div class="nm" style="font-size:12px">${TY(i).n}</div><div class="sub">Lv ${u.lv} · ${fmt(cap(i))}/s · <b style="color:${col}">${st}</b></div>${built(i)?bar(W3.vis.util[i]||0,'g'):''}</div></div>`;}).join('')+`</div>`;
@@ -1919,6 +1988,7 @@ function finSheet(){
  const hs=S.hist||[];let svg='<div class="sub">Noch keine Daten (alle 30 s ein Messpunkt)</div>';
  if(hs.length>1){const mx=Math.max(...hs.map(x=>x.i),1e-9),W=320,H=70;const pts=hs.map((x,k)=>(k/(hs.length-1)*W).toFixed(1)+','+(H-x.i/mx*(H-4)-2).toFixed(1)).join(' ');svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="80"><polyline fill="none" stroke="#3ddc6a" stroke-width="2" points="${pts}"/></svg><div class="sub">Einnahmen/s im Verlauf (Spitze ${eur(mx)}/s)</div>`;}
  h+=`<div class="card"><div class="nm" style="font-size:14px">Einnahmen-Statistik</div>${svg}</div>`;
+ h+=ctrCard();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Kredit</div><div class="kv">Schulden<b>${eur(S.loan)}</b></div><div class="kv">Zins<b>${nf0(LOANRATE*3600*100)} % je Stunde</b></div><div class="kv">Rahmen frei<b>${eur(Math.max(0,loanCap()-S.loan))}</b></div><div class="btnrow"><button class="btn gr" ${loanCap()-S.loan>1?'':'disabled'} onclick="borrow(Math.max(1,(loanCap()-S.loan)/2))">Hälfte leihen</button><button class="btn" ${S.loan>0&&S.money>0?'':'disabled'} onclick="repay(S.loan)">Zurückzahlen</button></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Konkurrenz · Preisindex ×${mktIdx().toFixed(2).replace('.',',')}</div><div class="sub">Dein Ruf, Qualität und Labor bestimmen deinen Marktpreis gegenüber den Wettbewerbern.</div>${COMP.map((c,k)=>`<div class="kv">${c[0]}<b>Stärke ${compStr(k).toFixed(2).replace('.',',')}</b></div>`).join('')}</div>`;
  return h;}
@@ -1940,6 +2010,7 @@ function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.ma
  <div class="btnrow"><button class="btn gr" ${pReady()?'':'disabled'} onclick="prestige()">${(S.pl||0)>=5?'Höchste Stufe erreicht':'Stufe '+((S.pl||0)+1)+' starten'}<small>${(S.pl||0)>=5?'':pReady()?'+'+g+' Aktien':'ab '+eur(PNEED(S.pl||0))+' verdient'}</small></button></div></div>
  <div class="card"><div class="nm" style="font-size:14px">${PNAME[S.pl||0]} · Stufe ${S.pl||0}/5 · +${PBONUS[S.pl||0]*100} % Einnahmen</div><div class="ds">Fähigkeitspunkte: <b>${S.sp||0}</b></div>${SKILLS.map(s=>{const l=S.sk[s.id]||0;return `<div class="btnrow" style="margin-top:6px"><span style="flex:1"><b>${s.n}</b> ${l}/${s.max}<br><small>${s.d}</small></span><button class="btn" ${l<s.max&&S.sp>=skCost(l)?'':'disabled'} onclick="buySkill('${s.id}')">${l>=s.max?'max':skCost(l)+' P.'}</button></div>`;}).join('')}</div>
  <div class="card"><div class="btnrow"><button class="btn" onclick="openSheet('fin')">Finanzen, Kredit &amp; Konkurrenz</button></div></div>
+ ${chCard()}${notesCard()}
  <div class="card"><div class="nm" style="font-size:14px">Schichtprämie</div><div class="ds">Die Kasse füllt sich 2 Minuten doppelt so schnell, danach 10 Minuten Pause.</div><div class="btnrow"><button class="btn or" ${cd>0?'disabled':''} onclick="boost()">${IC.bolt} ${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
  <div class="btnrow"><button class="btn" onclick="openSheet('labor')">Labor & Qualität</button><button class="btn" onclick="openSheet('warte')">Leitwarte</button></div><div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
 function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'plan':return planSheet();case 'fin':return finSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();case 'lager':return lagerSheet();}return '';}
@@ -2021,7 +2092,7 @@ function tutText(){
 let tutLast='',helpOpen=false,helpT=0;
 const SPEEDS=[1,2,4,0];let spdI=0;function cycleSpeed(){spdI=(spdI+1)%SPEEDS.length;const s=SPEEDS[spdI];$('spd').textContent=s?s+'×':'⏸';toast(s?'Spielgeschwindigkeit '+s+'×':'Pause');}
 function toggleHelp(){helpOpen=!helpOpen;const t=tutText()||helpFallback();const e=$('tut');e.textContent=t;e.classList.toggle('on',helpOpen);$('help').classList.remove('new');helpT=helpOpen?10:0;}
-function helpFallback(){const an=analyze();if(an.length&&an[0].sev>=2)return an[0].text;const nt=nextType();if(nt>=0&&!anyBuilding())return S.money>=TYPES[nt].build?'Du kannst jetzt bauen: '+TYPES[nt].n+' (grünes Schild).':'Nächstes Ziel: '+TYPES[nt].n+' – '+eur(TYPES[nt].build)+'. Hole die Kasse ab und verbessere deine Anlagen.';if(anyBuilding())return 'Es wird gebaut. Währenddessen kannst du Anlagen verbessern, Mitarbeiter einstellen oder forschen.';return 'Alle Typen gebaut. Platziere Zusatzmaschinen, modernisiere Anlagen, nimm Aufträge an.';}
+function helpFallback(){const an=analyze();const xt=extraTip();if(xt&&!(an.length&&an[0].sev>=2))return xt;if(an.length&&an[0].sev>=2)return an[0].text;const nt=nextType();if(nt>=0&&!anyBuilding())return S.money>=TYPES[nt].build?'Du kannst jetzt bauen: '+TYPES[nt].n+' (grünes Schild).':'Nächstes Ziel: '+TYPES[nt].n+' – '+eur(TYPES[nt].build)+'. Hole die Kasse ab und verbessere deine Anlagen.';if(anyBuilding())return 'Es wird gebaut. Währenddessen kannst du Anlagen verbessern, Mitarbeiter einstellen oder forschen.';return 'Alle Typen gebaut. Platziere Zusatzmaschinen, modernisiere Anlagen, nimm Aufträge an.';}
 function updTut(){const t=tutText();if(t!==tutLast){tutLast=t;if(!helpOpen&&t)$('help').classList.add('new');if(helpOpen){const e=$('tut');e.textContent=t||helpFallback();}}}
 /* ---------- Einstellungen ---------- */
 let CFG={q:'auto',eco:false};
