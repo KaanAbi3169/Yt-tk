@@ -223,8 +223,8 @@ function newState(keep){
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
-  land:0,layouts:[],theme:0,staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
- if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.layouts=keep.layouts||[];}
+  land:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=40+skv('cash');s.layouts=keep.layouts||[];}
  return s;}
 /* Einheiten (Units) */
 const TY=i=>TYPES[S.u[i].t];
@@ -309,13 +309,15 @@ function logisticsTick(dt,q){
 const halted=()=>S.halt.chips||S.halt.fuel;
 let _lay=1,_layBase=null,_layDirty=true;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
-function priceMult(){let m=(1+0.12*rl('price'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
+const PBONUS=[0,.1,.2,.3,.4,.5];
+const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10,l-1)*10:0):l;};
+function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv('inc'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult();}
 let _inc=0,_incT=0;
 function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
 function dirty(){_incT=0;_layDirty=true;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
-const potT=()=>45*(1+0.5*rl('stock'));
+const potT=()=>45*(1+0.5*rl('stock'))*(1+0.1*skv('pot'));
 const potCap=()=>Math.max(income()*potT(),1);
 const potFrac=()=>Math.min(1,S.pot/potCap());
 function collect(){if(potFrac()<0.999)return SFX.err();const v=S.pot;S.pot=0;S.money+=v;S.run+=v;S.total+=v;S.stats.collects++;dirty();SFX.coin();FX.at(innerWidth/2,innerHeight*0.62,'+'+fmt(v),'#ffe45c');render(true);}
@@ -382,7 +384,7 @@ function buy(i,mul){const u=S.u[i],room=lvCap(i)-u.lv;if(room<=0)return SFX.err(
  const before=msMult(u.lv);S.money-=c;u.lv+=n;dirty();if(msMult(u.lv)>before){toast('Meilenstein: '+TY(i).n+' ×'+(msMult(u.lv)/before));SFX.build();}else SFX.up();
  FX.pop(i,'Lv '+u.lv,'#fff');render(true);}
 function hire(i){openSheet('staff');}
-function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,defSlot(t),startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
+function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,defSlot(t),startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000*(1-.1*skv('bld'))));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
 const build=buildType;
 function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!freeSlots().includes(slot)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
@@ -390,7 +392,7 @@ function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||mod
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
 function repair(i){if(!S.u[i].br)return;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
-function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;S.rq.push({id,end:now()+r.t(l)*1000,dur:r.t(l)*1000});dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
+function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
 function checkTimers(){const t=now();
  for(let i=0;i<S.u.length;i++){const u=S.u[i];if(u.ut&&u.ut<=t){u.ut=0;u.ct=Math.min(u.ct+1,LVCAP.length-1);dirty();toast('Modernisierung abgeschlossen: '+TY(i).n+' – Level-Grenze '+LVCAP[u.ct]);SFX.build();FX.pop(i,'Fertig!','#ffe45c');render(true);}
@@ -516,8 +518,22 @@ function fmtT(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),
 function showModal(h){$('modal').innerHTML=`<div class="modal"><div class="box">${h}</div></div>`;}
 const closeModal=()=>{$('modal').innerHTML='';};
 const aktienGain=()=>Math.floor(Math.sqrt(S.run/5e9));
-function prestige(){const g=aktienGain();if(g<1)return;showModal(`<h1>Neues Werk gründen?</h1><p>Du verkaufst dein Werk an Investoren und erhältst <b>${g} Aktien</b> (je +10 % Einnahmen, dauerhaft). Anlagen, Geld und Forschung werden zurückgesetzt, Ziele, Ruf und Aktien bleiben.</p><div class="btnrow"><button class="btn gr" onclick="doPrestige()">Ja, neues Werk</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
-function doPrestige(){const g=aktienGain();S=newState({res:{fsc:S.res.fsc||0,nat:S.res.nat||0,epd:S.res.epd||0},aktien:S.aktien+g,total:S.total,goals:S.goals,mute:S.mute,rep:S.rep,stats:S.stats});closeModal();FX.clear();dirty();render(true);toast('Neues Werk! +'+g+' Aktien');}
+const PNEED=pl=>5e9*Math.pow(6,pl);
+const PNAME=['Werksleiter','Betriebsleiter','Standortleiter','Werkdirektor','Geschäftsführer','Konzernchef'];
+const SKILLS=[
+ {id:'inc',n:'Verhandlungsgeschick',d:'+5 % Einnahmen je Stufe',max:5},
+ {id:'pot',n:'Große Kasse',d:'+10 % Kassenfüllung je Stufe',max:5},
+ {id:'res',n:'Forschungstempo',d:'−8 % Forschungszeit je Stufe',max:5},
+ {id:'bld',n:'Bautrupp',d:'−10 % Bauzeit je Stufe',max:5},
+ {id:'cash',n:'Startkapital',d:'Mehr Geld nach dem Neustart (10 k €, 100 k € …)',max:5}];
+const skCost=l=>l+1;
+function buySkill(id){const s=SKILLS.find(x=>x.id===id),l=(S.sk[id]||0);if(l>=s.max||S.sp<skCost(l))return SFX.err();S.sp-=skCost(l);S.sk[id]=l+1;dirty();SFX.up();render(true);}
+const pReady=()=>(S.pl||0)<5&&S.run>=PNEED(S.pl||0)&&aktienGain()>=1;
+function prestige(){if(!pReady())return;const g=aktienGain(),np=(S.pl||0)+1;
+ showModal(`<h1>Stufe ${np}: ${PNAME[np]}</h1><p>Vorschau:</p><div class="card"><div class="kv">Aktien<b>+${g} (je +10 % Einnahmen)</b></div><div class="kv">Dauerbonus Stufe ${np}<b>+${PBONUS[np]*100} % Einnahmen</b></div><div class="kv">Fähigkeitspunkte<b>+${np}</b></div>${np>=2?'<div class="kv">Personal<b>bleibt erhalten</b></div>':'<div class="kv">Personal<b>wird entlassen (ab Stufe 2 bleibt es)</b></div>'}</div><p>Zurückgesetzt: Anlagen, Geld, Forschung, Grundstück. Es bleiben: Ziele, Ruf, Aktien, Zertifikate, Fähigkeiten, Layouts, Farben.</p><div class="btnrow"><button class="btn gr" onclick="doPrestige()">Ja, Stufe ${np} starten</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
+function doPrestige(){if(!pReady())return closeModal();const g=aktienGain(),np=(S.pl||0)+1;
+ S=newState({res:{fsc:S.res.fsc||0,nat:S.res.nat||0,epd:S.res.epd||0},aktien:S.aktien+g,total:S.total,goals:S.goals,mute:S.mute,rep:S.rep,stats:S.stats,theme:S.theme,layouts:[],pl:np,sp:(S.sp||0)+np,sk:S.sk,staff:np>=2?S.staff:null});
+ closeModal();FX.clear();dirty();render(true);toast('Stufe '+np+': '+PNAME[np]+' · +'+g+' Aktien');}
 function resetAll(){try{localStorage.removeItem(KEY);}catch(e){}S=newState();closeModal();FX.clear();dirty();render(true);}
 
 /* =====================  Personalsystem (Logik)  =====================
@@ -1894,7 +1910,8 @@ function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><
 <details><summary>Echte Anlagendaten (Betriebsunterlagen)</summary><ul><li>Refiner: 3–10 t Faser/h, bis 1.600 kW, ca. 4 min Kochzeit unter Druck</li><li>Kessel: 23,1 MW, 31,7 t/h Dampf, 20 bar / 217 °C</li><li>Trockner 10,3 MW · Prozessdampf 8,4 MW · Warmwasser 4,3 MW</li><li>Grenzwerte: Staub 10, CO 150, NOx 150, HCl 30 mg/Nm³</li><li>Eindampfanlage: Presswasser → Kondensat + ca. 350 kg/h Konzentrat</li></ul></details>`;}
 function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.max(0,Math.ceil((S.boostCd-tn)/1000));
  return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${fmtT((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Energiekosten (Betrieb)<b>${eur(S.stats.energy||0)}</b></div><div class="kv">Materialkosten (Einkauf)<b>${eur(S.stats.spent||0)}</b></div><div class="kv">Hackschnitzel-Verkauf<b>${eur(S.trade.rev||0)}</b></div><div class="kv">Nettogewinn (Einnahmen − Material − Energie)<b>${eur(S.run-(S.stats.spent||0)-(S.stats.energy||0))}</b></div><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien<b>${S.aktien} (+${S.aktien*10} %)</b></div>
- <div class="btnrow"><button class="btn gr" ${g<1?'disabled':''} onclick="prestige()">Neues Werk gründen<small>${g<1?'ab 5 Mrd. € verdient':'+'+g+' Aktien'}</small></button></div></div>
+ <div class="btnrow"><button class="btn gr" ${pReady()?'':'disabled'} onclick="prestige()">${(S.pl||0)>=5?'Höchste Stufe erreicht':'Stufe '+((S.pl||0)+1)+' starten'}<small>${(S.pl||0)>=5?'':pReady()?'+'+g+' Aktien':'ab '+eur(PNEED(S.pl||0))+' verdient'}</small></button></div></div>
+ <div class="card"><div class="nm" style="font-size:14px">${PNAME[S.pl||0]} · Stufe ${S.pl||0}/5 · +${PBONUS[S.pl||0]*100} % Einnahmen</div><div class="ds">Fähigkeitspunkte: <b>${S.sp||0}</b></div>${SKILLS.map(s=>{const l=S.sk[s.id]||0;return `<div class="btnrow" style="margin-top:6px"><span style="flex:1"><b>${s.n}</b> ${l}/${s.max}<br><small>${s.d}</small></span><button class="btn" ${l<s.max&&S.sp>=skCost(l)?'':'disabled'} onclick="buySkill('${s.id}')">${l>=s.max?'max':skCost(l)+' P.'}</button></div>`;}).join('')}</div>
  <div class="card"><div class="nm" style="font-size:14px">Schichtprämie</div><div class="ds">Die Kasse füllt sich 2 Minuten doppelt so schnell, danach 10 Minuten Pause.</div><div class="btnrow"><button class="btn or" ${cd>0?'disabled':''} onclick="boost()">${IC.bolt} ${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
  <div class="btnrow"><button class="btn" onclick="openSheet('labor')">Labor & Qualität</button><button class="btn" onclick="openSheet('warte')">Leitwarte</button></div><div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
 function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'plan':return planSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();case 'lager':return lagerSheet();}return '';}
