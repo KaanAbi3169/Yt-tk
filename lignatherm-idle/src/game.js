@@ -41,7 +41,14 @@ const RES=[
  {id:'ord',n:'Vertriebsnetz',d:'Mehr und besser bezahlte Kundenaufträge je Stufe',max:10,c:l=>8e5*Math.pow(4,l),t:l=>400*Math.pow(1.9,l)},
  {id:'fsc',n:'FSC/PEFC-Zertifikat',d:'+15 % Einnahmen',max:1,c:l=>6e6,t:l=>2400},
  {id:'nat',n:'natureplus-Zeichen',d:'+25 % Einnahmen',max:1,c:l=>4e10,t:l=>21600},
- {id:'epd',n:'EPD (Umweltdeklaration)',d:'+40 % Einnahmen',max:1,c:l=>9e12,t:l=>64800}];
+ {id:'epd',n:'EPD (Umweltdeklaration)',d:'+40 % Einnahmen',max:1,c:l=>9e12,t:l=>64800},
+ {id:'eff',n:'Energieeffizienz',d:'−6 % Betriebskosten je Stufe',max:8,c:l=>5e4*Math.pow(3.4,l),t:l=>90*Math.pow(1.6,l),req:['flow',2]},
+ {id:'rel',n:'Vorausschauende Wartung',d:'Störungen treten 12 % seltener auf je Stufe',max:6,c:l=>2e5*Math.pow(3.6,l),t:l=>150*Math.pow(1.65,l),req:['auto',1]},
+ {id:'trk',n:'Rahmenverträge Spedition',d:'−8 % Kosten für LKW-Upgrades je Stufe',max:6,c:l=>1e5*Math.pow(3.5,l),t:l=>120*Math.pow(1.6,l),req:['price',2]},
+ {id:'qlab',n:'Qualitätslabor',d:'+3 % Einnahmen je Stufe (bessere Platten)',max:8,c:l=>4e5*Math.pow(3.8,l),t:l=>200*Math.pow(1.7,l),req:['flow',4]},
+ {id:'stf',n:'Personalentwicklung',d:'−5 % Lohnkosten je Stufe',max:6,c:l=>3e5*Math.pow(3.4,l),t:l=>180*Math.pow(1.6,l),req:['ord',1]},
+ {id:'mkt',n:'Marktzugang Hackschnitzel',d:'+6 % Verkaufspreis für Hackschnitzel je Stufe',max:6,c:l=>2e5*Math.pow(3.3,l),t:l=>150*Math.pow(1.6,l),req:['price',3]}];
+const resLocked=r=>r.req&&rl(r.req[0])<r.req[1];
 /* ---------- Zustand ---------- */
 const KEY='lignatherm_idle_v4';
 let S=null,CLOCK=null;
@@ -81,7 +88,7 @@ function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){c
 
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
-const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp;          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
+const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp*(1+.06*rl('mkt'));          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
 const unitCost=k=>chipPrice()*(k==='chips'?0.35:0.25);                                 // Einkaufspreis je Einheit
 const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
 const mktCost=t=>chipPrice()*400*Math.pow(6,t);
@@ -106,7 +113,7 @@ const FLV={vol:{n:'LKW-Volumen',d:'+50 % Ladung je Fahrt',max:30,c:(k,l)=>(k==='
  drv:{n:'Weiterer Fahrer + LKW',d:'Ein zusätzlicher LKW liefert mit',max:6,c:(k,l)=>(k==='fuel'?500:350)*Math.pow(6,l-1)},
  park:{n:'LKW-Parkplatz',d:'Wartende LKW stehen auf dem Platz statt auf der Straße (ohne Stau-Verzögerung)',max:5,c:(k,l)=>(k==='fuel'?400:300)*Math.pow(4,l)}};
 const fleetLv=(k,id)=>S.fleet[k][id];
-const fleetCost=(k,id)=>FLV[id].c(k,S.fleet[k][id]);
+const fleetCost=(k,id)=>FLV[id].c(k,S.fleet[k][id])*(1-.08*rl('trk'));
 function fleetBuy(k,id){const f=S.fleet[k],l=f[id];if(l>=FLV[id].max)return SFX.err();const c=fleetCost(k,id);if(S.money<c)return SFX.err();S.money-=c;f[id]++;dirty();SFX.up();toast(FLV[id].n+' ('+KN[k]+') → Stufe '+f[id]);render(true);}
 const truckLoad=k=>40*Math.pow(1.5,S.fleet[k].vol);
 const awayT=k=>40/Math.pow(1.25,S.fleet[k].spd);
@@ -141,7 +148,7 @@ let _lay=1,_layBase=null,_layDirty=true;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
 const PBONUS=[0,.1,.2,.3,.4,.5];
 const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10,l-1)*10:0):l;};
-function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv('inc'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
+function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv('inc'))*(1+.03*rl('qlab'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult();}
 let _inc=0,_incT=0;
 function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
@@ -222,7 +229,7 @@ function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||mod
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
 function repair(i){if(!S.u[i].br)return;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
-function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
+function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
 function checkTimers(){const t=now();
  for(let i=0;i<S.u.length;i++){const u=S.u[i];if(u.ut&&u.ut<=t){u.ut=0;u.ct=Math.min(u.ct+1,LVCAP.length-1);dirty();toast('Modernisierung abgeschlossen: '+TY(i).n+' – Level-Grenze '+LVCAP[u.ct]);SFX.build();FX.pop(i,'Fertig!','#ffe45c');render(true);}
@@ -246,7 +253,7 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
  if(layoutExtra()>20)push(1,'Lange Rohr-/Bandwege (+'+Math.round(layoutExtra())+' m) kosten '+Math.round((1-layoutEff())*100)+' % Leistung. Im Baumodus Anlagen näher zusammenstellen.');
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
-const opexRate=()=>income()*modeM().opex;
+const opexRate=()=>income()*modeM().opex*(1-.06*rl('eff'));
 
 /* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
 const S4=[[0,-1],[1,0],[0,1],[-1,0]];                       // Anschlussseiten: Nord, Ost, Süd, West

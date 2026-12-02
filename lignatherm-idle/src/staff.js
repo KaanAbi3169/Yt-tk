@@ -91,7 +91,7 @@ function staffTick(dt){
  dirty();
 }
 const breakFactor=()=>1/(1+0.25*ELEC);
-const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageOf(e),0);
+const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageOf(e),0)*(1-.05*rl('stf'));
 let _ap=0;
 function applicantTick(dt){_ap+=dt;if(_ap>150){_ap=0;if(S.apps.length<6&&S.u.length>0)S.apps.push(genApplicant());S.apps=S.apps.filter(a=>Math.random()>.1);}}
 function migrateStaff(){if(!S.staff)S.staff=[];if(!S.apps)S.apps=[];if(S.pt===undefined)S.pt=0;
