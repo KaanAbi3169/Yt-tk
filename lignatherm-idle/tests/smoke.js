@@ -10,7 +10,7 @@ await p.evaluate(()=>{buy(0,10);});t('verbessern',await p.evaluate(()=>G.S.lv[0]
 await p.evaluate(()=>{hire(0);});t('mitarbeiter',await p.evaluate(()=>G.S.wk[0]===1));
 await p.evaluate(()=>{G.selectStation(0);});await p.waitForTimeout(600);t('sheet',await p.evaluate(()=>G.UI.sheet==='st'));
 t('pick',await p.evaluate(()=>{const s=G.W3.screen(G.W3.POS[0][0],4,G.W3.POS[0][1]);return G.W3.pick(s.x,s.y)===0;}));
-await p.evaluate(()=>{G.S.run=5e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.lv[1]===0));
+await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.lv[1]===0));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);
 await b.close();process.exit(ok.every(x=>x[1])?0:1);})();

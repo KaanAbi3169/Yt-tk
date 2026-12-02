@@ -5,13 +5,13 @@ const W3={};
 const V3=THREE.Vector3,Q4=THREE.Quaternion,M4=THREE.Matrix4;
 /* ---------- Renderer / Szene ---------- */
 const canvas=document.getElementById('gl');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:!(/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)),powerPreference:'high-performance',alpha:false,stencil:false});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',alpha:false,stencil:false});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#9fd6f5');scene.fog=new THREE.Fog('#9fd6f5',260,420);
 const cam=new THREE.OrthographicCamera(-50,50,50,-50,-300,600);
 const hemi=new THREE.HemisphereLight('#dbeaff','#5e8a58',0.62);scene.add(hemi);W3.hemi=hemi;
 const sun=new THREE.DirectionalLight('#fff1d6',0.9);sun.position.set(-40,70,35);sun.castShadow=true;
-sun.shadow.camera.left=-54;sun.shadow.camera.right=54;sun.shadow.camera.top=54;sun.shadow.camera.bottom=-54;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
+sun.shadow.camera.left=-54;sun.shadow.camera.right=54;sun.shadow.camera.top=54;sun.shadow.camera.bottom=-54;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
 scene.add(sun);scene.add(sun.target);
 const MAT=new THREE.MeshLambertMaterial({vertexColors:true});
 const MATG=new THREE.MeshBasicMaterial({vertexColors:true});W3.glowMat=MATG;
@@ -32,7 +32,8 @@ MAT.onBeforeCompile=sh=>{
 W3.renderer=renderer;W3.scene=scene;W3.cam=cam;W3.sun=sun;W3.MAT=MAT;
 /* ---------- Geometrie-Baukasten ---------- */
 const GC={};
-function base(kind,seg,rt){const k=kind+seg+rt;if(GC[k])return GC[k];let g;
+function wedgeGeo(){const p=[[-.5,0,-.5],[.5,0,-.5],[.5,0,.5],[-.5,0,.5],[-.5,1,.5],[.5,1,.5]];const T=[[1,5,2],[0,3,4],[3,2,5],[3,5,4],[0,4,5],[0,5,1],[0,1,2],[0,2,3]];const a=[];T.forEach(t=>t.forEach(i=>a.push(...p[i])));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));return g;}
+function base(kind,seg,rt){const k=kind+seg+rt;if(GC[k])return GC[k];let g;if(kind==='wedge'){return GC[k]=wedgeGeo();}
  if(kind==='box'){g=new THREE.BoxGeometry(1,1,1);}else if(kind==='cyl'){g=new THREE.CylinderGeometry(rt,1,1,seg,1);}else{g=new THREE.CylinderGeometry(0,1,1,seg,1,true);}
  g.translate(0,0.5,0);g=g.toNonIndexed();return GC[k]=g;}
 const _m=new M4(),_p=new V3(),_s=new V3(),_q=new Q4(),_a=new V3(),_b=new V3(),_c=new V3(),_n=new V3(),UP=new V3(0,1,0);
@@ -51,6 +52,8 @@ class MB{
  B(x,y,z,w,h,d,c,ry,glow){_q.setFromAxisAngle(UP,ry||0);this._add('box',0,0,x,y,z,w,h,d,_q,c,glow);return this;}
  C(x,y,z,r,h,c,seg,rt,glow){_q.identity();this._add('cyl',seg||10,rt===undefined?1:rt,x,y,z,r,h,r,_q,c,glow);return this;}
  K(x,y,z,r,h,c,seg){_q.identity();this._add('cone',seg||10,0,x,y,z,r,h,r,_q,c);return this;}
+ /* Keil: Höhe 0 bei z=-0,5, Höhe h bei z=+0,5 (ry dreht, flip über ry+π) */
+ W(x,y,z,w,h,d,c,ry){_q.setFromAxisAngle(UP,ry||0);this._add('wedge',0,0,x,y,z,w,h,d,_q,c);return this;}
  Kd(x,y,z,r,h,c,seg){_q.setFromAxisAngle(new V3(1,0,0),Math.PI);this._add('cone',seg||10,0,x,y+h,z,r,h,r,_q,c);return this;} // Spitze nach unten
  /* Zylinder/Rohr zwischen zwei Punkten */
  P_(ax,ay,az,bx,by,bz,r,c,seg){_a.set(bx-ax,by-ay,bz-az);const L=_a.length();_a.normalize();_q.setFromUnitVectors(UP,_a);this._add('cyl',seg||7,1,ax,ay,az,r,L,r,_q,c);return this;}

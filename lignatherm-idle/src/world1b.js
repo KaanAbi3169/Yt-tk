@@ -89,10 +89,34 @@ function buildForest(){
  const mk=(mb,shadow)=>{const m=mb.mesh();m.traverse(o=>{if(o.isMesh){o.castShadow=shadow;}});scene.add(m);return m;};
  mk(near,true);mk(far,false);}
 /* Nebengebäude, Zaun, Fahrzeuge, Deko */
-function car(mb,x,z,c,ry){const t=(ry||0);const B=(a,b,cc,w,h,d,col)=>mb.B(x+(Math.cos(t)*a+Math.sin(t)*cc),b,z+(-Math.sin(t)*a+Math.cos(t)*cc),w,h,d,col,t);
- B(0,.22,0,1.55,.5,3.4,c);B(0,.7,-.1,1.35,.5,1.8,sh(c,-.1));B(0,.78,.55,1.28,.34,.04,'#a9d4ea');B(0,.78,-.75,1.28,.34,.04,'#a9d4ea');B(0,.3,1.72,1.4,.28,.1,'#2a2d36');B(.55,.45,1.71,.28,.12,.06,'#ffe9a8');B(-.55,.45,1.71,.28,.12,.06,'#ffe9a8');
- for(const sx of [-.8,.8])for(const sz of [-1.1,1.1]){mb.B(x+Math.cos(t)*sx+Math.sin(t)*sz,.02,z-Math.sin(t)*sx+Math.cos(t)*sz,.18,.42,.42,'#1d1f27',t);}}
-function container(mb,x,y,z,col,ry){mb.B(x,y,z,2.5,2.6,6.1,col,ry||0);const t=ry||0;for(let i=0;i<9;i++){const o=-2.8+i*.7;mb.B(x+Math.sin(t)*o+Math.cos(t)*1.26,y+.1,z+Math.cos(t)*o-Math.sin(t)*1.26,.06,2.4,.18,sh(col,-.18),t);}}
+function car(mb,x,z,c,ry,type){
+ type=type||0;const t=ry||0,cs=Math.cos(t),sn=Math.sin(t),dk='#1d2026';
+ const P=(a,f)=>[x+cs*a+sn*f,z-sn*a+cs*f];
+ const B=(a,y,f,w,h,d,col,glow)=>{const p=P(a,f);mb.B(p[0],y,p[1],w,h,d,col,t,glow);};
+ const Wd=(a,y,f,w,h,d,col,flip)=>{const p=P(a,f);mb.W(p[0],y,p[1],w,h,d,col,t+(flip?Math.PI:0));};
+ const L=type===3?4.8:type===1?4.5:type===2?3.9:4.4,gl='#7fb2cc',gd='#27323c';
+ const bh=type===1?.66:type===3?.7:.5;
+ B(0,.24,0,1.82,bh,L,c);                                   // Karosserie
+ B(0,.24+bh,L/2-.62,1.7,.07,1.1,sh(c,.12));                // Motorhaube
+ B(0,.24+bh,-L/2+.5,1.7,.07,.8,sh(c,.1));                  // Kofferraum
+ const gh=type===3?.95:type===1?.52:.44,gz=type===3?0:-.1,gl2=type===3?3.4:type===1?2.5:1.9;  // Glashaus
+ B(0,.24+bh+.07,gz,1.6,gh,gl2,c);
+ B(0,.24+bh+.07+gh,gz,1.56,.07,gl2-.25,sh(c,.15));         // Dach
+ if(type!==3){Wd(0,.24+bh+.07,gz+gl2/2,1.6,gh,.75,gd,true);Wd(0,.24+bh+.07,gz-gl2/2,1.6,gh,type===1?.2:.6,gd,false);}
+ for(const s of [-1,1]){B(s*.82,.24+bh+.12,gz,.05,gh-.1,gl2-.5,gd);B(s*.83,.24+bh+.1,gz+gl2/2-.35,.05,gh-.08,.05,c);B(s*.83,.24+bh+.1,gz-gl2/2+.35,.05,gh-.08,.05,c);B(s*.83,.24+bh+.1,gz+.05,.05,gh-.08,.07,c);
+  B(s*.915,.4,gz+.5,.02,bh-.2,.03,dk);B(s*.915,.4,gz-.6,.02,bh-.2,.03,dk);B(s*.93,.5,gz+.9,.07,.05,.18,'#cfd5dc');}
+ B(0,.2,L/2,1.84,.28,.16,dk);B(0,.2,-L/2,1.84,.28,.16,dk);B(0,.24+bh*.55,L/2+.01,1.0,.2,.05,dk);B(0,.24+bh*.55,L/2+.02,.95,.04,.04,'#a9b0ba');
+ B(-.66,.24+bh*.6,L/2+.01,.34,.13,.05,'#fff2c8',true);B(.66,.24+bh*.6,L/2+.01,.34,.13,.05,'#fff2c8',true);
+ B(-.7,.24+bh*.7,-L/2-.01,.36,.12,.05,'#d83a2a',true);B(.7,.24+bh*.7,-L/2-.01,.36,.12,.05,'#d83a2a',true);B(0,.3,-L/2-.02,.5,.14,.03,'#f2f2f2');
+ for(const s of [-1,1]){B(s*1.0,.24+bh+.2,L/2-1.15,.12,.1,.22,c);}
+ for(const s of [-1,1])for(const f of [L/2-.95,-L/2+.95]){const p=P(s*.84,f);mb.Ch(p[0],.34,p[1],.34,.24,'x',dk,10);mb.Ch(p[0]+s*.1,.34,p[1],.2,.05,'x','#c5cbd4',8);B(s*.9,.5,f,.06,.34,.8,'#14161a');}}
+function container(mb,x,y,z,col,ry){const t=ry||0,cs=Math.cos(t),sn=Math.sin(t);
+ const P=(a,f)=>[x+cs*a+sn*f,z-sn*a+cs*f];const B=(a,yy,f,w,h,d,c)=>{const p=P(a,f);mb.B(p[0],yy,p[1],w,h,d,c,t);};
+ B(0,y,0,2.44,2.55,6.06,col);const rb=sh(col,-.2);
+ for(let i=0;i<9;i++){const f=-2.7+i*.675;B(1.235,y+.15,f,.06,2.25,.2,rb);B(-1.235,y+.15,f,.06,2.25,.2,rb);}
+ B(0,y+2.55,0,2.5,.08,6.1,rb);B(0,y-.04,0,2.5,.12,6.1,'#2a2d34');
+ B(0,y+.1,3.04,2.3,2.35,.06,sh(col,-.08));B(-.55,y+.15,3.1,.07,2.2,.05,'#cfd5dc');B(.55,y+.15,3.1,.07,2.2,.05,'#cfd5dc');B(0,y+.7,3.1,1.3,.05,.05,'#8d939d');B(0,y+1.6,3.1,1.3,.05,.05,'#8d939d');
+ for(const sx of [-1,1])for(const sz of [-1,1])B(sx*1.2,y+2.4,sz*3.0,.18,.18,.18,'#2a2d34');}
 function buildSite(){
  const mb=new MB();
  // Zaun (Maschendraht-Optik: Pfosten + 2 Holme + Stacheldraht)
@@ -105,15 +129,14 @@ function buildSite(){
  // Bürogebäude außerhalb (West) mit Verglasung
  K.hall(mb,-53,2,12,8,7.2,'#dfe3e8',{trim:'#2f6fb5',win:[.9,6.4],winx:[.9,6.4],ribs:false,hvac:[[-3,0],[2,1]]});mb.B(-53,.9,2+4.04,12,.2,.12,'#2f6fb5');mb.B(-53,3.9,2+4.04,12,.2,.12,'#2f6fb5');
  mb.B(-53,0,2+5.5,4,.2,3,'#7d838e');mb.B(-54.8,0,2+6.7,.14,3.3,.14,'#59606d');mb.B(-51.2,0,2+6.7,.14,3.3,.14,'#59606d');mb.B(-53,3.3,2+5.5,4.4,.14,3.2,'#2f6fb5');
- for(let i=0;i<8;i++)car(mb,-60+(i%4)*3,12+Math.floor(i/4)*5.5,['#d94a4a','#4a7fd9','#f2f2f2','#2b2f3a','#e8c030','#4ab07a','#9aa3b0','#f2f2f2'][i],0);
+ for(let i=0;i<8;i++)car(mb,-60+(i%4)*3.3,12+Math.floor(i/4)*5.8,['#c63b3b','#3a6fc4','#f2f2f2','#2b2f3a','#e8b830','#3f9a6a','#9aa3b0','#e8e8e8'][i],0,i%4);
  // Parkplatz innen
- for(let i=0;i<14;i++){if(R()<.15)continue;const x=-38+(i%7)*1.8,z=i<7?17:24.2;car(mb,x+.9,z,['#d94a4a','#4a7fd9','#f2f2f2','#2b2f3a','#e8c030','#4ab07a','#9aa3b0'][Math.floor(R()*7)],0);}
+ for(let i=0;i<14;i++){if(R()<.15)continue;const x=-38+(i%7)*1.8,z=i<7?17:24.2;car(mb,x+.9,z,['#c63b3b','#3a6fc4','#f2f2f2','#2b2f3a','#e8b830','#3f9a6a','#9aa3b0'][Math.floor(R()*7)],i<7?Math.PI:0,Math.floor(R()*4));}
  // Carport
  for(const x of [-38,-30,-24]){mb.B(x,0,15.4,.14,2.6,.14,'#59606d');mb.B(x,0,19.0,.14,2.6,.14,'#59606d');}mb.B(-31,2.6,17.2,15,.14,4.6,'#2f6fb5');K.solar(mb,-31,2.8,17.2,14,4,7);
  // Container (Süd-Ost)
- const cc=['#c8553d','#2f6fb5','#d9a02a','#5a7d4a','#8d939d','#c8553d'];
- for(let i=0;i<6;i++)container(mb,44+(i%3)*3,(i>2?2.6:0),17+(i%3)*0,cc[i],Math.PI/2);
- for(let i=0;i<4;i++)container(mb,56,0,16+i*3.1,cc[(i+2)%6],0);
+ const cc=['#c8553d','#2f6fb5','#d9a02a','#5a7d4a','#8d939d','#a83a3a','#3a8aa0'];
+ for(let col=0;col<7;col++)for(let row=0;row<2;row++){const hgt=1+Math.floor(R()*3);for(let lv=0;lv<hgt;lv++)container(mb,43.4+col*2.7,lv*2.6,18.4+row*6.5,cc[Math.floor(R()*cc.length)],0);}
  // Trafostation (Nord-Ost)
  for(let i=0;i<2;i++){const x=45+i*5;mb.B(x,0,-25,2.2,2.4,1.6,'#8d939d');for(let k=0;k<6;k++)mb.B(x-.9+k*.36,.3,-24.15,.16,1.8,.1,'#59606d');mb.B(x,2.4,-25,2.4,.18,1.8,'#5a606b');for(const dx of [-.6,0,.6])mb.C(x+dx,2.6,-25,.14,.7,'#d9d0c0',6);}
  mb.B(50,0,-22,.2,7,.2,'#6b7480');mb.B(50,6.4,-22,3.2,.18,.18,'#6b7480');mb.B(50,5.6,-22,2.4,.14,.14,'#6b7480');
