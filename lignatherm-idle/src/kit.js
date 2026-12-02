@@ -76,5 +76,7 @@ K.mast=(mb,x,z,h)=>{mb.C(x,0,z,.11,h,'#59606d',6);mb.B(x,h,z,.8,.22,.5,'#e8f4ff'
 K.solar=(mb,x,y,z,w,d,n)=>{mb.B(x,y,z,w+.2,.08,d+.2,'#59606d');for(let i=0;i<n;i++)mb.B(x-w/2+(i+.5)*w/n,y+.08,z,w/n-.1,.08,d,'#27478f');};
 K.hazard=(mb,x,y,z,w,d)=>{const n=Math.round(w/.5);for(let i=0;i<n;i++)mb.B(x-w/2+(i+.5)*w/n,y,z,w/n,.2,d,i%2?'#f2c12a':'#2a2d36');};
 K.box=(mb,x,y,z,w,h,d,col)=>{mb.B(x,y,z,w,h,d,col);mb.B(x,y+h,z,w+.1,.08,d+.1,sh(col,-.25));};
+/* Sensorportal (Messrahmen) über einer Bahn: Pfosten, Querträger, Statusleuchte */
+K.sensor=(mb,x,y,z,w,h,axis)=>{const a=axis==='z';const d=w/2;if(a){mb.B(x,y,z-d,.18,h,.18,'#3a4150');mb.B(x,y,z+d,.18,h,.18,'#3a4150');mb.B(x,y+h,z,.28,.28,w+.3,'#59606d');mb.B(x,y+h-.1,z,.1,.1,w,'#ffc61a');mb.B(x,y+h+.28,z,.3,.2,.3,'#2aff6a',0,true);}else{mb.B(x-d,y,z,.18,h,.18,'#3a4150');mb.B(x+d,y,z,.18,h,.18,'#3a4150');mb.B(x,y+h,z,w+.3,.28,.28,'#59606d');mb.B(x,y+h+.28,z,.3,.2,.3,'#2aff6a',0,true);}};
 W3.kit=K;
 })();

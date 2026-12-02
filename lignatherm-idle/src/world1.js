@@ -74,5 +74,5 @@ W3.COL=COL;
 let _seed=12345;const R=()=>{_seed=(_seed*1664525+1013904223)>>>0;return _seed/4294967296;};
 W3.R=R;
 W3.WORLD=130;
-W3.POS=ST.map(s=>[(s.gx-3)*9,(s.gy-2)*9]);
+W3.SLOTS=SLOTS;W3.POS=SLOTS;
 })();

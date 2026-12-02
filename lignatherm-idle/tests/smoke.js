@@ -4,13 +4,24 @@ const {chromium}=require('playwright');
 const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(2500);
 const ok=[];const t=(n,c)=>{ok.push([n,!!c]);};
-await p.evaluate(()=>{G.S.money=1e6;});
-await p.evaluate(()=>{build(1);});t('bauen',await p.evaluate(()=>G.S.lv[1]>0));
-await p.evaluate(()=>{buy(0,10);});t('verbessern',await p.evaluate(()=>G.S.lv[0]===11));
-await p.evaluate(()=>{hire(0);});t('mitarbeiter',await p.evaluate(()=>G.S.wk[0]===1));
+t('titelbild',await p.evaluate(()=>UI.title&&document.getElementById('title').classList.contains('on')));
+await p.click('#t_cont');await p.waitForTimeout(800);t('spiel startet',await p.evaluate(()=>!UI.title));
+await p.evaluate(()=>{G.S.money=1e7;});
+await p.evaluate(()=>{buildType(1);});t('bauen (Brennstoff)',await p.evaluate(()=>G.S.u.length===2&&G.S.u[1].bt>0));
+await p.evaluate(()=>{buy(0,10);});t('verbessern',await p.evaluate(()=>G.S.u[0].lv===11));
+await p.evaluate(()=>{hire(0);});t('mitarbeiter',await p.evaluate(()=>G.S.u[0].wk===1));
 await p.evaluate(()=>{G.selectStation(0);});await p.waitForTimeout(600);t('sheet',await p.evaluate(()=>G.UI.sheet==='st'));
-t('pick',await p.evaluate(()=>{const s=G.W3.screen(G.W3.POS[0][0],4,G.W3.POS[0][1]);return G.W3.pick(s.x,s.y)===0;}));
-await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.lv[1]===0));
+t('pick',await p.evaluate(()=>{const u=G.W3.posOf(0),s=G.W3.screen(u[0],4,u[1]);const r=G.W3.pick(s.x,s.y);return r&&r.unit===0;}));
+// Kasse: füllt sich nur im Spiel, Auszahlung bei vollem Kreis
+await p.evaluate(()=>{G.S.pot=0;G.S.money=0;});await p.waitForTimeout(300);t('kasse füllt sich',await p.evaluate(()=>G.S.pot>0&&G.S.money===0));
+await p.evaluate(()=>{G.S.pot=potCap();});await p.evaluate(()=>collect());t('kasse auszahlen',await p.evaluate(()=>G.S.stats.collects===1&&G.S.money>0&&G.S.pot<potCap()*0.2));
+// Kein Offline-Verdienst
+const m0=await p.evaluate(()=>{G.S.pot=0;const m=G.S.money;G.S.saved=Date.now()-36e5;return m;});
+t('kein offline-geld',await p.evaluate(m=>G.S.money===m,m0));
+// Zusatzmaschine platzieren
+await p.evaluate(()=>{G.S.money=1e12;G.S.u.forEach(u=>u.bt=0);});
+t('zusatzmaschine',await p.evaluate(()=>{const s=freeSlots()[0];const n=S.u.length;buildExtra(0,s);return S.u.length===n+1;}));
+await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.u.length===1));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);
 await b.close();process.exit(ok.every(x=>x[1])?0:1);})();
