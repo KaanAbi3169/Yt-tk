@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2a1c11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Holzfaser-Werk – Dämmplatten-Tycoon</title>
+<style>
+:root{--bg:#1f160e;--bg2:#2b1e13;--card:#3a2a1b;--card2:#46331f;--line:#5a4329;--tx:#f4e9d8;--mut:#b9a68b;--acc:#e9a33a;--ok:#7bc96f;--warn:#f0c040;--bad:#e5594f;--blue:#6fb3e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{background:var(--bg2);border-bottom:1px solid var(--line);padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}
+header .m{font-size:19px;font-weight:700;color:var(--acc)}
+header .t{font-size:12px;color:var(--mut)}
+header .sp button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin-left:3px;font-size:13px}
+header .sp button.on{background:var(--acc);color:#1f160e;font-weight:700}
+main{flex:1;overflow-y:auto;padding:10px 10px 90px;-webkit-overflow-scrolling:touch}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:7px 0 6px;font-size:10.5px}
+nav button b{display:block;font-size:20px;line-height:1.1}
+nav button.on{color:var(--acc);background:var(--card)}
+nav button i{position:absolute;margin:-2px 0 0 4px;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;font-style:normal;padding:0 5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:6px}
+.card h3 .st{margin-left:auto;font-size:11px;font-style:normal;padding:2px 8px;border-radius:10px;background:#555;color:#fff}
+.st.ok{background:#3f8a38!important}.st.wait{background:#a8841a!important}.st.bad{background:#b3382f!important}.st.off{background:#555!important}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin:2px 0}
+.row b{color:var(--tx);font-weight:600}
+.bar{height:9px;background:#24180e;border-radius:5px;overflow:hidden;margin:4px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.bar.g i{background:var(--ok)}.bar.b i{background:var(--blue)}.bar.r i{background:var(--bad)}
+button.btn,select{background:var(--acc);color:#1f160e;border:0;border-radius:9px;padding:8px 12px;font-weight:700;font-size:14px}
+button.btn.s{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+button.btn.d{background:var(--bad);color:#fff}
+button.btn:disabled{opacity:.4}
+select{background:var(--card2);color:var(--tx);border:1px solid var(--line);font-weight:500;max-width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sl{margin:8px 0 2px}.sl label{display:flex;justify-content:space-between;font-size:13px}
+.sl input{width:100%;accent-color:var(--acc);height:28px}
+.sl .rng{position:relative}.sl .mk{position:absolute;top:2px;width:3px;height:22px;background:var(--ok);border-radius:2px;pointer-events:none;opacity:.9}
+.hint{background:#2f4a2c;border:1px solid #4a7a44;color:#d9f2d3;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13.5px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--card2);color:var(--mut);margin-right:4px}
+.tag.w{background:#1f4a6b;color:#cfe9fb}.tag.d{background:#6b4a1f;color:#fbe3c0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.arrow{text-align:center;color:var(--mut);margin:-4px 0 4px;font-size:13px}
+h2{font-size:17px;margin:14px 0 8px;color:var(--acc)}
+.up{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.up .i{flex:1;min-width:0}.up .i b{display:block}.up .i small{color:var(--mut);display:block;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:4px 3px;text-align:left;border-bottom:1px solid var(--line)}
+td.r,th.r{text-align:right}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+summary{font-weight:700;cursor:pointer}details p,details li{font-size:13.5px;color:#e0d2bb}details a{color:var(--blue)}
+.toast{position:fixed;left:10px;right:10px;top:calc(60px + env(safe-area-inset-top));z-index:20;pointer-events:none}
+.toast div{background:#111c;border:1px solid var(--acc);padding:7px 10px;border-radius:9px;margin-bottom:5px;font-size:13px;animation:fa 4.5s forwards;backdrop-filter:blur(4px)}
+.toast div.bad{border-color:var(--bad)}.toast div.good{border-color:var(--ok)}
+@keyframes fa{0%{opacity:0;transform:translateY(-8px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.modal{position:fixed;inset:0;background:#000c;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:16px;max-width:460px;max-height:92vh;overflow-y:auto}
+.modal h1{margin:0 0 8px;font-size:22px;color:var(--acc)}
+.pick{display:block;width:100%;text-align:left;margin-top:8px;background:var(--card2);color:var(--tx);border:1px solid var(--acc);border-radius:10px;padding:10px}
+.pick b{color:var(--acc)}.pick small{display:block;color:var(--mut)}
+.blink{animation:bl 1s infinite}@keyframes bl{50%{opacity:.4}}
+</style>
+</head>
+<body>
+<header>
+  <div><span class="m" id="hMoney">0 €</span><div class="t" id="hTime"></div></div>
+  <div class="t" id="hInfo" style="text-align:center"></div>
+  <div class="sp"><button data-s="0">⏸</button><button data-s="1">1×</button><button data-s="3">3×</button><button data-s="10">10×</button></div>
+</header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* ====================================================================
+   HOLZFASER-WERK – Tycoon-Spiel zur Herstellung von Holzfaserdämmplatten
+   1 Tick = 1 Betriebsstunde (1 s Echtzeit bei 1×), 24 Ticks = 1 Tag
+   ==================================================================== */
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const nf=(x,d=0)=>Number(x).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=x=>nf(Math.round(x))+' €';
+const eur2=x=>nf(x,2)+' €';
+const rnd=Math.random;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+
+/* ---------- Stammdaten ---------- */
+const SPECIES={
+  fichte:{n:'Fichte',p:1.00,q:1.00,d:'Häufigstes Sägerestholz (Schwarten, Spreißel). Günstig und verlässlich.'},
+  kiefer:{n:'Kiefer',p:1.05,q:1.00,d:'Ebenfalls typisches Restholz heimischer Nadelbäume. Etwas teurer.'},
+  tanne:{n:'Tanne',p:1.12,q:1.04,d:'Heimische Tanne: knapper, gibt in diesem Spiel etwas bessere Faserqualität.'}
+};
+// rho = Rohdichte kg/m³, lam = Wärmeleitfähigkeit λD W/(m·K), base = Großhandelspreis netto €/m³ (Spielwert, abgeleitet von Händlerpreisen)
+const PROD={
+  flex:{n:'Flex-Matte',ic:'🧶',rho:55,lam:0.036,proc:['dry'],th:[40,60,100,140,200],base:85,sw:70,rd:15000,
+        d:'Flexible Klemmfilzmatte für Zwischensparren & Ständerwerk. Nur im Trockenverfahren (Bindefasern), sehr leicht.'},
+  std:{n:'Dämmplatte Standard',ic:'🟫',rho:110,lam:0.038,proc:['dry','wet'],th:[40,60,80,100,120],base:155,sw:50,rd:0,
+        d:'Druckfeste Standardplatte, z. B. unter Putz oder zwischen Balkenlagen.'},
+  inn:{n:'Innendämmplatte',ic:'🏠',rho:140,lam:0.039,proc:['dry','wet'],th:[30,40,60],base:215,sw:55,rd:22000,
+        d:'Kapillaraktive Platte für die nachträgliche Innendämmung von Außenwänden. Hohe Marge.'},
+  udp:{n:'Unterdeckplatte',ic:'🛡️',rho:230,lam:0.046,proc:['wet'],th:[22,35,52],base:245,sw:70,rd:30000,
+        d:'Hydrophobierte Platte für Dach & Wand (Aufsparren/Unterdeckung). Nur Nassverfahren, braucht Paraffin/Bitumen.'},
+  put:{n:'Putzträgerplatte',ic:'🧱',rho:160,lam:0.043,proc:['dry','wet'],th:[40,60,80,100,120],base:200,sw:60,rd:28000,
+        d:'Trägt den Außenputz im Wärmedämm-Verbundsystem (WDVS).'}
+};
+const PK=Object.keys(PROD);
+const CUST={
+  handel:{n:'Baustoffhandel Nord',ic:'🚛',qty:[800,2500],m:0.92,due:[8,13],minq:0.70,pr:{flex:2,std:4,inn:1,udp:2,put:2},rep:0},
+  zimm:{n:'Zimmerei Huber',ic:'🪚',qty:[150,600],m:1.08,due:[5,8],minq:0.75,pr:{flex:3,std:3,inn:1,udp:3,put:1},rep:0},
+  sanier:{n:'Altbau-Sanierung GmbH',ic:'🏚️',qty:[300,900],m:1.15,due:[6,10],minq:0.80,pr:{std:1,inn:5,put:1},rep:8},
+  baumarkt:{n:'Baumarkt-Kette',ic:'🛒',qty:[300,1000],m:0.95,due:[6,10],minq:0.65,pr:{flex:5,std:3,inn:1},rep:0},
+  fertig:{n:'Fertighaus Süd AG',ic:'🏗️',qty:[1000,3000],m:1.06,due:[8,12],minq:0.85,pr:{flex:3,std:2,udp:4,put:2},rep:20,epd:1}
+};
+// Upgrades: cost(l) = Kosten für Stufe l+1 (l = aktuelle Stufe)
+const UPS={
+  hack:{g:'Anlagen',n:'🪓 Entrinder & Hacker',max:6,c:l=>6000*Math.pow(1.7,l),d:'Mehr Holzdurchsatz (t/h). Rinde wird abgetrennt und später verfeuert.'},
+  ref:{g:'Anlagen',n:'♨️ Kocher & Refiner',max:6,c:l=>14000*Math.pow(1.7,l),d:'Mehr Faserausstoß – ohne Refiner-Kapazität bleiben die Linien stehen.'},
+  fin:{g:'Anlagen',n:'✂️ Besäumen & Palettieren',max:6,c:l=>9000*Math.pow(1.7,l),d:'Mehr Konfektionierleistung (Säge, Nut & Feder, Verpackung).'},
+  boiler:{g:'Energie',n:'🔥 Biomassekessel',max:3,c:l=>25000*Math.pow(1.8,l),d:'Verfeuert Rinde und Besäumabschnitte zu Prozessdampf/-wärme. Spart Gas.'},
+  wrg:{g:'Energie',n:'♻️ Wärmerückgewinnung',max:3,c:l=>18000*Math.pow(1.8,l),d:'Nutzt die Trocknerabluft: −10 % Wärmebedarf je Stufe.'},
+  pv:{g:'Energie',n:'☀️ PV-Dachanlage',max:3,c:l=>22000*Math.pow(1.8,l),d:'−15 % Stromkosten je Stufe (Refiner & Antriebe sind Stromfresser).'},
+  yard:{g:'Betrieb',n:'🌲 Holzplatz',max:5,c:l=>4000*Math.pow(1.6,l),d:'Mehr Platz für Sägerestholz und Hackschnitzel.'},
+  store:{g:'Betrieb',n:'📦 Fertigwarenlager',max:6,c:l=>7000*Math.pow(1.6,l),d:'Mehr Lagervolumen für fertige Platten.'},
+  shift:{g:'Betrieb',n:'👷 Zusatzschicht',max:2,c:l=>[12000,30000][l],d:'Stufe 1: 2 Schichten (16 h/Tag). Stufe 2: 3 Schichten (Dauerbetrieb). Löhne steigen.'},
+  autobuy:{g:'Betrieb',n:'🤖 Einkaufsautomat',max:1,c:l=>8000,d:'Kauft Sägerestholz automatisch bis zum Ziellager nach.'},
+  automaint:{g:'Betrieb',n:'🛠️ Instandhaltungsteam',max:1,c:l=>15000,d:'Hält Anlagenzustand automatisch über 70 % (kostet täglich).'},
+  autosell:{g:'Betrieb',n:'📈 Vertriebsassistent',max:1,c:l=>10000,d:'Verkauft Überschuss automatisch am Spotmarkt, wenn das Lager voll wird.'},
+  lab:{g:'Qualität',n:'🔬 Qualitätslabor',max:1,c:l=>18000,d:'Zeigt die Zielbereiche der Regler an und bringt +3 % Qualität.'},
+  fsc:{g:'Zertifikate',n:'🌳 FSC/PEFC-Zertifikat',max:1,c:l=>12000,d:'Nachweis nachhaltiger Forstwirtschaft: +4 % Preise, mehr Vertrauen.'},
+  nat:{g:'Zertifikate',n:'🌿 natureplus-Zeichen',max:1,c:l=>30000,req:'fsc',d:'Bau-Ökolabel für Naturbaustoffe: +6 % Preise. Braucht FSC/PEFC.'},
+  epd:{g:'Zertifikate',n:'📄 EPD (Umweltdeklaration)',max:1,c:l=>20000,d:'Voraussetzung für Großkunden (Fertighaus Süd AG) und +3 % Preise.'}
+};
+const STAGES=['Holzplatz','Hacker','Refiner','Linie','Konfektion'];
+
+/* ---------- Spielzustand ---------- */
+let S=null;
+function newState(proc){
+  const unlocked={std:1}; if(proc==='dry')unlocked.flex=1;
+  return {v:3,saved:Date.now(),hour:5,money:60000,rep:0,speed:1,
+    wood:25,chips:0,fibre:0,bark:3,species:'fichte',steam:60,cond:100,buyTarget:20,
+    lines:[mkLine(proc)],stock:{},orders:[],nextId:1,up:{},unlocked,
+    mk:{wood:62,gas:50,elec:0.14,idx:{flex:1,std:1,inn:1,udp:1,put:1},wm:1,wmU:0,gm:1,gmU:0,bm:1,bmU:0},
+    auto:{buy:true,sell:true,maint:true},
+    today:{rev:0,wood:0,energy:0,bind:0,wages:0,maint:0,sold:0},
+    stats:{m2:0,m3:0,rev:0,deliv:0,late:0,days:[],fibreT:0,bad:0},log:[],tipDone:{}};
+}
+function mkLine(proc){return {proc,lvl:1,prod:'std',th:100,temp:60,bind:50,cond:100,co:0,raw:[],st:'wait',lq:1,out:0,down:0};}
+
+/* ---------- Abgeleitete Werte ---------- */
+const lvl=id=>S.up[id]||0;
+const day=()=>Math.floor(S.hour/24)+1;
+const hod=()=>S.hour%24;
+const shifts=()=>1+lvl('shift');
+const isOn=()=>((hod()-6+24)%24)<8*shifts();
+const woodCap=()=>40*(1+0.8*lvl('yard'));
+const chipCap=()=>woodCap()*0.4;
+const fibreCap=()=>12+8*lvl('ref');
+const stockCapM3=()=>150*Math.pow(1.5,lvl('store'));
+const hackCap=()=>3*Math.pow(1.35,lvl('hack'));
+const refCap=()=>1.5*Math.pow(1.35,lvl('ref'));
+const finCap=()=>5*Math.pow(1.35,lvl('fin'));
+const boilerCap=()=>[0,2.5,5,9][lvl('boiler')];  // MWh/h
+const certMult=()=>1+0.04*lvl('fsc')+0.06*lvl('nat')+0.03*lvl('epd');
+const woodPrice=()=>S.mk.wood*S.mk.wm*SPECIES[S.species].p;
+const gasPrice=()=>S.mk.gas*S.mk.gm;  // €/MWh
+const elecPrice=()=>S.mk.elec*(1-0.15*lvl('pv'))*S.mk.gm; // €/kWh
+const pm=q=>clamp(0.55+0.5*q,0.6,1.15);
+const key=(p,t)=>p+'_'+t;
+const stockVol=()=>Object.entries(S.stock).reduce((a,[k,v])=>a+v.m2*(+k.split('_')[1])/1000,0);
+const rawVol=l=>l.raw.reduce((a,b)=>a+b.m3,0);
+
+/* Zielwerte der Regler (versteckt, wird mit Labor sichtbar) */
+function sweet(l){
+  const P=PROD[l.prod];
+  return {
+    steam:clamp(38+P.rho/6,35,80),
+    temp:l.proc==='wet'?clamp(78-l.th/3,35,70):clamp(72-l.th/8,45,68),
+    bind:P.sw
+  };
+}
+function stageQ(l){
+  const sw=sweet(l);
+  const qs=clamp(1-Math.abs(S.steam-sw.steam)/60,0.4,1);
+  const qt=l.temp<sw.temp?clamp(1-(sw.temp-l.temp)/50,0.4,1):clamp(1-(l.temp-sw.temp)/40,0.4,1);
+  let qb=l.bind<sw.bind?clamp(1-(sw.bind-l.bind)/60,0.4,1):1;
+  return {qs,qt,qb,sw};
+}
+function lineQ(l){
+  const a=stageQ(l);
+  let q=(a.qs*0.35+a.qt*0.35+a.qb*0.30)*(0.7+0.3*Math.min(l.cond,S.cond)/100);
+  q*=SPECIES[S.species].q*(1+0.03*lvl('lab'));
+  if(l.prod==='udp'&&l.bind<50)q*=0.75;   // nicht ausreichend hydrophobiert
+  return clamp(q,0.2,1.12);
+}
+const lamReal=(p,q)=>PROD[p].lam*(1+clamp(0.95-q,-0.1,0.5)*0.25);
+function lineCap(l){
+  const dryF=0.7+0.6*l.temp/100;
+  return 5*Math.pow(1.35,l.lvl-1)*(l.proc==='wet'?0.75:1)*dryF*(0.6+0.4*Math.min(l.cond,S.cond)/100);
+}
+const lineUpCost=l=>12000*Math.pow(1.8,l.lvl-1);
+const flowTimes=l=>l.proc==='wet';
+
+/* ---------- Logging / Toasts ---------- */
+let silent=false;
+function toast(msg,cls=''){
+  S.log.unshift(`Tag ${day()}: ${msg}`); S.log.length=Math.min(S.log.length,30);
+  if(silent)return;
+  const tb=$('toast');while(tb.children.length>3)tb.firstChild.remove();const d=document.createElement('div');d.className=cls;d.textContent=msg;$('toast').appendChild(d);
+  setTimeout(()=>d.remove(),4600);
+}
+
+/* ---------- Simulation ---------- */
+function addCost(k,v){S.money-=v;S.today[k]=(S.today[k]||0)+v;}
+function tick(){
+  S.hour++;
+  const on=isOn();
+  const E={th:0,el:0};
+  const stat={};
+  // Anlagenverschleiß & Störung
+  if(on){
+    S.cond=Math.max(0,S.cond-0.12);
+    if(S.cond<25&&rnd()<0.05&&!S.down){S.down=5;toast('⚠️ Störung an Hacker/Refiner! 5 h Stillstand – Wartung nötig.','bad');}
+  }
+  if(S.down>0){S.down--;}
+  const central=on&&!(S.down>0);
+  // Auto-Einkauf
+  if(on&&S.auto.buy&&lvl('autobuy')&&S.wood<S.buyTarget)buyWood(Math.min(S.buyTarget-S.wood,woodCap()-S.wood),true);
+  // Hacker
+  let hamt=0;
+  if(central){
+    const cap=hackCap()*(0.6+0.4*S.cond/100);
+    hamt=Math.min(S.wood,cap,chipCap()-S.chips);
+    S.wood-=hamt;S.chips+=hamt*0.9;S.bark+=hamt*0.1;E.el+=hamt*15;
+    stat.hack=hamt>0.01?'ok':(S.wood<=0.01?'wait':'full');
+  }else stat.hack=on?'bad':'off';
+  // Refiner
+  let ramt=0;
+  if(central){
+    const cap=refCap()*(1.25-0.5*S.steam/100)*(0.6+0.4*S.cond/100);
+    ramt=Math.min(S.chips,cap,fibreCap()-S.fibre);
+    S.chips-=ramt;S.fibre+=ramt*0.95;S.bark+=ramt*0.05;
+    E.el+=ramt*(180+4.5*S.steam);E.th+=ramt*350;
+    stat.ref=ramt>0.01?'ok':(S.chips<=0.01?'wait':'full');
+  }else stat.ref=on?'bad':'off';
+  // Linien
+  S.lines.forEach((l,i)=>{
+    let st='off';
+    if(on){
+      l.cond=Math.max(0,l.cond-0.2);
+      if(l.cond<25&&l.down<=0&&rnd()<0.06){l.down=6;toast(`⚠️ Linie ${i+1} ausgefallen (6 h). Anlagenzustand zu niedrig!`,'bad');}
+      if(l.temp>85&&l.down<=0&&rnd()<0.006){l.down=24;addCost('maint',12000);toast(`🔥 Trocknerbrand an Linie ${i+1}! 24 h Stillstand, 12.000 € Schaden. Temperatur senken!`,'bad');}
+      if(l.down>0){l.down--;st='bad';}
+      else if(l.co>0){l.co--;st='wait';}
+      else if(!central){st='wait';}
+      else{
+        const P=PROD[l.prod],need=P.rho/1000/0.98;
+        const room=20*l.lvl-rawVol(l);
+        let m3=Math.min(lineCap(l),S.fibre/need,room);
+        if(m3>0.001){
+          const q=lineQ(l);l.lq=q;
+          S.fibre-=m3*need;S.stats.fibreT+=m3*need;
+          // Bindemittel / Hydrophobierung
+          const kg=P.rho*(l.proc==='dry'?(0.03+0.07*l.bind/100):(0.01+0.03*l.bind/100));
+          addCost('bind',kg*m3*1.4);
+          // Trocknung: Nassverfahren braucht ~30 % mehr Energie (Quelle: Dieffenbacher)
+          const dry=P.rho*m3*(l.proc==='wet'?1.8:1.4)*(0.5+l.temp/100);
+          E.th+=dry*(1-0.1*lvl('wrg'));
+          E.el+=m3*(l.proc==='wet'?60:45);
+          const last=l.raw[l.raw.length-1];
+          if(last&&last.p===l.prod&&last.th===l.th&&Math.abs(last.q-q)<0.04){last.q=(last.q*last.m3+q*m3)/(last.m3+m3);last.m3+=m3;}
+          else l.raw.push({p:l.prod,th:l.th,m3,q});
+          l.out+=m3;st='ok';
+        }else st=room<=0.001?'full':'wait';
+      }
+    }
+    l.st=st;
+  });
+  // Konfektion
+  {
+    let fin='off';
+    if(central){
+      let cap=finCap()*(0.6+0.4*S.cond/100);fin='wait';
+      const room=stockCapM3()-stockVol();
+      for(const l of S.lines){
+        while(cap>0.001&&l.raw.length){
+          const b=l.raw[0];
+          const take=Math.min(cap,b.m3,room>0?room/0.92:0);
+          if(take<=0.001){fin='full';break;}
+          const m3=take*0.92,m2=m3*1000/b.th,k=key(b.p,b.th);
+          const s=S.stock[k]||(S.stock[k]={m2:0,q:b.q});
+          s.q=(s.q*s.m2+b.q*m2)/(s.m2+m2);s.m2+=m2;
+          S.bark+=take*0.08*PROD[b.p].rho/1000;   // Besäumabschnitte → Kessel
+          S.stats.m2+=m2;S.stats.m3+=m3;
+          addCost('bind',m2*0.35);               // Verpackung/Paletten
+          E.el+=take*25;
+          b.m3-=take;cap-=take;fin='ok';
+          if(b.m3<0.001)l.raw.shift();
+        }
+      }
+    }else fin=on?'bad':'off';
+    stat.fin=fin;
+  }
+  // Wartungsteam
+  if(on&&S.auto.maint&&lvl('automaint')){
+    if(S.cond<70)S.cond=90;
+    S.lines.forEach(l=>{if(l.cond<70)l.cond=90;});
+  }
+  // Energie abrechnen: Kessel (Rinde) → Gas
+  let fromBoiler=Math.min(E.th,boilerCap()*1000,S.bark*3000);
+  S.bark-=fromBoiler/3000;
+  const gasKwh=E.th-fromBoiler;
+  addCost('energy',gasKwh/1000*gasPrice()+E.el*elecPrice());
+  S.stat=stat;
+  S.energyNow={th:E.th,boil:fromBoiler,el:E.el};
+  if(hod()===0)endOfDay();
+  if(S.hour%24===6&&!silent)checkTips();
+}
+function endOfDay(){
+  const d=S.today;
+  const wages=900*shifts()+400*S.lines.length+(lvl('automaint')?350:0)+(lvl('autosell')?120:0)+300;
+  addCost('wages',wages);
+  // Überschuss-Rinde verkaufen
+  if(S.bark>40){const x=S.bark-40;S.bark=40;S.money+=x*15;d.rev+=x*15;}
+  const profit=d.rev-d.wood-d.energy-d.bind-d.wages-d.maint;
+  S.stats.days.push({d:day()-1,p:profit,rev:d.rev});if(S.stats.days.length>30)S.stats.days.shift();
+  S.today={rev:0,wood:0,energy:0,bind:0,wages:0,maint:0,sold:0};
+  // Marktpreise
+  S.mk.wood=clamp(S.mk.wood*(1+(rnd()-0.5)*0.1)+(62-S.mk.wood)*0.08,38,120);
+  S.mk.gas=clamp(S.mk.gas*(1+(rnd()-0.5)*0.1)+(50-S.mk.gas)*0.08,30,110);
+  const dd=day();
+  if(S.mk.wmU&&dd>S.mk.wmU){S.mk.wm=1;S.mk.wmU=0;}
+  if(S.mk.gmU&&dd>S.mk.gmU){S.mk.gm=1;S.mk.gmU=0;}
+  if(S.mk.bmU&&dd>S.mk.bmU){S.mk.bm=1;S.mk.bmU=0;}
+  PK.forEach(p=>{S.mk.idx[p]=clamp(S.mk.idx[p]*(1+(rnd()-0.5)*0.08)+(1-S.mk.idx[p])*0.1,0.8,1.25);});
+  // Ereignisse
+  const r=rnd();
+  if(r<0.10&&!S.mk.wmU){S.mk.wm=1.3;S.mk.wmU=dd+7;toast('🪵 Sägewerke drosseln: Restholz 7 Tage um 30 % teurer.','bad');}
+  else if(r<0.18&&!S.mk.gmU){S.mk.gm=1.6;S.mk.gmU=dd+5;toast('⚡ Energiepreisspitze: Gas & Strom 5 Tage +60 %.','bad');}
+  else if(r<0.26&&!S.mk.bmU){S.mk.bm=1.2;S.mk.bmU=dd+8;toast('🏠 Sanierungsförderung! 8 Tage +20 % Nachfrage & Preise.','good');genOrders(2);}
+  else if(r<0.31){S.cond=Math.max(0,S.cond-35);toast('🔧 Verschleißschaden an Hacker/Refiner (−35 % Zustand).','bad');}
+  // Aufträge: Verspätungen
+  S.orders=S.orders.filter(o=>{
+    if(day()>o.due){
+      const pen=o.qty*o.price*0.1;S.money-=pen;S.today.maint+=pen;S.rep=Math.max(0,S.rep-3);S.stats.late++;
+      toast(`❌ Auftrag ${o.cn} verfallen: ${eur(pen)} Vertragsstrafe, −3 Ruf.`,'bad');return false;}
+    return true;});
+  genOrders(rnd()<0.6?2:1);
+  // Auto-Verkauf
+  if(S.auto.sell&&lvl('autosell')&&stockVol()>stockCapM3()*0.7)autoSell();
+  if(S.money<-30000){showBankrupt();S.speed=0;}
+  S.rep=clamp(S.rep,0,100);
+}
+function genOrders(n){
+  const max=3+Math.floor(S.rep/12)+lvl('fsc');
+  for(let i=0;i<n&&S.orders.length<max;i++){
+    const avail=Object.keys(CUST).filter(k=>S.rep>=CUST[k].rep&&(!CUST[k].epd||lvl('epd')));
+    const ck=pick(avail),c=CUST[ck];
+    const pool=[];for(const [p,w] of Object.entries(c.pr))if(S.unlocked[p])for(let j=0;j<w;j++)pool.push(p);
+    if(!pool.length)continue;
+    const p=pick(pool),P=PROD[p],th=pick(P.th);
+    const qty=Math.round((c.qty[0]+rnd()*(c.qty[1]-c.qty[0]))/50)*50;
+    const price=P.base*th/1000*c.m*1.1*certMult()*S.mk.bm;
+    S.orders.push({id:S.nextId++,ck,cn:c.n,p,th,qty,price,due:day()+Math.round(c.due[0]+rnd()*(c.due[1]-c.due[0])),minq:c.minq});
+  }
+}
+/* ---------- Aktionen ---------- */
+function buyWood(t,auto){
+  t=Math.min(t,woodCap()-S.wood);if(t<=0.01)return;
+  const c=t*woodPrice();
+  if(!auto&&S.money<c){toast('Nicht genug Geld.','bad');return;}
+  S.wood+=t;addCost('wood',c);
+  if(!auto)updTop();
+}
+function sellStock(k,m2,auto){
+  const s=S.stock[k];if(!s||s.m2<=0)return 0;
+  const [p,th]=k.split('_');m2=Math.min(m2,s.m2);
+  const v=m2*spotPrice(p,+th,s.q);
+  s.m2-=m2;S.money+=v;S.today.rev+=v;
+  if(s.m2<0.5)delete S.stock[k];
+  if(!auto)toast(`Verkauft: ${nf(m2)} m² ${PROD[p].n} ${th} mm für ${eur(v)}`,'good');
+  return v;
+}
+const spotPrice=(p,th,q)=>PROD[p].base*th/1000*pm(q)*S.mk.idx[p]*certMult()*S.mk.bm*0.9;
+function autoSell(){
+  const reserved={};S.orders.forEach(o=>{const k=key(o.p,o.th);reserved[k]=(reserved[k]||0)+o.qty;});
+  for(const k of Object.keys(S.stock)){
+    const free=S.stock[k].m2-(reserved[k]||0);
+    if(free>20)sellStock(k,free,true);
+  }
+}
+function deliver(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  const k=key(o.p,o.th),s=S.stock[k];
+  if(!s||s.m2<o.qty){toast('Zu wenig Bestand.','bad');return;}
+  if(s.q<o.minq){toast(`Qualität zu niedrig (${nf(s.q*100)} % < ${nf(o.minq*100)} %).`,'bad');return;}
+  s.m2-=o.qty;if(s.m2<0.5)delete S.stock[k];
+  const v=o.qty*o.price;S.money+=v;S.today.rev+=v;S.stats.deliv++;
+  const early=o.due-day()>=2;S.rep=clamp(S.rep+(early?2:1),0,100);
+  S.orders=S.orders.filter(x=>x.id!==id);
+  toast(`✅ ${o.cn}: ${nf(o.qty)} m² geliefert – ${eur(v)}`,'good');
+  render();
+}
+function buyUp(id){
+  const u=UPS[id],l=lvl(id);if(l>=u.max)return;
+  const c=u.c(l);if(S.money<c){toast('Nicht genug Geld.','bad');return;}
+  if(u.req&&!lvl(u.req)){toast('Voraussetzung fehlt.','bad');return;}
+  S.money-=c;S.up[id]=l+1;
+  toast(`${u.n} → Stufe ${l+1}`,'good');
+  if(id==='shift'){}
+  render();
+}
+function buyLineUp(i){const l=S.lines[i],c=lineUpCost(l);if(l.lvl>=8||S.money<c){toast('Nicht möglich.','bad');return;}S.money-=c;l.lvl++;toast(`Linie ${i+1} → Stufe ${l.lvl}`,'good');render();}
+function buyLine(proc){
+  const c=90000;if(S.money<c||S.lines.length>=2){toast('Nicht genug Geld.','bad');return;}
+  S.money-=c;S.lines.push(mkLine(proc));
+  if(proc==='dry'&&!S.unlocked.flex){}
+  // Produktwahl der neuen Linie anpassen
+  const l=S.lines[1];const ok=PK.filter(p=>S.unlocked[p]&&PROD[p].proc.includes(proc));l.prod=ok[0];l.th=PROD[l.prod].th[Math.floor(PROD[l.prod].th.length/2)];
+  toast(`Neue ${proc==='wet'?'Nass':'Trocken'}-Linie in Betrieb!`,'good');render();
+}
+function buyRD(p){
+  const c=PROD[p].rd;if(S.money<c){toast('Nicht genug Geld.','bad');return;}
+  S.money-=c;S.unlocked[p]=1;toast(`Neues Produkt: ${PROD[p].n}!`,'good');render();
+}
+function maintain(i){ // i=-1 → zentral
+  const c=i<0?900:600;if(S.money<c){toast('Nicht genug Geld.','bad');return;}
+  addCost('maint',c);if(i<0){S.cond=100;S.down=0;}else{S.lines[i].cond=100;S.lines[i].down=0;}
+  toast('🔧 Wartung abgeschlossen.','good');
+}
+function setProd(i,p){const l=S.lines[i];if(l.prod===p)return;l.prod=p;l.th=PROD[p].th[Math.floor(PROD[p].th.length/2)];l.co=2;buildWerk();}
+function setTh(i,t){const l=S.lines[i];l.th=+t;l.co=2;buildWerk();}
+
+/* ---------- Tipps ---------- */
+function tipText(){
+  const t=[];
+  if(S.wood<2&&S.money>200)return '🪵 Kein Holz mehr! Kaufe Sägerestholz auf dem Holzplatz (oder kaufe den Einkaufsautomaten im Ausbau).';
+  if(S.stats.m2<1)return '👋 Willkommen! Das Werk läuft nur während der Schicht (06–14 Uhr). Holz ist da – schau, wie es durch Hacker, Refiner und Linie wandert. Spiele mit den Reglern: die Qualität jeder Stufe wird live angezeigt.';
+  if(Object.keys(S.stock).length&&!S.orders.some(o=>S.stock[key(o.p,o.th)]))return '📦 Du hast Ware auf Lager. Ordne die Linie dem Auftrag zu (Tab „Aufträge“) oder verkaufe am Spotmarkt (Tab „Lager“, ca. −15 %).';
+  if(S.orders.length&&S.orders.every(o=>!S.stock[key(o.p,o.th)]))return '📋 Stelle Produkt und Dicke deiner Linie auf einen offenen Auftrag um (Umrüsten dauert 2 h) – Aufträge zahlen rund 10–20 % mehr als der Spotmarkt.';
+  if(S.cond<50)return '🔧 Anlagenzustand niedrig! Wartung kostet Geld, aber Störungen kosten Produktion.';
+  if(S.bark>25&&!lvl('boiler'))return '🔥 Rinde und Besäumabschnitte stapeln sich. Ein Biomassekessel macht daraus günstige Prozesswärme.';
+  return null;
+}
+function checkTips(){}
+
+/* ---------- UI: Gerüst ---------- */
+let tab='werk',pointerDown=false;
+const TABS=[['werk','🏭','Werk'],['auftr','📋','Aufträge'],['lager','📦','Lager'],['ausbau','🔧','Ausbau'],['bilanz','📊','Bilanz'],['wiki','📖','Wissen']];
+function buildNav(){
+  $('nav').innerHTML=TABS.map(([id,ic,n])=>`<button data-t="${id}" class="${tab===id?'on':''}"><b>${ic}</b>${n}${id==='auftr'&&S.orders.length?`<i>${S.orders.length}</i>`:''}</button>`).join('');
+}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;$('main').scrollTop=0;render();});
+document.querySelector('header .sp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.speed=+b.dataset.s;updTop();});
+addEventListener('pointerdown',()=>pointerDown=true);addEventListener('pointerup',()=>setTimeout(()=>pointerDown=false,60));addEventListener('pointercancel',()=>pointerDown=false);
+
+function updTop(){
+  $('hMoney').textContent=eur(S.money);
+  $('hMoney').style.color=S.money<0?'var(--bad)':'';
+  const h=hod();
+  $('hTime').textContent=`Tag ${day()} · ${String(h).padStart(2,'0')}:00 · ${isOn()?'🟢 Schicht':'🌙 Stillstand'}`;
+  $('hInfo').innerHTML=`Ruf ${nf(S.rep)}<br>${nf(S.stats.m2)} m² gefertigt`;
+  document.querySelectorAll('header .sp button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed));
+}
+function render(){
+  buildNav();updTop();
+  const m=$('main');
+  if(tab==='werk')buildWerk();
+  else if(tab==='auftr')m.innerHTML=viewOrders();
+  else if(tab==='lager')m.innerHTML=viewStock();
+  else if(tab==='ausbau')m.innerHTML=viewUp();
+  else if(tab==='bilanz')m.innerHTML=viewStats();
+  else if(tab==='wiki')m.innerHTML=viewWiki();
+}
+
+/* ---------- Tab: Werk ---------- */
+const stLbl={ok:'läuft',wait:'wartet',full:'Stau',bad:'Störung',off:'aus'};
+function stEl(id,s){const e=$(id);if(!e)return;e.textContent=stLbl[s]||s;e.className='st '+(s==='full'?'wait':s);}
+function slider(id,label,min,max,val,oninp,mk){
+  return `<div class="sl"><label><span>${label}</span><b id="${id}v"></b></label><div class="rng"><input type="range" id="${id}" min="${min}" max="${max}" value="${val}" oninput="${oninp}">${mk?`<span class="mk" id="${id}m"></span>`:''}</div></div>`;
+}
+function bar(id,c=''){return `<div class="bar ${c}"><i id="${id}"></i></div>`;}
+function buildWerk(){
+  const sp=Object.entries(SPECIES).map(([k,v])=>`<option value="${k}" ${S.species===k?'selected':''}>${v.n}</option>`).join('');
+  let h=`<div id="tip"></div>`;
+  h+=`<section class="card"><h3>🌲 Holzplatz <em class="st off" id="s0">–</em></h3>
+   <div class="row"><span>Sägerestholz (Schwarten, Spreißel)</span><b id="wWood"></b></div>${bar('wBar')}
+   <div class="row"><span>Preis heute</span><b id="wPrice"></b></div>
+   <div class="row"><span>Rinde / Verschnitt (Brennstoff)</span><b id="wBark"></b></div>
+   <div class="btns"><select onchange="S.species=this.value;updWerk()">${sp}</select>
+   <button class="btn" onclick="buyWood(10);updWerk()">+10 t</button><button class="btn" onclick="buyWood(25);updWerk()">+25 t</button><button class="btn s" onclick="buyWood(999);updWerk()">Voll</button></div>
+   <div class="row" style="margin-top:6px"><small id="wSpec"></small></div>
+   ${lvl('autobuy')?`<div class="sl"><label><span>🤖 Auto-Einkauf bis</span><b id="abv"></b></label><input type="range" min="5" max="${Math.round(woodCap())}" value="${S.buyTarget}" oninput="S.buyTarget=+this.value;updWerk()">
+   <label style="margin-top:4px"><span>aktiv</span><input type="checkbox" ${S.auto.buy?'checked':''} onchange="S.auto.buy=this.checked"></label></div>`:''}
+  </section><div class="arrow">▼ Förderband</div>`;
+  h+=`<section class="card"><h3>🪓 Entrinden & Hacken <em class="st" id="s1"></em></h3>
+   <div class="row"><span>Hackschnitzel-Puffer</span><b id="hChips"></b></div>${bar('hBar','g')}
+   <div class="row"><span>Leistung</span><b id="hCap"></b></div></section><div class="arrow">▼ Dampf-Vorwärmer</div>`;
+  h+=`<section class="card"><h3>♨️ Kochen & Zerfasern (Refiner) <em class="st" id="s2"></em></h3>
+   <div class="row"><span>Fasern im Puffer</span><b id="rFib"></b></div>${bar('rBar','g')}
+   <div class="row"><span>Leistung</span><b id="rCap"></b></div>
+   ${slider('sSteam','Dampf & Mahlspalt (Faserfeinheit)',20,100,S.steam,"S.steam=+this.value;updWerk()",1)}
+   <div class="row"><small>Wirkt auf alle Linien. Feiner = mehr Strom & weniger Durchsatz. Zielwert hängt von der Rohdichte des Produkts ab.</small></div>
+   <div class="btns"><button class="btn s" onclick="maintain(-1);updWerk()">🔧 Wartung (900 €)</button><span class="row" style="align-self:center">Zustand <b id="cCond"></b></span></div></section>`;
+  S.lines.forEach((l,i)=>{
+    const prods=PK.filter(p=>S.unlocked[p]&&PROD[p].proc.includes(l.proc));
+    const po=prods.map(p=>`<option value="${p}" ${l.prod===p?'selected':''}>${PROD[p].ic} ${PROD[p].n}</option>`).join('');
+    const to=PROD[l.prod].th.map(t=>`<option value="${t}" ${l.th===t?'selected':''}>${t} mm</option>`).join('');
+    const dry=l.proc==='dry';
+    h+=`<div class="arrow">▼ ${dry?'Fasern trocknen (Rohrtrockner), beleimen':'Fasersuspension → Vlies → Heißpressen'}</div>
+    <section class="card"><h3>${dry?'🌬️':'💧'} Linie ${i+1} <span class="tag ${dry?'d':'w'}">${dry?'Trockenverfahren':'Nassverfahren'}</span><em class="st" id="l${i}s"></em></h3>
+     <div class="btns" style="margin:0 0 6px"><select onchange="setProd(${i},this.value)">${po}</select><select onchange="setTh(${i},this.value)">${to}</select></div>
+     <div class="row"><span>Rohplatten im Puffer</span><b id="l${i}raw"></b></div>${bar('l'+i+'bar','b')}
+     <div class="row"><span>Leistung / Qualität / λ</span><b id="l${i}cap"></b></div>
+     ${slider('l'+i+'t',dry?'Trocknertemperatur':'Trocknung/Presse (Temperatur)',30,100,l.temp,`S.lines[${i}].temp=+this.value;updWerk()`,1)}
+     <div class="row"><small id="l${i}tq"></small></div>
+     ${slider('l'+i+'b',dry?'Bindemittel (pMDI/Bindefasern)':'Hydrophobierung & Pressdruck',10,100,l.bind,`S.lines[${i}].bind=+this.value;updWerk()`,1)}
+     <div class="row"><small id="l${i}bq"></small></div>
+     <div class="btns"><button class="btn" id="l${i}up" onclick="buyLineUp(${i})"></button><button class="btn s" onclick="maintain(${i});updWerk()">🔧 Wartung (600 €)</button><span class="row" style="align-self:center">Zustand <b id="l${i}c"></b></span></div>
+    </section>`;
+  });
+  h+=`<div class="arrow">▼ Besäumen, Nut & Feder, Palettieren</div>
+   <section class="card"><h3>✂️ Konfektionierung <em class="st" id="s4"></em></h3>
+   <div class="row"><span>Fertigwarenlager</span><b id="fVol"></b></div>${bar('fBar','')}
+   <div class="row"><span>Leistung</span><b id="fCap"></b></div>
+   <div class="row"><small>~8 % Verschnitt (Besäumen) gehen als Brennstoff an den Kessel.</small></div></section>
+   <section class="card"><h3>⚡ Energie heute</h3>
+   <div class="row"><span>Wärmebedarf (letzte Stunde)</span><b id="eTh"></b></div>
+   <div class="row"><span>davon Biomassekessel</span><b id="eBo"></b></div>
+   <div class="row"><span>Gas / Strom</span><b id="ePr"></b></div></section>`;
+  if(S.lines.length<2&&1){h+=`<div class="hint">💡 Eine zweite Linie (Nass <i>und</i> Trocken kombinieren!) gibt es im Tab <b>Ausbau</b>.</div>`;}
+  $('main').innerHTML=h;updWerk();
+}
+function updWerk(){
+  if(tab!=='werk'||!$('wWood'))return;
+  const st=S.stat||{};
+  $('wWood').textContent=`${nf(S.wood,1)} / ${nf(woodCap())} t`;$('wBar').style.width=S.wood/woodCap()*100+'%';
+  $('wPrice').textContent=`${eur2(woodPrice())} / t${S.mk.wm>1?' ⚠️':''}`;
+  $('wBark').textContent=`${nf(S.bark,1)} t`;
+  $('wSpec').textContent=SPECIES[S.species].d;
+  const ab=$('abv');if(ab)ab.textContent=nf(S.buyTarget)+' t';
+  stEl('s0',S.wood>0.5?'ok':'wait');
+  $('hChips').textContent=`${nf(S.chips,1)} / ${nf(chipCap())} t`;$('hBar').style.width=S.chips/chipCap()*100+'%';
+  $('hCap').textContent=`${nf(hackCap()*(0.6+0.4*S.cond/100),1)} t/h`;stEl('s1',st.hack||'off');
+  $('rFib').textContent=`${nf(S.fibre,2)} / ${nf(fibreCap())} t`;$('rBar').style.width=S.fibre/fibreCap()*100+'%';
+  $('rCap').textContent=`${nf(refCap()*(1.25-0.5*S.steam/100)*(0.6+0.4*S.cond/100),2)} t/h`;stEl('s2',st.ref||'off');
+  $('cCond').textContent=nf(S.cond)+' %';
+  S.lines.forEach((l,i)=>{
+    const a=stageQ(l),q=lineQ(l);
+    $('l'+i+'raw').textContent=`${nf(rawVol(l),1)} / ${20*l.lvl} m³`;$('l'+i+'bar').style.width=rawVol(l)/(20*l.lvl)*100+'%';
+    $('l'+i+'cap').textContent=`${nf(lineCap(l),1)} m³/h · ${nf(q*100)} % · λ ${nf(lamReal(l.prod,q),3)}`;
+    stEl('l'+i+'s',l.down>0?'bad':l.co>0?'wait':l.st);
+    $('l'+i+'c').textContent=nf(l.cond)+' %';
+    $('l'+i+'tv').textContent=nf(l.temp)+' °';$('l'+i+'bv').textContent=nf(l.bind)+' %';
+    $('l'+i+'tq').textContent=`Stufenqualität: ${nf(a.qt*100)} %${l.temp>85?' · ⚠️ BRANDGEFAHR':''}`;
+    $('l'+i+'bq').textContent=`Stufenqualität: ${nf(a.qb*100)} %${l.prod==='udp'&&l.bind<50?' · Unterdeckplatte braucht ≥ 50 % Hydrophobierung!':''}`;
+    const b=$('l'+i+'up');b.textContent=l.lvl>=8?'Max.':`⬆ Stufe ${l.lvl+1} · ${eur(lineUpCost(l))}`;b.disabled=l.lvl>=8||S.money<lineUpCost(l);
+    if(lvl('lab')){mark('l'+i+'t',a.sw.temp,30,100);mark('l'+i+'b',a.sw.bind,10,100);}
+    if(i===0&&lvl('lab'))mark('sSteam',a.sw.steam,20,100);
+  });
+  $('sSteamv').textContent=`${nf(S.steam)} % · Stufenqualität ${nf(stageQ(S.lines[0]).qs*100)} %`;
+  if(!lvl('lab')&&$('sSteamm'))$('sSteamm').style.display='none';
+  const vol=stockVol();$('fVol').textContent=`${nf(vol,1)} / ${nf(stockCapM3())} m³`;$('fBar').style.width=vol/stockCapM3()*100+'%';
+  $('fCap').textContent=`${nf(finCap()*(0.6+0.4*S.cond/100),1)} m³/h`;stEl('s4',st.fin||'off');
+  const e=S.energyNow||{th:0,boil:0,el:0};
+  $('eTh').textContent=`${nf(e.th)} kWh`;$('eBo').textContent=`${nf(e.boil)} kWh`;
+  $('ePr').textContent=`${eur2(gasPrice())}/MWh · ${nf(elecPrice(),3)} €/kWh`;
+  const tp=tipText();$('tip').innerHTML=tp?`<div class="hint">${tp}</div>`:'';
+}
+function mark(id,v,min,max){const m=$(id+'m');if(!m)return;m.style.display='block';m.style.left=`calc(${(v-min)/(max-min)*100}% - 1px)`;}
+
+/* ---------- Tab: Aufträge ---------- */
+function viewOrders(){
+  let h=`<h2 style="margin-top:2px">Offene Aufträge (${S.orders.length})</h2>`;
+  if(!S.orders.length)h+=`<div class="card">Keine Aufträge. Neue Anfragen kommen jeden Tag – steigender Ruf bringt Großkunden.</div>`;
+  S.orders.slice().sort((a,b)=>a.due-b.due).forEach(o=>{
+    const k=key(o.p,o.th),s=S.stock[k],have=s?s.m2:0,q=s?s.q:0,P=PROD[o.p];
+    const ok=have>=o.qty&&q>=o.minq,left=o.due-day();
+    h+=`<div class="card"><h3>${CUST[o.ck].ic} ${o.cn}<em class="st ${left<=1?'bad':left<=3?'wait':'ok'}">${left<=0?'heute!':left+' Tg.'}</em></h3>
+    <div class="row"><span>${P.ic} ${P.n} ${o.th} mm</span><b>${nf(o.qty)} m²</b></div>
+    <div class="row"><span>Preis / Wert</span><b>${eur2(o.price)}/m² · ${eur(o.price*o.qty)}</b></div>
+    <div class="row"><span>Mindestqualität</span><b>${nf(o.minq*100)} %</b></div>
+    <div class="row"><span>Auf Lager</span><b style="color:${have>=o.qty?'var(--ok)':'var(--warn)'}">${nf(have)} m² ${s?`(Qualität ${nf(q*100)} %)`:''}</b></div>
+    <div class="bar g"><i style="width:${Math.min(100,have/o.qty*100)}%"></i></div>
+    <div class="btns"><button class="btn" ${ok?'':'disabled'} onclick="deliver(${o.id})">🚚 Liefern</button><button class="btn s" onclick="declineOrder(${o.id})">Ablehnen</button></div></div>`;
+  });
+  return h;
+}
+function declineOrder(id){S.orders=S.orders.filter(o=>o.id!==id);S.rep=Math.max(0,S.rep-1);render();}
+
+/* ---------- Tab: Lager ---------- */
+function viewStock(){
+  const vol=stockVol();
+  let h=`<h2 style="margin-top:2px">Fertigwarenlager</h2><div class="card"><div class="row"><span>Belegung</span><b>${nf(vol,1)} / ${nf(stockCapM3())} m³</b></div><div class="bar ${vol/stockCapM3()>0.9?'r':''}"><i style="width:${vol/stockCapM3()*100}%"></i></div></div>`;
+  const ks=Object.keys(S.stock);
+  if(!ks.length)h+=`<div class="card">Noch keine fertigen Platten.</div>`;
+  ks.forEach(k=>{
+    const s=S.stock[k],[p,th]=k.split('_'),sp=spotPrice(p,+th,s.q);
+    h+=`<div class="card"><h3>${PROD[p].ic} ${PROD[p].n} ${th} mm</h3>
+    <div class="row"><span>Menge</span><b>${nf(s.m2)} m²</b></div>
+    <div class="row"><span>Qualität / λ gemessen</span><b>${nf(s.q*100)} % · ${nf(lamReal(p,s.q),3)} W/(m·K)</b></div>
+    <div class="row"><span>Spotpreis</span><b>${eur2(sp)}/m² (Markt ${nf(S.mk.idx[p]*100)} %)</b></div>
+    <div class="btns"><button class="btn s" onclick="sellStock('${k}',100);render()">100 m²</button><button class="btn" onclick="sellStock('${k}',1e9);render()">Alles · ${eur(sp*s.m2)}</button></div></div>`;
+  });
+  h+=`<h2>Markt</h2><div class="card">`;
+  PK.filter(p=>S.unlocked[p]).forEach(p=>{h+=`<div class="row"><span>${PROD[p].ic} ${PROD[p].n}</span><b>${S.mk.idx[p]>1.02?'▲':S.mk.idx[p]<0.98?'▼':'▬'} ${nf(S.mk.idx[p]*100)} %</b></div>`;});
+  h+=`<div class="row"><span>Holz</span><b>${eur2(woodPrice())}/t</b></div><div class="row"><span>Gas</span><b>${eur2(gasPrice())}/MWh</b></div>
+  ${S.mk.bm>1?'<div class="row"><b style="color:var(--ok)">🏠 Sanierungsförderung aktiv</b></div>':''}</div>`;
+  if(lvl('autosell'))h+=`<div class="card"><label class="row"><span>📈 Auto-Verkauf bei &gt; 70 % Lagerfüllung (nicht für offene Aufträge)</span><input type="checkbox" ${S.auto.sell?'checked':''} onchange="S.auto.sell=this.checked"></label></div>`;
+  return h;
+}
+
+/* ---------- Tab: Ausbau ---------- */
+function upRow(name,desc,lv,max,cost,fn,dis){
+  const done=lv>=max;
+  return `<div class="card up"><div class="i"><b>${name} <span class="tag">${lv}/${max}</span></b><small>${desc}</small></div>
+  <button class="btn" ${done||S.money<cost||dis?'disabled':''} onclick="${fn}">${done?'✔':eur(cost)}</button></div>`;
+}
+function viewUp(){
+  let h='',g='';
+  Object.entries(UPS).forEach(([id,u])=>{
+    if(u.g!==g){g=u.g;h+=`<h2>${g}</h2>`;}
+    h+=upRow(u.n,u.d,lvl(id),u.max,u.max>lvl(id)?u.c(lvl(id)):0,`buyUp('${id}')`,u.req&&!lvl(u.req));
+  });
+  h+=`<h2>Produktionslinien</h2>`;
+  S.lines.forEach((l,i)=>{h+=upRow(`${l.proc==='dry'?'🌬️':'💧'} Linie ${i+1} ausbauen`,`${l.proc==='dry'?'Trockenverfahren':'Nassverfahren'} · +35 % Kapazität je Stufe`,l.lvl,8,lineUpCost(l),`buyLineUp(${i})`);});
+  if(S.lines.length<2){
+    const other=S.lines[0].proc==='dry'?'wet':'dry';
+    h+=upRow(`➕ Zweite Linie (${other==='wet'?'Nass':'Trocken'})`,other==='wet'?'Nassverfahren: kein Leim nötig, Unterdeckplatten möglich, aber langsamer und ca. 30 % mehr Energie.':'Trockenverfahren: Flex-Matten, niedrige Rohdichten, schnell – dafür Bindemittel (pMDI/Bindefasern).',0,1,90000,`buyLine('${other}')`);
+  }
+  h+=`<h2>Produktentwicklung</h2>`;
+  PK.forEach(p=>{
+    if(S.unlocked[p])return;
+    const P=PROD[p];h+=upRow(`${P.ic} ${P.n}`,`${P.d} (${P.proc.map(x=>x==='dry'?'Trocken':'Nass').join(' / ')})`,0,1,P.rd,`buyRD('${p}')`);
+  });
+  if(PK.every(p=>S.unlocked[p]))h+=`<div class="card">Alle Produkte entwickelt. 🎉</div>`;
+  return h;
+}
+
+/* ---------- Tab: Bilanz ---------- */
+function viewStats(){
+  const t=S.today,d=S.stats.days.slice(-14);
+  const mx=Math.max(1000,...d.map(x=>Math.abs(x.p)));
+  const bars=d.map((x,i)=>{const hh=Math.abs(x.p)/mx*50;return `<rect x="${i*20+2}" y="${x.p>=0?55-hh:55}" width="16" height="${Math.max(1,hh)}" fill="${x.p>=0?'#7bc96f':'#e5594f'}"/>`;}).join('');
+  const co2=S.stats.fibreT*1000*1.8/1000;
+  return `<h2 style="margin-top:2px">Tagesgewinn (letzte 14 Tage)</h2>
+  <div class="card"><svg viewBox="0 0 280 110" width="100%"><line x1="0" y1="55" x2="280" y2="55" stroke="#5a4329"/>${bars}</svg></div>
+  <h2>Heute bisher</h2><div class="card">
+   <div class="row"><span>Umsatz</span><b style="color:var(--ok)">${eur(t.rev)}</b></div>
+   <div class="row"><span>Holz</span><b>−${eur(t.wood)}</b></div>
+   <div class="row"><span>Energie</span><b>−${eur(t.energy)}</b></div>
+   <div class="row"><span>Bindemittel, Verpackung</span><b>−${eur(t.bind)}</b></div>
+   <div class="row"><span>Wartung, Strafen, Schäden</span><b>−${eur(t.maint)}</b></div>
+   <div class="row"><span>Löhne (am Tagesende)</span><b>−${eur(900*shifts()+400*S.lines.length+(lvl('automaint')?350:0)+(lvl('autosell')?120:0)+300)}</b></div></div>
+  <h2>Gesamt</h2><div class="card">
+   <div class="row"><span>Platten gefertigt</span><b>${nf(S.stats.m2)} m² (${nf(S.stats.m3,1)} m³)</b></div>
+   <div class="row"><span>Aufträge geliefert / verfehlt</span><b>${S.stats.deliv} / ${S.stats.late}</b></div>
+   <div class="row"><span>Verbaute Fasermasse</span><b>${nf(S.stats.fibreT,1)} t</b></div>
+   <div class="row"><span>Gespeichertes CO₂ (Faustwert ≈ 1,8 kg/kg Holz)</span><b>${nf(co2,1)} t</b></div>
+   <div class="row"><span>Ruf</span><b>${nf(S.rep)} / 100</b></div></div>
+  <h2>Ereignisse</h2><div class="card">${S.log.slice(0,12).map(x=>`<div class="row"><span>${x}</span></div>`).join('')||'–'}</div>
+  <div class="btns"><button class="btn d" onclick="askReset()">Neustart</button></div>`;
+}
+
+/* ---------- Tab: Wissen ---------- */
+function viewWiki(){return `<h2 style="margin-top:2px">So werden Holzfaserdämmplatten gemacht</h2>
+<div class="hint">Das Spiel basiert auf echten Verfahren. Hier steht, was belegt ist (mit Quelle) und was Spielvereinfachung ist.</div>
+<details open><summary>1 · Rohstoff: Restholz</summary>
+<p>Holzfaserdämmungen werden aus dem Restholz heimischer Nadelbäume wie Kiefer, Fichte oder Tanne hergestellt – in der Sägeindustrie fällt es als <b>Schwarten und Spreißel</b> an, außerdem bei Baumfällarbeiten.</p>
+<p>Quelle: <a href="https://www.baunetzwissen.de/holz/fachwissen/baustoffe/holzfaserdaemmungen-uebersicht-7690325" target="_blank" rel="noopener">Baunetz Wissen – Holzfaserdämmungen</a></p></details>
+<details><summary>2 · Hacken, Kochen, Zerfasern</summary>
+<p>Das Holz wird zu Hackschnitzeln verarbeitet, <b>unter Druck und Hitze (Dampf) gekocht</b> und im <b>Refiner</b> (auch Defibrator genannt) zwischen zwei Mahlscheiben zu Fasern zerrieben.</p>
+<p>Spiel: Entrinden/Hacken (Rinde → Brennstoff), Kocher & Refiner mit Regler für Dampf/Mahlspalt. Die Rinde-Quote (10 %) und die Verlustwerte sind Spielwerte.</p>
+<p>Quellen: <a href="https://data.epo.org/publication-server/rest/v1.2/patents/EP1674224NWA1/document.pdf" target="_blank" rel="noopener">EP 1674224</a>, <a href="https://data.epo.org/publication-server/rest/v1.2/patents/EP2036692NWA1/document.pdf" target="_blank" rel="noopener">EP 2036692</a></p></details>
+<details><summary>3 · Nassverfahren</summary>
+<p>Die Fasersuspension aus dem Refiner wird zu einer <b>nassen, weichen Fasermatte</b> ausgebreitet, kalibriert, gepresst und anschließend getrocknet und ausgehärtet. Es braucht <b>kein synthetisches Bindemittel</b>: Durch die Dampfbehandlung wird das holzeigene <b>Lignin</b> aktiviert und verklebt die Fasern. Ein Zusatz wie Paraffin, Latex oder Bitumen kann die Platte wasserabweisend machen.</p>
+<p><b>Nachteile:</b> hoher Wasserverbrauch, lange Trocknung (eine Quelle nennt ca. 6 min pro mm Plattendicke) und rund <b>30 % mehr Energie je Tonne</b> als im Trockenverfahren. Das Nassverfahren ist seit den 1960er-Jahren nahezu unverändert.</p>
+<p>Spiel: Nasslinie ist langsamer (×0,75), braucht mehr Trocknungsenergie (×1,8 statt ×1,4, also ca. +30 %), aber keinen Leim.</p>
+<p>Quellen: <a href="https://dieffenbacher.com/wood-based-panels/solutions/wood-fiber-insulation-board" target="_blank" rel="noopener">Dieffenbacher</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8199401" target="_blank" rel="noopener">PMC-Studie</a>, <a href="https://www.baunetzwissen.de/holz/fachwissen/baustoffe/holzfaserdaemmungen-uebersicht-7690325" target="_blank" rel="noopener">Baunetz Wissen</a></p></details>
+<details><summary>4 · Trockenverfahren</summary>
+<p>Die Fasern werden nach dem Refiner <b>getrocknet</b> (z. B. im Rohrtrockner auf ca. 6 % Restfeuchte), mit <b>Bindemittel</b> vermischt (z. B. pMDI-Klebstoff oder Bindefasern) und trocken zu einer Matte geformt. Gehärtet wird mit einem <b>Dampf-Luft-Gemisch</b>. Das Verfahren erlaubt niedrigere Rohdichten (ein Hersteller nennt 40–240 kg/m³ bei 10–250 mm Dicke).</p>
+<p>Spiel: Regler „Bindemittel“ – zu wenig Leim lässt die Qualität einbrechen, zu viel kostet Geld.</p>
+<p>Quellen: <a href="https://dieffenbacher.com/wood-based-panels/solutions/wood-fiber-insulation-board" target="_blank" rel="noopener">Dieffenbacher</a>, <a href="https://data.epo.org/publication-server/rest/v1.2/patents/EP2036692NWA1/document.pdf" target="_blank" rel="noopener">EP 2036692</a>, <a href="https://bioresources.cnr.ncsu.edu/?p=2990" target="_blank" rel="noopener">BioResources</a></p></details>
+<details><summary>5 · Kennwerte der Produkte</summary>
+<table><tr><th>Produkt</th><th class="r">ρ kg/m³</th><th class="r">λ W/(mK)</th></tr>
+${PK.map(p=>`<tr><td>${PROD[p].ic} ${PROD[p].n}</td><td class="r">~${PROD[p].rho}</td><td class="r">${nf(PROD[p].lam,3)}</td></tr>`).join('')}</table>
+<p>Belegt aus Datenblättern/Händlerseiten: Steico flex 036 λD 0,036 (Bemessungswert 0,038); Pavatherm λD 0,038 (Bemessungswert 0,040); Naturheld 100 ca. 110 kg/m³ bei 0,038; Gutex Thermosafe-wd/Thermoroom 0,039–0,040. Werte für Unterdeck-/Putzträgerplatten und die Rohdichte der Flex-Matte sind <b>grobe Richtwerte</b> aus allgemeinem Wissen, nicht aus den Recherchequellen.</p>
+<p>Quellen: <a href="https://www.obi.de/p/6887863/steico-flex-036-holzfaserdaemmplatte-1220-x-575-x-40mm" target="_blank" rel="noopener">OBI Steico flex</a>, <a href="https://www.baustoffshop.de/naturheld-100-holzfaser-dammplatte-stumpf-1250-x-600-mm.html" target="_blank" rel="noopener">Naturheld 100</a>, <a href="https://www.hornbach.de/p/gutex-thermosafe-wd-holzfaserdaemmplatte-fuer-innenliegende-boden-und-wandaufbauten-1250-mm-x-600-mm-x-100-mm/12541258/" target="_blank" rel="noopener">Gutex Thermosafe</a></p></details>
+<details><summary>6 · Preise im Spiel</summary>
+<p>Händlerpreise (brutto, Momentaufnahme): Steico flex 60 mm ca. 7 €/m², Naturheld 40 mm ca. 9 €/m², Steico internal 40 mm ca. 14,50 €/m², Gutex Thermoroom 40 mm ca. 20 €/m², Gutex Thermosafe 100 mm ca. 28 €/m². Umgerechnet auf netto €/m³ und mit Großhandelsabschlag ergeben sich die Spielpreise (Flex 85, Standard 155, Innendämmung 215 €/m³ …). Die Kostenstruktur (Energie, Löhne, Holzpreis) ist frei gewählt, damit das Spiel Spaß macht.</p></details>
+<details><summary>7 · Tipps zum Erfolg</summary>
+<ul><li>Beobachte die „Stufenqualität“ unter den Reglern und taste dich an den Bestwert heran. Das Qualitätslabor zeigt ihn direkt an.</li>
+<li>Dickere Platten brauchen niedrigere Trocknungstemperaturen (sonst Kern-Probleme), dichtere Platten feineres Mahlen.</li>
+<li>Aufträge zahlen 10–20 % mehr als der Spotmarkt – aber Fristen und Mindestqualität beachten.</li>
+<li>Temperatur über 85 ° = Brandgefahr im Trockner.</li>
+<li>Biomassekessel + Wärmerückgewinnung machen dich unabhängig von Gaspreis-Spitzen.</li></ul></details>
+<details><summary>Hinweis</summary><p>Das ist ein Spiel – keine Planungsgrundlage. Echte Werte immer beim Hersteller (Leistungserklärung, EN 13171) prüfen.</p></details>`;}
+
+/* ---------- Start / Insolvenz ---------- */
+function wipe(){try{localStorage.removeItem(SAVE);}catch(e){}S=null;intro();}
+function askReset(){$('modal').innerHTML=`<div class="modal"><div class="box"><h1>Neustart?</h1><p>Der Spielstand wird gelöscht.</p><div class="btns"><button class="btn d" onclick="wipe()">Ja, neu starten</button><button class="btn s" onclick="$('modal').innerHTML=''">Abbrechen</button></div></div></div>`;}
+function showBankrupt(){$('modal').innerHTML=`<div class="modal"><div class="box"><h1>💸 Insolvenz</h1><p>Das Werk ist über −30.000 € im Minus. Überprüfe nächstes Mal Energiepreise und Auslastung.</p><button class="btn" onclick="wipe()">Neues Spiel</button></div></div>`;}
+function intro(){
+  $('modal').innerHTML=`<div class="modal"><div class="box"><h1>🌲 Holzfaser-Werk</h1>
+  <p>Du übernimmst ein kleines Werk für <b>Holzfaserdämmplatten</b>. Kaufe Sägerestholz, zerfasere es, presse und trockne Platten und beliefere Kunden. Mit 60.000 € Startkapital.</p>
+  <p><b>Wähle dein Verfahren:</b></p>
+  <button class="pick" onclick="startGame('dry')"><b>🌬️ Trockenverfahren</b><small>Schnell, Flex-Matten möglich, braucht Bindemittel (pMDI/Bindefasern). Einsteigerfreundlich.</small></button>
+  <button class="pick" onclick="startGame('wet')"><b>💧 Nassverfahren</b><small>Klassisch, ohne Leim (Lignin klebt), langsam & energiehungrig (~30 % mehr), dafür Unterdeckplatten möglich.</small></button></div></div>`;
+}
+function startGame(p){S=newState(p);genOrders(3);$('modal').innerHTML='';boot();}
+
+/* ---------- Speichern / Laden / Loop ---------- */
+const SAVE='holzfaserwerk_v3';
+function save(){if(!S)return;S.saved=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.v===3)return s;}catch(e){}return null;}
+let acc=0,last=0,renderT=0;
+let booted=false;
+function boot(){
+  render();
+  if(booted)return;booted=true;
+  last=performance.now();
+  requestAnimationFrame(loop);
+  setInterval(save,5000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else last=performance.now();});
+}
+function loop(t){
+  if(!S){requestAnimationFrame(loop);return;}
+  const dt=Math.min(t-last,2000);last=t;
+  if(S.speed>0){
+    acc+=dt*S.speed;let n=0;
+    while(acc>=1000&&n<30){tick();acc-=1000;n++;}
+    if(n){updTop();
+      if(tab==='werk')updWerk();
+      else if(!pointerDown){const m=$('main'),y=m.scrollTop;
+        if(tab==='auftr')m.innerHTML=viewOrders();else if(tab==='lager')m.innerHTML=viewStock();
+        else if(tab==='ausbau'&&(n>0&&S.hour%6===0))m.innerHTML=viewUp();else if(tab==='bilanz'&&S.hour%3===0)m.innerHTML=viewStats();
+        m.scrollTop=y;}
+      if(S.hour%24===0)buildNav();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  const s=load();
+  if(s){
+    S=s;
+    // Offline-Fortschritt (max. 12 Betriebsstunden)
+    const el=Math.min(Math.floor((Date.now()-S.saved)/1000),720);
+    if(el>5){silent=true;const sp=S.speed;for(let i=0;i<el;i++)tick();silent=false;S.speed=sp;
+      setTimeout(()=>toast(`⏱️ Während deiner Abwesenheit liefen ${el} Betriebsstunden.`),500);}
+    boot();
+  }else intro();
+});
+window.G={get S(){return S},tick,newState,startGame,buyWood,deliver,buyUp,render,lineQ};
+</script>
+</body>
+</html>
