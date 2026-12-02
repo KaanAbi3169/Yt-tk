@@ -51,8 +51,8 @@ function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
-  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0},
-  sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
+  trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;}
  return s;}
 /* Einheiten (Units) */
@@ -75,6 +75,19 @@ function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
 function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5):0,who};}
 
+
+/* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
+const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp;          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
+const unitCost=k=>chipPrice()*(k==='chips'?0.35:0.25);                                 // Einkaufspreis je Einheit
+const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
+const mktCost=t=>chipPrice()*400*Math.pow(6,t);
+const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
+const sellPrice=()=>chipPrice()*0.9*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller);
+const reserveFrac=()=>typeBuilt(TI.refiner)?0.5:0.25;                                   // Rest bleibt für die Produktion
+const sellable=()=>Math.max(0,S.sil.chips-siloCap('chips')*reserveFrac());
+function sellChips(){if(!logActive('chips'))return SFX.err();if(S.sil.chips<0)S.sil.chips=siloCap('chips')*.8;const a=sellable();if(a<1)return SFX.err();const v=a*sellPrice();S.sil.chips-=a;S.money+=v;S.trade.sold+=a;S.trade.rev+=v;S.run+=v;S.total+=v;dirty();SFX.coin();toast('Verkauft: '+fmt(a)+' Einheiten Hackschnitzel für '+eur(v));render(true);}
+function buyMkt(){const t=S.trade.mkt+1;if(t>=MKT.length)return SFX.err();const c=mktCost(t);if(S.money<c)return SFX.err();S.money-=c;S.trade.mkt=t;SFX.up();toast('Neuer Absatzmarkt: '+MKT[t].n);render(true);}
+function buySeller(){if(S.trade.seller>=20)return SFX.err();const c=sellerCost();if(S.money<c)return SFX.err();S.money-=c;S.trade.seller++;SFX.up();toast('Verkäufer Stufe '+S.trade.seller);render(true);}
 /* ---------- Logistik: Silos, LKW-Flotte (Hackschnitzel & Brennstoff) ---------- */
 const KINDS=['chips','fuel'];
 const HOST={chips:'annahme',fuel:'brennstoff'};
@@ -107,9 +120,12 @@ function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;retur
  let qi=0;for(const d of f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)){d.qt+=dt;d.qi=qi++;d.lot=d.qi<P;}
  if(unloading){const d=unloading;const road=f.d.filter(x=>x.st==='queue'&&!x.lot).length;const slow=road>0?1.3:1;
   if(S.sil[k]+truckLoad(k)*0.5<=cap||S.sil[k]<cap*.98){d.p+=dt/(unloadT(k)*slow);
-   if(d.p>=1){S.sil[k]=Math.min(cap,S.sil[k]+truckLoad(k));d.st='away';d.t=awayT(k);d.p=0;}}}
+   if(d.p>=1){let add=Math.min(truckLoad(k),Math.max(0,cap-S.sil[k]));const un=unitCost(k);const aff=Math.max(0,S.money)/un;if(aff<add)add=Math.max(add*.25,aff);const pay=Math.min(Math.max(0,S.money),add*un);S.money-=pay;S.stats.spent+=pay;S.sil[k]+=add;d.st='away';d.t=awayT(k);d.p=0;}}}
 }
+let _pt=0;
 function logisticsTick(dt,q){
+ _pt+=dt;if(_pt>45){_pt=0;S.cp=Math.max(.8,Math.min(1.3,S.cp*(1+(Math.random()-.5)*.12)+(1-S.cp)*.12));}
+ if(S.trade.auto&&logActive('chips')&&siloFrac('chips')>0.9&&sellable()>1)sellChips();
  for(const k of KINDS){fleetTick(k,dt);}
  for(const k of KINDS){if(!logActive(k)){S.halt[k]=false;continue;}
   const cap=siloCap(k),fr=siloFrac(k);

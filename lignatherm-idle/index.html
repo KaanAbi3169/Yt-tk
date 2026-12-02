@@ -216,8 +216,8 @@ function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
-  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0},
-  sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
+  trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;}
  return s;}
 /* Einheiten (Units) */
@@ -240,6 +240,19 @@ function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
 function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5):0,who};}
 
+
+/* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
+const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp;          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
+const unitCost=k=>chipPrice()*(k==='chips'?0.35:0.25);                                 // Einkaufspreis je Einheit
+const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
+const mktCost=t=>chipPrice()*400*Math.pow(6,t);
+const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
+const sellPrice=()=>chipPrice()*0.9*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller);
+const reserveFrac=()=>typeBuilt(TI.refiner)?0.5:0.25;                                   // Rest bleibt für die Produktion
+const sellable=()=>Math.max(0,S.sil.chips-siloCap('chips')*reserveFrac());
+function sellChips(){if(!logActive('chips'))return SFX.err();if(S.sil.chips<0)S.sil.chips=siloCap('chips')*.8;const a=sellable();if(a<1)return SFX.err();const v=a*sellPrice();S.sil.chips-=a;S.money+=v;S.trade.sold+=a;S.trade.rev+=v;S.run+=v;S.total+=v;dirty();SFX.coin();toast('Verkauft: '+fmt(a)+' Einheiten Hackschnitzel für '+eur(v));render(true);}
+function buyMkt(){const t=S.trade.mkt+1;if(t>=MKT.length)return SFX.err();const c=mktCost(t);if(S.money<c)return SFX.err();S.money-=c;S.trade.mkt=t;SFX.up();toast('Neuer Absatzmarkt: '+MKT[t].n);render(true);}
+function buySeller(){if(S.trade.seller>=20)return SFX.err();const c=sellerCost();if(S.money<c)return SFX.err();S.money-=c;S.trade.seller++;SFX.up();toast('Verkäufer Stufe '+S.trade.seller);render(true);}
 /* ---------- Logistik: Silos, LKW-Flotte (Hackschnitzel & Brennstoff) ---------- */
 const KINDS=['chips','fuel'];
 const HOST={chips:'annahme',fuel:'brennstoff'};
@@ -272,9 +285,12 @@ function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;retur
  let qi=0;for(const d of f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)){d.qt+=dt;d.qi=qi++;d.lot=d.qi<P;}
  if(unloading){const d=unloading;const road=f.d.filter(x=>x.st==='queue'&&!x.lot).length;const slow=road>0?1.3:1;
   if(S.sil[k]+truckLoad(k)*0.5<=cap||S.sil[k]<cap*.98){d.p+=dt/(unloadT(k)*slow);
-   if(d.p>=1){S.sil[k]=Math.min(cap,S.sil[k]+truckLoad(k));d.st='away';d.t=awayT(k);d.p=0;}}}
+   if(d.p>=1){let add=Math.min(truckLoad(k),Math.max(0,cap-S.sil[k]));const un=unitCost(k);const aff=Math.max(0,S.money)/un;if(aff<add)add=Math.max(add*.25,aff);const pay=Math.min(Math.max(0,S.money),add*un);S.money-=pay;S.stats.spent+=pay;S.sil[k]+=add;d.st='away';d.t=awayT(k);d.p=0;}}}
 }
+let _pt=0;
 function logisticsTick(dt,q){
+ _pt+=dt;if(_pt>45){_pt=0;S.cp=Math.max(.8,Math.min(1.3,S.cp*(1+(Math.random()-.5)*.12)+(1-S.cp)*.12));}
+ if(S.trade.auto&&logActive('chips')&&siloFrac('chips')>0.9&&sellable()>1)sellChips();
  for(const k of KINDS){fleetTick(k,dt);}
  for(const k of KINDS){if(!logActive(k)){S.halt[k]=false;continue;}
   const cap=siloCap(k),fr=siloFrac(k);
@@ -1472,7 +1488,7 @@ function stSheet(i){
  h+=`<div class="card"><div class="hd"><img class="thumb" src="${unitThumb(i)}"><div style="flex:1"><div class="nm">${T.n}</div><div class="sub">Level ${L} / ${lc} · ${IC.user} ${u.wk}/5 ${u.br?'<span class="tag">STÖRUNG</span>':''}${bott?'<span class="tag o">ENGPASS</span>':''}${mod?'<span class="tag o">UMBAU</span>':''}</div></div></div>
  <div class="bar g"><span>Kapazität</span><span>${fmt(c)}/s</span></div>
  ${mod?`<div class="kv" style="margin-top:6px">Umbau fertig in <b>${fmtT((u.ut-now())/1000)}</b> (Leistung 40 %)</div>`:''}
- ${logCard(u.t)}
+ ${logCard(u.t)}${tradeCard(u.t)}
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
  <button class="btn or" ${u.wk>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">${IC.user} Mitarbeiter<small>${u.wk>=5?'voll':eur(wkCost(i))}</small></button></div>
@@ -1483,6 +1499,13 @@ function stSheet(i){
  <div class="kv">Auslastung <b>${nf0(W3.vis.util[i]*100)} %</b></div>${bar(W3.vis.util[i],'g')}
  <div class="kv" style="margin-top:6px">Nächster Meilenstein <b>${nm?'Lv '+nm[0]+' · ×'+nm[1]:'MAX'}</b></div>${bar(pr)}<div class="ms">${msH}</div>`:''}</div>`;
  return h;}
+function tradeCard(t){if(TYPES[t].id!=='annahme')return '';
+ const a=sellable(),pr=sellPrice(),nm=S.trade.mkt+1<MKT.length;
+ return `<div class="info-h" style="border-top:0"><span>Handel · Hackschnitzel</span><span>${MKT[S.trade.mkt].n}</span></div>
+ <div class="kv">Einkauf je Einheit <b>${eur(unitCost('chips'))}</b></div><div class="kv">Verkaufspreis je Einheit <b>${eur(pr)}</b></div><div class="kv">Verkäufer <b>Stufe ${S.trade.seller}/20 (+${S.trade.seller*8} %)</b></div>
+ <div class="kv">Verkaufbar (Reserve ${nf0(reserveFrac()*100)} % bleibt) <b>${fmt(a)}</b></div>
+ <div class="btnrow"><button class="btn gr" ${a<1?'disabled':''} onclick="sellChips()">Verkaufen<small>${eur(a*pr)}</small></button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.trade.auto=!S.trade.auto;render(true)">Auto-Verkauf: ${S.trade.auto?'AN':'AUS'}<small style="color:#5b3fd6">bei &gt; 90 % Füllung</small></button></div>
+ <div class="btnrow"><button class="btn" ${S.trade.seller>=20||S.money<sellerCost()?'disabled':''} onclick="buySeller()">Verkäufer verbessern<small>${S.trade.seller>=20?'max':eur(sellerCost())}</small></button><button class="btn" ${!nm||S.money<mktCost(S.trade.mkt+1)?'disabled':''} onclick="buyMkt()">${nm?'Neuer Markt: '+MKT[S.trade.mkt+1].n:'Alle Märkte'}<small>${nm?eur(mktCost(S.trade.mkt+1)):''}</small></button></div>`;}
 function logCard(t){const id=TYPES[t].id;const k=id==='annahme'?'chips':id==='brennstoff'?'fuel':null;if(!k)return '';
  const active=logActive(k);const fr=siloFrac(k),f=S.fleet[k];
  const col=fr<.10?'r':fr<.3?'w':'g';
@@ -1525,7 +1548,7 @@ function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><
 <details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>Beleimungsaggregat: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
 <details><summary>Echte Anlagendaten (Betriebsunterlagen)</summary><ul><li>Refiner: 3–10 t Faser/h, bis 1.600 kW, ca. 4 min Kochzeit unter Druck</li><li>Kessel: 23,1 MW, 31,7 t/h Dampf, 20 bar / 217 °C</li><li>Trockner 10,3 MW · Prozessdampf 8,4 MW · Warmwasser 4,3 MW</li><li>Grenzwerte: Staub 10, CO 150, NOx 150, HCl 30 mg/Nm³</li><li>Eindampfanlage: Presswasser → Kondensat + ca. 350 kg/h Konzentrat</li></ul></details>`;}
 function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.max(0,Math.ceil((S.boostCd-tn)/1000));
- return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${fmtT((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien<b>${S.aktien} (+${S.aktien*10} %)</b></div>
+ return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${fmtT((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Materialkosten (Einkauf)<b>${eur(S.stats.spent||0)}</b></div><div class="kv">Hackschnitzel-Verkauf<b>${eur(S.trade.rev||0)}</b></div><div class="kv">Nettogewinn (Einnahmen − Material)<b>${eur(S.run-(S.stats.spent||0))}</b></div><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien<b>${S.aktien} (+${S.aktien*10} %)</b></div>
  <div class="btnrow"><button class="btn gr" ${g<1?'disabled':''} onclick="prestige()">Neues Werk gründen<small>${g<1?'ab 5 Mrd. € verdient':'+'+g+' Aktien'}</small></button></div></div>
  <div class="card"><div class="nm" style="font-size:14px">Schichtprämie</div><div class="ds">Die Kasse füllt sich 2 Minuten doppelt so schnell, danach 10 Minuten Pause.</div><div class="btnrow"><button class="btn or" ${cd>0?'disabled':''} onclick="boost()">${IC.bolt} ${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
  <div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}

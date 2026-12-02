@@ -21,6 +21,7 @@ t('kein offline-geld',await p.evaluate(m=>G.S.money===m,m0));
 // Zusatzmaschine platzieren
 await p.evaluate(()=>{G.S.money=1e12;G.S.u.forEach(u=>u.bt=0);});
 t('zusatzmaschine',await p.evaluate(()=>{const s=freeSlots()[0];const n=S.u.length;buildExtra(0,s);return S.u.length===n+1;}));
+t('verkauf ohne duplikat',await p.evaluate(()=>{const S=G.S;S.sil.chips=siloCap('chips')*.9;const b=S.sil.chips;sellChips();const a=S.sil.chips;sellChips();return a<b&&S.sil.chips===a&&a>=siloCap('chips')*reserveFrac()-1e-6;}));
 await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.u.length===1));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);

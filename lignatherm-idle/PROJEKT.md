@@ -16,12 +16,17 @@ Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt 
 - „EVOjet“ überall in „Beleimungsaggregat“ umbenannt.
 - Zufalls-/Smoke-Tests laufen fehlerfrei.
 
+## Schritt 1 (Frühphase, erledigt)
+- Hackschnitzel kosten Geld: Einkauf je Lieferung (Preis gekoppelt an Anlagenstufe, schwankt ±), Lieferantenkredit-Notfall (mind. 25 % der Ladung, damit keine Sackgasse), keine Zahlung für Überlauf.
+- Handel im Annahme-Menü: Verkauf an Externe (Reserve 25 % bzw. 50 % mit Refiner bleibt für die Produktion), 5 Absatzmärkte, Verkäufer Stufe 0–20, Auto-Verkauf. Werk-Menü zeigt Materialkosten und Nettogewinn.
+- Nicht umgesetzt: sichtbare Abhol-LKW externer Firmen, Verkauf von Fertigplatten über den Verkäufer.
+
 ## Bekannte Lücken / noch nicht implementiert (aus dem Master-Prompt)
-Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Leitwarte und Betriebsmodi, Hackschnitzel-Verkauf an Externe mit Verkäufer, Labor/Latex-Shop/Reklamationen, Personalsystem (Bewerber, Verträge, Moral, Reserve, Schichten), Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
+Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Leitwarte und Betriebsmodi, Labor/Latex-Shop/Reklamationen, Personalsystem (Bewerber, Verträge, Moral, Reserve, Schichten), Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
 Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Rendering getestet.
 
 ## Nächste Schritte (empfohlene Reihenfolge)
-1. Hackschnitzel-Verkauf + Rohstoffkosten (Frühphase) mit Materialbilanz.
+1. (erledigt) Hackschnitzel-Verkauf + Rohstoffkosten.
 2. Leitwarte + Engpass-Ursachen + Betriebsmodi.
 3. Personalsystem (Datenmodell, Zuweisung, Moral) als eigenes Modul.
 4. Baumodus (Drehen/Verschieben/Einlagern) vor Rohr-Neuberechnung.
