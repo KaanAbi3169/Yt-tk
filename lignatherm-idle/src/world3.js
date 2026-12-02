@@ -2,7 +2,6 @@
 (function(){
 const {renderer,scene,cam,sun,MB,COL}=W3;
 const SL=W3.SLOTS;const posOf=i=>SL[S.u[i].slot];W3.posOf=posOf;
-const tierOf=L=>L<10?0:L<50?1:L<200?2:3;
 const V3=THREE.Vector3;
 const sObj=[];W3.sObj=sObj;
 const clampf=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -271,11 +270,11 @@ W3.update=function(dt){
    else if(k==='scan'){a.ph+=dt*act*1.6;a.obj.position.x=a.base.x+Math.sin(a.ph)*a.amp;}
    else if(k==='lift'){a.ph+=dt*act*.9;a.obj.position.y=a.base.y+(.5+.5*Math.sin(a.ph))*a.amp;}
    else if(k==='robarm'){a.ph+=dt*act*1.1;a.obj.rotation.y=Math.sin(a.ph)*1.35;a.a2.rotation.x=.25+Math.sin(a.ph*2)*.35;}
-   else if(k==='silo'){const f=clampf(.3+.5*Math.min(1,tcap[TI.annahme]/Math.max(1e-9,tcap[TI.refiner]||tcap[TI.annahme]))*.8+.1*Math.sin(tAll*.5+a.i),.1,.95);a.obj.scale.y=Math.max(.05,f*(a.hs-3));}
+   else if(k==='silo'){const f=clampf(siloFrac('chips'),.02,1);a.obj.scale.y=Math.max(.05,f*(a.hs-3));}
    else if(k==='flicker'){a.obj.visible=act>.05;a.obj.scale.set(1,.75+.35*Math.random(),1);}
    else if(k==='pile'){
-    let tgt;if(a.i===0){const nx=tcap[TI.refiner];tgt=nx>0?clampf(.55+.45*(tcap[TI.annahme]-nx)/(tcap[TI.annahme]+nx),.12,1):.85;}
-    else if(a.i===1)tgt=clampf(.9-.6*ut,.2,1);else tgt=clampf(.35+.5*(1-ut),.2,1);
+    let tgt;if(a.i===0){tgt=clampf(.25+.75*siloFrac('chips'),.1,1);}
+    else if(a.i===1)tgt=clampf(logActive('fuel')?siloFrac('fuel'):.5,.08,1);else tgt=clampf(.35+.5*(1-ut),.2,1);
     o.fill+=(tgt-o.fill)*Math.min(1,dt*.8);const f=.3+.7*o.fill;if(a.vertical){a.obj.scale.set(1,f*1.1,1);}else a.obj.scale.setScalar(f);}
   }
   for(const e of ctx.emit){if(act<.04)continue;const ps=e.kind==='smoke'?smoke:steam;e.acc=(e.acc||0)+e.rate*act*dt*(Q>=2?1:.5);while(e.acc>=1){e.acc-=1;emit(ps,p[0]+e.x,e.y,p[1]+e.z,e.kind);}}
@@ -297,21 +296,34 @@ W3.update=function(dt){
 };
 function applyCamSmooth(dt){const k=1-Math.exp(-dt*8);CS.tx+=(CS.gtx-CS.tx)*k;CS.tz+=(CS.gtz-CS.tz)*k;CS.zoom+=(CS.gzoom-CS.zoom)*k;CS.shift=-(CS.sfrac||0)*2*CS.hh/CS.zoom;
  let da=CS.gaz-CS.az;CS.az+=da*k;applyCam();}
+const LOT={chips:{z:-35,x0:50.8},fuel:{z:-19,x0:50.8}};
+function truckTarget(k,d,i,stopZ){const L=LANE[k];
+ if(d.st==='unload')return [L.x,stopZ,'dock'];
+ if(d.st==='queue'){if(d.lot)return [LOT[k].x0+3*d.qi,LOT[k].z,'park'];return [L.x,stopZ-9*(d.qi-S.fleet[k].park+1)-2,'road'];}
+ return d.t>awayT(k)*.5?[L.x,100,'leave']:[L.x,stopZ-22,'arrive'];}
+W3.trucks={};
+function updateTrucks(dt,sp){
+ const T=vehicles.trucks;let slot=0;
+ for(const k of KINDS){const f=S.fleet[k],host=firstBuilt(TI[HOST[k]]);W3.trucks[k]=[];
+  for(let j=0;j<6;j++){const tk=T[slot++];if(!tk)continue;const d=host>=0&&logActive(k)?f.d[j]:null;
+   if(!d){tk.on=false;tk.g.visible=false;tk.seen=false;continue;}
+   const stopZ=posOf(host)[1];const [tx,tz,mode]=truckTarget(k,d,j,stopZ);
+   if(!tk.on){tk.on=true;tk.x=LANE[k].x;tk.z=mode==='leave'?95:-92;tk.g.visible=true;tk.rot=0;}
+   if(mode==='arrive'&&tk.z>60){tk.z=-92;tk.x=LANE[k].x;}      // neue Anfahrt
+   if(mode==='leave'&&d.t>awayT(k)*.9&&tk.z<95&&tk.z>80)tk.z=95;
+   const dx=tx-tk.x,dz=tz-tk.z,dist=Math.hypot(dx,dz);const spd=(mode==='arrive'||mode==='leave'?16:9)*(.6+.4*sp);
+   if(dist>.05){const st=Math.min(dist,spd*dt);tk.x+=dx/dist*st;tk.z+=dz/dist*st;const want=mode==='dock'||mode==='road'?0:Math.atan2(dx,dz);let da=want-tk.rot;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;tk.rot+=da*Math.min(1,dt*5);}
+   else{let da=0-tk.rot;tk.rot+=da*Math.min(1,dt*5);}
+   const vis=!(mode==='leave'&&tk.z>88)&&!(mode==='arrive'&&tk.z<-88);tk.g.visible=vis;
+   const s=1+.025*Math.min(f.vol,12);tk.g.scale.set(s,s,s);
+   tk.g.position.set(tk.x,0,tk.z);tk.g.rotation.y=tk.rot;
+   const tip=d.st==='unload'?Math.sin(Math.min(1,d.p)*Math.PI)**.5:0;tk.tr.rotation.x=-.55*tip;
+   W3.trucks[k][j]={d,x:tk.x,z:tk.z,vis,unl:d.st==='unload'};}
+ }
+}
 function updateVehicles(dt,sp,q){
  const T=vehicles.trucks;const ai=firstBuilt(TI.annahme),bi=firstBuilt(TI.brennstoff);
- const kinds={chips:{u:ai,max:1+(ai>=0?tierOf(S.u[ai].lv):0)},fuel:{u:bi,max:1+(bi>=0?tierOf(S.u[bi].lv):0)}};
- for(const kind of ['chips','fuel']){spawnT[kind]-=dt;const K=kinds[kind];
-  if(spawnT[kind]<=0&&K.u>=0&&q>0){const act=T.filter(t=>t.on&&t.kind===kind).length;const free=T.find(t=>!t.on);
-   if(free&&act<K.max){free.on=true;free.kind=kind;free.z=-85;free.x=LANE[kind].x;free.stopZ=posOf(K.u)[1];free.state='drive';free.t=0;free.g.visible=true;free.tr.rotation.z=0;}
-   spawnT[kind]=clampf(16/(.4+sp*1.1),5,26)*(kind==='fuel'?1.5:1);}}
- for(const tk of T){if(!tk.on)continue;let vmax=8*(.6+.4*sp);
-  let gap=999;for(const o of T){if(o!==tk&&o.on&&o.x===tk.x&&o.z>tk.z)gap=Math.min(gap,o.z-tk.z);}
-  let v=Math.min(vmax,Math.max(0,(gap-10)*1.4));
-  if(tk.state==='drive'){const d=tk.stopZ-tk.z;if(d<20)v=Math.min(v,Math.max(.9,d*.9));if(d<=.25){tk.z=tk.stopZ;tk.state='dock';tk.t=0;v=0;}tk.z+=v*dt;}
-  else if(tk.state==='dock'){tk.t+=dt*(.5+.5*sp);const u=tk.t<1.6?tk.t/1.6:tk.t<4?1:Math.max(0,1-(tk.t-4)/1.2);tk.tr.rotation.z=.5*u;if(tk.t>5.5){tk.state='leave';tk.tr.rotation.z=0;}}
-  else{tk.z+=Math.min(vmax,7.5)*dt;if(tk.z>90){tk.on=false;tk.g.visible=false;}}
-  {const pu=tk.state==='dock'?1:tk.state==='drive'?clampf(1-(tk.stopZ-tk.z)/18,0,1):1-clampf((tk.z-tk.stopZ)/14,0,1);const e=pu*pu*(3-2*pu);const side=.7;tk.g.position.set(tk.x+side*e,0,tk.z);tk.g.rotation.y=(tk.state==='leave'?-1:1)*0.0;}
- }
+ updateTrucks(dt,sp);
  // Radlader zwischen Haufen und Aufgabetrichter (Gasse südlich der Annahme)
  const nl=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;
  vehicles.loaders.forEach((L,k)=>{const on=k<nl&&q>0&&ai>=0;L.g.visible=on;if(!on)return;L.ph=(L.ph+dt*.12*(.4+sp*.6))%1;const pa=posOf(ai);

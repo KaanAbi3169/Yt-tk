@@ -210,12 +210,14 @@ const RES=[
 const KEY='lignatherm_idle_v4';
 let S=null,CLOCK=null;
 const now=()=>CLOCK!==null?CLOCK:Date.now();
+function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
 function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0};}
 function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
-  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0}};
+  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0},
+  sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;}
  return s;}
 /* Einheiten (Units) */
@@ -229,6 +231,7 @@ const firstUnit=t=>S.u.findIndex(u=>u.t===t);
 const typeBuilt=t=>S.u.some((u,i)=>u.t===t&&built(i));
 const typeHas=t=>S.u.some(u=>u.t===t);
 const rl=id=>S.res[id]||0;
+const tierOf=L=>L<5?0:L<12?1:L<25?2:L<50?3:L<100?4:L<200?5:6;
 function msMult(L){let m=1;for(const [l,f] of MS)if(L>=l)m*=f;return m;}
 const lvCap=i=>LVCAP[S.u[i].ct];
 function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+0.25*u.wk)*(1+0.08*rl('flow'));if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c;}
@@ -236,11 +239,53 @@ const typeCap=t=>{let c=0;for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)c+=cap(i)
 function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[PRODCHAIN[k]]))p=k;else break;}return PRODCHAIN[p];}
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
 function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5):0,who};}
+
+/* ---------- Logistik: Silos, LKW-Flotte (Hackschnitzel & Brennstoff) ---------- */
+const KINDS=['chips','fuel'];
+const HOST={chips:'annahme',fuel:'brennstoff'};
+const KN={chips:'Hackschnitzel',fuel:'Brennstoff'};
+const hostUnits=k=>unitsOf(TI[HOST[k]]).filter(i=>built(i));
+const logActive=k=>k==='chips'?typeBuilt(TI.annahme):(typeBuilt(TI.brennstoff)&&typeBuilt(TI.energie));
+const siloCap=k=>{let l=0;for(const i of hostUnits(k))l+=S.u[i].lv;return 300*(1+l/18)*(k==='fuel'?.8:1);};
+const siloFrac=k=>{const c=siloCap(k);if(S.sil[k]<0)S.sil[k]=c*.8;return c>0?Math.min(1,S.sil[k]/c):0;};
+const FLV={vol:{n:'LKW-Volumen',d:'+50 % Ladung je Fahrt',max:30,c:(k,l)=>(k==='fuel'?120:80)*Math.pow(2.3,l)},
+ spd:{n:'Schnellere Lieferung',d:'+25 % schneller (Fahrt und Abladen)',max:30,c:(k,l)=>(k==='fuel'?150:100)*Math.pow(2.3,l)},
+ drv:{n:'Weiterer Fahrer + LKW',d:'Ein zusätzlicher LKW liefert mit',max:6,c:(k,l)=>(k==='fuel'?500:350)*Math.pow(6,l-1)},
+ park:{n:'LKW-Parkplatz',d:'Wartende LKW stehen auf dem Platz statt auf der Straße (ohne Stau-Verzögerung)',max:5,c:(k,l)=>(k==='fuel'?400:300)*Math.pow(4,l)}};
+const fleetLv=(k,id)=>S.fleet[k][id];
+const fleetCost=(k,id)=>FLV[id].c(k,S.fleet[k][id]);
+function fleetBuy(k,id){const f=S.fleet[k],l=f[id];if(l>=FLV[id].max)return SFX.err();const c=fleetCost(k,id);if(S.money<c)return SFX.err();S.money-=c;f[id]++;dirty();SFX.up();toast(FLV[id].n+' ('+KN[k]+') → Stufe '+f[id]);render(true);}
+const truckLoad=k=>40*Math.pow(1.5,S.fleet[k].vol);
+const awayT=k=>40/Math.pow(1.25,S.fleet[k].spd);
+const unloadT=k=>8/Math.pow(1.25,S.fleet[k].spd);
+const demand=(k,q)=>(k==='chips'?0.08:0.05)*Math.pow(Math.max(q,0),0.8);
+function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;return;}
+ while(f.d.length<f.drv)f.d.push({st:'away',t:awayT(k)*(.3+.7*Math.random()),ph:0});
+ f.d.length=f.drv;
+ const cap=siloCap(k);if(S.sil[k]<0)S.sil[k]=cap*.8;
+ const P=f.park;let unloading=f.d.find(d=>d.st==='unload');
+ for(const d of f.d){
+  if(d.st==='away'){d.t-=dt;if(d.t<=0){d.st='queue';d.qt=0;}}
+ }
+ if(!unloading){const nxt=f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)[0];if(nxt){nxt.st='unload';nxt.p=0;unloading=nxt;}}
+ let qi=0;for(const d of f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)){d.qt+=dt;d.qi=qi++;d.lot=d.qi<P;}
+ if(unloading){const d=unloading;const road=f.d.filter(x=>x.st==='queue'&&!x.lot).length;const slow=road>0?1.3:1;
+  if(S.sil[k]+truckLoad(k)*0.5<=cap||S.sil[k]<cap*.98){d.p+=dt/(unloadT(k)*slow);
+   if(d.p>=1){S.sil[k]=Math.min(cap,S.sil[k]+truckLoad(k));d.st='away';d.t=awayT(k);d.p=0;}}}
+}
+function logisticsTick(dt,q){
+ for(const k of KINDS){fleetTick(k,dt);}
+ for(const k of KINDS){if(!logActive(k)){S.halt[k]=false;continue;}
+  const cap=siloCap(k),fr=siloFrac(k);
+  if(S.halt[k]){if(fr>=0.25){S.halt[k]=false;toast(KN[k]+'-Silo wieder gefüllt – Produktion läuft.');}}
+  else{S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
+}
+const halted=()=>S.halt.chips||S.halt.fuel;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
 function priceMult(){let m=(1+0.12*rl('price'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult();}
 let _inc=0,_incT=0;
-function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
+function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
 function dirty(){_incT=0;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'));
@@ -318,7 +363,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
- const t=now();const q=lineQ().q;
+ const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  for(let k=S.orders.length-1;k>=0;k--){const o=S.orders[k];o.prog+=q*dt;
   if(o.prog>=o.target){S.orders.splice(k,1);S.money+=o.reward;S.run+=o.reward;S.total+=o.reward;S.rep++;S.stats.orders++;dirty();toast('Auftrag erfüllt: '+o.cust+' +'+eur(o.reward)+' · Ruf '+S.rep);SFX.up();render(true);}
   else if(t>o.end){S.orders.splice(k,1);S.stats.fails++;toast('Auftrag verfehlt: '+o.cust);SFX.err();render(true);}}
@@ -535,6 +580,8 @@ function groundTex(){
  for(const z of [-26,-13]){g.strokeStyle='#f0c230';g.lineWidth=3;g.strokeRect(px(40.4),px(z-3.6),3.4*S,7.2*S);}
  // Fahrzeugwaage
  rect(40.6,-44,47.4,-37,'#8d949e');g.strokeStyle='#e0b422';g.lineWidth=3;g.strokeRect(px(41),px(-43.5),6.4*S,6*S);g.fillStyle='#5a606b';for(let i=0;i<3;i++)g.fillRect(px(41.4+i*2.3),px(-43.5),.18*S,6*S);
+ // LKW-Parkplätze (Ost, neben der Zufahrt): Hackschnitzel (Nord) und Brennstoff
+ for(const [z0,z1] of [[-39,-31],[-23,-15]]){rect(49.5,z0,65,z1,'#4a505b');spk(49.5,z0,65,z1,1400,.1);g.strokeStyle='#f1f1f1';g.lineWidth=2;for(let k=0;k<=5;k++)line(49.5+k*3,z0+.5,49.5+k*3,z1-.5);g.strokeStyle='#e0b422';g.lineWidth=3;g.strokeRect(px(49.5)+2,px(z0)+2,15.5*S-4,(z1-z0)*S-4);}
  // Parkplatz (außerhalb, Nord-West)
  rect(-36,-46,-10,-35,'#4a505b');spk(-36,-46,-10,-35,3000,.1);g.strokeStyle='#f1f1f1';g.lineWidth=2;for(let i=0;i<=13;i++){line(-35+i*2,-45.5,-35+i*2,-41);line(-35+i*2,-39.5,-35+i*2,-35.5);}
  g.fillStyle='#4a86e8';g.fillRect(px(-34.9),px(-45),1.7*S,2*S);
@@ -620,9 +667,9 @@ function buildSite(){
  // Container-Lager, Trafostation, Wasserturm, Tanklager, Rundholz (Ost, hinter der Straße)
  const cc=['#c8553d','#2f6fb5','#d9a02a','#5a7d4a','#8d939d','#a83a3a','#3a8aa0'];
  for(let col=0;col<3;col++)for(let row=0;row<3;row++){const hgt=1+Math.floor(R()*3);for(let lv=0;lv<hgt;lv++)container(mb,54.5+col*2.7,lv*2.6,8+row*6.5,cc[Math.floor(R()*cc.length)],0);}
- for(let i=0;i<2;i++){const x=56+i*5;mb.B(x,0,-24,2.2,2.4,1.6,'#8d939d');for(let k=0;k<6;k++)mb.B(x-.9+k*.36,.3,-23.15,.16,1.8,.1,'#59606d');mb.B(x,2.4,-24,2.4,.18,1.8,'#5a606b');for(const dx of [-.6,0,.6])mb.C(x+dx,2.6,-24,.14,.7,'#d9d0c0',6);}
- mb.B(61,0,-21,.2,7,.2,'#6b7480');mb.B(61,6.4,-21,3.2,.18,.18,'#6b7480');mb.B(61,5.6,-21,2.4,.14,.14,'#6b7480');
- mb.C(66,0,-30,.5,11,'#9aa3af',10);mb.C(66,11,-30,2.4,2.8,'#c9d0da',16);mb.K(66,13.8,-30,2.6,1.2,'#7d8798',16);mb.C(66,9.6,-30,2.5,.2,'#6c7a8f',16);
+ for(let i=0;i<2;i++){const x=56+i*5;mb.B(x,0,-28.5,2.2,2.4,1.6,'#8d939d');for(let k=0;k<6;k++)mb.B(x-.9+k*.36,.3,-27.65,.16,1.8,.1,'#59606d');mb.B(x,2.4,-28.5,2.4,.18,1.8,'#5a606b');for(const dx of [-.6,0,.6])mb.C(x+dx,2.6,-28.5,.14,.7,'#d9d0c0',6);}
+ mb.B(61,0,-26,.2,7,.2,'#6b7480');mb.B(61,6.4,-26,3.2,.18,.18,'#6b7480');mb.B(61,5.6,-26,2.4,.14,.14,'#6b7480');
+ mb.C(64,0,-26,.5,11,'#9aa3af',10);mb.C(64,11,-26,2.4,2.8,'#c9d0da',16);mb.K(64,13.8,-26,2.6,1.2,'#7d8798',16);mb.C(64,9.6,-26,2.5,.2,'#6c7a8f',16);
  for(const z of [28,31.5]){mb.Ch(58,1.4,z,1.2,5,'x','#d9d4c4',14);mb.B(56,0,z,.3,1.0,1.3,'#59606d');mb.B(60,0,z,.3,1.0,1.3,'#59606d');}mb.B(58,0,33.3,6.2,.4,1.2,'#8d939d');
  for(let r=0;r<3;r++)for(let k=0;k<5-r;k++){mb.Ch(-49+k*1.1+r*.55,.55+r*.95,-30,.52,8,'z',['#8a5f3a','#9a6c42','#7a5232'][(k+r)%3],8);}
  mb.K(-46,0,-46,5.5,3.2,'#c98f3a',9);mb.K(-43,0,-47.5,4.0,2.4,'#d9a24a',8);
@@ -657,8 +704,10 @@ function newCtx(){return {grp:new THREE.Group(),anim:[],emit:[],piles:[],top:8,b
 const ALU='#c3cbd6',ALUD='#98a3b3',STEEL='#7d8aa0',YEL='#f2c12a',BLU='#2f5fb0';
 const chips=(mb,x,z,r,h)=>{mb.K(x,0,z,r,h,'#cf9a45',10);mb.K(x+r*.28,0,z+r*.2,r*.7,h*.8,'#bd8434',9);mb.K(x-r*.3,0,z+r*.35,r*.55,h*.62,'#dba955',8);};
 /* ======================= 1. Hackschnitzel-Annahme ======================= */
-function annahme(t){const c=newCtx(),mb=new MB();const hs=11+t*2,r=1.22,n=t>=2?4:3,xs=[-3.2,-.55,2.1,4.75];
+function annahme(t){const c=newCtx(),mb=new MB();const hs=11+Math.min(t,4)*2,r=1.22,n=t>=2?4:3,xs=[-3.2,-.55,2.1,4.75];
  for(let i=0;i<n;i++)K.silo(mb,xs[i],-2.9,r,hs,'#d8dde5');
+ // weitere Silos in zweiter Reihe (ab Ausbaustufe 4 / 5 / 6)
+ [[-1.9,-5.5,4],[.8,-5.5,5],[3.5,-5.5,6]].forEach(([x,z,tt])=>{if(t>=tt){K.silo(mb,x,z,r,hs-2,'#d3d9e2');}});
  // Plattform + Galerie über den Silos
  mb.B((xs[0]+xs[n-1])/2,hs+1.15,-2.9,xs[n-1]-xs[0]+1.8,.8,1.0,'#59606d');mb.B((xs[0]+xs[n-1])/2,hs+1.95,-2.9,xs[n-1]-xs[0]+2,.12,1.1,'#8d96a6');K.rail(mb,xs[0]-1,-2.2,xs[n-1]+1,-2.2,hs+1.95,.9);
  // Füllstandsanzeigen (animiert) + Leiter
@@ -683,7 +732,7 @@ function annahme(t){const c=newCtx(),mb=new MB();const hs=11+t*2,r=1.22,n=t>=2?4
  K.mast(mb,4.4,4.3,8);if(t>=1)K.mast(mb,-4.5,4.4,8);if(t>=3)K.solar(mb,3.7,3.1,.9,2.0,1.8,3);
  c.top=hs+3.5;c.beacon=[1,hs+2.8,-2.9];c.grp.add(mb.mesh());return c;}
 /* ======================= 2. Energiezentrale ======================= */
-function energie(t){const c=newCtx(),mb=new MB();const hh=9+t;
+function energie(t){const c=newCtx(),mb=new MB();const hh=9+Math.min(t,4);
  // Kesselhaus (Stahlbau + Verkleidung)
  K.hall(mb,.6,-.8,4.8,4.2,hh,'#b3503a',{trim:'#6e2f23',ribs:true,win:[1.5,3.0],winx:[1.5,3.0]});
  mb.B(.6,hh+.4,-.8,3.2,1.6,3,'#8a8f9a');mb.Ch(-.6,hh+1.9,-.8,.62,4.2,'x','#9aa3b2',14);for(const x of [-1.9,.6]){mb.B(x,hh+.4,-.8,.2,1.0,1.4,'#59606d');}
@@ -959,14 +1008,22 @@ function plot(next){const c=newCtx(),mb=new MB();
  if(next){mb.B(-3.4,.1,2.9,.55,9,.55,'#f2c12a');for(let y=1;y<9;y+=1.2){mb.Beam(-3.4,y,2.9,-3.7,y+1.2,2.9,.09,'#d89c00');mb.Beam(-3.4,y,2.9,-3.1,y+1.2,2.9,.09,'#d89c00');}
   const jib=new MB();jib.B(3.2,0,0,7.4,.4,.4,'#f2c12a');jib.B(-1.8,0,0,2.4,.9,.9,'#59606d');jib.P_(5.2,0,0,5.2,-2.6,0,.04,'#222',4);jib.B(5.2,-3.2,0,.5,.6,.5,'#e24b4b');part(c,jib,-3.4,9.3,2.9,rot('y',.35,{always:true}));}
  c.top=next?10:3;c.beacon=[0,4,0];c.grp.add(mb.mesh());return c;}
-W3.MODELS={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager,plot};
+/* Zusatzausbau je Ausbaustufe (t = 0…6): sichtbare Ergänzungen an jeder Anlage */
+function grow(c,t,w){if(t<3)return c;const mb=new MB(),K=W3.kit;
+ // Warnstreifen-Sockel, ab t>=4 Zaunpfosten-Kante, t>=5 Kabelbrücke, t>=6 Beleuchtungsmast-Paar
+ if(t>=3)K.hazard(mb,0,.05,4.7,9.2,.1);
+ if(t>=4){K.mast(mb,-4.6,-4.6,8);K.mast(mb,4.6,-4.6,8);}
+ if(t>=5){mb.B(0,6.2,-4.7,9.2,.12,.5,'#6c7a8f');for(let i=0;i<9;i++)mb.B(-4.1+i*1.0,6.0,-4.7,.1,.2,.3,'#ffcf33',0,true);}
+ if(t>=6){mb.B(-4.9,0,0,.3,.3,9.6,'#ffcf33');mb.B(4.9,0,0,.3,.3,9.6,'#ffcf33');}
+ c.grp.add(mb.mesh());return c;}
+const wrap=f=>(t,L)=>{const c=f(t,L);const s=1+0.02*Math.min(t,6);c.grp.scale.set(s,s,s);return grow(c,t);};
+const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager};W3.MODELS={plot};for(const k in MD)W3.MODELS[k]=wrap(MD[k]);
 })();
 
 /* Teil 3: Szene (Einheiten, Netze, Fahrzeuge), Arbeiter, Partikel, Kamera, Qualität, Vorschaubilder */
 (function(){
 const {renderer,scene,cam,sun,MB,COL}=W3;
 const SL=W3.SLOTS;const posOf=i=>SL[S.u[i].slot];W3.posOf=posOf;
-const tierOf=L=>L<10?0:L<50?1:L<200?2:3;
 const V3=THREE.Vector3;
 const sObj=[];W3.sObj=sObj;
 const clampf=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -1235,11 +1292,11 @@ W3.update=function(dt){
    else if(k==='scan'){a.ph+=dt*act*1.6;a.obj.position.x=a.base.x+Math.sin(a.ph)*a.amp;}
    else if(k==='lift'){a.ph+=dt*act*.9;a.obj.position.y=a.base.y+(.5+.5*Math.sin(a.ph))*a.amp;}
    else if(k==='robarm'){a.ph+=dt*act*1.1;a.obj.rotation.y=Math.sin(a.ph)*1.35;a.a2.rotation.x=.25+Math.sin(a.ph*2)*.35;}
-   else if(k==='silo'){const f=clampf(.3+.5*Math.min(1,tcap[TI.annahme]/Math.max(1e-9,tcap[TI.refiner]||tcap[TI.annahme]))*.8+.1*Math.sin(tAll*.5+a.i),.1,.95);a.obj.scale.y=Math.max(.05,f*(a.hs-3));}
+   else if(k==='silo'){const f=clampf(siloFrac('chips'),.02,1);a.obj.scale.y=Math.max(.05,f*(a.hs-3));}
    else if(k==='flicker'){a.obj.visible=act>.05;a.obj.scale.set(1,.75+.35*Math.random(),1);}
    else if(k==='pile'){
-    let tgt;if(a.i===0){const nx=tcap[TI.refiner];tgt=nx>0?clampf(.55+.45*(tcap[TI.annahme]-nx)/(tcap[TI.annahme]+nx),.12,1):.85;}
-    else if(a.i===1)tgt=clampf(.9-.6*ut,.2,1);else tgt=clampf(.35+.5*(1-ut),.2,1);
+    let tgt;if(a.i===0){tgt=clampf(.25+.75*siloFrac('chips'),.1,1);}
+    else if(a.i===1)tgt=clampf(logActive('fuel')?siloFrac('fuel'):.5,.08,1);else tgt=clampf(.35+.5*(1-ut),.2,1);
     o.fill+=(tgt-o.fill)*Math.min(1,dt*.8);const f=.3+.7*o.fill;if(a.vertical){a.obj.scale.set(1,f*1.1,1);}else a.obj.scale.setScalar(f);}
   }
   for(const e of ctx.emit){if(act<.04)continue;const ps=e.kind==='smoke'?smoke:steam;e.acc=(e.acc||0)+e.rate*act*dt*(Q>=2?1:.5);while(e.acc>=1){e.acc-=1;emit(ps,p[0]+e.x,e.y,p[1]+e.z,e.kind);}}
@@ -1261,21 +1318,34 @@ W3.update=function(dt){
 };
 function applyCamSmooth(dt){const k=1-Math.exp(-dt*8);CS.tx+=(CS.gtx-CS.tx)*k;CS.tz+=(CS.gtz-CS.tz)*k;CS.zoom+=(CS.gzoom-CS.zoom)*k;CS.shift=-(CS.sfrac||0)*2*CS.hh/CS.zoom;
  let da=CS.gaz-CS.az;CS.az+=da*k;applyCam();}
+const LOT={chips:{z:-35,x0:50.8},fuel:{z:-19,x0:50.8}};
+function truckTarget(k,d,i,stopZ){const L=LANE[k];
+ if(d.st==='unload')return [L.x,stopZ,'dock'];
+ if(d.st==='queue'){if(d.lot)return [LOT[k].x0+3*d.qi,LOT[k].z,'park'];return [L.x,stopZ-9*(d.qi-S.fleet[k].park+1)-2,'road'];}
+ return d.t>awayT(k)*.5?[L.x,100,'leave']:[L.x,stopZ-22,'arrive'];}
+W3.trucks={};
+function updateTrucks(dt,sp){
+ const T=vehicles.trucks;let slot=0;
+ for(const k of KINDS){const f=S.fleet[k],host=firstBuilt(TI[HOST[k]]);W3.trucks[k]=[];
+  for(let j=0;j<6;j++){const tk=T[slot++];if(!tk)continue;const d=host>=0&&logActive(k)?f.d[j]:null;
+   if(!d){tk.on=false;tk.g.visible=false;tk.seen=false;continue;}
+   const stopZ=posOf(host)[1];const [tx,tz,mode]=truckTarget(k,d,j,stopZ);
+   if(!tk.on){tk.on=true;tk.x=LANE[k].x;tk.z=mode==='leave'?95:-92;tk.g.visible=true;tk.rot=0;}
+   if(mode==='arrive'&&tk.z>60){tk.z=-92;tk.x=LANE[k].x;}      // neue Anfahrt
+   if(mode==='leave'&&d.t>awayT(k)*.9&&tk.z<95&&tk.z>80)tk.z=95;
+   const dx=tx-tk.x,dz=tz-tk.z,dist=Math.hypot(dx,dz);const spd=(mode==='arrive'||mode==='leave'?16:9)*(.6+.4*sp);
+   if(dist>.05){const st=Math.min(dist,spd*dt);tk.x+=dx/dist*st;tk.z+=dz/dist*st;const want=mode==='dock'||mode==='road'?0:Math.atan2(dx,dz);let da=want-tk.rot;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;tk.rot+=da*Math.min(1,dt*5);}
+   else{let da=0-tk.rot;tk.rot+=da*Math.min(1,dt*5);}
+   const vis=!(mode==='leave'&&tk.z>88)&&!(mode==='arrive'&&tk.z<-88);tk.g.visible=vis;
+   const s=1+.025*Math.min(f.vol,12);tk.g.scale.set(s,s,s);
+   tk.g.position.set(tk.x,0,tk.z);tk.g.rotation.y=tk.rot;
+   const tip=d.st==='unload'?Math.sin(Math.min(1,d.p)*Math.PI)**.5:0;tk.tr.rotation.x=-.55*tip;
+   W3.trucks[k][j]={d,x:tk.x,z:tk.z,vis,unl:d.st==='unload'};}
+ }
+}
 function updateVehicles(dt,sp,q){
  const T=vehicles.trucks;const ai=firstBuilt(TI.annahme),bi=firstBuilt(TI.brennstoff);
- const kinds={chips:{u:ai,max:1+(ai>=0?tierOf(S.u[ai].lv):0)},fuel:{u:bi,max:1+(bi>=0?tierOf(S.u[bi].lv):0)}};
- for(const kind of ['chips','fuel']){spawnT[kind]-=dt;const K=kinds[kind];
-  if(spawnT[kind]<=0&&K.u>=0&&q>0){const act=T.filter(t=>t.on&&t.kind===kind).length;const free=T.find(t=>!t.on);
-   if(free&&act<K.max){free.on=true;free.kind=kind;free.z=-85;free.x=LANE[kind].x;free.stopZ=posOf(K.u)[1];free.state='drive';free.t=0;free.g.visible=true;free.tr.rotation.z=0;}
-   spawnT[kind]=clampf(16/(.4+sp*1.1),5,26)*(kind==='fuel'?1.5:1);}}
- for(const tk of T){if(!tk.on)continue;let vmax=8*(.6+.4*sp);
-  let gap=999;for(const o of T){if(o!==tk&&o.on&&o.x===tk.x&&o.z>tk.z)gap=Math.min(gap,o.z-tk.z);}
-  let v=Math.min(vmax,Math.max(0,(gap-10)*1.4));
-  if(tk.state==='drive'){const d=tk.stopZ-tk.z;if(d<20)v=Math.min(v,Math.max(.9,d*.9));if(d<=.25){tk.z=tk.stopZ;tk.state='dock';tk.t=0;v=0;}tk.z+=v*dt;}
-  else if(tk.state==='dock'){tk.t+=dt*(.5+.5*sp);const u=tk.t<1.6?tk.t/1.6:tk.t<4?1:Math.max(0,1-(tk.t-4)/1.2);tk.tr.rotation.z=.5*u;if(tk.t>5.5){tk.state='leave';tk.tr.rotation.z=0;}}
-  else{tk.z+=Math.min(vmax,7.5)*dt;if(tk.z>90){tk.on=false;tk.g.visible=false;}}
-  {const pu=tk.state==='dock'?1:tk.state==='drive'?clampf(1-(tk.stopZ-tk.z)/18,0,1):1-clampf((tk.z-tk.stopZ)/14,0,1);const e=pu*pu*(3-2*pu);const side=.7;tk.g.position.set(tk.x+side*e,0,tk.z);tk.g.rotation.y=(tk.state==='leave'?-1:1)*0.0;}
- }
+ updateTrucks(dt,sp);
  // Radlader zwischen Haufen und Aufgabetrichter (Gasse südlich der Annahme)
  const nl=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;
  vehicles.loaders.forEach((L,k)=>{const on=k<nl&&q>0&&ai>=0;L.g.visible=on;if(!on)return;L.ph=(L.ph+dt*.12*(.4+sp*.6))%1;const pa=posOf(ai);
@@ -1339,7 +1409,7 @@ const IC={
 /* ---------- UI-Zustand ---------- */
 const UI={sheet:'closed',st:0,info:false,title:true,placing:null};
 let lastHTML='';
-const tierOf2=L=>L<10?0:L<50?1:L<200?2:3;
+const tierOf2=tierOf;
 const tierL=i=>built(i)?tierOf2(S.u[i].lv):0;
 /* ---------- Effekte ---------- */
 const FX={
@@ -1401,11 +1471,22 @@ function stSheet(i){
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
  <button class="btn or" ${u.wk>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">${IC.user} Mitarbeiter<small>${u.wk>=5?'voll':eur(wkCost(i))}</small></button></div>
+ ${logCard(u.t)}
  <div class="btnrow"><button class="btn gr" ${extraOk&&S.money>=ec&&!anyBuilding()?'':'disabled'} onclick="startPlacing(${u.t})">${IC.hammer} Weitere Maschine platzieren (${cnt}/${T.max})<small>${extraOk?eur(ec):'Maximum erreicht'}</small></button></div>
  <div class="info-h" onclick="UI.info=!UI.info;render(true)"><span>Produktionsinfo</span><span style="transform:rotate(${UI.info?180:0}deg)">${IC.chev}</span></div>
  ${UI.info?`<div class="ds">${T.d}</div><div class="ds" style="font-size:10.5px">Beschreibung nach den Betriebsunterlagen; Preise, Kosten und Leistungen im Spiel sind Spielwerte.</div>${prodStage?`<div class="kv">Wert je Einheit <b>${eur(T.val*priceMult()*INC_SCALE)}</b></div><div class="kv">Einnahmen der Linie <b>${eur(income())}/s</b></div>`:''}
  <div class="kv">Auslastung <b>${nf0(W3.vis.util[i]*100)} %</b></div>${bar(W3.vis.util[i],'g')}
  <div class="kv" style="margin-top:6px">Nächster Meilenstein <b>${nm?'Lv '+nm[0]+' · ×'+nm[1]:'MAX'}</b></div>${bar(pr)}<div class="ms">${msH}</div>`:''}</div>`;
+ return h;}
+function logCard(t){const id=TYPES[t].id;const k=id==='annahme'?'chips':id==='brennstoff'?'fuel':null;if(!k)return '';
+ const active=logActive(k);const fr=siloFrac(k),f=S.fleet[k];
+ const col=fr<.10?'r':fr<.3?'w':'g';
+ let h=`<div class="info-h" style="border-top:0"><span>Logistik · ${KN[k]}</span><span>${active?nf0(fr*100)+' %':'inaktiv'}</span></div>`;
+ if(!active)return h+`<div class="ds">Wird aktiv, sobald ${k==='fuel'?'Brennstoff-Annahme und Energieanlage':'die Annahme'} stehen.</div>`;
+ h+=`<div class="pb ${col==='r'?'r':col==='w'?'y':'g'}"><i style="width:${fr*100}%"></i></div>`;
+ h+=`<div class="kv" style="margin-top:4px">Silo <b>${fmt(S.sil[k])} / ${fmt(siloCap(k))}</b></div><div class="kv">Verbrauch <b>${fmt(demand(k,lineQ().q))}/s</b></div><div class="kv">Anlieferung <b>${fmt(f.d.length*truckLoad(k)/(awayT(k)+unloadT(k)))}/s</b> · ${f.d.length} LKW</div>`;
+ if(S.halt[k])h+=`<div class="hint2" style="background:#fde4e0;border-color:#e08b80;color:#6a2a22">Silo unter 10 % – die Produktion steht, bis es wieder 25 % erreicht.</div>`;
+ h+=`<div class="btnrow" style="flex-wrap:wrap">`+['vol','spd','drv','park'].map(id=>{const L=fleetLv(k,id),m=FLV[id],done=L>=m.max,c=done?0:fleetCost(k,id);return `<button class="btn" style="flex:1 1 46%;font-size:11px" ${done||S.money<c?'disabled':''} onclick="fleetBuy('${k}','${id}')">${m.n} (${L}/${m.max})<small>${done?'max':eur(c)}</small></button>`;}).join('')+`</div>`;
  return h;}
 function listSheet(){
  const lq=lineQ();
@@ -1472,10 +1553,15 @@ function updateLabels(){
  for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>selectStation(i));let html,cls='lb';
   if(constructing(i))html=`<div class="buy no" style="background:linear-gradient(#ffa13a,#ee7a10)">${IC.hammer}${fmtT((u.bt-now())/1000)}</div>`;
   else{const brk=u.br,bott=lq.who===u.t&&chainTypes().length>2,md=modernizing(i),far=W3.CS.zoom<1.35&&!brk&&!bott&&!md&&!(UI.sheet==='st'&&UI.st===i);
-   html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
+   const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';
   const p=W3.posOf(i),s=W3.screen(p[0],Math.min(W3.stationTop(i)+1.2,22),p[1]);setLab(L,html,cls,s.vis?s.x:null,s.y,sc);}
  for(const k in labels){if(k[0]==='u'&&+k.slice(1)>=S.u.length)setLab(labels[k],'','lb',null,0,1);}
+ // Entlade-Ringe über LKW
+ for(const k of KINDS){const arr=W3.trucks[k]||[];for(let j=0;j<6;j++){const L=lab('r'+k+j,()=>{});const tr=arr[j];
+  if(tr&&tr.vis&&tr.unl){const s=W3.screen(tr.x,5.2,tr.z),p=tr.d.p||0,C=2*Math.PI*11;
+   setLab(L,`<svg width="34" height="34" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#1d2438dd" stroke="#ffffff33" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#5fe27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg>`,'lb',s.vis?s.x:null,s.y,1);}
+  else setLab(L,'','lb',null,0,1);}}
  // Preisschild der nächsten Baustelle
  const nt=nextType(),L2=lab('next',()=>{const t=nextType();if(t>=0&&S.money>=TYPES[t].build&&!anyBuilding())buildType(t);else if(t>=0){W3.focusSlot(TYPES[t].slot,2);}});
  if(nt>=0&&!anyBuilding()){const T=TYPES[nt],ok=S.money>=T.build,p=SLOTS[T.slot],s=W3.screen(p[0],11,p[1]);setLab(L2,`<div class="buy next ${ok?'':'no'}">${IC.hammer}${eur(T.build)}</div>`,'lb',s.vis?s.x:null,s.y,sc);}else setLab(L2,'','lb',null,0,1);

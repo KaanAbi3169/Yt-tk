@@ -96,6 +96,8 @@ Preise, Löhne, Plattenformat und Spielwerte sind frei erfunden und müssen im S
 - Forschung mit Wartezeit (1 Labor, 2. ab 5 Aktien), Kundenaufträge (Menge in Frist), Marktereignisse, Ziele (+1,5 % dauerhaft), Prestige (Aktien +10 %).
 - Titelbildschirm vor der Spielwelt; Spielstand `lignatherm_idle_v4`.
 
+**Logistik:** Hackschnitzel- und Brennstoff-Silo haben Füllstände; unter 10 % steht die Produktion bis 25 %. LKW-Flotte (Volumen, Tempo, Fahrer, Parkplatz) wird mit Geld ausgebaut, Entlade-Ring über dem LKW, wartende LKW stehen auf dem Parkplatz. Anlagen verändern sich in 7 Ausbaustufen sichtbar.
+
 **Prozess in der 3D-Welt:** LKW bringen nur Hackschnitzel und Brennstoff. Energieanlage erzeugt Dampf, der per Rohrnetz zu Refiner, Trockner und Dampfpresse geht. Fasern laufen durch isolierte Blowlines (Refiner → Trockner → EVOjet → Formstation) mit sichtbaren Partikeln; Platten laufen über Förderbänder durch Presse, Säge, Profilierung, Verpackung (Roboter, Kantenschutz, Umreifung, Folierer) ins Lager.
 
 **Grafik/Performance:** Three.js, prozedurale Low-Poly-Modelle mit Detail-Shader, statische Schatten, Instancing, adaptive Qualität (Stufen niedrig–ultra), Tag-Nacht-Zyklus, Umland mit Feldern, Fluss, Hügeln, Wald.

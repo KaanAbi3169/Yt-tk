@@ -35,6 +35,8 @@ function groundTex(){
  for(const z of [-26,-13]){g.strokeStyle='#f0c230';g.lineWidth=3;g.strokeRect(px(40.4),px(z-3.6),3.4*S,7.2*S);}
  // Fahrzeugwaage
  rect(40.6,-44,47.4,-37,'#8d949e');g.strokeStyle='#e0b422';g.lineWidth=3;g.strokeRect(px(41),px(-43.5),6.4*S,6*S);g.fillStyle='#5a606b';for(let i=0;i<3;i++)g.fillRect(px(41.4+i*2.3),px(-43.5),.18*S,6*S);
+ // LKW-Parkplätze (Ost, neben der Zufahrt): Hackschnitzel (Nord) und Brennstoff
+ for(const [z0,z1] of [[-39,-31],[-23,-15]]){rect(49.5,z0,65,z1,'#4a505b');spk(49.5,z0,65,z1,1400,.1);g.strokeStyle='#f1f1f1';g.lineWidth=2;for(let k=0;k<=5;k++)line(49.5+k*3,z0+.5,49.5+k*3,z1-.5);g.strokeStyle='#e0b422';g.lineWidth=3;g.strokeRect(px(49.5)+2,px(z0)+2,15.5*S-4,(z1-z0)*S-4);}
  // Parkplatz (außerhalb, Nord-West)
  rect(-36,-46,-10,-35,'#4a505b');spk(-36,-46,-10,-35,3000,.1);g.strokeStyle='#f1f1f1';g.lineWidth=2;for(let i=0;i<=13;i++){line(-35+i*2,-45.5,-35+i*2,-41);line(-35+i*2,-39.5,-35+i*2,-35.5);}
  g.fillStyle='#4a86e8';g.fillRect(px(-34.9),px(-45),1.7*S,2*S);
@@ -120,9 +122,9 @@ function buildSite(){
  // Container-Lager, Trafostation, Wasserturm, Tanklager, Rundholz (Ost, hinter der Straße)
  const cc=['#c8553d','#2f6fb5','#d9a02a','#5a7d4a','#8d939d','#a83a3a','#3a8aa0'];
  for(let col=0;col<3;col++)for(let row=0;row<3;row++){const hgt=1+Math.floor(R()*3);for(let lv=0;lv<hgt;lv++)container(mb,54.5+col*2.7,lv*2.6,8+row*6.5,cc[Math.floor(R()*cc.length)],0);}
- for(let i=0;i<2;i++){const x=56+i*5;mb.B(x,0,-24,2.2,2.4,1.6,'#8d939d');for(let k=0;k<6;k++)mb.B(x-.9+k*.36,.3,-23.15,.16,1.8,.1,'#59606d');mb.B(x,2.4,-24,2.4,.18,1.8,'#5a606b');for(const dx of [-.6,0,.6])mb.C(x+dx,2.6,-24,.14,.7,'#d9d0c0',6);}
- mb.B(61,0,-21,.2,7,.2,'#6b7480');mb.B(61,6.4,-21,3.2,.18,.18,'#6b7480');mb.B(61,5.6,-21,2.4,.14,.14,'#6b7480');
- mb.C(66,0,-30,.5,11,'#9aa3af',10);mb.C(66,11,-30,2.4,2.8,'#c9d0da',16);mb.K(66,13.8,-30,2.6,1.2,'#7d8798',16);mb.C(66,9.6,-30,2.5,.2,'#6c7a8f',16);
+ for(let i=0;i<2;i++){const x=56+i*5;mb.B(x,0,-28.5,2.2,2.4,1.6,'#8d939d');for(let k=0;k<6;k++)mb.B(x-.9+k*.36,.3,-27.65,.16,1.8,.1,'#59606d');mb.B(x,2.4,-28.5,2.4,.18,1.8,'#5a606b');for(const dx of [-.6,0,.6])mb.C(x+dx,2.6,-28.5,.14,.7,'#d9d0c0',6);}
+ mb.B(61,0,-26,.2,7,.2,'#6b7480');mb.B(61,6.4,-26,3.2,.18,.18,'#6b7480');mb.B(61,5.6,-26,2.4,.14,.14,'#6b7480');
+ mb.C(64,0,-26,.5,11,'#9aa3af',10);mb.C(64,11,-26,2.4,2.8,'#c9d0da',16);mb.K(64,13.8,-26,2.6,1.2,'#7d8798',16);mb.C(64,9.6,-26,2.5,.2,'#6c7a8f',16);
  for(const z of [28,31.5]){mb.Ch(58,1.4,z,1.2,5,'x','#d9d4c4',14);mb.B(56,0,z,.3,1.0,1.3,'#59606d');mb.B(60,0,z,.3,1.0,1.3,'#59606d');}mb.B(58,0,33.3,6.2,.4,1.2,'#8d939d');
  for(let r=0;r<3;r++)for(let k=0;k<5-r;k++){mb.Ch(-49+k*1.1+r*.55,.55+r*.95,-30,.52,8,'z',['#8a5f3a','#9a6c42','#7a5232'][(k+r)%3],8);}
  mb.K(-46,0,-46,5.5,3.2,'#c98f3a',9);mb.K(-43,0,-47.5,4.0,2.4,'#d9a24a',8);

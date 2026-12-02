@@ -26,7 +26,7 @@ const IC={
 /* ---------- UI-Zustand ---------- */
 const UI={sheet:'closed',st:0,info:false,title:true,placing:null};
 let lastHTML='';
-const tierOf2=L=>L<10?0:L<50?1:L<200?2:3;
+const tierOf2=tierOf;
 const tierL=i=>built(i)?tierOf2(S.u[i].lv):0;
 /* ---------- Effekte ---------- */
 const FX={
@@ -88,11 +88,22 @@ function stSheet(i){
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
  <button class="btn or" ${u.wk>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">${IC.user} Mitarbeiter<small>${u.wk>=5?'voll':eur(wkCost(i))}</small></button></div>
+ ${logCard(u.t)}
  <div class="btnrow"><button class="btn gr" ${extraOk&&S.money>=ec&&!anyBuilding()?'':'disabled'} onclick="startPlacing(${u.t})">${IC.hammer} Weitere Maschine platzieren (${cnt}/${T.max})<small>${extraOk?eur(ec):'Maximum erreicht'}</small></button></div>
  <div class="info-h" onclick="UI.info=!UI.info;render(true)"><span>Produktionsinfo</span><span style="transform:rotate(${UI.info?180:0}deg)">${IC.chev}</span></div>
  ${UI.info?`<div class="ds">${T.d}</div><div class="ds" style="font-size:10.5px">Beschreibung nach den Betriebsunterlagen; Preise, Kosten und Leistungen im Spiel sind Spielwerte.</div>${prodStage?`<div class="kv">Wert je Einheit <b>${eur(T.val*priceMult()*INC_SCALE)}</b></div><div class="kv">Einnahmen der Linie <b>${eur(income())}/s</b></div>`:''}
  <div class="kv">Auslastung <b>${nf0(W3.vis.util[i]*100)} %</b></div>${bar(W3.vis.util[i],'g')}
  <div class="kv" style="margin-top:6px">Nächster Meilenstein <b>${nm?'Lv '+nm[0]+' · ×'+nm[1]:'MAX'}</b></div>${bar(pr)}<div class="ms">${msH}</div>`:''}</div>`;
+ return h;}
+function logCard(t){const id=TYPES[t].id;const k=id==='annahme'?'chips':id==='brennstoff'?'fuel':null;if(!k)return '';
+ const active=logActive(k);const fr=siloFrac(k),f=S.fleet[k];
+ const col=fr<.10?'r':fr<.3?'w':'g';
+ let h=`<div class="info-h" style="border-top:0"><span>Logistik · ${KN[k]}</span><span>${active?nf0(fr*100)+' %':'inaktiv'}</span></div>`;
+ if(!active)return h+`<div class="ds">Wird aktiv, sobald ${k==='fuel'?'Brennstoff-Annahme und Energieanlage':'die Annahme'} stehen.</div>`;
+ h+=`<div class="pb ${col==='r'?'r':col==='w'?'y':'g'}"><i style="width:${fr*100}%"></i></div>`;
+ h+=`<div class="kv" style="margin-top:4px">Silo <b>${fmt(S.sil[k])} / ${fmt(siloCap(k))}</b></div><div class="kv">Verbrauch <b>${fmt(demand(k,lineQ().q))}/s</b></div><div class="kv">Anlieferung <b>${fmt(f.d.length*truckLoad(k)/(awayT(k)+unloadT(k)))}/s</b> · ${f.d.length} LKW</div>`;
+ if(S.halt[k])h+=`<div class="hint2" style="background:#fde4e0;border-color:#e08b80;color:#6a2a22">Silo unter 10 % – die Produktion steht, bis es wieder 25 % erreicht.</div>`;
+ h+=`<div class="btnrow" style="flex-wrap:wrap">`+['vol','spd','drv','park'].map(id=>{const L=fleetLv(k,id),m=FLV[id],done=L>=m.max,c=done?0:fleetCost(k,id);return `<button class="btn" style="flex:1 1 46%;font-size:11px" ${done||S.money<c?'disabled':''} onclick="fleetBuy('${k}','${id}')">${m.n} (${L}/${m.max})<small>${done?'max':eur(c)}</small></button>`;}).join('')+`</div>`;
  return h;}
 function listSheet(){
  const lq=lineQ();
@@ -159,10 +170,15 @@ function updateLabels(){
  for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>selectStation(i));let html,cls='lb';
   if(constructing(i))html=`<div class="buy no" style="background:linear-gradient(#ffa13a,#ee7a10)">${IC.hammer}${fmtT((u.bt-now())/1000)}</div>`;
   else{const brk=u.br,bott=lq.who===u.t&&chainTypes().length>2,md=modernizing(i),far=W3.CS.zoom<1.35&&!brk&&!bott&&!md&&!(UI.sheet==='st'&&UI.st===i);
-   html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
+   const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';
   const p=W3.posOf(i),s=W3.screen(p[0],Math.min(W3.stationTop(i)+1.2,22),p[1]);setLab(L,html,cls,s.vis?s.x:null,s.y,sc);}
  for(const k in labels){if(k[0]==='u'&&+k.slice(1)>=S.u.length)setLab(labels[k],'','lb',null,0,1);}
+ // Entlade-Ringe über LKW
+ for(const k of KINDS){const arr=W3.trucks[k]||[];for(let j=0;j<6;j++){const L=lab('r'+k+j,()=>{});const tr=arr[j];
+  if(tr&&tr.vis&&tr.unl){const s=W3.screen(tr.x,5.2,tr.z),p=tr.d.p||0,C=2*Math.PI*11;
+   setLab(L,`<svg width="34" height="34" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#1d2438dd" stroke="#ffffff33" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#5fe27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg>`,'lb',s.vis?s.x:null,s.y,1);}
+  else setLab(L,'','lb',null,0,1);}}
  // Preisschild der nächsten Baustelle
  const nt=nextType(),L2=lab('next',()=>{const t=nextType();if(t>=0&&S.money>=TYPES[t].build&&!anyBuilding())buildType(t);else if(t>=0){W3.focusSlot(TYPES[t].slot,2);}});
  if(nt>=0&&!anyBuilding()){const T=TYPES[nt],ok=S.money>=T.build,p=SLOTS[T.slot],s=W3.screen(p[0],11,p[1]);setLab(L2,`<div class="buy next ${ok?'':'no'}">${IC.hammer}${eur(T.build)}</div>`,'lb',s.vis?s.x:null,s.y,sc);}else setLab(L2,'','lb',null,0,1);

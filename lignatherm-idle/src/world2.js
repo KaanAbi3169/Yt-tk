@@ -8,8 +8,10 @@ function newCtx(){return {grp:new THREE.Group(),anim:[],emit:[],piles:[],top:8,b
 const ALU='#c3cbd6',ALUD='#98a3b3',STEEL='#7d8aa0',YEL='#f2c12a',BLU='#2f5fb0';
 const chips=(mb,x,z,r,h)=>{mb.K(x,0,z,r,h,'#cf9a45',10);mb.K(x+r*.28,0,z+r*.2,r*.7,h*.8,'#bd8434',9);mb.K(x-r*.3,0,z+r*.35,r*.55,h*.62,'#dba955',8);};
 /* ======================= 1. Hackschnitzel-Annahme ======================= */
-function annahme(t){const c=newCtx(),mb=new MB();const hs=11+t*2,r=1.22,n=t>=2?4:3,xs=[-3.2,-.55,2.1,4.75];
+function annahme(t){const c=newCtx(),mb=new MB();const hs=11+Math.min(t,4)*2,r=1.22,n=t>=2?4:3,xs=[-3.2,-.55,2.1,4.75];
  for(let i=0;i<n;i++)K.silo(mb,xs[i],-2.9,r,hs,'#d8dde5');
+ // weitere Silos in zweiter Reihe (ab Ausbaustufe 4 / 5 / 6)
+ [[-1.9,-5.5,4],[.8,-5.5,5],[3.5,-5.5,6]].forEach(([x,z,tt])=>{if(t>=tt){K.silo(mb,x,z,r,hs-2,'#d3d9e2');}});
  // Plattform + Galerie über den Silos
  mb.B((xs[0]+xs[n-1])/2,hs+1.15,-2.9,xs[n-1]-xs[0]+1.8,.8,1.0,'#59606d');mb.B((xs[0]+xs[n-1])/2,hs+1.95,-2.9,xs[n-1]-xs[0]+2,.12,1.1,'#8d96a6');K.rail(mb,xs[0]-1,-2.2,xs[n-1]+1,-2.2,hs+1.95,.9);
  // Füllstandsanzeigen (animiert) + Leiter
@@ -34,7 +36,7 @@ function annahme(t){const c=newCtx(),mb=new MB();const hs=11+t*2,r=1.22,n=t>=2?4
  K.mast(mb,4.4,4.3,8);if(t>=1)K.mast(mb,-4.5,4.4,8);if(t>=3)K.solar(mb,3.7,3.1,.9,2.0,1.8,3);
  c.top=hs+3.5;c.beacon=[1,hs+2.8,-2.9];c.grp.add(mb.mesh());return c;}
 /* ======================= 2. Energiezentrale ======================= */
-function energie(t){const c=newCtx(),mb=new MB();const hh=9+t;
+function energie(t){const c=newCtx(),mb=new MB();const hh=9+Math.min(t,4);
  // Kesselhaus (Stahlbau + Verkleidung)
  K.hall(mb,.6,-.8,4.8,4.2,hh,'#b3503a',{trim:'#6e2f23',ribs:true,win:[1.5,3.0],winx:[1.5,3.0]});
  mb.B(.6,hh+.4,-.8,3.2,1.6,3,'#8a8f9a');mb.Ch(-.6,hh+1.9,-.8,.62,4.2,'x','#9aa3b2',14);for(const x of [-1.9,.6]){mb.B(x,hh+.4,-.8,.2,1.0,1.4,'#59606d');}
@@ -310,5 +312,14 @@ function plot(next){const c=newCtx(),mb=new MB();
  if(next){mb.B(-3.4,.1,2.9,.55,9,.55,'#f2c12a');for(let y=1;y<9;y+=1.2){mb.Beam(-3.4,y,2.9,-3.7,y+1.2,2.9,.09,'#d89c00');mb.Beam(-3.4,y,2.9,-3.1,y+1.2,2.9,.09,'#d89c00');}
   const jib=new MB();jib.B(3.2,0,0,7.4,.4,.4,'#f2c12a');jib.B(-1.8,0,0,2.4,.9,.9,'#59606d');jib.P_(5.2,0,0,5.2,-2.6,0,.04,'#222',4);jib.B(5.2,-3.2,0,.5,.6,.5,'#e24b4b');part(c,jib,-3.4,9.3,2.9,rot('y',.35,{always:true}));}
  c.top=next?10:3;c.beacon=[0,4,0];c.grp.add(mb.mesh());return c;}
-W3.MODELS={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager,plot};
+/* Zusatzausbau je Ausbaustufe (t = 0…6): sichtbare Ergänzungen an jeder Anlage */
+function grow(c,t,w){if(t<3)return c;const mb=new MB(),K=W3.kit;
+ // Warnstreifen-Sockel, ab t>=4 Zaunpfosten-Kante, t>=5 Kabelbrücke, t>=6 Beleuchtungsmast-Paar
+ if(t>=3)K.hazard(mb,0,.05,4.7,9.2,.1);
+ if(t>=4){K.mast(mb,-4.6,-4.6,8);K.mast(mb,4.6,-4.6,8);}
+ if(t>=5){mb.B(0,6.2,-4.7,9.2,.12,.5,'#6c7a8f');for(let i=0;i<9;i++)mb.B(-4.1+i*1.0,6.0,-4.7,.1,.2,.3,'#ffcf33',0,true);}
+ if(t>=6){mb.B(-4.9,0,0,.3,.3,9.6,'#ffcf33');mb.B(4.9,0,0,.3,.3,9.6,'#ffcf33');}
+ c.grp.add(mb.mesh());return c;}
+const wrap=f=>(t,L)=>{const c=f(t,L);const s=1+0.02*Math.min(t,6);c.grp.scale.set(s,s,s);return grow(c,t);};
+const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager};W3.MODELS={plot};for(const k in MD)W3.MODELS[k]=wrap(MD[k]);
 })();

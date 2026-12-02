@@ -45,12 +45,14 @@ const RES=[
 const KEY='lignatherm_idle_v4';
 let S=null,CLOCK=null;
 const now=()=>CLOCK!==null?CLOCK:Date.now();
+function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
 function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0};}
 function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
-  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0}};
+  offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0},
+  sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;}
  return s;}
 /* Einheiten (Units) */
@@ -64,6 +66,7 @@ const firstUnit=t=>S.u.findIndex(u=>u.t===t);
 const typeBuilt=t=>S.u.some((u,i)=>u.t===t&&built(i));
 const typeHas=t=>S.u.some(u=>u.t===t);
 const rl=id=>S.res[id]||0;
+const tierOf=L=>L<5?0:L<12?1:L<25?2:L<50?3:L<100?4:L<200?5:6;
 function msMult(L){let m=1;for(const [l,f] of MS)if(L>=l)m*=f;return m;}
 const lvCap=i=>LVCAP[S.u[i].ct];
 function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+0.25*u.wk)*(1+0.08*rl('flow'));if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c;}
@@ -71,11 +74,53 @@ const typeCap=t=>{let c=0;for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)c+=cap(i)
 function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[PRODCHAIN[k]]))p=k;else break;}return PRODCHAIN[p];}
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
 function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5):0,who};}
+
+/* ---------- Logistik: Silos, LKW-Flotte (Hackschnitzel & Brennstoff) ---------- */
+const KINDS=['chips','fuel'];
+const HOST={chips:'annahme',fuel:'brennstoff'};
+const KN={chips:'Hackschnitzel',fuel:'Brennstoff'};
+const hostUnits=k=>unitsOf(TI[HOST[k]]).filter(i=>built(i));
+const logActive=k=>k==='chips'?typeBuilt(TI.annahme):(typeBuilt(TI.brennstoff)&&typeBuilt(TI.energie));
+const siloCap=k=>{let l=0;for(const i of hostUnits(k))l+=S.u[i].lv;return 300*(1+l/18)*(k==='fuel'?.8:1);};
+const siloFrac=k=>{const c=siloCap(k);if(S.sil[k]<0)S.sil[k]=c*.8;return c>0?Math.min(1,S.sil[k]/c):0;};
+const FLV={vol:{n:'LKW-Volumen',d:'+50 % Ladung je Fahrt',max:30,c:(k,l)=>(k==='fuel'?120:80)*Math.pow(2.3,l)},
+ spd:{n:'Schnellere Lieferung',d:'+25 % schneller (Fahrt und Abladen)',max:30,c:(k,l)=>(k==='fuel'?150:100)*Math.pow(2.3,l)},
+ drv:{n:'Weiterer Fahrer + LKW',d:'Ein zusätzlicher LKW liefert mit',max:6,c:(k,l)=>(k==='fuel'?500:350)*Math.pow(6,l-1)},
+ park:{n:'LKW-Parkplatz',d:'Wartende LKW stehen auf dem Platz statt auf der Straße (ohne Stau-Verzögerung)',max:5,c:(k,l)=>(k==='fuel'?400:300)*Math.pow(4,l)}};
+const fleetLv=(k,id)=>S.fleet[k][id];
+const fleetCost=(k,id)=>FLV[id].c(k,S.fleet[k][id]);
+function fleetBuy(k,id){const f=S.fleet[k],l=f[id];if(l>=FLV[id].max)return SFX.err();const c=fleetCost(k,id);if(S.money<c)return SFX.err();S.money-=c;f[id]++;dirty();SFX.up();toast(FLV[id].n+' ('+KN[k]+') → Stufe '+f[id]);render(true);}
+const truckLoad=k=>40*Math.pow(1.5,S.fleet[k].vol);
+const awayT=k=>40/Math.pow(1.25,S.fleet[k].spd);
+const unloadT=k=>8/Math.pow(1.25,S.fleet[k].spd);
+const demand=(k,q)=>(k==='chips'?0.08:0.05)*Math.pow(Math.max(q,0),0.8);
+function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;return;}
+ while(f.d.length<f.drv)f.d.push({st:'away',t:awayT(k)*(.3+.7*Math.random()),ph:0});
+ f.d.length=f.drv;
+ const cap=siloCap(k);if(S.sil[k]<0)S.sil[k]=cap*.8;
+ const P=f.park;let unloading=f.d.find(d=>d.st==='unload');
+ for(const d of f.d){
+  if(d.st==='away'){d.t-=dt;if(d.t<=0){d.st='queue';d.qt=0;}}
+ }
+ if(!unloading){const nxt=f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)[0];if(nxt){nxt.st='unload';nxt.p=0;unloading=nxt;}}
+ let qi=0;for(const d of f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)){d.qt+=dt;d.qi=qi++;d.lot=d.qi<P;}
+ if(unloading){const d=unloading;const road=f.d.filter(x=>x.st==='queue'&&!x.lot).length;const slow=road>0?1.3:1;
+  if(S.sil[k]+truckLoad(k)*0.5<=cap||S.sil[k]<cap*.98){d.p+=dt/(unloadT(k)*slow);
+   if(d.p>=1){S.sil[k]=Math.min(cap,S.sil[k]+truckLoad(k));d.st='away';d.t=awayT(k);d.p=0;}}}
+}
+function logisticsTick(dt,q){
+ for(const k of KINDS){fleetTick(k,dt);}
+ for(const k of KINDS){if(!logActive(k)){S.halt[k]=false;continue;}
+  const cap=siloCap(k),fr=siloFrac(k);
+  if(S.halt[k]){if(fr>=0.25){S.halt[k]=false;toast(KN[k]+'-Silo wieder gefüllt – Produktion läuft.');}}
+  else{S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
+}
+const halted=()=>S.halt.chips||S.halt.fuel;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
 function priceMult(){let m=(1+0.12*rl('price'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult();}
 let _inc=0,_incT=0;
-function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
+function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
 function dirty(){_incT=0;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'));
@@ -153,7 +198,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
- const t=now();const q=lineQ().q;
+ const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  for(let k=S.orders.length-1;k>=0;k--){const o=S.orders[k];o.prog+=q*dt;
   if(o.prog>=o.target){S.orders.splice(k,1);S.money+=o.reward;S.run+=o.reward;S.total+=o.reward;S.rep++;S.stats.orders++;dirty();toast('Auftrag erfüllt: '+o.cust+' +'+eur(o.reward)+' · Ruf '+S.rep);SFX.up();render(true);}
   else if(t>o.end){S.orders.splice(k,1);S.stats.fails++;toast('Auftrag verfehlt: '+o.cust);SFX.err();render(true);}}
