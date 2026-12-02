@@ -14,6 +14,7 @@ Szenentypen: hook (text, emoji, hl), zahl (value, decimals, unit, label, text), 
 balken (items: name/value/text), foto (image = Bild-ID, caption), frage (text, options).
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -29,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 THEMES = {"neon", "toxic", "sunset", "ice", "fire", "mono", "weltraum"}
 NEED = {"hook": ["text"], "zahl": ["value", "label"], "karten": ["items"], "vs": ["a", "b"], "balken": ["items"], "foto": ["image"],
         "frage": ["text", "options"]}
-FPS = 30
+FPS = int(os.environ.get("YTTK_FPS", "60"))  # 60 Bilder pro Sekunde: weichere Bewegung (TikTok und YouTube Shorts unterstuetzen 60 fps)
 
 
 def _norm_text(cfg: dict) -> dict:
@@ -223,8 +224,10 @@ def build(vid: str, dry: bool, fake: bool) -> int:
             log(f"Warnung: laengste Szene {longest:.1f} s = Szene {k} ({cfg['scenes'][k]['type']}, Anker {cfg['scenes'][k].get('at')!r}, Start {starts[k]:.1f} s; Ziel unter 6 s, mehr Szenen einbauen)")
         log(f"{len(words)} Woerter, {dur:.1f} s, {len(scenes)} Szenen, Schnitt alle {dur / len(scenes):.1f} s")
         job = {"theme": cfg.get("theme", "neon"), "tag": cfg.get("tag", ""), "hl": cfg.get("hl", ""), "dur": dur, "scenes": scenes, "words": words,
-               "raw": raw}
+               "raw": raw, "fps": FPS}
         (tmp / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+        if os.environ.get("KIN_KEEP_JOB"):  # Test: Auftrag fuer einzelne Probebilder sichern
+            shutil.copy(tmp / "job.json", os.environ["KIN_KEEP_JOB"])
         frames = tmp / "frames"
         r = subprocess.run(["node", "kin.js", str(tmp / "job.json"), str(frames)], cwd=ROOT / "kinetic", capture_output=True, text=True)
         log(r.stdout.strip() or r.stderr.strip()[-400:])
@@ -252,7 +255,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
               + (f"[v1][md][sx]amix=inputs=3:duration=first:normalize=0," if cues else "[v1][md]amix=inputs=2:duration=first:normalize=0,")
               + f"loudnorm=I={config.TARGET_LUFS}:TP=-1.5:LRA=11,aresample=48000[aout]")
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", str(frames / "f%05d.jpg"), "-i", str(voice), "-stream_loop", "-1", "-i", str(music),
-                        *extra, "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                        *extra, "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22" if FPS > 30 else "20",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], check=True)
         info = probe(out)
         v = next(s for s in info["streams"] if s["codec_type"] == "video")

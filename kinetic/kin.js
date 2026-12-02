@@ -10,6 +10,8 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
   await p.goto('file://'+path.resolve(__dirname,land?'stage_land.html':'stage.html'));
   await p.evaluate(j=>window.init(j),job);
   const n=Math.ceil(job.dur*fps);
+  const only=process.env.KIN_TIMES?process.env.KIN_TIMES.split(',').map(Number):null; // Test: nur diese Zeitpunkte (Sekunden) rendern
+  if(only){for(const t of only){await p.evaluate(x=>window.frame(x),t);await p.screenshot({path:path.join(out,'t'+t.toFixed(2)+'.jpg'),type:'jpeg',quality:90})}console.log(only.length+' Probebilder');await b.close();return}
   for(let i=0;i<n;i++){
     await p.evaluate(t=>window.frame(t),i/fps);
     await p.screenshot({path:path.join(out,'f'+String(i+1).padStart(5,'0')+'.jpg'),type:'jpeg',quality:land?80:84});

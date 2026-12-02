@@ -18,6 +18,8 @@ const THEMES={
 let J=null,IMG={};
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const eo=x=>1-Math.pow(1-clamp(x),3);
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const sm=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const ob=x=>{x=clamp(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const fmtNum=(v,dec)=>{const s=Number(v).toFixed(dec||0);const [i,d]=s.split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(d?','+d:'')};
@@ -34,9 +36,10 @@ function bg(t,th,acc){
 function fitW(txt,size,width,k=.74){const m=Math.max(1,...String(txt).split(' ').map(x=>x.length));return Math.min(size,Math.floor(width/(m*k)))}
 function words(txt,lt,size,hl,acc,step=.11){
   const w=String(txt).split(' ');let h='';
-  w.forEach((x,i)=>{const p=clamp((lt-i*step)/.28);if(p<=0)return;const sc=1+(1-ob(p))*1.1;
+  w.forEach((x,i)=>{const p=clamp((lt-i*step)/.3);if(p<=0)return;const sc=1+(1-ob(p))*1.1;
     const isH=hl&&new RegExp(hl,'i').test(x);
-    h+=`<span class="stroke" style="display:inline-block;margin:0 .12em;font-size:${size}px;line-height:1.05;transform:scale(${sc});color:${isH?acc:'#fff'};opacity:${clamp(p*3)}">${esc(x)}</span>`});
+    const rise=(1-eo(p))*46,rot=(1-eo(p))*(i%2?5:-5),breathe=p>=1?Math.sin((lt-i*step)*2.4+i)*3.5:0,glow=isH&&p>=1?'drop-shadow(0 0 '+(14+Math.sin(lt*5)*6)+'px '+acc+')':'none';
+    h+=`<span class="stroke" style="display:inline-block;margin:0 .12em;font-size:${size}px;line-height:1.05;transform:translateY(${rise+breathe}px) rotate(${rot}deg) scale(${sc});color:${isH?acc:'#fff'};opacity:${clamp(p*3)};filter:${glow}">${esc(x)}</span>`});
   return h;
 }
 const S={
@@ -50,7 +53,7 @@ const S={
   const txt=lt>(sc.dur||1.3)?(sc.text||fmtNum(sc.value,dec)):fmtNum(cur,dec);
   const n=(sc.text||fmtNum(sc.value,dec)).length,size=n>12?96:n>8?130:n>6?190:n>4?250:320;
   return `<div class="abs c" style="left:20px;top:300px;width:1040px;height:760px;flex-direction:column">
-   <div class="stroke" style="font-size:${size}px;line-height:1;white-space:nowrap;color:${acc};transform:scale(${1+(1-ob(lt/.3))*.6})">${txt}</div>
+   <div class="stroke" style="font-size:${size}px;line-height:1;white-space:nowrap;color:${acc};transform:scale(${1+(1-ob(lt/.3))*.6+Math.max(0,.12*Math.sin(clamp((lt-(sc.dur||1.3))/.35)*Math.PI))})">${txt}</div>
    <div class="stroke" style="font-size:${fitW(sc.unit||'',size>200?90:72,980,.7)}px;margin-top:20px">${esc(sc.unit||'')}</div>
    <div style="font-size:58px;margin-top:34px;width:900px;text-align:center;line-height:1.2;opacity:${clamp((lt-.5)/.3)};text-shadow:0 4px 18px #000">${esc(sc.label||'')}</div></div>`},
  karten(sc,lt,acc,th){
@@ -76,9 +79,9 @@ const S={
      <div class="abs stroke" style="left:${70+w}px;top:${y+58}px;height:${step-90}px;display:flex;align-items:center;font-size:52px;white-space:nowrap;opacity:${clamp((lt-.6-i*.3)/.3)}">${esc(it.text)}</div>`});
   return (sc.title?`<div class="abs c stroke" style="left:40px;top:150px;width:1000px;height:150px;font-size:70px">${esc(sc.title)}</div>`:'')+h},
  foto(sc,lt,acc){
-  const z=1.06+Math.min(lt/(sc.len||4),1)*.16,dx=Math.sin(lt*.5)*18;
+  const pr=eio(Math.min(lt/(sc.len||4),1)),dir=(sc.s*7|0)%2?1:-1,z=1.05+pr*.2,dx=dir*(pr-.5)*70,dy=(.5-pr)*30,reveal=eo(lt/.4);
   const cap=sc.caption?`<div class="abs c" style="left:40px;top:150px;width:1000px;height:300px;flex-direction:column"><div style="width:1000px;text-align:center">${words(sc.caption,lt,96,sc.hl,acc,.1)}</div></div>`:'';
-  return `<div class="abs" style="left:0;top:0;width:1080px;height:1250px;overflow:hidden"><div class="fill" style="height:1250px;background:#000 url('${sc.url}') center/cover;transform:scale(${z}) translateX(${dx}px)"></div>
+  return `<div class="abs" style="left:0;top:0;width:1080px;height:1250px;overflow:hidden;clip-path:inset(0 0 ${(1-reveal)*100}% 0)"><div class="fill" style="height:1250px;background:#000 url('${sc.url}') center/cover;transform:translate(${dx}px,${dy}px) scale(${z})"></div>
    <div class="fill" style="height:1250px;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 35%,transparent 65%,rgba(0,0,0,.65))"></div></div>${cap}
    <div class="abs" style="left:40px;top:1195px;font-size:24px;opacity:.85;text-shadow:0 2px 8px #000;font-weight:600">${esc(sc.credit||'')}</div>`},
  frage(sc,lt,acc,th){
@@ -95,16 +98,22 @@ function captions(t){
   const tot=c.reduce((a,i)=>a+W[i].w.length,0),fs=Math.min(tot<=12?100:tot<=18?86:tot<=26?72:60,Math.floor(960/(Math.max(...c.map(i=>W[i].w.length))*.64)));
   return `<div class="abs" style="left:30px;top:1230px;width:1020px;height:260px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:0 46px">`+c.map(i=>{const w=W[i],on=t>=w.s&&t<w.e+.12;
     const hl=J.hl&&new RegExp(J.hl,'i').test(w.w);
-    return `<span class="stroke" style="display:inline-block;font-size:${fs}px;line-height:1.15;transform:scale(${on?1.12:1});color:${on||hl?'#ffe600':'#fff'}">${esc(w.w)}</span>`}).join('')+`</div>`;
+    return `<span class="stroke" style="display:inline-block;font-size:${fs}px;line-height:1.15;transform:scale(${1+.14*ob((t-w.s)/.09)*(t<w.e+.12?1:Math.max(0,1-(t-w.e-.12)/.1))}) translateY(${-6*clamp(1-(t-w.s)/.12)}px);color:${on||hl?'#ffe600':'#fff'}">${esc(w.w)}</span>`}).join('')+`</div>`;
 }
+const TRANS=.24;
 window.frame=t=>{
   const th=THEMES[J.theme]||THEMES.neon;
   let idx=0;J.scenes.forEach((s,i)=>{if(t>=s.s)idx=i});const sc=J.scenes[idx],lt=t-sc.s,acc=th.acc[idx%th.acc.length];
-  const punch=1+Math.max(0,1-lt/.22)*.05;
+  const punch=1+Math.max(0,1-lt/.26)*.045;
+  const len=sc.len||4,pg=clamp(lt/len),drift=1+eio(pg)*.04,ox=idx%2?35:65;
   let h=bg(t,th,acc);
-  h+=`<div class="fill" style="transform:scale(${punch});transform-origin:50% 40%">${(S[sc.type]||S.hook)(sc,lt,acc,th)}</div>`;
+  if(idx>0&&lt<TRANS){ // vorherige Szene gleitet hoch, verkleinert sich und blendet aus
+    const pv=J.scenes[idx-1],q=lt/TRANS,pacc=th.acc[(idx-1)%th.acc.length];
+    h+=`<div class="fill" style="opacity:${1-sm(0,1,q)};transform:translateY(${-eio(q)*110}px) scale(${1+eio(q)*.07});transform-origin:50% 40%;filter:blur(${eio(q)*7}px)">${(S[pv.type]||S.hook)(pv,t-pv.s,pacc,th)}</div>`}
+  const enter=idx>0?eo(lt/.3):1;
+  h+=`<div class="fill" style="transform:translateY(${(1-enter)*70}px) scale(${punch*drift});transform-origin:${ox}% 40%;opacity:${idx>0?clamp(lt/.1):1}">${(S[sc.type]||S.hook)(sc,lt,acc,th)}</div>`;
   h+=captions(t);
-  if(idx>0&&lt<.12)h+=`<div class="fill" style="background:#fff;opacity:${.45*(1-lt/.12)}"></div>`;
+  if(idx>0&&lt<.14)h+=`<div class="fill" style="background:#fff;opacity:${.22*(1-lt/.14)}"></div>`;
   h+=`<div class="abs" style="left:60px;top:56px;width:960px;height:12px;border-radius:6px;background:rgba(255,255,255,.25)"><div style="width:${clamp(t/J.dur)*100}%;height:12px;border-radius:6px;background:${acc}"></div></div>`;
   if(J.tag)h+=`<div class="abs" style="left:60px;top:92px;padding:6px 22px;border-radius:999px;background:${acc};color:#111;font-size:34px">${esc(J.tag)}</div>`;
   document.getElementById('root').innerHTML=h;
