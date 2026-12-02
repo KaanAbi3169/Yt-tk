@@ -47,7 +47,7 @@ const KEY='lignatherm_idle_v4';
 let S=null,CLOCK=null;
 const now=()=>CLOCK!==null?CLOCK:Date.now();
 function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
-function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0};}
+function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
 function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
@@ -61,7 +61,7 @@ const TY=i=>TYPES[S.u[i].t];
 const unitsOf=t=>{const a=[];for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)a.push(i);return a;};
 const constructing=i=>S.u[i].bt>now();
 const modernizing=i=>S.u[i].ut>now();
-const built=i=>S.u[i].lv>0&&!constructing(i);
+const built=i=>S.u[i].lv>0&&!constructing(i)&&!S.u[i].stored;
 const firstBuilt=t=>S.u.findIndex((u,i)=>u.t===t&&built(i));
 const firstUnit=t=>S.u.findIndex(u=>u.t===t);
 const typeBuilt=t=>S.u.some((u,i)=>u.t===t&&built(i));
@@ -77,7 +77,7 @@ function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1
 const typeCap=t=>{let c=0;for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)c+=cap(i);return c;};
 function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[PRODCHAIN[k]]))p=k;else break;}return PRODCHAIN[p];}
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
-function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5):0,who};}
+function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5)*layoutEff():0,who};}
 
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
@@ -137,12 +137,13 @@ function logisticsTick(dt,q){
   else if(consumes(k)){S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
 }
 const halted=()=>S.halt.chips||S.halt.fuel;
+let _lay=1,_layBase=null,_layDirty=true;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
 function priceMult(){let m=(1+0.12*rl('price'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult();}
 let _inc=0,_incT=0;
 function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
-function dirty(){_incT=0;}
+function dirty(){_incT=0;_layDirty=true;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'));
 const potCap=()=>Math.max(income()*potT(),1);
@@ -160,8 +161,9 @@ const anyBuilding=()=>S.u.some((u,i)=>constructing(i));
 const bestLv=t=>{let b=0;for(const i of unitsOf(t))b=Math.max(b,S.u[i].lv);return b;};
 const startLevel=()=>Math.max(1,Math.floor(0.5*Math.max(...S.u.map(u=>u.lv))));
 const extraCost=t=>TYPES[t].build*0.5*Math.pow(2.6,Math.max(0,unitsOf(t).length-1))+TYPES[t].upg*30;
-const slotFree=k=>!S.u.some(u=>u.slot===k);
-const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id]))r.add(t.slot);return r;};
+const slotFree=k=>!S.u.some(u=>!u.stored&&u.slot===k);
+const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id])&&slotFree(t.slot))r.add(t.slot);return r;};
+function defSlot(t){if(slotFree(TYPES[t].slot))return TYPES[t].slot;for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!reservedSlots().has(k))return k;return -1;}
 const freeSlots=()=>{const r=reservedSlots(),a=[];for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!r.has(k))a.push(k);return a;};
 const minLv=()=>Math.min(...S.u.filter(u=>u.lv>0).map(u=>u.lv));
 const totW=()=>S.staff.length;
@@ -194,7 +196,7 @@ function buy(i,mul){const u=S.u[i],room=lvCap(i)-u.lv;if(room<=0)return SFX.err(
  const before=msMult(u.lv);S.money-=c;u.lv+=n;dirty();if(msMult(u.lv)>before){toast('Meilenstein: '+TY(i).n+' ×'+(msMult(u.lv)/before));SFX.build();}else SFX.up();
  FX.pop(i,'Lv '+u.lv,'#fff');render(true);}
 function hire(i){openSheet('staff');}
-function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,TYPES[t].slot,startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
+function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,defSlot(t),startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
 const build=buildType;
 function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!freeSlots().includes(slot)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
@@ -223,9 +225,48 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
  const m=modeM(),inc=income();
  if(S.mode==='over'||S.mode==='full'){const base=inc/m.cap*(1-m.opex),cur=inc*(1-m.opex);const nrm=inc/m.cap*MODES.normal.cap*(1-MODES.normal.opex);if(cur<nrm)push(2,'Im Modus '+m.n+' sind Energiekosten und Störungen höher als der Mehrertrag – Normal ist rentabler.');}
  if(labActive()){if(latexLeft()<=0)push(3,'Kein Latex im Lager – Qualität −25 %. Im Labor nachbestellen!');else if(latexLeft()<300)push(2,'Latexvorrat nur noch '+fmtT(latexLeft())+'.');if(quality()<0.85)push(2,'Produktqualität niedrig ('+Math.round(quality()*100)+' %), Hauptursache: '+weakest()+'.');}
+ if(layoutExtra()>20)push(1,'Lange Rohr-/Bandwege (+'+Math.round(layoutExtra())+' m) kosten '+Math.round((1-layoutEff())*100)+' % Leistung. Im Baumodus Anlagen näher zusammenstellen.');
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
 const opexRate=()=>income()*modeM().opex;
+
+/* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
+function routeSlots(sa,sb,off){off=off||0;const A=SLOTS[sa],B=SLOTS[sb];if(sa===sb||!A||!B)return [];let best=null;
+ const len=p=>{let L=0;for(let k=1;k<p.length;k++)L+=Math.abs(p[k][0]-p[k-1][0])+Math.abs(p[k][1]-p[k-1][1]);return L;};
+ for(const sa_ of [-1,1])for(const sb_ of [-1,1]){const za=A[1]+sa_*6.5+off,zb=B[1]+sb_*6.5+off;const ae=[A[0],A[1]+sa_*4.9],be=[B[0],B[1]+sb_*4.9];
+  if(Math.abs(za-zb)<.01){const p=[ae,[A[0],za],[B[0],zb],be];const L=len(p);if(!best||L<best.L)best={p,L};}
+  else for(const xm0 of [A[0]-6.5,A[0]+6.5,B[0]-6.5,B[0]+6.5]){const xm=xm0+off;const p=[ae,[A[0],za],[xm,za],[xm,zb],[B[0],zb],be];const L=len(p);if(!best||L<best.L)best={p,L};}}
+ const out=[];for(const q of best.p){const l=out[out.length-1];if(!l||Math.abs(l[0]-q[0])>.01||Math.abs(l[1]-q[1])>.01)out.push(q);}return out;}
+const routeLen=p=>{let L=0;for(let k=1;k<p.length;k++)L+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return L;};
+const CONN=[['annahme','refiner'],['brennstoff','energie'],['refiner','trockner'],['trockner','evojet'],['evojet','form'],['form','presse'],['presse','saege'],['saege','profil'],['profil','verpack'],['verpack','lager']];
+
+function layoutLen(useDefault){let L=0;for(const [a,b] of CONN){const ta=TI[a],tb=TI[b];let sa,sb;
+  if(useDefault){sa=TYPES[ta].slot;sb=TYPES[tb].slot;}else{const ia=firstBuilt(ta),ib=firstBuilt(tb);if(ia<0||ib<0)continue;sa=S.u[ia].slot;sb=S.u[ib].slot;}
+  L+=routeLen(routeSlots(sa,sb,0));}return L;}
+function layoutEff(){if(_layBase===null)_layBase=0;if(_layDirty){_layDirty=false;let sum=0,base=0;for(const [a,b] of CONN){const ia=firstBuilt(TI[a]),ib=firstBuilt(TI[b]);if(ia<0||ib<0)continue;sum+=routeLen(routeSlots(S.u[ia].slot,S.u[ib].slot,0));base+=routeLen(routeSlots(TYPES[TI[a]].slot,TYPES[TI[b]].slot,0));}
+  _lay=Math.max(.85,Math.min(1.02,1-0.0015*Math.max(0,sum-base)));_layBase=base;_layExtra=sum-base;}return _lay;}
+let _layExtra=0;
+const layoutExtra=()=>{layoutEff();return _layExtra;};
+/* ---------- Baumodus: Verschieben, Drehen, Einlagern, Rückgängig ---------- */
+const HIST=[],REDO=[];
+const moveFee=i=>extraCost(S.u[i].t)*0.04;
+function histPush(a){HIST.push(a);if(HIST.length>20)HIST.shift();REDO.length=0;}
+function applyMove(i,slot){S.u[i].slot=slot;S.u[i].stored=false;dirty();}
+function moveUnit(i,slot,noHist){const u=S.u[i];if(!freeSlots().includes(slot)||u.stored)return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'move',i,from:u.slot,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' verschoben (−'+eur(f)+')');render(true);}
+function rotUnit(i,noHist){const u=S.u[i];u.rot=(u.rot+1)%4;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
+function storeUnit(i,noHist){const u=S.u[i];if(u.stored||constructing(i))return SFX.err();const from=u.slot;if(!noHist)histPush({k:'store',i,from});u.stored=true;u.slot=-1;
+ // Silo-Bestände dürfen nach dem Einlagern die neue Kapazität nicht überschreiten (kein Duplizieren/Verschwinden von Geld)
+ for(const k of KINDS){const c=siloCap(k);if(S.sil[k]>c)S.sil[k]=c;}dirty();SFX.up();toast(TY(i).n+' eingelagert (Level und Ausbau bleiben erhalten)');render(true);}
+function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!freeSlots().includes(slot))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
+function undo(){const a=HIST.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='store')&&!slotFree(a.from)){HIST.push(a);toast('Rückgängig nicht möglich: Platz ist belegt');return SFX.err();}REDO.push(a);
+ if(a.k==='move'){applyMove(a.i,a.from);S.money+=a.fee;}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+3)%4;}
+ else if(a.k==='store'){applyMove(a.i,a.from);}else if(a.k==='restore'){S.u[a.i].stored=true;S.u[a.i].slot=-1;S.money+=a.fee;}
+ dirty();SFX.fix();render(true);}
+function redo(){const a=REDO.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='restore')&&!slotFree(a.to)){REDO.push(a);return SFX.err();}HIST.push(a);
+ if(a.k==='move'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+1)%4;}
+ else if(a.k==='store'){S.u[a.i].stored=true;S.u[a.i].slot=-1;}else if(a.k==='restore'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}
+ dirty();SFX.fix();render(true);}
+const canUndo=()=>HIST.length>0,canRedo=()=>REDO.length>0;
 /* ---------- Kundenaufträge ---------- */
 const ORD_MAX=()=>2+(rl('ord')>=5?1:0);
 const VARIANTS=[{n:'Dämmplatte glatt',need:'presse',m:1},{n:'Dämmplatte mit Latex-Beschichtung',need:'presse',m:1.25},{n:'Dämmplatte mit Nut & Feder',need:'profil',m:1.4},{n:'Nut & Feder, Latex, palettiert',need:'verpack',m:1.7}];

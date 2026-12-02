@@ -130,19 +130,24 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #tut{position:fixed;right:62px;top:calc(64px + 3*51px + env(safe-area-inset-top));left:auto;margin:0;width:fit-content;max-width:min(70vw,280px);padding:10px 14px;border-radius:16px 4px 16px 16px;font:800 13px/1.3 system-ui;border:2px solid #3fb85a;z-index:12;pointer-events:auto}
 #tut::before{display:none}#tut.on{animation:none}
 #tut::after{content:"";position:absolute;right:-9px;top:6px;border:8px solid transparent;border-left-color:#3fb85a;border-right:0}
-#spd{font:900 13px system-ui}</style></head>
+#spd{font:900 13px system-ui}
+#bmbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:13;display:none;background:linear-gradient(#2c3550f5,#1d2438f5);border-radius:18px;padding:8px;box-shadow:0 4px 0 #0007}
+#bmbar.on{display:block}#bmbar .t{color:#fff;font:800 12px system-ui;margin:0 4px 6px;display:flex;justify-content:space-between;align-items:center}
+#bmbar .r{display:flex;gap:6px;flex-wrap:wrap}#bmbar button{flex:1 1 30%;border:0;border-radius:10px;padding:8px 4px;font:900 11.5px system-ui;color:#fff;background:linear-gradient(#4a58ee,#2f3cc4);box-shadow:0 3px 0 #1b2390}
+#bmbar button:disabled{background:#59606d;box-shadow:0 3px 0 #333;opacity:.7}#bmbar button.g{background:linear-gradient(#58d06f,#2f9c48);box-shadow:0 3px 0 #1d6f31}#bmbar button.o{background:linear-gradient(#ffa13a,#ee7a10);box-shadow:0 3px 0 #a2500a}
+</style></head>
 <body>
 <canvas id="gl"></canvas>
 <div id="labels"></div><div id="fx"></div>
 <div id="hud"><div class="pill"><span class="cn" id="hudmoney"></span><div><div id="money">0 €</div><div id="inc"></div></div></div>
  <div style="display:flex;gap:8px"><button class="hbtn" id="boostChip" onclick="boost()"></button><button class="hbtn" id="mute" onclick="S.mute=!S.mute;render(true)"></button><button class="hbtn" id="cfg" onclick="settings()"></button></div></div>
-<div id="side"><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button><button class="hbtn" id="spd" onclick="cycleSpeed()">1×</button></div>
+<div id="side"><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button><button class="hbtn" id="spd" onclick="cycleSpeed()">1×</button><button class="hbtn" id="bmb" onclick="toggleBM()"></button></div>
 <button id="coinbtn"></button>
 <div id="sheet"><div id="grab"></div><div id="sbody"></div></div>
 <nav id="nav"></nav><div id="toast"></div><div id="modal"></div>
 <div id="tut"></div>
 <div id="pot"><svg viewBox="0 0 72 72" width="74" height="74"><circle cx="36" cy="36" r="30" fill="#1d2438ee" stroke="#ffffff22" stroke-width="7"/><circle class="ring" cx="36" cy="36" r="30" fill="none" stroke="#5fe27a" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 36 36)"/></svg><div class="mid"><div class="amt">0 %</div><div class="val">0 €</div></div></div>
-<div id="placebar"><span></span><button id="pbcancel">Abbrechen</button></div>
+<div id="bmbar"></div><div id="placebar"><span></span><button id="pbcancel">Abbrechen</button></div>
 <div id="title"><div class="sky"></div><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
  <svg class="skyline" viewBox="0 0 400 160" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4a6e"/><stop offset="1" stop-color="#1b2f4a"/></linearGradient></defs>
   <path d="M0 160V120l30-18 40 20 36-24 44 22 46-30 50 26 40-20 60 24 54-20V160z" fill="#3c6a58"/><rect x="0" y="130" width="400" height="30" fill="url(#gh)"/>
@@ -212,7 +217,7 @@ const KEY='lignatherm_idle_v4';
 let S=null,CLOCK=null;
 const now=()=>CLOCK!==null?CLOCK:Date.now();
 function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
-function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0};}
+function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
 function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
@@ -226,7 +231,7 @@ const TY=i=>TYPES[S.u[i].t];
 const unitsOf=t=>{const a=[];for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)a.push(i);return a;};
 const constructing=i=>S.u[i].bt>now();
 const modernizing=i=>S.u[i].ut>now();
-const built=i=>S.u[i].lv>0&&!constructing(i);
+const built=i=>S.u[i].lv>0&&!constructing(i)&&!S.u[i].stored;
 const firstBuilt=t=>S.u.findIndex((u,i)=>u.t===t&&built(i));
 const firstUnit=t=>S.u.findIndex(u=>u.t===t);
 const typeBuilt=t=>S.u.some((u,i)=>u.t===t&&built(i));
@@ -242,7 +247,7 @@ function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1
 const typeCap=t=>{let c=0;for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)c+=cap(i);return c;};
 function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[PRODCHAIN[k]]))p=k;else break;}return PRODCHAIN[p];}
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
-function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5):0,who};}
+function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){const c=typeCap(t);if(c<=0)return {q:0,who:t};sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=t;}}return {q:n?Math.pow(sum,-0.5)*layoutEff():0,who};}
 
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
@@ -302,12 +307,13 @@ function logisticsTick(dt,q){
   else if(consumes(k)){S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
 }
 const halted=()=>S.halt.chips||S.halt.fuel;
+let _lay=1,_layBase=null,_layDirty=true;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
 function priceMult(){let m=(1+0.12*rl('price'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult();}
 let _inc=0,_incT=0;
 function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
-function dirty(){_incT=0;}
+function dirty(){_incT=0;_layDirty=true;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'));
 const potCap=()=>Math.max(income()*potT(),1);
@@ -325,8 +331,9 @@ const anyBuilding=()=>S.u.some((u,i)=>constructing(i));
 const bestLv=t=>{let b=0;for(const i of unitsOf(t))b=Math.max(b,S.u[i].lv);return b;};
 const startLevel=()=>Math.max(1,Math.floor(0.5*Math.max(...S.u.map(u=>u.lv))));
 const extraCost=t=>TYPES[t].build*0.5*Math.pow(2.6,Math.max(0,unitsOf(t).length-1))+TYPES[t].upg*30;
-const slotFree=k=>!S.u.some(u=>u.slot===k);
-const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id]))r.add(t.slot);return r;};
+const slotFree=k=>!S.u.some(u=>!u.stored&&u.slot===k);
+const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id])&&slotFree(t.slot))r.add(t.slot);return r;};
+function defSlot(t){if(slotFree(TYPES[t].slot))return TYPES[t].slot;for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!reservedSlots().has(k))return k;return -1;}
 const freeSlots=()=>{const r=reservedSlots(),a=[];for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!r.has(k))a.push(k);return a;};
 const minLv=()=>Math.min(...S.u.filter(u=>u.lv>0).map(u=>u.lv));
 const totW=()=>S.staff.length;
@@ -359,7 +366,7 @@ function buy(i,mul){const u=S.u[i],room=lvCap(i)-u.lv;if(room<=0)return SFX.err(
  const before=msMult(u.lv);S.money-=c;u.lv+=n;dirty();if(msMult(u.lv)>before){toast('Meilenstein: '+TY(i).n+' ×'+(msMult(u.lv)/before));SFX.build();}else SFX.up();
  FX.pop(i,'Lv '+u.lv,'#fff');render(true);}
 function hire(i){openSheet('staff');}
-function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,TYPES[t].slot,startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
+function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,defSlot(t),startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
 const build=buildType;
 function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!freeSlots().includes(slot)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
@@ -388,9 +395,48 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
  const m=modeM(),inc=income();
  if(S.mode==='over'||S.mode==='full'){const base=inc/m.cap*(1-m.opex),cur=inc*(1-m.opex);const nrm=inc/m.cap*MODES.normal.cap*(1-MODES.normal.opex);if(cur<nrm)push(2,'Im Modus '+m.n+' sind Energiekosten und Störungen höher als der Mehrertrag – Normal ist rentabler.');}
  if(labActive()){if(latexLeft()<=0)push(3,'Kein Latex im Lager – Qualität −25 %. Im Labor nachbestellen!');else if(latexLeft()<300)push(2,'Latexvorrat nur noch '+fmtT(latexLeft())+'.');if(quality()<0.85)push(2,'Produktqualität niedrig ('+Math.round(quality()*100)+' %), Hauptursache: '+weakest()+'.');}
+ if(layoutExtra()>20)push(1,'Lange Rohr-/Bandwege (+'+Math.round(layoutExtra())+' m) kosten '+Math.round((1-layoutEff())*100)+' % Leistung. Im Baumodus Anlagen näher zusammenstellen.');
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
 const opexRate=()=>income()*modeM().opex;
+
+/* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
+function routeSlots(sa,sb,off){off=off||0;const A=SLOTS[sa],B=SLOTS[sb];if(sa===sb||!A||!B)return [];let best=null;
+ const len=p=>{let L=0;for(let k=1;k<p.length;k++)L+=Math.abs(p[k][0]-p[k-1][0])+Math.abs(p[k][1]-p[k-1][1]);return L;};
+ for(const sa_ of [-1,1])for(const sb_ of [-1,1]){const za=A[1]+sa_*6.5+off,zb=B[1]+sb_*6.5+off;const ae=[A[0],A[1]+sa_*4.9],be=[B[0],B[1]+sb_*4.9];
+  if(Math.abs(za-zb)<.01){const p=[ae,[A[0],za],[B[0],zb],be];const L=len(p);if(!best||L<best.L)best={p,L};}
+  else for(const xm0 of [A[0]-6.5,A[0]+6.5,B[0]-6.5,B[0]+6.5]){const xm=xm0+off;const p=[ae,[A[0],za],[xm,za],[xm,zb],[B[0],zb],be];const L=len(p);if(!best||L<best.L)best={p,L};}}
+ const out=[];for(const q of best.p){const l=out[out.length-1];if(!l||Math.abs(l[0]-q[0])>.01||Math.abs(l[1]-q[1])>.01)out.push(q);}return out;}
+const routeLen=p=>{let L=0;for(let k=1;k<p.length;k++)L+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return L;};
+const CONN=[['annahme','refiner'],['brennstoff','energie'],['refiner','trockner'],['trockner','evojet'],['evojet','form'],['form','presse'],['presse','saege'],['saege','profil'],['profil','verpack'],['verpack','lager']];
+
+function layoutLen(useDefault){let L=0;for(const [a,b] of CONN){const ta=TI[a],tb=TI[b];let sa,sb;
+  if(useDefault){sa=TYPES[ta].slot;sb=TYPES[tb].slot;}else{const ia=firstBuilt(ta),ib=firstBuilt(tb);if(ia<0||ib<0)continue;sa=S.u[ia].slot;sb=S.u[ib].slot;}
+  L+=routeLen(routeSlots(sa,sb,0));}return L;}
+function layoutEff(){if(_layBase===null)_layBase=0;if(_layDirty){_layDirty=false;let sum=0,base=0;for(const [a,b] of CONN){const ia=firstBuilt(TI[a]),ib=firstBuilt(TI[b]);if(ia<0||ib<0)continue;sum+=routeLen(routeSlots(S.u[ia].slot,S.u[ib].slot,0));base+=routeLen(routeSlots(TYPES[TI[a]].slot,TYPES[TI[b]].slot,0));}
+  _lay=Math.max(.85,Math.min(1.02,1-0.0015*Math.max(0,sum-base)));_layBase=base;_layExtra=sum-base;}return _lay;}
+let _layExtra=0;
+const layoutExtra=()=>{layoutEff();return _layExtra;};
+/* ---------- Baumodus: Verschieben, Drehen, Einlagern, Rückgängig ---------- */
+const HIST=[],REDO=[];
+const moveFee=i=>extraCost(S.u[i].t)*0.04;
+function histPush(a){HIST.push(a);if(HIST.length>20)HIST.shift();REDO.length=0;}
+function applyMove(i,slot){S.u[i].slot=slot;S.u[i].stored=false;dirty();}
+function moveUnit(i,slot,noHist){const u=S.u[i];if(!freeSlots().includes(slot)||u.stored)return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'move',i,from:u.slot,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' verschoben (−'+eur(f)+')');render(true);}
+function rotUnit(i,noHist){const u=S.u[i];u.rot=(u.rot+1)%4;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
+function storeUnit(i,noHist){const u=S.u[i];if(u.stored||constructing(i))return SFX.err();const from=u.slot;if(!noHist)histPush({k:'store',i,from});u.stored=true;u.slot=-1;
+ // Silo-Bestände dürfen nach dem Einlagern die neue Kapazität nicht überschreiten (kein Duplizieren/Verschwinden von Geld)
+ for(const k of KINDS){const c=siloCap(k);if(S.sil[k]>c)S.sil[k]=c;}dirty();SFX.up();toast(TY(i).n+' eingelagert (Level und Ausbau bleiben erhalten)');render(true);}
+function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!freeSlots().includes(slot))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
+function undo(){const a=HIST.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='store')&&!slotFree(a.from)){HIST.push(a);toast('Rückgängig nicht möglich: Platz ist belegt');return SFX.err();}REDO.push(a);
+ if(a.k==='move'){applyMove(a.i,a.from);S.money+=a.fee;}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+3)%4;}
+ else if(a.k==='store'){applyMove(a.i,a.from);}else if(a.k==='restore'){S.u[a.i].stored=true;S.u[a.i].slot=-1;S.money+=a.fee;}
+ dirty();SFX.fix();render(true);}
+function redo(){const a=REDO.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='restore')&&!slotFree(a.to)){REDO.push(a);return SFX.err();}HIST.push(a);
+ if(a.k==='move'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+1)%4;}
+ else if(a.k==='store'){S.u[a.i].stored=true;S.u[a.i].slot=-1;}else if(a.k==='restore'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}
+ dirty();SFX.fix();render(true);}
+const canUndo=()=>HIST.length>0,canRedo=()=>REDO.length>0;
 /* ---------- Kundenaufträge ---------- */
 const ORD_MAX=()=>2+(rl('ord')>=5?1:0);
 const VARIANTS=[{n:'Dämmplatte glatt',need:'presse',m:1},{n:'Dämmplatte mit Latex-Beschichtung',need:'presse',m:1.25},{n:'Dämmplatte mit Nut & Feder',need:'profil',m:1.4},{n:'Nut & Feder, Latex, palettiert',need:'verpack',m:1.7}];
@@ -1215,7 +1261,7 @@ const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,
 /* Teil 3: Szene (Einheiten, Netze, Fahrzeuge), Arbeiter, Partikel, Kamera, Qualität, Vorschaubilder */
 (function(){
 const {renderer,scene,cam,sun,MB,COL}=W3;
-const SL=W3.SLOTS;const posOf=i=>SL[S.u[i].slot];W3.posOf=posOf;
+const SL=W3.SLOTS;const posOf=i=>SL[S.u[i].slot]||[0,-400];W3.posOf=posOf;
 const V3=THREE.Vector3;
 const sObj=[];W3.sObj=sObj;
 const clampf=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -1232,17 +1278,17 @@ const beltTexF=beltTexture(),beltMatF=new THREE.MeshLambertMaterial({map:beltTex
 const hitGeo=new THREE.BoxGeometry(1,1,1),hitMat=new THREE.MeshBasicMaterial({visible:false});
 W3.hits=[];
 let lastU=null;
-const sigOf=i=>built(i)?'b'+tierOf(S.u[i].lv)+(modernizing(i)?'m':''):'c';
+const sigOf=i=>(S.u[i].stored?'s':built(i)?'b'+tierOf(S.u[i].lv)+(modernizing(i)?'m':''):'c')+'@'+S.u[i].slot+'r'+(S.u[i].rot||0);
 function ensure(i){while(sObj.length<=i)sObj.push({grp:null,ctx:null,sig:'',hit:null,fill:.5});}
 function clearUnits(){for(const o of sObj){if(o.grp){scene.remove(o.grp);disposeGroup(o.grp);}if(o.hit){scene.remove(o.hit);}}sObj.length=0;W3.hits.length=0;W3.netDirty=true;if(palletInst){scene.remove(palletInst);palletInst.dispose();palletInst=null;}}
 function buildStation(i){
  ensure(i);const o=sObj[i],u=S.u[i];if(o.grp){scene.remove(o.grp);disposeGroup(o.grp);}
  const isB=built(i),t=isB?tierOf(u.lv):0;
  const ctx=isB?W3.MODELS[TYPES[u.t].id](t):W3.MODELS.plot(true);
- const p=posOf(i);ctx.grp.position.set(p[0],0,p[1]);scene.add(ctx.grp);o.grp=ctx.grp;o.ctx=ctx;o.sig=sigOf(i);o.tier=t;o.type=u.t;
+ const p=posOf(i);ctx.grp.position.set(p[0],0,p[1]);ctx.grp.rotation.y=(u.rot||0)*Math.PI/2;ctx.grp.visible=!u.stored;scene.add(ctx.grp);o.grp=ctx.grp;o.ctx=ctx;o.sig=sigOf(i);o.tier=t;o.type=u.t;
  ctx.anim.forEach(a=>{a.ph=Math.random()*6;});
  if(!o.hit){o.hit=new THREE.Mesh(hitGeo,hitMat);scene.add(o.hit);W3.hits.push(o.hit);}
- o.hit.userData={unit:i};
+ o.hit.userData={unit:i};o.hit.visible=!u.stored;
  const h=Math.max(6,Math.min(ctx.top,24));o.hit.scale.set(9.2,h,9.2);o.hit.position.set(p[0],h/2,p[1]);o.hit.updateMatrixWorld();
  if(ctx.palletSpots&&firstUnit(TI.lager)===i)buildPallets(i,ctx);
  W3.netDirty=true;W3.framePending=true;W3.shadowDirty=true;}
@@ -1258,6 +1304,8 @@ const markers=[];let placing=null;
 function initMarkers(){const geo=new THREE.BoxGeometry(9.2,.25,9.2);for(let k=0;k<SL.length;k++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#3ddc6a',transparent:true,opacity:.5,depthWrite:false}));m.position.set(SL[k][0],.2,SL[k][1]);m.visible=false;m.userData={slot:k};scene.add(m);markers.push(m);}}
 W3.setPlacing=function(t){placing=t;const fs=t==null?[]:freeSlots();markers.forEach((m,k)=>{m.visible=fs.includes(k);});};
 W3.getPlacing=()=>placing;
+const selRing=new THREE.Mesh(new THREE.RingGeometry(6.4,7.0,40),new THREE.MeshBasicMaterial({color:'#ffcb2e',transparent:true,opacity:.9,side:THREE.DoubleSide}));selRing.rotation.x=-Math.PI/2;selRing.position.y=.3;selRing.visible=false;scene.add(selRing);
+W3.selectRing=function(i){if(i==null||i<0||!S.u[i]||S.u[i].stored){selRing.visible=false;return;}const p=posOf(i);selRing.position.set(p[0],.3,p[1]);selRing.visible=true;};
 /* Paletten (Instancing, Anzahl = Lagerfüllstand) */
 let palletInst=null;
 function buildPallets(i,ctx){
@@ -1280,9 +1328,7 @@ const NET={belts:[['annahme','refiner','#d9a85a'],['brennstoff','energie','#8a6a
 let netGrp=null,crates=null,dots=null;const travB=[],travP=[];
 const mkPoly=pts=>{let L=0;const seg=[];for(let k=1;k<pts.length;k++){const l=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);seg.push(l);L+=l;}return {pts,seg,L};};
 function atPoly(pl,u){let d=u*pl.L;for(let k=0;k<pl.seg.length;k++){if(d<=pl.seg[k]||k===pl.seg.length-1){const t=pl.seg[k]?d/pl.seg[k]:0,a=pl.pts[k],b=pl.pts[k+1];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}d-=pl.seg[k];}return pl.pts[pl.pts.length-1];}
-function route(a,b,off){const pa=posOf(a),pb=posOf(b),dx=pb[0]-pa[0],dz=pb[1]-pa[1];off=off||0;
- if(Math.abs(dx)>=Math.abs(dz)){const sx=Math.sign(dx)||1;const pts=[[pa[0]+sx*4.9,pa[1]+off]];if(Math.abs(dz)>.1)pts.push([pb[0]-sx*4.9-sx*0,pa[1]+off],[pb[0]-sx*4.9,pb[1]+off]);else pts.push([pb[0]-sx*4.9,pb[1]+off]);return pts;}
- const sz=Math.sign(dz)||1;const pts=[[pa[0]+off,pa[1]+sz*4.9]];if(Math.abs(dx)>.1)pts.push([pa[0]+off,pb[1]-sz*4.9],[pb[0]+off,pb[1]-sz*4.9]);else pts.push([pb[0]+off,pb[1]-sz*4.9]);return pts;}
+function route(a,b,off){return routeSlots(S.u[a].slot,S.u[b].slot,off||0);}
 function pipe3(mb,pts,r,col){for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];mb.P_(a[0],a[1],a[2],b[0],b[1],b[2],r,col,10);mb.C(b[0],b[1]-r,b[2],r*1.05,r*2,col,10);}
  const f=W3.kit.sh(col,-.25);for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);for(let t=1.5;t<L-.4;t+=3){const u=t/L;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=a[2]+(b[2]-a[2])*u;const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,dz=(b[2]-a[2])/L;mb.P_(x-dx*.06,y-dy*.06,z-dz*.06,x+dx*.06,y+dy*.06,z+dz*.06,r*1.4,f,10);}}}
 function posts(mb,pts2,y,every){for(let k=1;k<pts2.length;k++){const a=pts2[k-1],b=pts2[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(L/every));for(let i=0;i<=n;i++){const t=i/n;mb.B(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t,.22,y-.1,.22,'#6c7a8f');}}}
@@ -1300,14 +1346,12 @@ function rebuildNet(){
  // Blowlines (isolierte Rohre auf Gestell)
  NET.blow.forEach(([ia,ib])=>{const a=A(ia),b=A(ib);if(a<0||b<0)return;const pts=route(a,b,-1.0);const y=3.6;const p3=[[pts[0][0],2.4,pts[0][1]]];pts.forEach(p=>p3.push([p[0],y,p[1]]));const lp=pts[pts.length-1];p3.push([lp[0],2.4,lp[1]]);
   pipe3(mb,p3,.42,'#c9d0da');posts(mb,pts,y-.4,6);travP.push({pl:mkPoly(pts),y:y+.55,ta:S.u[a].t,tb:S.u[b].t,col:'#fff1b8',ph:Math.random()});});
- // Dampfnetz: Energie → Hauptleitung (Gasse zwischen den Reihen) → Refiner, Trockner, Presse
- const e=A('energie');if(e>=0){const pe=posOf(e);const zh=pe[1]-6.5,yh=6.0;const cons=['refiner','trockner','presse'].map(A).filter(i=>i>=0);
-  const xs=[pe[0]-1.5,...cons.map(i=>posOf(i)[0]-1.5)];const xmin=Math.min(...xs),xmax=Math.max(...xs);
-  pipe3(mb,[[pe[0]-1.5,2.2,pe[1]-4.8],[pe[0]-1.5,yh,pe[1]-4.8],[pe[0]-1.5,yh,zh],[xmax,yh,zh],[xmin,yh,zh]],.28,'#ffb347');
-  for(const i of cons){const p=posOf(i);pipe3(mb,[[p[0]-1.5,yh,zh],[p[0]-1.5,yh,p[1]+4.8],[p[0]-1.5,2.4,p[1]+4.8]],.24,'#ffb347');K.valve(mb,p[0]-1.5,yh-.2,zh+.0,'#d83a2a');}
-  posts(mb,[[xmin,zh],[xmax,zh]],yh,7);
-  travP.push({pl:mkPoly([[xmax,zh],[xmin,zh]]),y:yh+.55,ta:TI.energie,tb:TI.energie,col:'#ffffff',ph:Math.random()});
-  const w=A('wasser'),pr=A('presse');if(w>=0&&pr>=0){const pw=posOf(w),pp=posOf(pr);pipe3(mb,[[pp[0]+1.8,2.4,pp[1]+4.8],[pp[0]+1.8,5.0,pp[1]+4.8],[pp[0]+1.8,5.0,zh+1.3],[pw[0]-1.5,5.0,zh+1.3],[pw[0]-1.5,5.0,pw[1]-4.8],[pw[0]-1.5,2.4,pw[1]-4.8]],.2,'#4a8dbd');}}
+ // Dampfnetz: Energie → Refiner, Trockner, Presse (eigene Trasse auf den Gassen, kollisionsfrei)
+ const e=A('energie');if(e>=0){const cons=['refiner','trockner','presse'].map(A).filter(i=>i>=0);
+  cons.forEach(c=>{const pts=route(e,c,1.2);if(pts.length<2)return;const yh=6.2;const p3=[[pts[0][0],2.2,pts[0][1]]];pts.forEach(p=>p3.push([p[0],yh,p[1]]));const lp=pts[pts.length-1];p3.push([lp[0],2.4,lp[1]]);
+   pipe3(mb,p3,.26,'#ffb347');posts(mb,pts,yh-.3,7);const mid=pts[Math.floor(pts.length/2)];K.valve(mb,mid[0],yh+.1,mid[1],'#d83a2a');
+   travP.push({pl:mkPoly(pts),y:yh+.55,ta:TI.energie,tb:S.u[c].t,col:'#ffffff',ph:Math.random()});});
+  const w2=A('wasser'),pr=A('presse');if(w2>=0&&pr>=0){const pts=route(pr,w2,-1.2);if(pts.length>1){const yh=5.0;const p3=[[pts[0][0],2.4,pts[0][1]]];pts.forEach(p=>p3.push([p[0],yh,p[1]]));const lp=pts[pts.length-1];p3.push([lp[0],2.4,lp[1]]);pipe3(mb,p3,.2,'#4a8dbd');posts(mb,pts,yh-.3,8);}}}
  netGrp.add(mb.mesh());scene.add(netGrp);
  // Reisende: Kisten (Bänder) und Leuchtpunkte (Rohre)
  if(crates){scene.remove(crates);crates.dispose();}if(dots){scene.remove(dots);dots.dispose();}
@@ -1414,7 +1458,7 @@ W3.pan=function(dx,dy){W3.userMoved=true;const upp=2*CS.hw/CS.zoom/W3.W;const rx
  CS.gtx-=rx*dx*upp;CS.gtz-=rz*dx*upp;CS.gtx+=fx*dy*upp/Math.sin(CS.el);CS.gtz+=fz*dy*upp/Math.sin(CS.el);CS.gtx=clampf(CS.gtx,-50,62);CS.gtz=clampf(CS.gtz,-52,48);CS.tx=CS.gtx;CS.tz=CS.gtz;};
 W3.zoomBy=function(f){CS.gzoom=clampf(CS.gzoom*f,0.5,4.5);CS.zoom=CS.gzoom;};
 W3.rotateBy=function(a){CS.gaz+=a;};
-W3.autoFrame=function(){let xs=[],zs=[];S.u.forEach((u,i)=>{const p=posOf(i);xs.push(p[0]);zs.push(p[1]);});const nt=nextType();if(nt>=0&&!anyBuilding()){xs.push(SL[TYPES[nt].slot][0]);zs.push(SL[TYPES[nt].slot][1]);}
+W3.autoFrame=function(){let xs=[],zs=[];S.u.forEach((u,i)=>{if(u.stored)return;const p=posOf(i);xs.push(p[0]);zs.push(p[1]);});const nt=nextType();if(nt>=0&&!anyBuilding()){xs.push(SL[TYPES[nt].slot][0]);zs.push(SL[TYPES[nt].slot][1]);}
  const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);const cx=(x0+x1)/2,cz=(z0+z1)/2;
  const ext=Math.max((x1-x0+z1-z0)*.5*.72,6)+9;CS.gtx=cx;CS.gtz=cz;CS.gzoom=clampf(34/ext,1.1,2.2);};
 W3.reset=function(){W3.userMoved=false;W3.autoFrame();CS.gaz=Math.PI/4;};
@@ -1473,7 +1517,7 @@ W3.update=function(dt){
  V.util.length=S.u.length;
  for(let i=0;i<S.u.length;i++){const u=S.u[i];if(!built(i)){V.util[i]=0;continue;}const c=tcap[u.t];V.util[i]=u.br?0:q>0?clampf(q/Math.max(c,1e-9),.18,1):0;}
  // Animationen je Einheit
- for(let i=0;i<S.u.length;i++){const o=sObj[i],ctx=o.ctx,u=S.u[i];if(!ctx)continue;const ut=V.util[i];const act=ut*sp;const p=posOf(i);
+ for(let i=0;i<S.u.length;i++){const o=sObj[i],ctx=o.ctx,u=S.u[i];if(!ctx)continue;if(u.stored){if(beacons[i])beacons[i].visible=false;continue;}const ut=V.util[i];const act=ut*sp;const p=posOf(i);
   if(nextPlot){nextPlot.ctx.anim.forEach(a=>{if(a.k==='rot')a.obj.rotation[a.axis]+=a.spd*dt;});}
   for(const a of ctx.anim){
    const k=a.k;
@@ -1554,7 +1598,7 @@ const _wl=[[],[],[]],_Y=new THREE.Vector3(0,1,0),_wm=new THREE.Matrix4(),_wq=new
 let wkSig='',wkData=null;
 function updateWorkers(dt){
  const sig=S.u.map(u=>u.wk+':'+u.slot).join(',');
- if(sig!==wkSig){wkSig=sig;wkData=[[],[],[]];S.u.forEach((u,i)=>{const p=posOf(i);for(let k=0;k<u.wk;k++)wkData[(i+k)%3].push(p[0]+(k-2)*1.5,p[1]+5.3+((k+i)%2)*.6,i,k);});}
+ if(sig!==wkSig){wkSig=sig;wkData=[[],[],[]];S.u.forEach((u,i)=>{if(u.stored)return;const p=posOf(i);for(let k=0;k<u.wk;k++)wkData[(i+k)%3].push(p[0]+(k-2)*1.5,p[1]+5.3+((k+i)%2)*.6,i,k);});}
  workerInst.forEach((im,ci)=>{const L=wkData[ci];const cnt=Math.min(L.length/4,16)|0;im.count=cnt;
   for(let j=0;j<cnt;j++){const o=j*4;const bob=Math.sin(tAll*3+L[o+2]*1.3+L[o+3])*.06;_wp.set(L[o],Math.abs(bob),L[o+1]);_wq.setFromAxisAngle(_Y,Math.sin(tAll*.7+L[o+2]+L[o+3])*.6);_wm.compose(_wp,_wq,_ws);im.setMatrixAt(j,_wm);}
   im.instanceMatrix.needsUpdate=true;});
@@ -1600,7 +1644,7 @@ const IC={
  next:'<svg class="ic" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
  star:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.4L12 17.8 5.4 21.9l1.8-7.4L1.5 9.6 9 9z"/></svg>'};
 /* ---------- UI-Zustand ---------- */
-const UI={sheet:'closed',st:0,info:false,title:true,placing:null};
+const UI={sheet:'closed',st:0,info:false,title:true,placing:null,pmode:null,bm:false,bsel:null};
 let lastHTML='';
 const tierOf2=tierOf;
 const tierL=i=>built(i)?tierOf2(S.u[i].lv):0;
@@ -1620,8 +1664,8 @@ gl.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
 function pinchInfo(){const a=[...ptrs.values()];if(a.length<2)return null;const dx=a[1].x-a[0].x,dy=a[1].y-a[0].y;return {d:Math.hypot(dx,dy)||1,a:Math.atan2(dy,dx),cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2};}
 function endPtr(e){ptrs.delete(e.pointerId);
  if(tap&&e.type==='pointerup'&&tap.moved<10&&performance.now()-tap.t<450){const r=W3.pick(e.clientX,e.clientY);
-  if(r&&r.slot!==undefined&&UI.placing!=null){const t=UI.placing;if(buildExtra(t,r.slot)!==undefined)stopPlacing();}
-  else if(r&&r.unit!==undefined&&UI.placing==null)selectStation(r.unit);}
+  if(r&&r.slot!==undefined&&UI.pmode){const sl=r.slot;let ok=false;if(UI.pmode==='extra')ok=buildExtra(UI.placing,sl)!==undefined;else if(UI.pmode==='move'){moveUnit(UI.pi,sl);ok=S.u[UI.pi].slot===sl;}else if(UI.pmode==='restore'){restoreUnit(UI.pi,sl);ok=!S.u[UI.pi].stored;}if(ok)stopPlacing();}
+  else if(r&&r.unit!==undefined&&!UI.pmode){if(UI.bm){UI.bsel=r.unit;W3.selectRing(r.unit);render(true);}else selectStation(r.unit);}}
  tap=null;if(ptrs.size<2)pinch=null;}
 gl.addEventListener('pointerup',endPtr);gl.addEventListener('pointercancel',endPtr);
 gl.addEventListener('wheel',e=>{e.preventDefault();W3.zoomBy(e.deltaY<0?1.12:.9);},{passive:false});
@@ -1632,8 +1676,11 @@ function closeSheet(){UI.sheet='closed';W3.setShift(0);render(true);}
 function navTo(k){if(UI.sheet===k)closeSheet();else openSheet(k);}
 function stepSt(d){const n=S.u.length;selectStation((UI.st+d+n)%n);}
 function setBuy(m){S.buyMul=m;render(true);}
-function startPlacing(t){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||anyBuilding())return SFX.err();if(S.money<extraCost(t))return SFX.err();UI.placing=t;UI.sheet='closed';W3.setShift(0);W3.setPlacing(t);W3.userMoved=true;W3.CS.gzoom=1.0;render(true);}
-function stopPlacing(){UI.placing=null;W3.setPlacing(null);render(true);}
+function startPlacing(t){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||anyBuilding())return SFX.err();if(S.money<extraCost(t))return SFX.err();UI.pmode='extra';UI.placing=t;UI.sheet='closed';W3.setShift(0);W3.setPlacing(t);W3.userMoved=true;W3.CS.gzoom=1.0;render(true);}
+function stopPlacing(){UI.placing=null;UI.pmode=null;UI.pi=null;W3.setPlacing(null);render(true);}
+function startMove(i){UI.pmode='move';UI.pi=i;UI.placing=S.u[i].t;W3.setPlacing(S.u[i].t);W3.userMoved=true;render(true);}
+function startRestore(i){UI.pmode='restore';UI.pi=i;UI.placing=S.u[i].t;UI.sheet='closed';W3.setShift(0);W3.setPlacing(S.u[i].t);W3.userMoved=true;render(true);}
+function toggleBM(){UI.bm=!UI.bm;UI.bsel=null;W3.selectRing(null);if(UI.bm){UI.sheet='closed';W3.setShift(0);}else if(UI.pmode)stopPlacing();render(true);}
 function thumbOf(t,tier){return W3.thumb(t,tier||0);}
 const unitThumb=i=>S.u[i].lv>0&&built(i)?W3.thumb(S.u[i].t,tierL(i)):W3.thumb(99,0);
 /* ---------- Sheet-Inhalte ---------- */
@@ -1770,6 +1817,7 @@ function labSheet(){labInit();const q=quality(),parts=qualityParts();
   GK.map(k=>`<div class="kv" style="margin-top:6px">${GRADES[k].n}</div><div class="btnrow" style="margin-top:3px">${LOTS.map((l,i)=>`<button class="btn" style="font-size:10.5px;padding:6px 2px" ${S.money<lotPrice(k,i)?'disabled':''} onclick="latexBuy('${k}',${i})">${fmtT(l.s)}${l.disc?' −'+nf0(l.disc*100)+'%':''}<small>${eur(lotPrice(k,i))}</small></button>`).join('')}</div>`).join('')+`</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Reklamationen</div>`+(S.compl.length?S.compl.map(c=>`<div class="ds" style="margin:6px 0"><b>${c.txt}</b><br>Ursache: ${c.why||'–'} · Kosten ${eur(c.amt||0)}</div>`).join(''):'<div class="ds">Keine Reklamationen.</div>')+`<div class="kv">Rückerstattungen gesamt <b>${eur(S.stats.refunds||0)}</b></div><div class="kv">Latexkosten gesamt <b>${eur(S.stats.latex||0)}</b></div></div>`;
  return h;}
+function lagerSheet(){const st=S.u.map((u,k)=>k).filter(k=>S.u[k].stored);let h='<h3>Lager (eingelagerte Anlagen)</h3>';if(!st.length)h+='<div class="card">Nichts eingelagert.</div>';st.forEach(k=>{const u=S.u[k];h+=`<div class="card"><div class="hd"><img class="thumb" src="${W3.thumb(u.t,tierOf(u.lv))}"><div style="flex:1"><div class="nm" style="font-size:14px">${TY(k).n}</div><div class="sub">Level ${u.lv} · Ausbau bleibt erhalten</div></div></div><div class="btnrow"><button class="btn gr" ${freeSlots().length&&S.money>=moveFee(k)?'':'disabled'} onclick="startRestore(${k})">Aufstellen<small>${eur(moveFee(k))}</small></button></div></div>`;});return h;}
 function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><div class="hint2">Das Spiel bildet das Trockenverfahren deines Werks nach. Die Zahlen aus den Betriebsunterlagen sind belegt, Preise und Kosten im Spiel sind Spielwerte.</div>
 <details open><summary>Prozesskette im Spiel</summary><ol><li><b>Hackschnitzel- und Brennstoff-Annahme:</b> LKW liefern nur Hackschnitzel (Nadelholz-Restholz) und Brennstoff (Altholz, Rinde).</li><li><b>Energieanlage:</b> Aus Brennstoff entsteht Feuer, daraus Dampf, der über Rohre zu Refiner, Trockner und Dampfpresse geht.</li><li><b>Refiner:</b> Vordämpfen, Kochen unter Druck, Mahlen zu Fasern. Eine Blowline (Rohr) fördert sie weiter.</li><li><b>Trockner:</b> Rohrstromtrockner bringt die Fasern auf wenige Prozent Restfeuchte.</li><li><b>Beleimungsaggregat:</b> Faserbunker, dann Beleimung mit fein verdüstem Harz; Förderung wieder durch Rohre.</li><li><b>Formstation:</b> Faserbunker der Vorpresse, Streuköpfe formen die Matte, Sensoren prüfen Gewicht und Fremdkörper, die Vorpresse verdichtet vor.</li><li><b>Dampfpresse:</b> Pressen und Aushärten mit Dampf; je nach Produkt wird die Platte mit Latex besprüht.</li><li><b>Diagonalsäge:</b> schneidet die laufende Platte auf Länge, Lasersensor prüft das Maß.</li><li><b>Profilierung:</b> je nach Produkt mit oder ohne Nut & Feder, Kamerakontrolle.</li><li><b>Verpackung:</b> Roboter palettieren, Kantenschutz und Packband sichern, der Palettenfolierer umhüllt die Palette.</li><li><b>Lager:</b> Paletten bis zur Abholung durch die Kunden.</li></ol></details>
 <details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>Beleimungsaggregat: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
@@ -1779,7 +1827,7 @@ function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.ma
  <div class="btnrow"><button class="btn gr" ${g<1?'disabled':''} onclick="prestige()">Neues Werk gründen<small>${g<1?'ab 5 Mrd. € verdient':'+'+g+' Aktien'}</small></button></div></div>
  <div class="card"><div class="nm" style="font-size:14px">Schichtprämie</div><div class="ds">Die Kasse füllt sich 2 Minuten doppelt so schnell, danach 10 Minuten Pause.</div><div class="btnrow"><button class="btn or" ${cd>0?'disabled':''} onclick="boost()">${IC.bolt} ${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
  <div class="btnrow"><button class="btn" onclick="openSheet('labor')">Labor & Qualität</button><button class="btn" onclick="openSheet('warte')">Leitwarte</button></div><div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
-function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();}return '';}
+function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();case 'lager':return lagerSheet();}return '';}
 /* ---------- Render ---------- */
 function render(force){
  if(!S)return;
@@ -1789,7 +1837,17 @@ function render(force){
  const sh=$('sheet');sh.classList.toggle('open',UI.sheet!=='closed');
  if(UI.sheet!=='closed'){const html=sheetHTML();if(html!==lastHTML||force){const sb=$('sbody'),y=sb.scrollTop;sb.innerHTML=html;sb.scrollTop=y;lastHTML=html;}}else lastHTML='';
  $('grab').innerHTML=`<span style="display:inline-block">${IC.chev}</span>`;
- $('placebar').classList.toggle('on',UI.placing!=null);if(UI.placing!=null)$('placebar').firstElementChild.textContent='Tippe auf ein grünes Feld für: '+TYPES[UI.placing].n;
+
+ const bb=$('bmbar');bb.classList.toggle('on',UI.bm&&!UI.pmode);
+ if(UI.bm&&!UI.pmode){const i=UI.bsel,u=i!=null?S.u[i]:null,stored=S.u.map((x,k)=>k).filter(k=>S.u[k].stored);
+  bb.innerHTML=`<div class="t"><span>Baumodus${u?' · '+TY(i).n:' · Anlage antippen'}</span><span>${layoutExtra()>0?'Wege +'+nf0(layoutExtra())+' m · −'+nf0((1-layoutEff())*100)+' %':'Layout optimal'}</span></div><div class="r">
+  <button ${u&&!u.stored&&!constructing(i)&&S.money>=moveFee(i)?'':'disabled'} onclick="startMove(${i})">Verschieben${u?' ('+eur(moveFee(i))+')':''}</button>
+  <button ${u&&!u.stored?'':'disabled'} onclick="rotUnit(${i})">Drehen</button>
+  <button class="o" ${u&&!u.stored&&!constructing(i)?'':'disabled'} onclick="storeUnit(${i});UI.bsel=null;W3.selectRing(null);render(true)">Einlagern</button>
+  <button ${canUndo()?'':'disabled'} onclick="undo()">↶ Zurück</button><button ${canRedo()?'':'disabled'} onclick="redo()">↷ Wiederholen</button>
+  <button ${stored.length?'':'disabled'} onclick="openSheet('lager')">Lager (${stored.length})</button>
+  <button class="g" style="flex:1 1 100%" onclick="toggleBM()">Fertig</button></div>`;}
+ $('placebar').classList.toggle('on',UI.placing!=null);if(UI.placing!=null)$('placebar').firstElementChild.textContent=(UI.pmode==='move'?'Ziel wählen für: ':UI.pmode==='restore'?'Aufstellen: ':'Tippe auf ein grünes Feld für: ')+TYPES[UI.placing].n;
  const b=$('boostChip'),tn=now();
  if(tn<S.boostUntil){b.className='hbtn on';b.innerHTML=IC.bolt+'×2 '+Math.ceil((S.boostUntil-tn)/1000)+'s';}else if(tn<S.boostCd){b.className='hbtn cd';b.innerHTML=IC.bolt+Math.ceil((S.boostCd-tn)/60000)+' min';}else{b.className='hbtn';b.innerHTML=IC.bolt+'BOOST';}
  $('mute').innerHTML=S.mute?IC.mute:IC.snd;
@@ -1805,7 +1863,7 @@ function lab(key,onclick){if(!labels[key]){const d=document.createElement('div')
 function setLab(L,html,cls,x,y,sc){if(html!==L.html){L.d.innerHTML=html;L.html=html;}if(cls!==L.cls){L.d.className=cls;L.cls=cls;}L.d.style.transform=x==null?'translate(-9999px,-9999px)':`translate(${x}px,${y}px) translate(-50%,-100%) scale(${sc})`;}
 function updateLabels(){
  const lq=lineQ();const sc=Math.max(.6,Math.min(1,W3.CS.zoom*.85));
- for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>selectStation(i));let html,cls='lb';
+ for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>{if(UI.bm){UI.bsel=i;W3.selectRing(i);render(true);}else selectStation(i);});let html,cls='lb';if(u.stored){setLab(L,'','lb',null,0,1);continue;}
   if(constructing(i))html=`<div class="buy no" style="background:linear-gradient(#ffa13a,#ee7a10)">${IC.hammer}${fmtT((u.bt-now())/1000)}</div>`;
   else{const brk=u.br,bott=lq.who===u.t&&chainTypes().length>2,md=modernizing(i),far=W3.CS.zoom<1.35&&!brk&&!bott&&!md&&!(UI.sheet==='st'&&UI.st===i);
    const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
@@ -1890,7 +1948,7 @@ function start(){
  for(const u of S.u)u.br=0;
  migrateStaff();labInit();
  shiftClocks(Math.max(0,now()-S.saved));
- $('help').textContent='?';$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
+ $('help').textContent='?';$('bmb').innerHTML=IC.hammer;$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
  W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[CFG.q]||3);}
  window.addEventListener('resize',()=>{W3.resize();});
  $('pot').onclick=collect;$('pbcancel').onclick=stopPlacing;

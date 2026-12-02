@@ -24,7 +24,7 @@ const IC={
  next:'<svg class="ic" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
  star:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.4L12 17.8 5.4 21.9l1.8-7.4L1.5 9.6 9 9z"/></svg>'};
 /* ---------- UI-Zustand ---------- */
-const UI={sheet:'closed',st:0,info:false,title:true,placing:null};
+const UI={sheet:'closed',st:0,info:false,title:true,placing:null,pmode:null,bm:false,bsel:null};
 let lastHTML='';
 const tierOf2=tierOf;
 const tierL=i=>built(i)?tierOf2(S.u[i].lv):0;
@@ -44,8 +44,8 @@ gl.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return
 function pinchInfo(){const a=[...ptrs.values()];if(a.length<2)return null;const dx=a[1].x-a[0].x,dy=a[1].y-a[0].y;return {d:Math.hypot(dx,dy)||1,a:Math.atan2(dy,dx),cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2};}
 function endPtr(e){ptrs.delete(e.pointerId);
  if(tap&&e.type==='pointerup'&&tap.moved<10&&performance.now()-tap.t<450){const r=W3.pick(e.clientX,e.clientY);
-  if(r&&r.slot!==undefined&&UI.placing!=null){const t=UI.placing;if(buildExtra(t,r.slot)!==undefined)stopPlacing();}
-  else if(r&&r.unit!==undefined&&UI.placing==null)selectStation(r.unit);}
+  if(r&&r.slot!==undefined&&UI.pmode){const sl=r.slot;let ok=false;if(UI.pmode==='extra')ok=buildExtra(UI.placing,sl)!==undefined;else if(UI.pmode==='move'){moveUnit(UI.pi,sl);ok=S.u[UI.pi].slot===sl;}else if(UI.pmode==='restore'){restoreUnit(UI.pi,sl);ok=!S.u[UI.pi].stored;}if(ok)stopPlacing();}
+  else if(r&&r.unit!==undefined&&!UI.pmode){if(UI.bm){UI.bsel=r.unit;W3.selectRing(r.unit);render(true);}else selectStation(r.unit);}}
  tap=null;if(ptrs.size<2)pinch=null;}
 gl.addEventListener('pointerup',endPtr);gl.addEventListener('pointercancel',endPtr);
 gl.addEventListener('wheel',e=>{e.preventDefault();W3.zoomBy(e.deltaY<0?1.12:.9);},{passive:false});
@@ -56,8 +56,11 @@ function closeSheet(){UI.sheet='closed';W3.setShift(0);render(true);}
 function navTo(k){if(UI.sheet===k)closeSheet();else openSheet(k);}
 function stepSt(d){const n=S.u.length;selectStation((UI.st+d+n)%n);}
 function setBuy(m){S.buyMul=m;render(true);}
-function startPlacing(t){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||anyBuilding())return SFX.err();if(S.money<extraCost(t))return SFX.err();UI.placing=t;UI.sheet='closed';W3.setShift(0);W3.setPlacing(t);W3.userMoved=true;W3.CS.gzoom=1.0;render(true);}
-function stopPlacing(){UI.placing=null;W3.setPlacing(null);render(true);}
+function startPlacing(t){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||anyBuilding())return SFX.err();if(S.money<extraCost(t))return SFX.err();UI.pmode='extra';UI.placing=t;UI.sheet='closed';W3.setShift(0);W3.setPlacing(t);W3.userMoved=true;W3.CS.gzoom=1.0;render(true);}
+function stopPlacing(){UI.placing=null;UI.pmode=null;UI.pi=null;W3.setPlacing(null);render(true);}
+function startMove(i){UI.pmode='move';UI.pi=i;UI.placing=S.u[i].t;W3.setPlacing(S.u[i].t);W3.userMoved=true;render(true);}
+function startRestore(i){UI.pmode='restore';UI.pi=i;UI.placing=S.u[i].t;UI.sheet='closed';W3.setShift(0);W3.setPlacing(S.u[i].t);W3.userMoved=true;render(true);}
+function toggleBM(){UI.bm=!UI.bm;UI.bsel=null;W3.selectRing(null);if(UI.bm){UI.sheet='closed';W3.setShift(0);}else if(UI.pmode)stopPlacing();render(true);}
 function thumbOf(t,tier){return W3.thumb(t,tier||0);}
 const unitThumb=i=>S.u[i].lv>0&&built(i)?W3.thumb(S.u[i].t,tierL(i)):W3.thumb(99,0);
 /* ---------- Sheet-Inhalte ---------- */
@@ -194,6 +197,7 @@ function labSheet(){labInit();const q=quality(),parts=qualityParts();
   GK.map(k=>`<div class="kv" style="margin-top:6px">${GRADES[k].n}</div><div class="btnrow" style="margin-top:3px">${LOTS.map((l,i)=>`<button class="btn" style="font-size:10.5px;padding:6px 2px" ${S.money<lotPrice(k,i)?'disabled':''} onclick="latexBuy('${k}',${i})">${fmtT(l.s)}${l.disc?' −'+nf0(l.disc*100)+'%':''}<small>${eur(lotPrice(k,i))}</small></button>`).join('')}</div>`).join('')+`</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Reklamationen</div>`+(S.compl.length?S.compl.map(c=>`<div class="ds" style="margin:6px 0"><b>${c.txt}</b><br>Ursache: ${c.why||'–'} · Kosten ${eur(c.amt||0)}</div>`).join(''):'<div class="ds">Keine Reklamationen.</div>')+`<div class="kv">Rückerstattungen gesamt <b>${eur(S.stats.refunds||0)}</b></div><div class="kv">Latexkosten gesamt <b>${eur(S.stats.latex||0)}</b></div></div>`;
  return h;}
+function lagerSheet(){const st=S.u.map((u,k)=>k).filter(k=>S.u[k].stored);let h='<h3>Lager (eingelagerte Anlagen)</h3>';if(!st.length)h+='<div class="card">Nichts eingelagert.</div>';st.forEach(k=>{const u=S.u[k];h+=`<div class="card"><div class="hd"><img class="thumb" src="${W3.thumb(u.t,tierOf(u.lv))}"><div style="flex:1"><div class="nm" style="font-size:14px">${TY(k).n}</div><div class="sub">Level ${u.lv} · Ausbau bleibt erhalten</div></div></div><div class="btnrow"><button class="btn gr" ${freeSlots().length&&S.money>=moveFee(k)?'':'disabled'} onclick="startRestore(${k})">Aufstellen<small>${eur(moveFee(k))}</small></button></div></div>`;});return h;}
 function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><div class="hint2">Das Spiel bildet das Trockenverfahren deines Werks nach. Die Zahlen aus den Betriebsunterlagen sind belegt, Preise und Kosten im Spiel sind Spielwerte.</div>
 <details open><summary>Prozesskette im Spiel</summary><ol><li><b>Hackschnitzel- und Brennstoff-Annahme:</b> LKW liefern nur Hackschnitzel (Nadelholz-Restholz) und Brennstoff (Altholz, Rinde).</li><li><b>Energieanlage:</b> Aus Brennstoff entsteht Feuer, daraus Dampf, der über Rohre zu Refiner, Trockner und Dampfpresse geht.</li><li><b>Refiner:</b> Vordämpfen, Kochen unter Druck, Mahlen zu Fasern. Eine Blowline (Rohr) fördert sie weiter.</li><li><b>Trockner:</b> Rohrstromtrockner bringt die Fasern auf wenige Prozent Restfeuchte.</li><li><b>Beleimungsaggregat:</b> Faserbunker, dann Beleimung mit fein verdüstem Harz; Förderung wieder durch Rohre.</li><li><b>Formstation:</b> Faserbunker der Vorpresse, Streuköpfe formen die Matte, Sensoren prüfen Gewicht und Fremdkörper, die Vorpresse verdichtet vor.</li><li><b>Dampfpresse:</b> Pressen und Aushärten mit Dampf; je nach Produkt wird die Platte mit Latex besprüht.</li><li><b>Diagonalsäge:</b> schneidet die laufende Platte auf Länge, Lasersensor prüft das Maß.</li><li><b>Profilierung:</b> je nach Produkt mit oder ohne Nut & Feder, Kamerakontrolle.</li><li><b>Verpackung:</b> Roboter palettieren, Kantenschutz und Packband sichern, der Palettenfolierer umhüllt die Palette.</li><li><b>Lager:</b> Paletten bis zur Abholung durch die Kunden.</li></ol></details>
 <details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>Beleimungsaggregat: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
@@ -203,7 +207,7 @@ function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.ma
  <div class="btnrow"><button class="btn gr" ${g<1?'disabled':''} onclick="prestige()">Neues Werk gründen<small>${g<1?'ab 5 Mrd. € verdient':'+'+g+' Aktien'}</small></button></div></div>
  <div class="card"><div class="nm" style="font-size:14px">Schichtprämie</div><div class="ds">Die Kasse füllt sich 2 Minuten doppelt so schnell, danach 10 Minuten Pause.</div><div class="btnrow"><button class="btn or" ${cd>0?'disabled':''} onclick="boost()">${IC.bolt} ${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
  <div class="btnrow"><button class="btn" onclick="openSheet('labor')">Labor & Qualität</button><button class="btn" onclick="openSheet('warte')">Leitwarte</button></div><div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
-function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();}return '';}
+function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();case 'lager':return lagerSheet();}return '';}
 /* ---------- Render ---------- */
 function render(force){
  if(!S)return;
@@ -213,7 +217,17 @@ function render(force){
  const sh=$('sheet');sh.classList.toggle('open',UI.sheet!=='closed');
  if(UI.sheet!=='closed'){const html=sheetHTML();if(html!==lastHTML||force){const sb=$('sbody'),y=sb.scrollTop;sb.innerHTML=html;sb.scrollTop=y;lastHTML=html;}}else lastHTML='';
  $('grab').innerHTML=`<span style="display:inline-block">${IC.chev}</span>`;
- $('placebar').classList.toggle('on',UI.placing!=null);if(UI.placing!=null)$('placebar').firstElementChild.textContent='Tippe auf ein grünes Feld für: '+TYPES[UI.placing].n;
+
+ const bb=$('bmbar');bb.classList.toggle('on',UI.bm&&!UI.pmode);
+ if(UI.bm&&!UI.pmode){const i=UI.bsel,u=i!=null?S.u[i]:null,stored=S.u.map((x,k)=>k).filter(k=>S.u[k].stored);
+  bb.innerHTML=`<div class="t"><span>Baumodus${u?' · '+TY(i).n:' · Anlage antippen'}</span><span>${layoutExtra()>0?'Wege +'+nf0(layoutExtra())+' m · −'+nf0((1-layoutEff())*100)+' %':'Layout optimal'}</span></div><div class="r">
+  <button ${u&&!u.stored&&!constructing(i)&&S.money>=moveFee(i)?'':'disabled'} onclick="startMove(${i})">Verschieben${u?' ('+eur(moveFee(i))+')':''}</button>
+  <button ${u&&!u.stored?'':'disabled'} onclick="rotUnit(${i})">Drehen</button>
+  <button class="o" ${u&&!u.stored&&!constructing(i)?'':'disabled'} onclick="storeUnit(${i});UI.bsel=null;W3.selectRing(null);render(true)">Einlagern</button>
+  <button ${canUndo()?'':'disabled'} onclick="undo()">↶ Zurück</button><button ${canRedo()?'':'disabled'} onclick="redo()">↷ Wiederholen</button>
+  <button ${stored.length?'':'disabled'} onclick="openSheet('lager')">Lager (${stored.length})</button>
+  <button class="g" style="flex:1 1 100%" onclick="toggleBM()">Fertig</button></div>`;}
+ $('placebar').classList.toggle('on',UI.placing!=null);if(UI.placing!=null)$('placebar').firstElementChild.textContent=(UI.pmode==='move'?'Ziel wählen für: ':UI.pmode==='restore'?'Aufstellen: ':'Tippe auf ein grünes Feld für: ')+TYPES[UI.placing].n;
  const b=$('boostChip'),tn=now();
  if(tn<S.boostUntil){b.className='hbtn on';b.innerHTML=IC.bolt+'×2 '+Math.ceil((S.boostUntil-tn)/1000)+'s';}else if(tn<S.boostCd){b.className='hbtn cd';b.innerHTML=IC.bolt+Math.ceil((S.boostCd-tn)/60000)+' min';}else{b.className='hbtn';b.innerHTML=IC.bolt+'BOOST';}
  $('mute').innerHTML=S.mute?IC.mute:IC.snd;
@@ -229,7 +243,7 @@ function lab(key,onclick){if(!labels[key]){const d=document.createElement('div')
 function setLab(L,html,cls,x,y,sc){if(html!==L.html){L.d.innerHTML=html;L.html=html;}if(cls!==L.cls){L.d.className=cls;L.cls=cls;}L.d.style.transform=x==null?'translate(-9999px,-9999px)':`translate(${x}px,${y}px) translate(-50%,-100%) scale(${sc})`;}
 function updateLabels(){
  const lq=lineQ();const sc=Math.max(.6,Math.min(1,W3.CS.zoom*.85));
- for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>selectStation(i));let html,cls='lb';
+ for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>{if(UI.bm){UI.bsel=i;W3.selectRing(i);render(true);}else selectStation(i);});let html,cls='lb';if(u.stored){setLab(L,'','lb',null,0,1);continue;}
   if(constructing(i))html=`<div class="buy no" style="background:linear-gradient(#ffa13a,#ee7a10)">${IC.hammer}${fmtT((u.bt-now())/1000)}</div>`;
   else{const brk=u.br,bott=lq.who===u.t&&chainTypes().length>2,md=modernizing(i),far=W3.CS.zoom<1.35&&!brk&&!bott&&!md&&!(UI.sheet==='st'&&UI.st===i);
    const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
@@ -314,7 +328,7 @@ function start(){
  for(const u of S.u)u.br=0;
  migrateStaff();labInit();
  shiftClocks(Math.max(0,now()-S.saved));
- $('help').textContent='?';$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
+ $('help').textContent='?';$('bmb').innerHTML=IC.hammer;$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
  W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[CFG.q]||3);}
  window.addEventListener('resize',()=>{W3.resize();});
  $('pot').onclick=collect;$('pbcancel').onclick=stopPlacing;
