@@ -34,7 +34,8 @@ Das Spiel bildet das **echte Werk „Lignatherm“ nach: eine Anlage zur Herstel
    - Bestehende Spiellogik schützen.
    - Selbstständige Qualitätskontrolle.
    - „Implementiere es tatsächlich, kein Plan, kein Mockup.“
-6. **Zuletzt:** „Schick mir den Prompt von der App mit allem, was du gemacht hast, machen wirst, machen musst, plus was ich dir gesagt habe.“ Das ist dieses Dokument.
+6. **Nach dem 3D-Update:** Echte Modelle statt Baukasten, höchste Grafikleistung, mehr Herausforderungen, Kasse mit Füllkreis statt Sofortgeld, kein Verdienst offline, Titelbildschirm, echte Prozesskette (LKW nur Hackschnitzel/Brennstoff, Energieanlage → Dampf, Refiner → Blowline → Trockner → EVOjet → Vorpresse → Streuen mit Sensoren → Dampfpresse mit Latex → Diagonalsäge → Profilierung → Verpackung → Lager), frei platzierbare Zusatzmaschinen.
+7. **Zuletzt:** „Schick mir den Prompt von der App mit allem, was du gemacht hast, machen wirst, machen musst, plus was ich dir gesagt habe.“ Das ist dieses Dokument.
 
 ---
 
@@ -83,41 +84,21 @@ Preise, Löhne, Plattenformat und Spielwerte sind frei erfunden und müssen im S
 
 ---
 
-## 4. Aktueller Stand (bereits umgesetzt)
+## 4. Aktueller Stand (Version 2.0, umgesetzt)
 
-**Ordnerstruktur im Repo (Branch `claude/upbeat-gates-hnkvz7`):**
-- `holzfaser-werk/index.html`: erstes Tycoon-Spiel zu Holzfaserdämmplatten (2D, mit Wiki).
-- `lignatherm-tycoon/`: detaillierte Prozess-Simulation des echten Werks.
-- `lignatherm-idle/`: das aktuelle Idle-Spiel in 3D. `src/game.js` (Logik), `src/world1.js`–`world3.js` (3D), `src/ui.js` (UI), `style.css`, `vendor/three.min.js` (Three.js r128, MIT), `build.py` (baut `index.html`).
+**Repo (Branch `claude/upbeat-gates-hnkvz7`):** `holzfaser-werk/` (erstes 2D-Spiel), `lignatherm-tycoon/` (Prozess-Simulation), `lignatherm-idle/` (aktuelles 3D-Spiel: `src/game.js` Logik, `src/world1.js`/`kit.js`/`world1b.js`/`world2.js`/`world3.js` 3D, `src/ui.js` UI, `build.py`, `tests/smoke.js`). Privater Link: https://claude.ai/artifact/9UVm7mEtx1GoNLENnEX66s
 
-**Veröffentlicht als privater Link:** https://claude.ai/artifact/9UVm7mEtx1GoNLENnEX66s
+**Spielregeln:**
+- Anlagentypen in fester Reihenfolge: Hackschnitzel-Annahme, Brennstoff-Annahme, Energieanlage, Refiner, Trockner, EVOjet (Faserbunker + Beleimung), Formstation (Faserbunker, Streuer, Sensoren, Vorpresse), Dampfpresse (mit Latex-Sprühstation), Eindampfanlage, Diagonalsäge, Profilierung, Verpackung/Palettierung, Fertigwarenlager.
+- Jede Maschine hat Level, Level-Grenze (Modernisierung mit Bauzeit), Mitarbeiter, Bauzeit, Störungen. Zusatzmaschinen eines Typs (3–4) werden im Raster (30 Felder) frei platziert; sie erhöhen die Typkapazität.
+- Durchsatz = weiches Minimum der Typkapazitäten der Kette; Engpass wird markiert.
+- Einnahmen laufen in eine Kasse (Füllkreis, Auszahlung per Tipp bei vollem Kreis). Kein Verdienst offline; Bau, Umbau und Forschung laufen per Uhr weiter.
+- Forschung mit Wartezeit (1 Labor, 2. ab 5 Aktien), Kundenaufträge (Menge in Frist), Marktereignisse, Ziele (+1,5 % dauerhaft), Prestige (Aktien +10 %).
+- Titelbildschirm vor der Spielwelt; Spielstand `lignatherm_idle_v4`.
 
-**Spielmechanik (`src/game.js`, unverändert geschützt):**
-- Neun Stationen in fester Baureihenfolge: Hackschnitzel-Annahme, Energieanlage, Druckzerfaserung, Trockner, Formstation, Eindampfanlage, Dampfpresse, Säge/Profilierer, Lager/Verladung.
-- Jede Station hat Level mit Verbessern (×1/×10/×100/MAX), Mitarbeiter (max. 5, +25 % Kapazität je Person) und Meilensteine (×2 bis ×10).
-- Der Durchsatz der Linie ergibt sich aus einem weichen Minimum der Stationskapazitäten, das schwächste Glied ist als „Engpass“ markiert. Der Wert je Einheit steigt mit der letzten gebauten Produktionsstufe.
-- Forschung: Verkaufsverhandlung, Prozessoptimierung, Nachtschicht (Offline-Ertrag), Instandhaltungsteam, Zertifikate FSC, natureplus und EPD.
-- Ziele mit Belohnung, Boost (×2 für 2 Minuten, 10 Minuten Pause), Störungen (Kapazität 30 %, per Tipp reparieren), Bonus-Münzen, Prestige („Neues Werk“ mit Aktien, je +10 %) und Offline-Fortschritt (bis 8 Stunden).
-- Speicherstand in localStorage (`lignatherm_idle_v2`). Alte v1-Spielstände werden übernommen.
+**Prozess in der 3D-Welt:** LKW bringen nur Hackschnitzel und Brennstoff. Energieanlage erzeugt Dampf, der per Rohrnetz zu Refiner, Trockner und Dampfpresse geht. Fasern laufen durch isolierte Blowlines (Refiner → Trockner → EVOjet → Formstation) mit sichtbaren Partikeln; Platten laufen über Förderbänder durch Presse, Säge, Profilierung, Verpackung (Roboter, Kantenschutz, Umreifung, Folierer) ins Lager.
 
-**3D-Grafik (`src/world*.js`):**
-- Orthografische Iso-Kamera, Hemisphere- und Sonnenlicht, Schatten, Bodentextur mit Straßen, Markierungen, Betonhof, Parkplatz und Erweiterungsfläche. Statische Deko: Bäume, Felsen, Zaun, Autos, Straßenlampen (mit Fortschritt mehr).
-- Ein Baukasten für Low-Poly-Modelle, die pro Station zu einem Mesh zusammengefasst werden.
-- Alle neun Anlagen als eigene Modelle in vier Ausbaustufen (Level < 10, < 50, < 200, ab 200). Bauplatz mit Baukran für noch nicht gebaute Anlagen.
-- Animierte Teile: Walzen, Trommel, Ventilator, Pressentisch, Sägeblatt, Flammenflackern. Förderbänder mit bewegter Textur und Kisten (Instancing), Rohrbrücken, Dampf und Rauch (Partikel-Pool).
-- LKW auf drei Spuren mit Abstandsregelung und Kippen/Beladen, Radlader, Gabelstapler, Arbeiter (Instancing), Paletten im Lager (Anzahl nach Füllstand).
-- Animationsgeschwindigkeit und Auslastung sind an die Spieldaten gekoppelt. Engpass und Störung zeigen Marker.
-- Kamera: Verschieben, Pinch-Zoom, Drehen per Zwei-Finger-Geste und Drehknöpfe, Auto-Framing, sanfter Fokus auf angetippte Anlage, Tippen per Raycast.
-- Adaptive Qualität (Auflösung, Schattengröße, Update-Rate, Partikelmenge), 30-FPS-Sparmodus, Vorschaubilder der Modelle als Menü-Icons.
-
-**UI (`src/ui.js`, `style.css`):**
-- HUD mit Geld und Einnahmen pro Sekunde, Boost, Ton, Einstellungen, Kamera-Knöpfen, Level-Plaketten und Kaufpreisen über den Anlagen im Spiel.
-- Einklappbares Bottom-Sheet mit Station, Anlagenliste, Forschung, Ziele und Werk. SVG-Icons.
-- Eingebaute Sounds per WebAudio. Einnahmen-Popups.
-
-**Getestet:** Offline in Chromium (Playwright, SwiftShader) bei 390×844. Keine Konsolenfehler, Kaufen, Bauen, Auswahl per Tipp, Speichern und Laden und Prestige funktionieren.
-
----
+**Grafik/Performance:** Three.js, prozedurale Low-Poly-Modelle mit Detail-Shader, statische Schatten, Instancing, adaptive Qualität (Stufen niedrig–ultra), Tag-Nacht-Zyklus, Umland mit Feldern, Fluss, Hügeln, Wald.
 
 ## 5. Anforderungen aus dem 3D-Update (verbindliche Qualitätsvorgabe)
 
@@ -143,24 +124,13 @@ Preise, Löhne, Plattenformat und Spielwerte sind frei erfunden und müssen im S
 
 ---
 
-## 6. Offene Punkte (noch zu tun)
+## 6. Offene Punkte
 
-1. **Performance auf echtem Gerät messen:** Bisher nur mit Software-Rendering getestet, 60 FPS sind nicht bestätigt. Kritisch sind Draw-Calls, Schattenpass und Partikel. Gegebenenfalls LOD ergänzen (Details bei starkem Rauszoomen ausblenden), Schattenkamera dem Bildausschnitt anpassen, Fahrzeuge zu Instancing zusammenfassen.
-2. **Fehlende Anlagen als eigene Modelle:** EVOjet/Loosefill-Anlage, Fehlschüttsilo, Brennstoffannahme B51 als eigener Bereich, Filter F1–F4 und Zyklone als sichtbare Gruppe, Vorpresse getrennt von der Formstation, Verpackungsanlage mit Folienwickler.
-3. **Visuelle Feinheiten:**
-   - Kisten nach Produktstufe einfärben.
-   - Mehr LKW-Farbvarianten und eine eigene Lager-Lieferspur.
-   - Lagerbestände auch in Silos sichtbar (Füllstandsanzeige).
-   - Weichere Fahrzeugkurven, Räder drehen.
-   - Optionaler Tag-Nacht-Zyklus mit Lichtern.
-   - Sonne/Himmel verbessern.
-4. **Level-Plaketten bei vielen gebauten Anlagen:** Beim Rauszoomen überlappen sie. Gruppieren oder bei kleinem Zoom nur Engpass und Störungen anzeigen.
-5. **Offline-Gutschrift und Prestige-Reset einzeln testen.** Der Willkommen-zurück-Dialog wurde im letzten Test nicht geprüft.
-6. **Balance:** Ein simulierter Bot baute die ersten Stationen in Minuten bis gut einer Stunde, die Dampfpresse nach etwa 6 Stunden. Tempo der Bauphasen, Kosten und Prestige-Schwelle mit echten Spielern abstimmen.
-7. **Wissensseite erweitern:** Quellen und Anlagendaten pro Station im Spiel anzeigen und echte vs. Spielwerte klar trennen.
-8. **Repo aufräumen:** `README`, Build-Anleitung, ggf. Playwright-Smoke-Test ins Repo aufnehmen.
-
----
+1. Messung der Framerate auf einem echten iPhone (bisher nur Software-Rendering). Wenn nötig LOD und weniger Details.
+2. EVOjet-Modell ist nach dem Dieffenbacher-Produkttext gebaut; mit echten Anlagenunterlagen gegenprüfen. Ebenso Refiner/Blowline/Vorpresse/Dampfpresse/Latex (keine belastbaren Webquellen gefunden).
+3. LKW fahren geradeaus auf und ab, keine Kurven. Waage und Pförtner sind Deko ohne Funktion.
+4. Balance mit echten Spielern abstimmen (Bot ohne Kreis-Abholung und Aufträge: Refiner nach ca. 1 h, Lager nach über 60 h).
+5. Kundenaufträge mit konkreten Produkten (mit/ohne Profil, mit/ohne Latex) verknüpfen.
 
 ## 7. Akzeptanzkriterien
 
