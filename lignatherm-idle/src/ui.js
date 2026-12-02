@@ -144,6 +144,17 @@ function gameTick(dt){
 let coinT=0;
 function showCoin(){const b=$('coinbtn');b.style.left=(60+Math.random()*(innerWidth-160))+'px';b.style.top=(150+Math.random()*(innerHeight*.35))+'px';b.style.display='block';coinT=12;}
 $('coinbtn').onclick=()=>{const v=Math.max(50,income()*60);S.money+=v;S.run+=v;S.total+=v;const b=$('coinbtn');FX.at(parseFloat(b.style.left)+30,parseFloat(b.style.top),'+'+fmt(v),'#ffe45c');b.style.display='none';coinT=0;SFX.coin();};
+/* ---------- Tutorial ---------- */
+function tutText(){
+ if(S.tutDone)return null;
+ const L=S.lv;
+ if(L[0]<4)return UI.sheet==='st'&&UI.st===0?'Tippe auf „Verbessern“, um die Annahme auszubauen.':'Tippe auf die Hackschnitzel-Annahme, um sie zu verbessern.';
+ if(!built(1))return S.money>=ST[1].build?'Tippe auf das grüne Schild und baue die Energieanlage!':'Verbessere weiter – gleich kannst du die Energieanlage bauen.';
+ if(!built(2))return S.money>=ST[2].build?'Baue jetzt die Druckzerfaserung (Refiner).':'Die Linie wächst: Sammle Geld für den Refiner.';
+ if(S.wk.every(w=>!w))return 'Mitarbeiter erhöhen die Kapazität einer Anlage um 25 %.';
+ S.tutDone=1;return null;}
+let tutLast='';
+function updTut(){const t=tutText();if(t!==tutLast){tutLast=t;const e=$('tut');if(t){e.textContent=t;e.classList.add('on');}else e.classList.remove('on');}}
 /* ---------- Einstellungen ---------- */
 let CFG={q:'auto',eco:false};
 function cfgLoad(){try{Object.assign(CFG,JSON.parse(localStorage.getItem('lig_cfg')||'{}'));}catch(e){}}
@@ -168,7 +179,7 @@ function loop(t){
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
  updateLabels();
- if(t-lastLbl>250){lastLbl=t;$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
+ if(t-lastLbl>250){lastLbl=t;updTut();$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
 function start(){
@@ -179,6 +190,7 @@ function start(){
  $('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;initLabels();W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({hoch:3,mittel:2,niedrig:1}[CFG.q]||2);}
  window.addEventListener('resize',()=>{W3.resize();});
  render(true);$('load').style.display='none';
+ const sp=$('splash');sp.classList.add('on');sp.onclick=()=>{unlockAudio();SFX.up();sp.classList.add('out');setTimeout(()=>sp.remove(),600);};
  setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  last=performance.now();requestAnimationFrame(loop);
 }
