@@ -157,3 +157,5 @@ jobs:
               await github.rest.issues.create({...context.repo, title, body, assignees: [owner]})
                 .catch(() => github.rest.issues.create({...context.repo, title, body}));
             }
+
+# scheduler re-registration nudge 2026-12-02 (no behaviour change)
