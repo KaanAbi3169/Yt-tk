@@ -231,19 +231,55 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
 const opexRate=()=>income()*modeM().opex;
 
 /* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
-function routeSlots(sa,sb,off){off=off||0;const A=SLOTS[sa],B=SLOTS[sb];if(sa===sb||!A||!B)return [];let best=null;
- const len=p=>{let L=0;for(let k=1;k<p.length;k++)L+=Math.abs(p[k][0]-p[k-1][0])+Math.abs(p[k][1]-p[k-1][1]);return L;};
- for(const sa_ of [-1,1])for(const sb_ of [-1,1]){const za=A[1]+sa_*6.5+off,zb=B[1]+sb_*6.5+off;const ae=[A[0],A[1]+sa_*4.9],be=[B[0],B[1]+sb_*4.9];
-  if(Math.abs(za-zb)<.01){const p=[ae,[A[0],za],[B[0],zb],be];const L=len(p);if(!best||L<best.L)best={p,L};}
-  else for(const xm0 of [A[0]-6.5,A[0]+6.5,B[0]-6.5,B[0]+6.5]){const xm=xm0+off;const p=[ae,[A[0],za],[xm,za],[xm,zb],[B[0],zb],be];const L=len(p);if(!best||L<best.L)best={p,L};}}
- const out=[];for(const q of best.p){const l=out[out.length-1];if(!l||Math.abs(l[0]-q[0])>.01||Math.abs(l[1]-q[1])>.01)out.push(q);}return out;}
+const S4=[[0,-1],[1,0],[0,1],[-1,0]];                       // Anschlussseiten: Nord, Ost, Süd, West
+const LX=[],LZ=[];for(let c=-1;c<=5;c++)LX.push((c-2.5)*13+6.5);for(let r=-1;r<=4;r++)LZ.push((r-2)*13+6.5);
+const RCACHE=new Map();
+/* A* auf dem Gassen-Netz (Kreuzungen der Gassen zwischen den Rasterfeldern) mit Abbiege-Strafe */
+function astarLanes(p0,p1){ // p0,p1 liegen auf einer Gasse (Punkt zwischen/auf Kreuzungen)
+ const key=(i,j)=>i*100+j;const nodes=[];
+ const onX=p=>LX.findIndex(x=>Math.abs(x-p[0])<.01),onZ=p=>LZ.findIndex(z=>Math.abs(z-p[1])<.01);
+ // Start/Ziel als Pseudoknoten: verbinde mit angrenzenden Kreuzungen auf ihrer Gasse
+ const nb=(p)=>{const out=[];const xi=onX(p),zi=onZ(p);
+  if(xi>=0&&zi>=0)return [[xi,zi,0]];
+  if(zi>=0){let lo=-1,hi=-1;for(let i=0;i<LX.length;i++){if(LX[i]<=p[0]+.01)lo=i;}hi=lo+1<LX.length?lo+1:-1;if(lo>=0)out.push([lo,zi,Math.abs(p[0]-LX[lo])]);if(hi>=0&&Math.abs(LX[hi]-p[0])>.01)out.push([hi,zi,Math.abs(LX[hi]-p[0])]);}
+  else if(xi>=0){let lo=-1;for(let j=0;j<LZ.length;j++){if(LZ[j]<=p[1]+.01)lo=j;}const hi=lo+1<LZ.length?lo+1:-1;if(lo>=0)out.push([xi,lo,Math.abs(p[1]-LZ[lo])]);if(hi>=0&&Math.abs(LZ[hi]-p[1])>.01)out.push([xi,hi,Math.abs(LZ[hi]-p[1])]);}
+  return out;};
+ const starts=nb(p0),goals=nb(p1);if(!starts.length||!goals.length)return [p0,p1];
+ // gleiche Gasse, Direktverbindung
+ if((onZ(p0)>=0&&onZ(p0)===onZ(p1))||(onX(p0)>=0&&onX(p0)===onX(p1)&&onZ(p0)<0&&onZ(p1)<0))return [p0,p1];
+ const open=new Map(),closed=new Set(),came=new Map(),gs=new Map();
+ const h=(i,j)=>Math.abs(LX[i]-p1[0])+Math.abs(LZ[j]-p1[1]);
+ for(const [i,j,d] of starts){const k=key(i,j)*10+5;gs.set(k,d);open.set(k,d+h(i,j));came.set(k,null);}
+ const gset=new Map(goals.map(([i,j,d])=>[key(i,j),d]));
+ let endK=null;
+ while(open.size){let bk=null,bf=1e18;for(const [k,f] of open)if(f<bf){bf=f;bk=k;}open.delete(bk);
+  const nk=Math.floor(bk/10),dir=bk%10;const i=Math.floor(nk/100),j=nk%100;
+  if(gset.has(nk)){endK=bk;break;}closed.add(bk);
+  for(const [dx,dz,dd] of [[1,0,0],[-1,0,1],[0,1,2],[0,-1,3]]){const ni=i+dx,nj=j+dz;if(ni<0||nj<0||ni>=LX.length||nj>=LZ.length)continue;const nkk=key(ni,nj)*10+dd;if(closed.has(nkk))continue;
+   const step=Math.abs(LX[ni]-LX[i])+Math.abs(LZ[nj]-LZ[j]);const turn=(dir!==5&&dir!==dd)?4:0;const g2=gs.get(bk)+step+turn;if(!gs.has(nkk)||g2<gs.get(nkk)){gs.set(nkk,g2);came.set(nkk,bk);open.set(nkk,g2+h(ni,nj));}}}
+ if(endK===null)return [p0,p1];
+ const path=[];let c=endK;while(c!==null){const nk=Math.floor(c/10);path.unshift([LX[Math.floor(nk/100)],LZ[nk%100]]);c=came.get(c);}
+ return [p0,...path,p1];}
+function portPoint(S_,side){const d=S4[side];return {e:[S_[0]+d[0]*4.9,S_[1]+d[1]*4.9],l:[S_[0]+d[0]*6.5,S_[1]+d[1]*6.5]};}
+function routeSlots(sa,sb,off,ra,rb){off=off||0;const A=SLOTS[sa],B=SLOTS[sb];if(sa===sb||!A||!B)return [];ra=ra||0;rb=rb||0;
+ const ck=sa+','+sb+','+off+','+ra+','+rb;if(RCACHE.has(ck))return RCACHE.get(ck);
+ const sidesA=ra>0?[ra-1]:[0,1,2,3],sidesB=rb>0?[(rb-1+2)%4]:[0,1,2,3];let best=null;
+ for(const sA of sidesA)for(const sB of sidesB){const pa=portPoint(A,sA),pb=portPoint(B,sB);
+  const l0=[pa.l[0]+(S4[sA][0]?0:0),pa.l[1]],l1=[pb.l[0],pb.l[1]];
+  const mid=astarLanes(l0,l1);const pts=[pa.e,...mid,pb.e];
+  const out=[];for(const q of pts){const l=out[out.length-1];if(!l||Math.abs(l[0]-q[0])>.01||Math.abs(l[1]-q[1])>.01)out.push(q);}
+  let L=0;for(let k=1;k<out.length;k++)L+=Math.abs(out[k][0]-out[k-1][0])+Math.abs(out[k][1]-out[k-1][1]);
+  if(!best||L<best.L)best={out,L};}
+ // Parallel-Versatz auf Gassenlinien anwenden (Anschlusspunkte bleiben)
+ const res=best.out.map((q,k)=>(k===0||k===best.out.length-1)?q:[q[0]+off,q[1]+off]);
+ RCACHE.set(ck,res);if(RCACHE.size>4000)RCACHE.clear();return res;}
 const routeLen=p=>{let L=0;for(let k=1;k<p.length;k++)L+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return L;};
 const CONN=[['annahme','refiner'],['brennstoff','energie'],['refiner','trockner'],['trockner','evojet'],['evojet','form'],['form','presse'],['presse','saege'],['saege','profil'],['profil','verpack'],['verpack','lager']];
 
 function layoutLen(useDefault){let L=0;for(const [a,b] of CONN){const ta=TI[a],tb=TI[b];let sa,sb;
   if(useDefault){sa=TYPES[ta].slot;sb=TYPES[tb].slot;}else{const ia=firstBuilt(ta),ib=firstBuilt(tb);if(ia<0||ib<0)continue;sa=S.u[ia].slot;sb=S.u[ib].slot;}
   L+=routeLen(routeSlots(sa,sb,0));}return L;}
-function layoutEff(){if(_layBase===null)_layBase=0;if(_layDirty){_layDirty=false;let sum=0,base=0;for(const [a,b] of CONN){const ia=firstBuilt(TI[a]),ib=firstBuilt(TI[b]);if(ia<0||ib<0)continue;sum+=routeLen(routeSlots(S.u[ia].slot,S.u[ib].slot,0));base+=routeLen(routeSlots(TYPES[TI[a]].slot,TYPES[TI[b]].slot,0));}
+function layoutEff(){if(_layBase===null)_layBase=0;if(_layDirty){_layDirty=false;let sum=0,base=0;for(const [a,b] of CONN){const ia=firstBuilt(TI[a]),ib=firstBuilt(TI[b]);if(ia<0||ib<0)continue;sum+=routeLen(routeSlots(S.u[ia].slot,S.u[ib].slot,0,S.u[ia].rot,S.u[ib].rot));base+=routeLen(routeSlots(TYPES[TI[a]].slot,TYPES[TI[b]].slot,0));}
   _lay=Math.max(.85,Math.min(1.02,1-0.0015*Math.max(0,sum-base)));_layBase=base;_layExtra=sum-base;}return _lay;}
 let _layExtra=0;
 const layoutExtra=()=>{layoutEff();return _layExtra;};
@@ -253,17 +289,17 @@ const moveFee=i=>extraCost(S.u[i].t)*0.04;
 function histPush(a){HIST.push(a);if(HIST.length>20)HIST.shift();REDO.length=0;}
 function applyMove(i,slot){S.u[i].slot=slot;S.u[i].stored=false;dirty();}
 function moveUnit(i,slot,noHist){const u=S.u[i];if(!freeSlots().includes(slot)||u.stored)return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'move',i,from:u.slot,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' verschoben (−'+eur(f)+')');render(true);}
-function rotUnit(i,noHist){const u=S.u[i];u.rot=(u.rot+1)%4;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
+function rotUnit(i,noHist){const u=S.u[i];u.rot=(u.rot+1)%5;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
 function storeUnit(i,noHist){const u=S.u[i];if(u.stored||constructing(i))return SFX.err();const from=u.slot;if(!noHist)histPush({k:'store',i,from});u.stored=true;u.slot=-1;
  // Silo-Bestände dürfen nach dem Einlagern die neue Kapazität nicht überschreiten (kein Duplizieren/Verschwinden von Geld)
  for(const k of KINDS){const c=siloCap(k);if(S.sil[k]>c)S.sil[k]=c;}dirty();SFX.up();toast(TY(i).n+' eingelagert (Level und Ausbau bleiben erhalten)');render(true);}
 function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!freeSlots().includes(slot))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
 function undo(){const a=HIST.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='store')&&!slotFree(a.from)){HIST.push(a);toast('Rückgängig nicht möglich: Platz ist belegt');return SFX.err();}REDO.push(a);
- if(a.k==='move'){applyMove(a.i,a.from);S.money+=a.fee;}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+3)%4;}
+ if(a.k==='move'){applyMove(a.i,a.from);S.money+=a.fee;}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+4)%5;}
  else if(a.k==='store'){applyMove(a.i,a.from);}else if(a.k==='restore'){S.u[a.i].stored=true;S.u[a.i].slot=-1;S.money+=a.fee;}
  dirty();SFX.fix();render(true);}
 function redo(){const a=REDO.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='restore')&&!slotFree(a.to)){REDO.push(a);return SFX.err();}HIST.push(a);
- if(a.k==='move'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+1)%4;}
+ if(a.k==='move'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+1)%5;}
  else if(a.k==='store'){S.u[a.i].stored=true;S.u[a.i].slot=-1;}else if(a.k==='restore'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}
  dirty();SFX.fix();render(true);}
 const canUndo=()=>HIST.length>0,canRedo=()=>REDO.length>0;

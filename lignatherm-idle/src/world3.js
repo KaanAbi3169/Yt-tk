@@ -25,7 +25,7 @@ function buildStation(i){
  ensure(i);const o=sObj[i],u=S.u[i];if(o.grp){scene.remove(o.grp);disposeGroup(o.grp);}
  const isB=built(i),t=isB?tierOf(u.lv):0;
  const ctx=isB?W3.MODELS[TYPES[u.t].id](t):W3.MODELS.plot(true);
- const p=posOf(i);ctx.grp.position.set(p[0],0,p[1]);ctx.grp.rotation.y=(u.rot||0)*Math.PI/2;ctx.grp.visible=!u.stored;scene.add(ctx.grp);o.grp=ctx.grp;o.ctx=ctx;o.sig=sigOf(i);o.tier=t;o.type=u.t;
+ const p=posOf(i);ctx.grp.position.set(p[0],0,p[1]);ctx.grp.rotation.y=u.rot>0?(u.rot-1)*Math.PI/2:0;ctx.grp.visible=!u.stored;scene.add(ctx.grp);o.grp=ctx.grp;o.ctx=ctx;o.sig=sigOf(i);o.tier=t;o.type=u.t;
  ctx.anim.forEach(a=>{a.ph=Math.random()*6;});
  if(!o.hit){o.hit=new THREE.Mesh(hitGeo,hitMat);scene.add(o.hit);W3.hits.push(o.hit);}
  o.hit.userData={unit:i};o.hit.visible=!u.stored;
@@ -68,7 +68,7 @@ const NET={belts:[['annahme','refiner','#d9a85a'],['brennstoff','energie','#8a6a
 let netGrp=null,crates=null,dots=null;const travB=[],travP=[];
 const mkPoly=pts=>{let L=0;const seg=[];for(let k=1;k<pts.length;k++){const l=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);seg.push(l);L+=l;}return {pts,seg,L};};
 function atPoly(pl,u){let d=u*pl.L;for(let k=0;k<pl.seg.length;k++){if(d<=pl.seg[k]||k===pl.seg.length-1){const t=pl.seg[k]?d/pl.seg[k]:0,a=pl.pts[k],b=pl.pts[k+1];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}d-=pl.seg[k];}return pl.pts[pl.pts.length-1];}
-function route(a,b,off){return routeSlots(S.u[a].slot,S.u[b].slot,off||0);}
+function route(a,b,off){return routeSlots(S.u[a].slot,S.u[b].slot,off||0,S.u[a].rot,S.u[b].rot);}
 function pipe3(mb,pts,r,col){for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];mb.P_(a[0],a[1],a[2],b[0],b[1],b[2],r,col,10);mb.C(b[0],b[1]-r,b[2],r*1.05,r*2,col,10);}
  const f=W3.kit.sh(col,-.25);for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);for(let t=1.5;t<L-.4;t+=3){const u=t/L;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=a[2]+(b[2]-a[2])*u;const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,dz=(b[2]-a[2])/L;mb.P_(x-dx*.06,y-dy*.06,z-dz*.06,x+dx*.06,y+dy*.06,z+dz*.06,r*1.4,f,10);}}}
 function posts(mb,pts2,y,every){for(let k=1;k<pts2.length;k++){const a=pts2[k-1],b=pts2[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(L/every));for(let i=0;i<=n;i++){const t=i/n;mb.B(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t,.22,y-.1,.22,'#6c7a8f');}}}
