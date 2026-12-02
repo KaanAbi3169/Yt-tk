@@ -18,17 +18,20 @@ const MATG=new THREE.MeshBasicMaterial({vertexColors:true});W3.glowMat=MATG;
 
 /* Detail-Shader: Wandfugen, Verschmutzung, Dachpatina (ohne UVs, im Weltraum) */
 const NOISE='float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}';
+W3.themeU={value:new THREE.Color(1,1,1)};W3.cutU={value:0};
 MAT.onBeforeCompile=sh=>{
+ sh.uniforms.uTheme=W3.themeU;sh.uniforms.uCut=W3.cutU;
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;')
   .replace('#include <begin_vertex>','#include <begin_vertex>\n vec4 _wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n _wp=instanceMatrix*_wp;\n#endif\n _wp=modelMatrix*_wp; vWP=_wp.xyz; vWN=normalize(mat3(modelMatrix)*normal);');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;\n'+NOISE)
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform vec3 uTheme;uniform float uCut;\n'+NOISE)
   .replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 nn=normalize(vWN);float up=smoothstep(.55,.9,nn.y);float side=1.-up;
   float sy=fract(vWP.y/1.5);float seam=side*smoothstep(.05,.0,min(sy,1.-sy))*.11;
   float low=side*smoothstep(2.6,0.,vWP.y)*.24;
   float grime=vn(vec2(vWP.x+vWP.z,vWP.y)*vec2(.8,.22));float streak=side*grime*.15;
   float roof=up*(vn(vWP.xz*.22)*.55+vn(vWP.xz*1.1)*.45)*.20;
-  float tex=1.-seam-low-streak-roof;diffuseColor.rgb*=tex;}`);};
+  float tex=1.-seam-low-streak-roof;diffuseColor.rgb*=tex*mix(vec3(1.),uTheme,.55*side+.3*up);
+  if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`);};
 W3.renderer=renderer;W3.scene=scene;W3.cam=cam;W3.sun=sun;W3.MAT=MAT;
 /* ---------- Geometrie-Baukasten ---------- */
 const GC={};

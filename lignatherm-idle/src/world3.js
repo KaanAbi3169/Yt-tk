@@ -42,6 +42,12 @@ function syncNextPlot(){const nt=nextType();const want=nt>=0&&!anyBuilding()?nt:
  W3.shadowDirty=true;}
 const markers=[];let placing=null;
 function initMarkers(){const geo=new THREE.BoxGeometry(9.2,.25,9.2);for(let k=0;k<SL.length;k++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#3ddc6a',transparent:true,opacity:.5,depthWrite:false}));m.position.set(SL[k][0],.2,SL[k][1]);m.visible=false;m.userData={slot:k};scene.add(m);markers.push(m);}}
+let lockMeshes=[],lockRows=-1;
+function updLand(){const lr=landRows();if(lr===lockRows)return;lockRows=lr;lockMeshes.forEach(m=>scene.remove(m));lockMeshes=[];
+ for(let k=0;k<SL.length;k++)if(slotLocked(k)){const m=new THREE.Mesh(new THREE.BoxGeometry(11.4,.18,11.4),new THREE.MeshBasicMaterial({color:'#6b5a44',transparent:true,opacity:.82}));m.position.set(SL[k][0],.16,SL[k][1]);scene.add(m);lockMeshes.push(m);}}
+W3.updLand=updLand;
+W3.setTheme=function(k){const c=new THREE.Color(THEMES[k||0][1]);W3.themeU.value.copy(c);};
+W3.setCut=function(on){W3.cutU.value=on?1:0;};
 W3.setPlacing=function(t){placing=t;const fs=t==null?[]:freeSlots();markers.forEach((m,k)=>{m.visible=fs.includes(k);});};
 W3.getPlacing=()=>placing;
 const selRing=new THREE.Mesh(new THREE.RingGeometry(6.4,7.0,40),new THREE.MeshBasicMaterial({color:'#ffcb2e',transparent:true,opacity:.9,side:THREE.DoubleSide}));selRing.rotation.x=-Math.PI/2;selRing.position.y=.3;selRing.visible=false;scene.add(selRing);
@@ -243,7 +249,7 @@ function dayNight(){const ph=(tAll/300)%1;const k=clampf(.5-.5*Math.cos(ph*Math.
  scene.background.copy(DAYC[0]).lerp(DAYC[1],k);scene.fog.color.copy(scene.background);W3.hemi.color.copy(HS[0]).lerp(HS[1],k);W3.hemi.intensity=.62-.1*k;sun.intensity=.9-.5*k;
  sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;}
 let nextAcc=0,tcap=[];
-W3.update=function(dt){
+W3.update=function(dt){updLand();if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
  tAll+=dt;frameN++;if(frameN%6===0)dayNight();
  const lq=lineQ(),q=lq.q;const sp=q>0?clampf(.35+Math.log10(1+q)*.55,.35,3):.2;
  const V=W3.vis;V.q=q;V.sp=sp;V.bott=lq.who;

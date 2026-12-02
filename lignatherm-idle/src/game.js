@@ -53,8 +53,8 @@ function newState(keep){
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
-  staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
- if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;}
+  land:0,layouts:[],theme:0,staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.layouts=keep.layouts||[];}
  return s;}
 /* Einheiten (Units) */
 const TY=i=>TYPES[S.u[i].t];
@@ -164,7 +164,23 @@ const extraCost=t=>TYPES[t].build*0.5*Math.pow(2.6,Math.max(0,unitsOf(t).length-
 const slotFree=k=>!S.u.some(u=>!u.stored&&u.slot===k);
 const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id])&&slotFree(t.slot))r.add(t.slot);return r;};
 function defSlot(t){if(slotFree(TYPES[t].slot))return TYPES[t].slot;for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!reservedSlots().has(k))return k;return -1;}
-const freeSlots=()=>{const r=reservedSlots(),a=[];for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!r.has(k))a.push(k);return a;};
+const landRows=()=>3+(S.land||0);
+const slotLocked=k=>Math.floor(k/6)>=landRows();
+const landCost=()=>Math.max(2e7,income()*5400*Math.pow(3.2,S.land||0));
+function buyLand(){if((S.land||0)>=2)return SFX.err();const c=landCost();if(S.money<c)return SFX.err();S.money-=c;S.land=(S.land||0)+1;dirty();SFX.build();toast('Grundstück erworben: neue Bauflächen frei');render(true);}
+const freeSlots=()=>{const r=reservedSlots(),a=[];for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!r.has(k)&&!slotLocked(k))a.push(k);return a;};
+/* Gespeicherte Layouts: Position+Ausrichtung aller aufgestellten Anlagen */
+function saveLayout(name){if(!S.layouts)S.layouts=[];if(S.layouts.length>=5)return SFX.err();const m={};S.u.forEach((u,i)=>{if(!u.stored&&u.lv>0)m[i]=[u.slot,u.rot];});S.layouts.push({n:name||('Layout '+(S.layouts.length+1)),m});dirty();SFX.up();render(true);}
+function delLayout(k){S.layouts.splice(k,1);dirty();render(true);}
+function layoutPlan(k){const L=S.layouts[k];if(!L)return null;const used=new Map(),list=[];let fee=0;
+ for(const i in L.m){const u=S.u[i];if(!u||u.stored)continue;const [s,r]=L.m[i];if(used.has(s))return null;used.set(s,i);if(s!==u.slot){fee+=moveFee(+i);}list.push({i:+i,fs:u.slot,fr:u.rot,ts:s,tr:r});}
+ for(let j=0;j<S.u.length;j++){const u=S.u[j];if(u.stored||L.m[j])continue;if(used.has(u.slot))return null;used.set(u.slot,j);}
+ for(const e of list){if(e.ts!==e.fs&&slotLocked(e.ts))return null;}
+ return {list,fee};}
+function applyLayout(k){const p=layoutPlan(k);if(!p)return toast('Layout passt nicht zum aktuellen Werk'),SFX.err();if(S.money<p.fee)return SFX.err();S.money-=p.fee;
+ histPush({k:'multi',list:p.list,fee:p.fee});for(const e of p.list){S.u[e.i].slot=e.ts;S.u[e.i].rot=e.tr;}dirty();SFX.build();toast('Layout angewendet (−'+eur(p.fee)+')');render(true);}
+const THEMES=[['Standard','#ffffff'],['Holz','#f0d9b0'],['Waldgrün','#bfe0b8'],['Stahlblau','#b8d0ea'],['Sand','#eadfc0'],['Schiefer','#b9bec9'],['Ziegel','#e6bfb0'],['Oliv','#d3d8a8'],['Kühl','#c8e4e8'],['Dämmerung','#cdbfe0']];
+function setTheme(k){S.theme=k;dirty();render(true);}
 const minLv=()=>Math.min(...S.u.filter(u=>u.lv>0).map(u=>u.lv));
 const totW=()=>S.staff.length;
 const totCt=()=>S.u.reduce((a,u)=>a+u.ct,0);
@@ -294,11 +310,11 @@ function storeUnit(i,noHist){const u=S.u[i];if(u.stored||constructing(i))return 
  // Silo-Bestände dürfen nach dem Einlagern die neue Kapazität nicht überschreiten (kein Duplizieren/Verschwinden von Geld)
  for(const k of KINDS){const c=siloCap(k);if(S.sil[k]>c)S.sil[k]=c;}dirty();SFX.up();toast(TY(i).n+' eingelagert (Level und Ausbau bleiben erhalten)');render(true);}
 function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!freeSlots().includes(slot))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
-function undo(){const a=HIST.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='store')&&!slotFree(a.from)){HIST.push(a);toast('Rückgängig nicht möglich: Platz ist belegt');return SFX.err();}REDO.push(a);
+function undo(){const a=HIST.pop();if(!a)return SFX.err();if(a.k==='multi'){for(const e of a.list){S.u[e.i].slot=e.fs;S.u[e.i].rot=e.fr;}S.money+=a.fee;REDO.push(a);dirty();SFX.fix();return render(true);}if((a.k==='move'||a.k==='store')&&!slotFree(a.from)){HIST.push(a);toast('Rückgängig nicht möglich: Platz ist belegt');return SFX.err();}REDO.push(a);
  if(a.k==='move'){applyMove(a.i,a.from);S.money+=a.fee;}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+4)%5;}
  else if(a.k==='store'){applyMove(a.i,a.from);}else if(a.k==='restore'){S.u[a.i].stored=true;S.u[a.i].slot=-1;S.money+=a.fee;}
  dirty();SFX.fix();render(true);}
-function redo(){const a=REDO.pop();if(!a)return SFX.err();if((a.k==='move'||a.k==='restore')&&!slotFree(a.to)){REDO.push(a);return SFX.err();}HIST.push(a);
+function redo(){const a=REDO.pop();if(!a)return SFX.err();if(a.k==='multi'){if(S.money<a.fee){REDO.push(a);return SFX.err();}S.money-=a.fee;for(const e of a.list){S.u[e.i].slot=e.ts;S.u[e.i].rot=e.tr;}HIST.push(a);dirty();SFX.fix();return render(true);}if((a.k==='move'||a.k==='restore')&&!slotFree(a.to)){REDO.push(a);return SFX.err();}HIST.push(a);
  if(a.k==='move'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+1)%5;}
  else if(a.k==='store'){S.u[a.i].stored=true;S.u[a.i].slot=-1;}else if(a.k==='restore'){if(S.money>=a.fee){S.money-=a.fee;applyMove(a.i,a.to);}}
  dirty();SFX.fix();render(true);}

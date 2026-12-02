@@ -39,15 +39,16 @@ Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt 
 ## Schritt 5 (Baumodus & Rohrwege, erledigt – Kern)
 - Baumodus (Hammer-Knopf rechts): Anlage antippen → Verschieben (kleine Gebühr), Drehen (90°), Einlagern (Level/Ausbau bleiben, kein Geld zurück), Lager-Menü zum Wiederaufstellen, Rückgängig/Wiederholen (20 Schritte, Gebühren werden bei Undo erstattet). Kollisionen/Überlappungen ausgeschlossen (nur freie Rasterfelder), Zusatzmaschinen und nächster Anlagentyp suchen ein freies Feld.
 - Rohrnetz (Band, Blowline, Dampf, Wasser) wird nach jeder Änderung neu berechnet: kürzester Weg auf den Gassen zwischen den Feldern (2.610 Routen automatisch auf Kollisionen geprüft: 0). Längere Wege kosten bis zu 15 % Leistung (Anzeige im Baumodus und in der Leitwarte).
-- Nicht umgesetzt: freie Rotation mit Anschlusspunkten, A* (die Gassen-Auswahl ersetzt es), Geländeformen, Grundstückskauf, Dächer ausblenden, speicherbare Layouts, 10 Farbvarianten.
+- Nachtrag (erledigt): A*-Wegfindung auf dem Gassennetz (Abbiege-Strafe), Anschlussseiten pro Anlage (Drehen: Auto → Nord → Ost → Süd → West; Anlage wird mitgedreht), Grundstückskauf (Reihen 4 und 5 gesperrt, 2 Ausbaustufen, Preis skaliert mit Einkommen), 5 speicherbare Layouts (mit Umbaugebühr, rückgängig machbar), 10 Farbschemata (Shader-Tönung), Innenansicht (Dächer/hohe Aufbauten ausblenden). Menü: Baumodus → „Werk anpassen“.
+- Nicht umgesetzt: Geländeformen/Höhenunterschiede, Tönung des Bodens im Farbschema.
 
 ## Bekannte Lücken / noch nicht implementiert (aus dem Master-Prompt)
-Nicht begonnen: Grundstückskauf, speicherbare Layouts, Farbvarianten, Temperatur-/Druck-Simulation, Schichten und Pausenräume, Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
+Nicht begonnen: Temperatur-/Druck-Simulation, Schichten und Pausenräume, Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
 Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Rendering getestet.
 
 ## Nächste Schritte (empfohlene Reihenfolge)
 1. (erledigt) Hackschnitzel-Verkauf + Rohstoffkosten.
 2. (erledigt) Leitwarte + Engpass-Ursachen + Betriebsmodi.
 3. (Kern erledigt) Personalsystem; offen: Schichten, Pausenräume, sichtbare Reparatur.
-4. (Kern erledigt) Baumodus. Offen: Grundstückskauf, Layouts speichern, Farben.
+4. (erledigt) Baumodus inkl. Grundstück, Layouts, Farben.
 5. (erledigt) Labor/Latex/Reklamation. Danach: Baumodus, Prestige-Stufen, Forschungsbaum, Wirtschaft (Kredite, Konkurrenz).

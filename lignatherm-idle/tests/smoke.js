@@ -35,6 +35,11 @@ t('baumodus: verschieben/drehen/einlagern/undo ohne duplikat',await p.evaluate((
  const le0=layoutEff();storeUnit(3);const st=S.u[3].stored&&!built(3)&&!typeBuilt(TI.trockner);const le1=layoutEff();
  const cnt=S.u.length===n0&&S.u[3].lv===lv0;undo();const un=!S.u[3].stored&&built(3);storeUnit(3);const m1=S.money;restoreUnit(3,freeSlots()[0]);const rs=!S.u[3].stored&&S.money<m1&&S.u[3].lv===lv0;
  return moved&&noOverlap&&back&&rot&&st&&cnt&&un&&rs&&le0<=1.02;}));
+t('land/layouts/theme',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mkUnit(k,TYPES[k].slot,40,0));S.money=1e12;S.land=0;S.layouts=[];dirty();
+ const f0=freeSlots().length;buyLand();const f1=freeSlots().length;if(!(f1>f0)||S.land!==1)return false;
+ saveLayout('a');const u0=S.u[0].slot;const fs=freeSlots();moveUnit(0,fs[0]);if(S.u[0].slot===u0)return false;saveLayout('b');
+ applyLayout(0);if(S.u[0].slot!==u0)return false;undo();if(S.u[0].slot!==fs[0])return false;redo();if(S.u[0].slot!==u0)return false;
+ setTheme(3);if(S.theme!==3)return false;W3.setCut(true);W3.setCut(false);const m=S.money;applyLayout(5);return S.money===m;}));
 await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.u.length===1));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);
