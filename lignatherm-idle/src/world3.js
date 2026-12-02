@@ -158,7 +158,7 @@ const truckVars=[['#d93a3a','#f4f6fa'],['#2f6fb5','#e8f0fa'],['#e8a02a','#f6f1e2
 for(let k=0;k<12;k++){const v=truckVars[k%8],g=makeTruck(v[0],v[1]);g.visible=false;scene.add(g);vehicles.trucks.push({g,on:false,kind:'',x:0,z:0,state:'',t:0,tr:g.userData.tr});}
 for(let k=0;k<3;k++){const g=makeLoader();g.visible=false;scene.add(g);vehicles.loaders.push({g,ph:k*.33,arm:g.userData.arm});}
 for(let k=0;k<3;k++){const g=makeFork();g.visible=false;scene.add(g);vehicles.forks.push({g,ph:k*.37,pal:g.userData.pal});}
-const LANE={chips:{x:41.0,dir:1},fuel:{x:46.0,dir:1}};
+const LANE={chips:{x:43.4,dir:1},fuel:{x:46.4,dir:1}};
 const spawnT={chips:2,fuel:6};
 
 /* ---------- Arbeiter (Instancing) ---------- */
@@ -310,7 +310,7 @@ function updateVehicles(dt,sp,q){
   if(tk.state==='drive'){const d=tk.stopZ-tk.z;if(d<20)v=Math.min(v,Math.max(.9,d*.9));if(d<=.25){tk.z=tk.stopZ;tk.state='dock';tk.t=0;v=0;}tk.z+=v*dt;}
   else if(tk.state==='dock'){tk.t+=dt*(.5+.5*sp);const u=tk.t<1.6?tk.t/1.6:tk.t<4?1:Math.max(0,1-(tk.t-4)/1.2);tk.tr.rotation.z=.5*u;if(tk.t>5.5){tk.state='leave';tk.tr.rotation.z=0;}}
   else{tk.z+=Math.min(vmax,7.5)*dt;if(tk.z>90){tk.on=false;tk.g.visible=false;}}
-  {const pu=tk.state==='dock'?1:tk.state==='drive'?clampf(1-(tk.stopZ-tk.z)/18,0,1):1-clampf((tk.z-tk.stopZ)/14,0,1);const e=pu*pu*(3-2*pu);const side=tk.kind==='chips'?-2.2:-2.2;tk.g.position.set(tk.x+side*e,0,tk.z);tk.g.rotation.y=(tk.state==='leave'?-1:1)*0.0;}
+  {const pu=tk.state==='dock'?1:tk.state==='drive'?clampf(1-(tk.stopZ-tk.z)/18,0,1):1-clampf((tk.z-tk.stopZ)/14,0,1);const e=pu*pu*(3-2*pu);const side=.7;tk.g.position.set(tk.x+side*e,0,tk.z);tk.g.rotation.y=(tk.state==='leave'?-1:1)*0.0;}
  }
  // Radlader zwischen Haufen und Aufgabetrichter (Gasse südlich der Annahme)
  const nl=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;

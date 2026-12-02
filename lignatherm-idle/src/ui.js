@@ -190,8 +190,10 @@ function tutText(){
  if(nt>=0&&nt<=TI.refiner&&!anyBuilding())return S.money>=TYPES[nt].build?'Tippe auf das grüne Schild und starte den Bau: '+TYPES[nt].n+'.':'Sammle Geld für den nächsten Bauabschnitt: '+TYPES[nt].n+'.';
  if(!S.u.some(u=>u.wk))return 'Mitarbeiter erhöhen die Kapazität einer Anlage um 25 %.';
  S.tutDone=1;return null;}
-let tutLast='';
-function updTut(){const t=tutText();if(t!==tutLast){tutLast=t;const e=$('tut');if(t){e.textContent=t;e.classList.add('on');}else e.classList.remove('on');}}
+let tutLast='',helpOpen=false,helpT=0;
+function toggleHelp(){helpOpen=!helpOpen;const t=tutText()||helpFallback();const e=$('tut');e.textContent=t;e.classList.toggle('on',helpOpen);$('help').classList.remove('new');helpT=helpOpen?10:0;}
+function helpFallback(){const nt=nextType();if(nt>=0&&!anyBuilding())return S.money>=TYPES[nt].build?'Du kannst jetzt bauen: '+TYPES[nt].n+' (grünes Schild).':'Nächstes Ziel: '+TYPES[nt].n+' – '+eur(TYPES[nt].build)+'. Hole die Kasse ab und verbessere deine Anlagen.';if(anyBuilding())return 'Es wird gebaut. Währenddessen kannst du Anlagen verbessern, Mitarbeiter einstellen oder forschen.';return 'Alle Typen gebaut. Platziere Zusatzmaschinen, modernisiere Anlagen, nimm Aufträge an.';}
+function updTut(){const t=tutText();if(t!==tutLast){tutLast=t;if(!helpOpen&&t)$('help').classList.add('new');if(helpOpen){const e=$('tut');e.textContent=t||helpFallback();}}}
 /* ---------- Einstellungen ---------- */
 let CFG={q:'auto',eco:false};
 function cfgLoad(){try{Object.assign(CFG,JSON.parse(localStorage.getItem('lig_cfg')||'{}'));}catch(e){}}
@@ -213,6 +215,7 @@ function loop(t){
  if(UI.title)return;
  if(CFG.eco&&(frame++&1))return;
  gameTick(dt);W3.update(dt,t/1000);W3.render(raw);
+ if(helpT>0){helpT-=dt;if(helpT<=0){helpOpen=false;$('tut').classList.remove('on');}}
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
  updateLabels();
@@ -227,7 +230,7 @@ function start(){
  S=load()||newState();if(!S.goals)S.goals={};
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  for(const u of S.u)u.br=0;
- $('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
+ $('help').textContent='?';$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
  W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[CFG.q]||3);}
  window.addEventListener('resize',()=>{W3.resize();});
  $('pot').onclick=collect;$('pbcancel').onclick=stopPlacing;
