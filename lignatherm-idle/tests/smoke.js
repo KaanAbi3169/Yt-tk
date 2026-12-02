@@ -50,6 +50,7 @@ t('wartung/schicht/rezept/tutorial',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2
  S.stats.collects=9;S.seen={};const a=tut2();if(!a)return false;return typeof c0==='number';}));
 t('prozess/wetter/branche',await p.evaluate(()=>{const S=G.S;S.mode='over';S.spt=2;for(let i=0;i<40;i++)procTick(5);const bad=procPenalty().over>0&&procQ()<0;S.mode='eco';S.spt=0;for(let i=0;i<40;i++)procTick(5);const ok=procPenalty().over===0;S.mode='normal';S.spt=1;
  S.world=1;applyWorld();const n1=TYPES[TI.presse].prod;S.world=0;applyWorld();return bad&&ok&&n1==='MDF-Rohplatten'&&TYPES[TI.presse].prod==='Rohplatten';}));
+t('materialkosten <= 46 % der Einnahmen',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2].map(k=>mkUnit(k,TYPES[k].slot,30,0));S.money=1e9;dirty();const q=lineQ().q;let c=0;for(const k of KINDS)if(consumes(k))c+=demand(k,q)*ucRaw(k)*matScale();const rev=q*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;return c<=rev*.46+1e-9;}));
 await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.u.length===1));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);

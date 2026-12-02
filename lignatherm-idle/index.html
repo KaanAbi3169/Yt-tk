@@ -259,7 +259,11 @@ function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){c
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
 const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp*(1+.06*rl('mkt'));          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
-const unitCost=k=>chipPrice()*(k==='chips'?0.35:0.25)*(k==='chips'?supC():1);                                 // Einkaufspreis je Einheit
+const ucRaw=k=>chipPrice()*(k==='chips'?0.35:0.25)*(k==='chips'?supC():1);
+/* Materialkosten dürfen nie mehr als ~45 % der möglichen Einnahmen betragen (sonst verliert man Geld, obwohl man produziert) */
+function matScale(){const q=lineQ().q;if(q<=0)return 1;const rev=q*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;let cost=0;for(const k of KINDS)if(consumes(k))cost+=demand(k,q)*ucRaw(k);return cost>0?Math.min(1,.45*rev/cost):1;}
+let _ms=1,_msT=0;const matS=()=>{const n=performance.now();if(n-_msT>300){_msT=n;_ms=matScale();}return _ms;};
+const unitCost=k=>ucRaw(k)*matS();                                 // Einkaufspreis je Einheit
 const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
 const mktCost=t=>chipPrice()*400*Math.pow(6,t);
 const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
