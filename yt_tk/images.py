@@ -2,6 +2,7 @@
 
     python3 -m yt_tk.images search "Gehirn Magnetresonanz" [--n 8]      # Kandidaten mit Lizenz anzeigen (nur erlaubte Lizenzen)
     python3 -m yt_tk.images search "Voyager Raumsonde" --src openverse  # zweite Quelle (Openverse: NASA u. a.), Titel "ov:<id>"
+    python3 -m yt_tk.images auto "Suche 1|Suche 2" "IMG020 IMG021"      # je Suche das erste erlaubte Bild laden (Openverse, dann Wikimedia)
     python3 -m yt_tk.images fetch "File:Beispiel.jpg" IMG001            # laden (Wikimedia) bzw. "ov:<id>" (Openverse) (max. 1600 px breit) und Quelle in data/images.json eintragen
 
 Erlaubt (frei nutzbar, auch mit Werbeeinnahmen): Public Domain, CC0, CC BY (Namensnennung = Quelle am Rand).
@@ -150,6 +151,36 @@ def main(argv: list) -> int:
         print(json.dumps(e, ensure_ascii=False, indent=1))
         print(inventory.sync(f"Bild {argv[2]}: {e['title']} ({e['license']})"))
         return 0
+    if len(argv) >= 3 and argv[0] == "auto":
+        # auto "Suche 1|Suche 2" "IMG020 IMG021": je Suchbegriff das erste erlaubte Bild (Openverse, dann Wikimedia, mindestens 1000 px breit) laden
+        qs, ids, bad = [q.strip() for q in argv[1].split("|")], argv[2].split(), 0
+        if len(qs) != len(ids):
+            raise SystemExit("Anzahl Suchbegriffe und Bild-IDs verschieden")
+        for q, iid in zip(qs, ids):
+            done = False
+            for src in ("openverse", "wikimedia"):
+                try:
+                    res = ov_info(query=q, n=10) if src == "openverse" else info(query=q, n=10)
+                except Exception as e:
+                    print(f"{iid} {src}: Suche fehlgeschlagen: {e!r}"[:200])
+                    continue
+                for r in res:
+                    if r["ok"] and (r.get("w") or 0) >= 1000:
+                        try:
+                            e = fetch(r["title"], iid)
+                        except SystemExit as ex:
+                            print(f"{iid} {r['title']}: {ex}")
+                            continue
+                        print(f"{iid} <- '{q}': {e['credit']} | {e['page']}")
+                        done = True
+                        break
+                if done:
+                    break
+            if not done:
+                print(f"{iid}: KEIN freies Bild fuer '{q}' gefunden")
+                bad += 1
+        print(inventory.sync(f"Bilder {' '.join(ids)} (auto)"))
+        return 1 if bad else 0
     print(__doc__)
     return 2
 

@@ -101,6 +101,10 @@ def check_content(cfg: dict) -> list:
     if textcheck.new_standard(cfg) and len(sc) < 10:
         errs.append(f"{len(sc)} Szenen (mindestens 10: ein Bild pro Satz, alle 5 bis 7 s eine neue Info)")
     m = re.fullmatch(r"N(\d+)", str(cfg.get("id", "")))
+    if m and int(m.group(1)) >= 34 and not cfg.get("blocks") and not cfg.get("ohne_foto"):
+        fotos = [x for x in sc if x.get("type") == "foto"]
+        if len(fotos) < 2:  # Auftrag des Inhabers 02.12.2026: echte Bilder in allen neuen Videos (frei lizenziert, Quelle am Rand)
+            errs.append(f"{len(fotos)} foto-Szenen (mindestens 2 echte Bilder mit freier Lizenz; ist keines zu finden, im Inhalt \"ohne_foto\": \"Grund\")")
     if m and int(m.group(1)) >= 33 and not cfg.get("blocks"):  # neue Videos: Ankerfehler sind Fehler, aeltere nur Warnung (check-Befehl)
         errs += anchor_problems(cfg)
     return errs + textcheck.check(cfg)
@@ -198,6 +202,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
         cfg["scenes"], starts, _n = auto_split(cfg["scenes"], starts, words, dur)
         db = {x["id"]: x for x in inventory._load("images.json", {"images": []})["images"]}
         scenes = []
+        bild_quellen = []
         for i, s in enumerate(cfg["scenes"]):
             sc = dict(s, s=round(starts[i], 3), e=round(starts[i + 1] if i + 1 < len(starts) else dur, 3))
             sc["len"] = sc["e"] - sc["s"]
@@ -207,6 +212,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
                     log(f"Bild {s['image']} fehlt - Abbruch")
                     return 1
                 sc["url"], sc["credit"] = fp.as_uri(), img["credit"]
+                bild_quellen.append(f"{img['credit']} ({img.get('page', '')})")
             scenes.append(sc)
         longest = max(s["len"] for s in scenes)
         if longest > 7.5:
@@ -275,6 +281,11 @@ def build(vid: str, dry: bool, fake: bool) -> int:
         th.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.9", "-i", str(out), "-frames:v", "1", "-q:v", "3", str(th)], check=True)
         contact_sheet(out, config.DATA / "qa" / f"{vid}.jpg", d)
+    if bild_quellen:  # Namensnennung der Bilder auch in der Beschreibung (CC BY), nicht nur klein im Video
+        zeile = "Bilder: " + "; ".join(dict.fromkeys(bild_quellen))
+        for k in ("text_youtube", "text_tiktok"):
+            if "Bilder: " not in cfg[k]:
+                cfg[k] = cfg[k].rstrip() + "\n\n" + zeile if k == "text_youtube" else cfg[k]
     inv = inventory._load("inventory.json", {"videos": []})
     inv["videos"] = [x for x in inv["videos"] if x["id"] != vid]
     inv["videos"].append({
