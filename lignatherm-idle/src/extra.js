@@ -16,7 +16,7 @@ const wd=()=>WORLDS[S.world||0];
 const dens=()=>S.dens||160,thk=()=>S.thk||100;
 const recO=()=>.6+.4*dens()/160+.0015*(thk()-100);
 const recP=()=>1+.0006*(dens()-160)+.0008*(thk()-100);
-const xM=()=>SEAS_M[season()].p*weather().p*recP()*wd().val*sM().q*coverageM()*ctrM();
+const xM=()=>SEAS_M[season()].p*weather().p*recP()*wd().val*sM().q*coverageM()*ctrM()*procM();
 const opexX=()=>SEAS_M[season()].o*weather().o*recO()*wd().opex;
 /* Schichtzuteilung */
 const SHN=['Früh','Spät','Nacht'];
@@ -52,10 +52,11 @@ function chTick(){if(!S.ch)S.ch=[];while(S.ch.length<3)S.ch.push(chGen());
  for(let i=0;i<S.ch.length;i++){const c=S.ch[i],t=CHT.find(x=>x.k===c.k);if(t.cur()-c.base>=c.n){S.money+=c.rw;toast('Aufgabe erledigt: +'+eur(c.rw));SFX.up();S.ch[i]=chGen();}}}
 function chText(c){const t=CHT.find(x=>x.k===c.k);return t.d(c.k==='earn'?c.n:Math.round(c.n));}
 function exTick(dt){
+ procTick(dt);if(exTick.lwd!==(S.world||0)){exTick.lwd=S.world||0;applyWorld();}
  if(dt>0)S.gt=(S.gt||0)+dt;
  const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
  const w=weather().n;if(exTick.lw!==w){if(exTick.lw!=null&&w!=='klar')toast('Wetter: '+w);exTick.lw=w;}
- for(let i=0;i<S.u.length;i++)if(built(i)&&S.u[i].t!==0&&!S.u[i].br)S.u[i].wr=Math.min(1,(S.u[i].wr||0)+dt/2400*modeM().wear*(1-.4*Math.min(1,MECH/3)));
+ for(let i=0;i<S.u.length;i++)if(built(i)&&S.u[i].t!==0&&!S.u[i].br)S.u[i].wr=Math.min(1,(S.u[i].wr||0)+dt/2400*modeM().wear*(1-.4*Math.min(1,MECH/3))*(1+.8*procPenalty().over));
  if((S.brk||0)>0)for(const e of S.staff)if(e.morale<100)e.morale=Math.min(100,e.morale+.004*S.brk*dt);
  exTick.c=(exTick.c||0)+dt;if(exTick.c>3){exTick.c=0;chTick();}}
 function extraTip(){
@@ -66,8 +67,21 @@ function extraTip(){
  if(S.land===0&&S.money>landCost()*1.5)return 'Du kannst Grundstück kaufen (Baumodus → Werk anpassen).';
  if(S.u.some((u,i)=>built(i)&&u.t!==0&&(u.wr||0)>.8))return 'Eine Anlage ist stark verschlissen – warte sie, bevor sie ausfällt.';
  return null;}
-function procWindow(){const m=modeM().cap,t=(now()/1000)%60,w=Math.sin(t/60*6.283)*.5;
- return [['Refiner-Druck',8+3*m+w,'bar',11],['Refiner-Temperatur',170+8*m+w*3,'°C',182],['Trockner-Eintritt',140+10*m+w*4,'°C',158],['Pressentemperatur',185+6*m+w*2,'°C',195]];}
+/* Prozess-Simulation: Druck/Temperaturen folgen Sollwert, Betriebsmodus und Dampfversorgung (mit Trägheit) */
+const PROC=[{id:'rp',n:'Refiner-Druck',u:'bar',b:8,k:3,lo:8,hi:11.6},{id:'rt',n:'Refiner-Temperatur',u:'°C',b:170,k:8,lo:165,hi:182},
+ {id:'dt',n:'Trockner-Eintritt',u:'°C',b:140,k:10,lo:135,hi:158},{id:'pt',n:'Pressentemperatur',u:'°C',b:185,k:6,lo:180,hi:195}];
+const SPN=['Schonend','Normal','Scharf'],SPO=[-.6,0,.4],SPF=[.97,1,1.035];
+const spI=()=>S.spt==null?1:S.spt;
+function steamRatio(){const en=typeCap(TI.energie),use=['refiner','trockner','presse'].reduce((a,id)=>a+(typeBuilt(TI[id])?typeCap(TI[id]):0),0)*.6;return en>0&&use>0?Math.min(1.2,en/use):1;}
+function procTarget(p){const m=modeM().cap;const f=p.u==='bar'?1:1;return p.b+p.k*m+SPO[spI()]*p.k*(p.u==='bar'?.5:1.6);}
+function procTick(dt){if(!S.pv)S.pv={};const sr=steamRatio(),sag=sr<1?(1-sr)*14:0;
+ for(const p of PROC){const tg=procTarget(p)-sag*(p.u==='bar'?.1:1)-(S.u.some(u=>u.br)?1.2*(p.u==='bar'?.2:1):0)+Math.sin((S.gt||0)/13+p.k)*.25*(p.u==='bar'?.3:1);
+  const cur=S.pv[p.id]==null?tg:S.pv[p.id];S.pv[p.id]=cur+(tg-cur)*Math.min(1,dt/18);}}
+function procWindow(){return PROC.map(p=>[p.n,S.pv&&S.pv[p.id]!=null?S.pv[p.id]:procTarget(p),p.u,p.hi,p.lo]);}
+function procPenalty(){let over=0,under=0;for(const [n,v,u,hi,lo] of procWindow()){if(v>hi)over+=(v-hi)/(u==='bar'?.5:5);if(v<lo)under+=(lo-v)/(u==='bar'?.5:5);}return {over:Math.min(1,over),under:Math.min(1,under)};}
+const procQ=()=>{const p=procPenalty();return -.05*p.over-.04*p.under;};
+const procM=()=>SPF[spI()]*(1-.04*procPenalty().under);
+function setSpt(k){S.spt=k;dirty();SFX.up();render(true);}
 function opsCard(){
  const sel=(arr,cur,fn)=>`<div class="seg">${arr.map((x,k)=>`<button class="${cur===k?'on':''}" onclick="${fn}(${k})">${x.n}</button>`).join('')}</div>`;
  let h=`<div class="card"><div class="nm" style="font-size:14px">Betrieb</div>
@@ -80,7 +94,7 @@ function opsCard(){
  <div class="kv" style="margin-top:6px">Ersatzteile <b>${S.parts||0}</b></div><div class="btnrow"><button class="btn" onclick="buyParts(5)">5 Teile<small>${eur(partCost()*5)}</small></button></div>
  <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Umwelt</div><div class="kv">Jahreszeit <b>${SEASONS[season()]}</b></div><div class="kv">Wetter <b>${weather().n}</b></div><div class="kv">Branche <b>${wd().n}</b></div></div>`;
- h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster <span class="tag" style="background:#8d96a6">abgeleitet</span></div>`+procWindow().map(([n,v,u,lim])=>`<div class="kv">${n}<b style="color:${v>lim?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u}</b></div>`).join('')+`</div>`;
+ h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster</div><div class="seg">${SPN.map((n,k)=>`<button class="${spI()===k?'on':''}" onclick="setSpt(${k})">${n}</button>`).join('')}</div><div class="ds">Sollwert-Fahrweise: ×${SPF[spI()]} Leistung. Zu hohe Werte senken die Qualität und erhöhen den Verschleiß, zu niedrige (Dampfmangel) kosten Leistung.</div>`+procWindow().map(([n,v,u,hi,lo])=>`<div class="kv">${n}<b style="color:${v>hi||v<lo?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u} <small>(${lo}–${hi})</small></b></div>`).join('')+`</div>`;
  return h;}
 function chCard(){return `<div class="card"><div class="nm" style="font-size:14px">Tagesaufgaben</div>`+(S.ch||[]).map(c=>{const t=CHT.find(x=>x.k===c.k),p=Math.min(1,(t.cur()-c.base)/c.n);return `<div class="kv">${chText(c)}<b>${eur(c.rw)}</b></div><div class="pb"><i style="width:${p*100}%"></i></div>`;}).join('')+`</div>`;}
 function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${n.x}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
@@ -95,3 +109,10 @@ function tut2(){const s=S.seen||(S.seen={});if(S.tut2Done)return null;
  if(!s.res)return 'Tipp: Im Tab „Forschung“ schaltest du Boni und neue Technologien frei.';
  if(!s.fin)return 'Tipp: Im Tab „Werk“ gibt es Finanzen mit Kredit, Konkurrenz und Rahmenverträgen.';
  S.tut2Done=1;return null;}
+
+/* Branchen: Produktbezeichnungen */
+const WNAMES={0:null,1:['Hackschnitzel','Holzfasern','Trockenfasern','Beleimte Fasern','Fasermatte','MDF-Rohplatten','Zugeschnittene MDF','Geschliffene MDF','Verpackte MDF','MDF-Lager'],
+ 2:['Sägespäne','Späne','Trockenspäne','Pressgut','Pelletstrang','Rohpellets','Gebrochene Pellets','Gesiebte Pellets','Verpackte Pellets','Pelletlager']};
+const PRODT=['annahme','refiner','trockner','evojet','form','presse','saege','profil','verpack','lager'];
+let _origProd=null;
+function applyWorld(){if(!_origProd)_origProd=PRODT.map(id=>TYPES[TI[id]].prod);const w=WNAMES[S.world||0];PRODT.forEach((id,k)=>{TYPES[TI[id]].prod=w?w[k]:_origProd[k];});}

@@ -24,6 +24,7 @@ function qualityParts(){labInit();const p=[];const add=(n,v)=>p.push({n,v});
  if(S.staff.length&&MORALE_AVG<40)add('Niedrige Moral',-.05);
  if(supQ())add('Holz-Lieferant',supQ());
  add('Rohstoffcharge',(chipQ()-1)*.5);
+ if(procQ())add('Prozessfenster',procQ());
  return p;}
 let _q=1.0,_qT=0;
 function quality(){const n=performance.now();if(n-_qT<500)return _q;_qT=n;_q=Math.max(.3,Math.min(1.3,qualityParts().reduce((a,x)=>a+x.v,0)));return _q;}

@@ -250,9 +250,21 @@ function dayNight(){const ph=(tAll/300)%1;const k=clampf(.5-.5*Math.cos(ph*Math.
  scene.background.copy(DAYC[0]).lerp(DAYC[1],k);scene.fog.color.copy(scene.background);W3.hemi.color.copy(HS[0]).lerp(HS[1],k);W3.hemi.intensity=.62-.1*k;sun.intensity=.9-.5*k;
  sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;}
 let nextAcc=0,tcap=[];
-const SEASC=['#f4ffe8','#fffbe0','#ffe9cc','#eef4ff'];
-W3.update=function(dt){updLand();
- if(W3.ground&&W3._sc!==season()+'|'+S.theme){W3._sc=season()+'|'+S.theme;const c=new THREE.Color(SEASC[season()]).multiply(new THREE.Color(THEMES[S.theme||0][1]).lerp(new THREE.Color(1,1,1),.6));W3.ground.material.color.copy(c);}if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
+/* Wetter-Partikel (Regen/Schnee/Sturm) um den Kamerafokus */
+const WN=700;let wGeo=null,wPts=null,wPos=null;
+function initWeather(){wPos=new Float32Array(WN*3);for(let i=0;i<WN;i++){wPos[i*3]=(Math.random()-.5)*90;wPos[i*3+1]=Math.random()*45;wPos[i*3+2]=(Math.random()-.5)*90;}
+ wGeo=new THREE.BufferGeometry();wGeo.setAttribute('position',new THREE.BufferAttribute(wPos,3));
+ wPts=new THREE.Points(wGeo,new THREE.PointsMaterial({color:'#cfe4ff',size:3,transparent:true,opacity:.65,depthWrite:false,sizeAttenuation:false}));wPts.frustumCulled=false;wPts.renderOrder=6;wPts.visible=false;scene.add(wPts);}
+function updWeather(dt){const w=weather().n;if(!wPts)initWeather();const on=w!=='klar'&&Q>=1;wPts.visible=on;if(!on)return;
+ const snow=w==='Schnee',storm=w==='Sturm',fall=snow?3.5:storm?42:30,wind=storm?16:snow?1.2:3;const m=wPts.material;m.size=(snow?4.5:2.6)*(Math.min(window.devicePixelRatio||1,2));m.color.set(snow?'#ffffff':'#bcd6f5');
+ const n=Q>=3?WN:Math.floor(WN*.5);wGeo.setDrawRange(0,n);const cx=CS.tx,cz=CS.tz;
+ for(let i=0;i<n;i++){let x=wPos[i*3],y=wPos[i*3+1],z=wPos[i*3+2];y-=fall*dt*(.8+(i%7)*.06);x+=wind*dt*(snow?Math.sin(tAll*.8+i):1);
+  if(y<0){y=40+Math.random()*6;x=cx+(Math.random()-.5)*90;z=cz+(Math.random()-.5)*90;}
+  if(x>cx+45)x-=90;if(x<cx-45)x+=90;if(z>cz+45)z-=90;if(z<cz-45)z+=90;wPos[i*3]=x;wPos[i*3+1]=y;wPos[i*3+2]=z;}
+ wGeo.attributes.position.needsUpdate=true;}
+const SEASC=['#f4ffe8','#fffbe0','#ffe9cc','#d8e8ff'];
+W3.update=function(dt){updLand();updWeather(dt);
+ if(W3.ground&&W3._sc!==season()+'|'+S.theme){W3._sc=season()+'|'+S.theme;const c=new THREE.Color(SEASC[season()]).multiply(new THREE.Color(THEMES[S.theme||0][1]).lerp(new THREE.Color(1,1,1),.6));if(season()===3)c.multiplyScalar(1.55);W3.ground.material.color.copy(c);if(W3.ter){const tc=new THREE.Color(SEASC[season()]).multiply(new THREE.Color(THEMES[S.theme||0][1]).lerp(new THREE.Color(1,1,1),.8));if(season()===3){tc.multiplyScalar(1.12);tc.b*=1.25;}W3.ter.material.color.copy(tc);}}if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
  tAll+=dt;frameN++;if(frameN%6===0)dayNight();
  const lq=lineQ(),q=lq.q;const sp=q>0?clampf(.35+Math.log10(1+q)*.55,.35,3):.2;
  const V=W3.vis;V.q=q;V.sp=sp;V.bott=lq.who;

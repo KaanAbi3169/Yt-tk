@@ -143,7 +143,7 @@ function buildSite(){
 W3.buildStatic=function(){
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:groundTex()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);W3.ground=ground;
  const tg=new THREE.PlaneGeometry(600,600,150,150);{const pa=tg.attributes.position;for(let i=0;i<pa.count;i++)pa.setZ(i,hgt(pa.getX(i),-pa.getY(i)));tg.computeVertexNormals();}
- const ter=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);
+ const ter=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);W3.ter=ter;
  const far=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshLambertMaterial({color:'#6a9a4e'}));far.rotation.x=-Math.PI/2;far.position.y=-.3;scene.add(far);
  buildHills();buildForest();buildSite();
  // Straßenlampen (gemergt, wächst mit Fortschritt)
