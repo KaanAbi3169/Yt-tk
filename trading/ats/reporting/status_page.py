@@ -12,6 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from ats.core.clock import to_zurich
+from ats.core.money import D
 from ats.database.db import Database
 from ats.portfolio.accounting import build_book
 from ats.reporting.reports import equity_series, overview, performance
@@ -46,6 +47,59 @@ def _latest_report_conclusion(pattern: str) -> str | None:
     except Exception:
         pass
     return None
+
+
+def _zurich_date(ts: str) -> str:
+    try:
+        return to_zurich(datetime.fromisoformat(ts)).strftime("%Y-%m-%d")
+    except Exception:
+        return str(ts)[:10]
+
+
+def calendar_month(db: Database, now: datetime) -> dict:
+    """Per-day money for the current (Zurich) month: invested (light blue), profit (green), loss (red).
+    Invested = sum of BUY fill notionals in CHF that day; profit/loss = realised net of closed trades
+    by their exit day. Real data only — empty while the system has not traded."""
+    month = to_zurich(now).strftime("%Y-%m")
+    days: dict[str, dict] = {}
+    rec = lambda d: days.setdefault(d, {"invested": 0.0, "profit": 0.0, "loss": 0.0})
+    for f in db.q("SELECT side, qty, price, fx_to_chf, ts FROM fills WHERE side = 'BUY'"):
+        d = _zurich_date(f["ts"])
+        if d[:7] != month:
+            continue
+        rec(d)["invested"] += float(D(f["qty"]) * D(f["price"]) * D(f["fx_to_chf"] or 1))
+    for t in build_book(db).closed_trades:
+        d = _zurich_date(t["ts"])
+        if d[:7] != month:
+            continue
+        net = float(t["pnl_gross"] - t["fee"])
+        r = rec(d)
+        if net >= 0:
+            r["profit"] += net
+        else:
+            r["loss"] += -net
+    for r in days.values():
+        for k in r:
+            r[k] = round(r[k], 2)
+    return {"month": month, "days": days}
+
+
+def price_history(symbols=("XBTUSD", "ETHUSD", "SOLUSD", "XRPUSD"), n: int = 90) -> dict:
+    """Recent daily closes (USD) of the traded instruments from the cached Kraken archive — a market
+    price curve that refreshes each run (not tick-by-tick; an artifact cannot stream a live feed)."""
+    out: dict[str, list] = {}
+    try:
+        from ats.market_data import kraken_history as kh
+        for s in symbols:
+            p = _ROOT / "data" / "kraken" / "ohlcvt" / f"{s}_1440.csv"
+            if not p.exists():
+                continue
+            df = kh.load_csv(p).tail(n)
+            col = df["Close"] if "Close" in df.columns else df["close"]
+            out[s] = [{"d": i.strftime("%Y-%m-%d"), "c": round(float(v), 2)} for i, v in col.items()]
+    except Exception:
+        pass
+    return out
 
 
 def expansion_status() -> dict:
@@ -208,6 +262,8 @@ def dashboard_json(db: Database, now: datetime, quote_fn=None, fx_fn=None, polic
         "incidents": [dict(r) for r in db.q("SELECT ts, component, severity, kind, status FROM incidents ORDER BY id DESC LIMIT 10")],
         "last_run": extra or {},
         "expansion": expansion_status(),
+        "calendar": calendar_month(db, now),
+        "prices": price_history(),
     }
 
 
