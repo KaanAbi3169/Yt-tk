@@ -413,6 +413,10 @@ function refiner(t){const c=newCtx(),mb=new MB();const kh=11+t;
  ladder(mb,3.2,0,8.6,1.9,C.steelD);if(t>=1)ladder(mb,-3.2,0,8.6,1.9,C.steelD);
  if(t>=1)lightMast(mb,4.4,3.4,8);if(t>=2){mb.B(-1.8,4.7,.9,1.6,1.4,.9,'#e8edf3');mb.B(-1.8,4.7,.96,1.2,.5,.05,'#7fd0ff',0,true);}
  if(t>=3){mb.B(-3.2,8.7,-.4,.5,1.2,.9,'#ffcf33');}
+ // Filteranlage F1–F4 mit Doppelzyklon (Fasertransport/Entstaubung)
+ for(let i=0;i<4;i++){const x=-2.4+i*1.6;mb.B(x,0,4.5,1.2,2.6,1.5,'#7f8ea3');mb.Kd(x,0,4.5,.5,.8,'#5a6879',6);mb.B(x,2.6,4.5,1.0,.25,1.3,'#b9c3d2');mb.B(x,1.2,5.27,.6,.5,.05,'#5fd07a',0,true);}
+ mb.Ch(0,3.4,4.5,.28,6.4,'x','#c9d0da',8);mb.P_(-3.4,3.4,4.5,-3.4,6.5,2.6,.22,'#c9d0da');
+ if(t>=1){for(const x of [1.4,3.0]){mb.C(x,5.2,4.5,.6,1.1,'#c6ccd6',9);mb.Kd(x,3.5,4.5,.6,1.7,'#adb6c4',9);mb.P_(x,3.4,4.5,x,5.2,4.5,.12,'#c9d0da');}}
  c.emit.push({x:0,y:kh+4.8,z:-.6,kind:'steam',rate:1.6});c.emit.push({x:-3.4,y:10.1,z:2.6,kind:'steam',rate:1.2});c.emit.push({x:2.2,y:3.4,z:1.2,kind:'steam',rate:.7});
  c.top=kh+6;c.beacon=[0,kh+5.2,-.6];c.grp.add(mb.mesh());return c;}
 /* ======== 4. Trockner ======== */
@@ -444,6 +448,12 @@ function form(t){const c=newCtx(),mb=new MB();
  const mm=new THREE.Group();for(let i=0;i<9;i++){const g=mat.mesh();g.position.set(-4.0+i*1.0,1.2,.4);mm.add(g);}c.grp.add(mm);c.anim.push({k:'slideX',obj:mm,len:1.0,spd:1.0,util:true,base:mm.position.clone()});
  for(const dy of [0,1.2]){const r=new MB().Ch(0,0,0,.55,2,'z','#b9c3d2',12);part(c,r,3.0,1.6+dy,.4,rot('z',dy?-4:4,{util:true}));}
  mb.B(3.0,0,-.7,.4,3.6,.3,'#6c7a8f');mb.B(3.0,0,1.5,.4,3.6,.3,'#6c7a8f');
+ // Vorpresse: Rahmen, Hydraulikzylinder, beweglicher Pressstempel
+ for(const z of [-.9,1.7])for(const x of [4.2,5.4]){mb.B(x,0,z,.28,3.9,.28,'#4a5566');}
+ mb.B(4.8,3.9,.4,1.5,.3,2.9,'#5f6978');for(const z of [-.2,1.0]){mb.C(4.8,4.2,z,.22,.9,'#cfd5e0',8);}
+ mb.B(4.8,1.0,.4,1.3,.25,2.4,'#59606d');mb.B(4.8,.9,.4,1.3,.12,2.5,'#ffc61a');
+ const vp=new MB();vp.B(0,0,0,1.2,.3,2.2,'#c4cad6');vp.B(0,.3,0,1.0,.08,2.0,'#e6a23a');part(c,vp,4.8,2.4,.4,{k:'press',base0:2.4,amp:.9,util:true});
+ mb.B(4.8,1.25,.4,1.5,.15,2.6,'#d9c28a');
  mb.B(-3.3,1.0,.4,.8,.5,2.4,C.yel);
  for(let i=0;i<3;i++)mb.P_(.6+i*.5,2.7,.4-.9,.6+i*.5,2.7,.4+.9,.06,'#7fd0ff');
  mb.B(1.6,0,2.3,1.4,1.6,1.1,'#e8edf3');mb.B(1.6,.8,2.86,1.0,.4,.05,'#7fd0ff',0,true);
@@ -497,6 +507,12 @@ function saege(t){const c=newCtx(),mb=new MB();
  for(let i=0;i<2;i++){const cu=new MB().Ch(0,0,0,.3,1.4,'z','#c6ccd6',8);part(c,cu,2.1+i*1,1.7,-.7,rot('z',9,{util:true}));}
  mb.C(-3.3,3.6,-1.2,.7,1.4,'#c6ccd6',9);mb.Kd(-3.3,1.4,-1.2,.7,2.2,'#adb6c4',9);mb.P_(-3.3,5,-1.2,-3.3,5.4,-2.4,.2,'#c9d0da');mb.B(-3.3,0,-1.2,1.3,1.3,1.5,'#d9a85c');
  mb.B(-3.7,0,2.9,1.6,1.1,1.1,'#d9a85c');
+ // Verpackung: Stapler, Folienwickler (dreht), Palette
+ mb.B(0,0,4.6,6.4,.35,2.2,'#59606d');mb.B(-2.4,.35,4.6,1.8,.4,1.4,'#e0cd9a');mb.B(-2.4,.75,4.6,1.7,.3,1.3,'#d6c28a');
+ const wr=new MB();wr.Ch(0,0,0,.9,.14,'x','#e8edf3',14);wr.B(0,-.9,0,.12,1.8,.12,'#4a5566');part(c,wr,0,1.3,4.6,rot('x',2.8,{util:true}));
+ mb.B(0,.35,4.6,.9,.9,.9,'#e8edf3');mb.B(0,1.3,3.5,.14,1.0,.14,'#59606d');
+ mb.B(2.3,.35,4.6,1.3,.2,1.3,'#a98a56');for(let k=0;k<4;k++)mb.B(2.3,.55+k*.28,4.6,1.2,.26,1.2,'#e8d4a8');
+ mb.B(3.6,0,4.6,.3,2.4,.3,'#6c7a8f');mb.B(3.6,2.4,4.6,.8,.5,.3,'#ffc61a');
  if(t>=1)lightMast(mb,4.4,3.7,7);if(t>=2)solarRow(mb,0,5.95,0,7.6,4.8,6);
  c.emit.push({x:-3.3,y:5.5,z:-2.4,kind:'steam',rate:.5});
  c.top=8;c.beacon=[0,7,0];c.grp.add(mb.mesh());return c;}
