@@ -114,10 +114,10 @@ const ST=[
  {id:'refiner',n:'Druckzerfaserung (Refiner)',gx:2,gy:0,build:12e3,upg:250,val:40,prod:'Fasern',d:'ANDRITZ: Vordämpfer, Kocher (ca. 4 min unter Druck) und Refiner bis 1.600 kW – 3 bis 10 t Faser pro Stunde.'},
  {id:'trockner',n:'Trockner & Leimdosierung',gx:4,gy:0,build:250e3,upg:4e3,val:140,prod:'Trockenfasern',d:'Fasertrocknung (ca. 10,3 MW Wärme), Filter F1–F4 und Leimdosierung.'},
  {id:'form',n:'Formstation & Vorpresse',gx:6,gy:0,build:6e6,upg:80e3,val:480,prod:'Fasermatten',d:'Streuen der Fasermatte, Faserbandwaage und Vorpresse auf dem Formstrang.'},
- {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',gx:4,gy:4,build:150e6,upg:2.5e6,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
- {id:'presse',n:'Dampfpresse',gx:6,gy:2,build:4e9,upg:60e6,val:2200,prod:'Rohplatten',d:'Härtet die Matte mit Prozessdampf (16 bar) zur Rohplatte aus. Das Presswasser geht in die Eindampfanlage.'},
- {id:'saege',n:'Diagonalsäge & Profilierer',gx:4,gy:2,build:150e9,upg:2.2e9,val:10000,prod:'Profilierte Platten',d:'Besäumt die Platten und fräst Nut & Feder. Der Verschnitt wandert in den Kessel.'},
- {id:'lager',n:'Lager & LKW-Verladung',gx:2,gy:2,build:6e12,upg:90e9,val:50000,prod:'Dämmplatten (LKW)',d:'Fertige Dämmplatten werden gelagert und auf LKW verladen – hier wird das Geld verdient.'}];
+ {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',gx:4,gy:4,build:60e6,upg:2.5e6,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
+ {id:'presse',n:'Dampfpresse',gx:6,gy:2,build:1.2e9,upg:60e6,val:2200,prod:'Rohplatten',d:'Härtet die Matte mit Prozessdampf (16 bar) zur Rohplatte aus. Das Presswasser geht in die Eindampfanlage.'},
+ {id:'saege',n:'Diagonalsäge & Profilierer',gx:4,gy:2,build:30e9,upg:2.2e9,val:10000,prod:'Profilierte Platten',d:'Besäumt die Platten und fräst Nut & Feder. Der Verschnitt wandert in den Kessel.'},
+ {id:'lager',n:'Lager & LKW-Verladung',gx:2,gy:2,build:600e9,upg:90e9,val:50000,prod:'Dämmplatten (LKW)',d:'Fertige Dämmplatten werden gelagert und auf LKW verladen – hier wird das Geld verdient.'}];
 const ORDER=['annahme','energie','refiner','trockner','form','wasser','presse','saege','lager'];
 const PRODCHAIN=['annahme','refiner','trockner','form','presse','saege','lager'];
 const IDX=Object.fromEntries(ST.map((s,i)=>[s.id,i]));
@@ -210,7 +210,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#9fd6f5');scene.
 const cam=new THREE.OrthographicCamera(-50,50,50,-50,-300,600);
 const hemi=new THREE.HemisphereLight('#d6ecff','#6e9a5a',0.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff1d6',1.05);sun.position.set(-40,70,35);sun.castShadow=true;
-sun.shadow.camera.left=-62;sun.shadow.camera.right=62;sun.shadow.camera.top=62;sun.shadow.camera.bottom=-62;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
+sun.shadow.camera.left=-54;sun.shadow.camera.right=54;sun.shadow.camera.top=54;sun.shadow.camera.bottom=-54;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
 scene.add(sun);scene.add(sun.target);
 const MAT=new THREE.MeshLambertMaterial({vertexColors:true});
 const MATG=new THREE.MeshBasicMaterial({vertexColors:true});
@@ -304,7 +304,7 @@ let ground,deco,lampsInst,carsInst;
 function buildStatic(){
  const gt=groundTex();
  ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:gt}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
- const far=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshLambertMaterial({color:'#5aa84e'}));far.rotation.x=-Math.PI/2;far.position.y=-.08;scene.add(far);
+ const far=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshLambertMaterial({color:'#3f8f3e'}));far.rotation.x=-Math.PI/2;far.position.y=-.08;scene.add(far);
  // Bäume + Felsen + Büsche (alles in einem Mesh)
  const mb=new MB();
  const inside=(x,z)=>x>-50&&x<66&&z>-36&&z<32;
@@ -328,14 +328,16 @@ function buildStatic(){
  // Rohre/Rack Ost
  mb.C(56,0,18,2,5,'#c9d3e0',10);mb.C(60,0,22,1.6,4,'#9fc3dc',10);
  deco=mb.mesh();scene.add(deco);
- // Straßenlampen (Instancing, bei Fortschritt mehr)
- const lamp=new MB();lamp.C(0,0,0,.12,5.4,'#59606d',6);lamp.B(0,5.2,.35,.22,.18,1.0,'#59606d');lamp.B(0,5.0,.8,.5,.14,.4,'#ffe9a8',0,true);
- const lg=lamp.mesh();W3.lampMesh=lg;
- lampsInst=[];W3.lampSpots=[];
+ // Straßenlampen: gemergtes Mesh, wächst mit dem Fortschritt (nur 2 Draw-Calls)
+ W3.lampSpots=[];
  for(let x=-44;x<=44;x+=11){W3.lampSpots.push([x,-6.5,0],[x,12,Math.PI]);}
  for(let z=-28;z<=26;z+=11){W3.lampSpots.push([-14.6,z,Math.PI*.5],[21.4,z,-Math.PI*.5]);}
- W3.lampGroup=new THREE.Group();scene.add(W3.lampGroup);
- W3.lampObjs=W3.lampSpots.map(([x,z,r])=>{const o=lg.clone();o.position.set(x,0,z);o.rotation.y=r;o.visible=false;W3.lampGroup.add(o);return o;});
+ W3.lampGroup=new THREE.Group();scene.add(W3.lampGroup);W3.lampN=-1;
+ W3.setLamps=function(n){if(n===W3.lampN)return;W3.lampN=n;
+  W3.lampGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();});W3.lampGroup.clear();
+  const lm=new MB();W3.lampSpots.slice(0,n).forEach(([x,z,r])=>{const sx=Math.sin(r),cz=Math.cos(r);
+   lm.C(x,0,z,.12,5.4,'#59606d',6);lm.B(x+sx*.5,5.2,z+cz*.5,.22,.18,1.0,'#59606d',r);lm.B(x+sx*.9,5.0,z+cz*.9,.5,.14,.4,'#ffe9a8',r,true);});
+  W3.lampGroup.add(lm.mesh());};
 }
 W3.buildStatic=buildStatic;
 W3.COLs=COL;
@@ -379,6 +381,7 @@ function energie(t){const c=newCtx(),mb=new MB();const hh=8+t;
  for(let i=0;i<3;i++)mb.C(-3.6+i*.7,5.5,-2.7,.28,.8,'#d9dde4',8);
  mb.B(-2.9,0,1.9,2.8,2.2,3.8,'#7a6a55');mb.B(-2.9,2.2,1.9,3,.2,4,'#5a4d3d');
  const pile=new MB();pile.K(0,0,0,1.5,1.2,'#8a6a3a',8);c.piles.push(part(c,pile,-2.9,2.35,1.6,{k:'pile',i:1}));
+ mb.Beam(-2.9,0,4.9,-2.9,2.2,3.9,.9,'#a2a7b0');mb.B(-2.9,2.0,3.5,3.2,.25,.5,'#ffc61a');mb.B(-4.55,0,3.2,.2,2.4,1.6,'#8d939d');mb.B(-1.25,0,3.2,.2,2.4,1.6,'#8d939d');
  mb.C(2.6,0,2.5,.85,3,'#eef2f6',10);mb.C(3.3,0,.9,.55,4.6,'#9a9fa8',9);mb.K(3.3,4.6,.9,.6,.8,'#7d8798',9);
  mb.Ch(-.4,1.2,3.3,.55,3.4,'x','#c8ced8',10);
  mb.P_(.6,hh+.9,-.8,.6,hh+3,-.8,.22,C.pipeO);mb.P_(.6,hh+3,-.8,.6,hh+3,-4,.22,C.pipeO);mb.P_(3.3,2,.9,2.6,3,2.5,.14,C.steelD);
@@ -424,6 +427,8 @@ function trockner(t){const c=newCtx(),mb=new MB();
  mb.C(2.8,0,2.8,.75,3.4,'#eef2f6',10);mb.C(4.1,0,3.3,.5,2.4,'#fff3c4',9);mb.P_(2.8,2.6,2.8,1.4,1.4,1.6,.12,'#f2c230');
  mb.B(1.4,0,3.4,1.5,1.7,1.1,'#e7ebf1');mb.B(1.4,.9,3.96,1.1,.4,.05,'#7fd0ff',0,true);
  mb.C(4.1,0,-.3,.4,8+t,'#9aa3b2',8);
+ mb.C(-1.0,0,3.0,.6,3.2,'#c9ced8',10);mb.K(-1.0,3.2,3.0,.65,.7,'#8d96a6',10);mb.Ch(-1.0,.5,3.0,.2,1.6,'x','#59606d',7);
+ if(t>=1){mb.B(-2.3,0,3.6,1.3,1.3,1.0,'#2f6fb5');mb.B(-2.3,.7,4.12,.9,.4,.05,'#7fd0ff',0,true);mb.P_(-2.3,1.2,3.6,-1.0,2.4,3.0,.1,'#e8edf3');}
  if(t>=1)lightMast(mb,-4.4,-3.6,7);if(t>=2){mb.B(.6,6.4,0,6.8,.15,1.4,'#7d8798');solarRow(mb,.6,6.6,0,6.4,1.2,5);}
  if(t>=3){mb.P_(-3.4,7.4,0,3.4,7.4,0,.18,C.pipeO);}
  c.emit.push({x:4.1,y:8.2+t,z:-.3,kind:'steam',rate:1.7});c.emit.push({x:2.6,y:7.2,z:-2.2,kind:'steam',rate:.9});
@@ -561,7 +566,7 @@ function buildPallets(i,ctx){
  palletInst=new THREE.InstancedMesh(g,m,ctx.palletSpots.length);palletInst.castShadow=true;palletInst.receiveShadow=true;palletInst.frustumCulled=false;
  const col=new THREE.Color();const cs=['#e8d4a8','#f2f5f9','#dcb978'];
  ctx.palletSpots.forEach((s,k)=>{col.set(cs[k%3]);palletInst.setColorAt(k,col);});
- palletInst.userData.i=i;scene.add(palletInst);W3.pallets=palletInst;
+ palletInst.instanceColor.needsUpdate=true;palletInst.userData.i=i;scene.add(palletInst);W3.pallets=palletInst;
 }
 function placePallets(fill){
  if(!palletInst)return;const i=IDX.lager,n=palletInst.count,vis=Math.round(fill*n),m=new THREE.Matrix4(),pos=POS[i];
@@ -610,10 +615,12 @@ function rebuildBelts(){
  // Kisten-Instancing
  if(crates){scene.remove(crates);crates.dispose();}
  const geo=new THREE.BoxGeometry(.75,.55,.75);geo.translate(0,.28,0);
- crates=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff'}),120);crates.castShadow=true;crates.frustumCulled=false;crates.count=0;scene.add(crates);
+ crates=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff'}),120);crates.castShadow=true;crates.frustumCulled=false;scene.add(crates);
  const col=new THREE.Color();const stageCols=['#d9a85a','#cfd8e6','#f0d070','#7fcf90','#c8a3e6','#f29a6b','#9aa7f0'];
  beltList.forEach(b=>{b.cols=[];for(let k=0;k<Math.max(2,Math.round(b.L/2.4));k++)b.cols.push(stageCols[Math.min(6,PRODCHAIN.indexOf(ST[b.a].id))]);});
  let idx=0;beltList.forEach(b=>b.cols.forEach(c=>{col.set(c);crates.setColorAt(idx++,col);}));
+ for(;idx<120;idx++){col.set('#d9a85a');crates.setColorAt(idx,col);}
+ crates.instanceColor.needsUpdate=true;crates.count=0;
 }
 /* ---------- Fahrzeuge ---------- */
 const vehicles={trucks:[],loaders:[],forks:[]};W3.vehicles=vehicles;
@@ -652,7 +659,7 @@ const workerInst=[];
 function buildWorkers(){
  const vest=['#ff8a2b','#2f9be0','#3fb85a'];
  const geoOf=v=>{const mb=new MB();mb.B(-.18,0,0,.14,.55,.14,'#2b3550');mb.B(.18,0,0,.14,.55,.14,'#2b3550');mb.B(0,.55,0,.5,.65,.3,v);mb.B(0,.9,.16,.5,.08,.04,'#fff');mb.C(0,1.2,0,.17,.3,'#f0c9a0',7);mb.C(0,1.42,0,.2,.14,'#ffd400',8);const m=mb.mesh();return m.children[0].geometry;};
- vest.forEach(v=>{const im=new THREE.InstancedMesh(geoOf(v),W3.MAT,16);im.castShadow=true;im.count=0;im.frustumCulled=false;scene.add(im);workerInst.push(im);});
+ vest.forEach(v=>{const im=new THREE.InstancedMesh(geoOf(v),W3.MAT,16);im.castShadow=true;im.frustumCulled=false;im.count=0;scene.add(im);workerInst.push(im);});
 }
 /* ---------- Partikel ---------- */
 function mkParticles(color,op,max){const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5,0),new THREE.MeshLambertMaterial({color,transparent:true,opacity:op,depthWrite:false}),max);im.count=0;im.frustumCulled=false;scene.add(im);return {im,p:[],max};}
@@ -762,9 +769,9 @@ W3.update=function(dt){
  // Fahrzeuge
  updateVehicles(dt,sp,q);
  // Arbeiter
- updateWorkers(dt);
+ workerInst.forEach(im=>{im.visible=CS.zoom>0.95;});updateWorkers(dt);
  // Lampen
- const prog=Math.min(W3.lampObjs.length,3+Math.floor(S.lv.reduce((a,b)=>a+b,0)/18));W3.lampObjs.forEach((l,k)=>{l.visible=k<prog;});
+ const prog=Math.min(W3.lampSpots.length,3+Math.floor(S.lv.reduce((a,b)=>a+b,0)/18));W3.setLamps(prog);
  // Lager-Paletten
  const fl=sObj[IDX.lager];if(built(IDX.lager)&&palletInst){const sg=cap(IDX.saege),lg=cap(IDX.lager);const tgt=clampf(.4+.5*(sg-lg)/(sg+lg+1e-9)+.1*Math.sin(tAll*.1),.1,1);fl.fill+=(tgt-fl.fill)*Math.min(1,dt*.6);if(frameN%10===0)placePallets(fl.fill);}
  applyCamSmooth(dt);
@@ -898,7 +905,7 @@ function stSheet(i){
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${S.broken[i]?`<button class="btn red" onclick="repair(${i})">${IC.wrench} Reparieren<small>kostenlos</small></button>`:`<button class="btn" ${S.money>=cost?'':'disabled'} onclick="buy(${i},'${mul}')">${IC.up} Verbessern${mul==='max'||mul>1?' ×'+n:''}<small>${eur(cost)}</small></button>`}
  <button class="btn or" ${S.wk[i]>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">${IC.user} Mitarbeiter<small>${S.wk[i]>=5?'voll':eur(wkCost(i))}</small></button></div> <div class="info-h" onclick="UI.info=!UI.info;render(true)"><span>Produktionsinfo</span><span style="transform:rotate(${UI.info?180:0}deg)">${IC.chev}</span></div>
- ${UI.info?`<div class="ds">${s.d}</div>${prodStage?`<div class="kv">Wert je Einheit <b>${eur(s.val*priceMult())}</b></div><div class="kv">Einnahmen der Linie <b>${eur(income())}/s</b></div>`:''}
+ ${UI.info?`<div class="ds">${s.d}</div><div class="ds" style="font-size:10.5px">Technische Angaben laut Betriebsunterlagen; Preise, Kosten und Leistungen im Spiel sind Spielwerte.</div>${prodStage?`<div class="kv">Wert je Einheit <b>${eur(s.val*priceMult())}</b></div><div class="kv">Einnahmen der Linie <b>${eur(income())}/s</b></div>`:''}
  <div class="kv">Auslastung <b>${nf0(W3.vis.util[i]*100)} %</b></div><div class="pb g"><i style="width:${W3.vis.util[i]*100}%"></i></div>
  <div class="kv" style="margin-top:6px">Nächster Meilenstein <b>${nm?'Lv '+nm[0]+' · ×'+nm[1]:'MAX'}</b></div><div class="pb"><i style="width:${pr}%"></i></div><div class="ms">${msH}</div>`:''}</div>`;
  return h;}
@@ -946,7 +953,7 @@ function updateLabels(){
  for(let i=0;i<ST.length;i++){const L=labels[i],b=built(i),nb=nextBuild()===i;
   let html,cls='lb';
   if(b){const brk=S.broken[i],bott=lq.who===i&&PRODCHAIN.filter(id=>built(IDX[id])).length>2;
-   html=`<div class="lv ${brk?'brk':bott?'bott':''}">${brk?IC.warn:IC.gear}Lv ${S.lv[i]}${S.wk[i]?`<span class="wk">${IC.user}${S.wk[i]}</span>`:''}</div>`;}
+   const far=W3.CS.zoom<1.35&&!brk&&!bott&&!(UI.sheet==='st'&&UI.st===i);html=far?`<div class="lv" style="padding:1px 6px">${S.lv[i]}</div>`:`<div class="lv ${brk?'brk':bott?'bott':''}">${brk?IC.warn:IC.gear}Lv ${S.lv[i]}${S.wk[i]?`<span class="wk">${IC.user}${S.wk[i]}</span>`:''}</div>`;}
   else if(nb){const ok=S.money>=ST[i].build;html=`<div class="buy next ${ok?'':'no'}">${IC.hammer}${eur(ST[i].build)}</div>`;}
   else html=`<div class="buy lk">${IC.lock}</div>`;
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';

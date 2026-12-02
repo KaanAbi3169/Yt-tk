@@ -39,7 +39,7 @@ function buildPallets(i,ctx){
  palletInst=new THREE.InstancedMesh(g,m,ctx.palletSpots.length);palletInst.castShadow=true;palletInst.receiveShadow=true;palletInst.frustumCulled=false;
  const col=new THREE.Color();const cs=['#e8d4a8','#f2f5f9','#dcb978'];
  ctx.palletSpots.forEach((s,k)=>{col.set(cs[k%3]);palletInst.setColorAt(k,col);});
- palletInst.userData.i=i;scene.add(palletInst);W3.pallets=palletInst;
+ palletInst.instanceColor.needsUpdate=true;palletInst.userData.i=i;scene.add(palletInst);W3.pallets=palletInst;
 }
 function placePallets(fill){
  if(!palletInst)return;const i=IDX.lager,n=palletInst.count,vis=Math.round(fill*n),m=new THREE.Matrix4(),pos=POS[i];
@@ -88,10 +88,12 @@ function rebuildBelts(){
  // Kisten-Instancing
  if(crates){scene.remove(crates);crates.dispose();}
  const geo=new THREE.BoxGeometry(.75,.55,.75);geo.translate(0,.28,0);
- crates=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff'}),120);crates.castShadow=true;crates.frustumCulled=false;crates.count=0;scene.add(crates);
+ crates=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff'}),120);crates.castShadow=true;crates.frustumCulled=false;scene.add(crates);
  const col=new THREE.Color();const stageCols=['#d9a85a','#cfd8e6','#f0d070','#7fcf90','#c8a3e6','#f29a6b','#9aa7f0'];
  beltList.forEach(b=>{b.cols=[];for(let k=0;k<Math.max(2,Math.round(b.L/2.4));k++)b.cols.push(stageCols[Math.min(6,PRODCHAIN.indexOf(ST[b.a].id))]);});
  let idx=0;beltList.forEach(b=>b.cols.forEach(c=>{col.set(c);crates.setColorAt(idx++,col);}));
+ for(;idx<120;idx++){col.set('#d9a85a');crates.setColorAt(idx,col);}
+ crates.instanceColor.needsUpdate=true;crates.count=0;
 }
 /* ---------- Fahrzeuge ---------- */
 const vehicles={trucks:[],loaders:[],forks:[]};W3.vehicles=vehicles;
@@ -130,7 +132,7 @@ const workerInst=[];
 function buildWorkers(){
  const vest=['#ff8a2b','#2f9be0','#3fb85a'];
  const geoOf=v=>{const mb=new MB();mb.B(-.18,0,0,.14,.55,.14,'#2b3550');mb.B(.18,0,0,.14,.55,.14,'#2b3550');mb.B(0,.55,0,.5,.65,.3,v);mb.B(0,.9,.16,.5,.08,.04,'#fff');mb.C(0,1.2,0,.17,.3,'#f0c9a0',7);mb.C(0,1.42,0,.2,.14,'#ffd400',8);const m=mb.mesh();return m.children[0].geometry;};
- vest.forEach(v=>{const im=new THREE.InstancedMesh(geoOf(v),W3.MAT,16);im.castShadow=true;im.count=0;im.frustumCulled=false;scene.add(im);workerInst.push(im);});
+ vest.forEach(v=>{const im=new THREE.InstancedMesh(geoOf(v),W3.MAT,16);im.castShadow=true;im.frustumCulled=false;im.count=0;scene.add(im);workerInst.push(im);});
 }
 /* ---------- Partikel ---------- */
 function mkParticles(color,op,max){const im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5,0),new THREE.MeshLambertMaterial({color,transparent:true,opacity:op,depthWrite:false}),max);im.count=0;im.frustumCulled=false;scene.add(im);return {im,p:[],max};}
@@ -240,9 +242,9 @@ W3.update=function(dt){
  // Fahrzeuge
  updateVehicles(dt,sp,q);
  // Arbeiter
- updateWorkers(dt);
+ workerInst.forEach(im=>{im.visible=CS.zoom>0.95;});updateWorkers(dt);
  // Lampen
- const prog=Math.min(W3.lampObjs.length,3+Math.floor(S.lv.reduce((a,b)=>a+b,0)/18));W3.lampObjs.forEach((l,k)=>{l.visible=k<prog;});
+ const prog=Math.min(W3.lampSpots.length,3+Math.floor(S.lv.reduce((a,b)=>a+b,0)/18));W3.setLamps(prog);
  // Lager-Paletten
  const fl=sObj[IDX.lager];if(built(IDX.lager)&&palletInst){const sg=cap(IDX.saege),lg=cap(IDX.lager);const tgt=clampf(.4+.5*(sg-lg)/(sg+lg+1e-9)+.1*Math.sin(tAll*.1),.1,1);fl.fill+=(tgt-fl.fill)*Math.min(1,dt*.6);if(frameN%10===0)placePallets(fl.fill);}
  applyCamSmooth(dt);

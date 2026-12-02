@@ -74,7 +74,7 @@ function stSheet(i){
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${S.broken[i]?`<button class="btn red" onclick="repair(${i})">${IC.wrench} Reparieren<small>kostenlos</small></button>`:`<button class="btn" ${S.money>=cost?'':'disabled'} onclick="buy(${i},'${mul}')">${IC.up} Verbessern${mul==='max'||mul>1?' ×'+n:''}<small>${eur(cost)}</small></button>`}
  <button class="btn or" ${S.wk[i]>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">${IC.user} Mitarbeiter<small>${S.wk[i]>=5?'voll':eur(wkCost(i))}</small></button></div> <div class="info-h" onclick="UI.info=!UI.info;render(true)"><span>Produktionsinfo</span><span style="transform:rotate(${UI.info?180:0}deg)">${IC.chev}</span></div>
- ${UI.info?`<div class="ds">${s.d}</div>${prodStage?`<div class="kv">Wert je Einheit <b>${eur(s.val*priceMult())}</b></div><div class="kv">Einnahmen der Linie <b>${eur(income())}/s</b></div>`:''}
+ ${UI.info?`<div class="ds">${s.d}</div><div class="ds" style="font-size:10.5px">Technische Angaben laut Betriebsunterlagen; Preise, Kosten und Leistungen im Spiel sind Spielwerte.</div>${prodStage?`<div class="kv">Wert je Einheit <b>${eur(s.val*priceMult())}</b></div><div class="kv">Einnahmen der Linie <b>${eur(income())}/s</b></div>`:''}
  <div class="kv">Auslastung <b>${nf0(W3.vis.util[i]*100)} %</b></div><div class="pb g"><i style="width:${W3.vis.util[i]*100}%"></i></div>
  <div class="kv" style="margin-top:6px">Nächster Meilenstein <b>${nm?'Lv '+nm[0]+' · ×'+nm[1]:'MAX'}</b></div><div class="pb"><i style="width:${pr}%"></i></div><div class="ms">${msH}</div>`:''}</div>`;
  return h;}
@@ -122,7 +122,7 @@ function updateLabels(){
  for(let i=0;i<ST.length;i++){const L=labels[i],b=built(i),nb=nextBuild()===i;
   let html,cls='lb';
   if(b){const brk=S.broken[i],bott=lq.who===i&&PRODCHAIN.filter(id=>built(IDX[id])).length>2;
-   html=`<div class="lv ${brk?'brk':bott?'bott':''}">${brk?IC.warn:IC.gear}Lv ${S.lv[i]}${S.wk[i]?`<span class="wk">${IC.user}${S.wk[i]}</span>`:''}</div>`;}
+   const far=W3.CS.zoom<1.35&&!brk&&!bott&&!(UI.sheet==='st'&&UI.st===i);html=far?`<div class="lv" style="padding:1px 6px">${S.lv[i]}</div>`:`<div class="lv ${brk?'brk':bott?'bott':''}">${brk?IC.warn:IC.gear}Lv ${S.lv[i]}${S.wk[i]?`<span class="wk">${IC.user}${S.wk[i]}</span>`:''}</div>`;}
   else if(nb){const ok=S.money>=ST[i].build;html=`<div class="buy next ${ok?'':'no'}">${IC.hammer}${eur(ST[i].build)}</div>`;}
   else html=`<div class="buy lk">${IC.lock}</div>`;
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';

@@ -11,10 +11,10 @@ const ST=[
  {id:'refiner',n:'Druckzerfaserung (Refiner)',gx:2,gy:0,build:12e3,upg:250,val:40,prod:'Fasern',d:'ANDRITZ: Vordämpfer, Kocher (ca. 4 min unter Druck) und Refiner bis 1.600 kW – 3 bis 10 t Faser pro Stunde.'},
  {id:'trockner',n:'Trockner & Leimdosierung',gx:4,gy:0,build:250e3,upg:4e3,val:140,prod:'Trockenfasern',d:'Fasertrocknung (ca. 10,3 MW Wärme), Filter F1–F4 und Leimdosierung.'},
  {id:'form',n:'Formstation & Vorpresse',gx:6,gy:0,build:6e6,upg:80e3,val:480,prod:'Fasermatten',d:'Streuen der Fasermatte, Faserbandwaage und Vorpresse auf dem Formstrang.'},
- {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',gx:4,gy:4,build:150e6,upg:2.5e6,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
- {id:'presse',n:'Dampfpresse',gx:6,gy:2,build:4e9,upg:60e6,val:2200,prod:'Rohplatten',d:'Härtet die Matte mit Prozessdampf (16 bar) zur Rohplatte aus. Das Presswasser geht in die Eindampfanlage.'},
- {id:'saege',n:'Diagonalsäge & Profilierer',gx:4,gy:2,build:150e9,upg:2.2e9,val:10000,prod:'Profilierte Platten',d:'Besäumt die Platten und fräst Nut & Feder. Der Verschnitt wandert in den Kessel.'},
- {id:'lager',n:'Lager & LKW-Verladung',gx:2,gy:2,build:6e12,upg:90e9,val:50000,prod:'Dämmplatten (LKW)',d:'Fertige Dämmplatten werden gelagert und auf LKW verladen – hier wird das Geld verdient.'}];
+ {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',gx:4,gy:4,build:60e6,upg:2.5e6,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
+ {id:'presse',n:'Dampfpresse',gx:6,gy:2,build:1.2e9,upg:60e6,val:2200,prod:'Rohplatten',d:'Härtet die Matte mit Prozessdampf (16 bar) zur Rohplatte aus. Das Presswasser geht in die Eindampfanlage.'},
+ {id:'saege',n:'Diagonalsäge & Profilierer',gx:4,gy:2,build:30e9,upg:2.2e9,val:10000,prod:'Profilierte Platten',d:'Besäumt die Platten und fräst Nut & Feder. Der Verschnitt wandert in den Kessel.'},
+ {id:'lager',n:'Lager & LKW-Verladung',gx:2,gy:2,build:600e9,upg:90e9,val:50000,prod:'Dämmplatten (LKW)',d:'Fertige Dämmplatten werden gelagert und auf LKW verladen – hier wird das Geld verdient.'}];
 const ORDER=['annahme','energie','refiner','trockner','form','wasser','presse','saege','lager'];
 const PRODCHAIN=['annahme','refiner','trockner','form','presse','saege','lager'];
 const IDX=Object.fromEntries(ST.map((s,i)=>[s.id,i]));

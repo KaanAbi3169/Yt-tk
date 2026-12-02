@@ -11,7 +11,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#9fd6f5');scene.
 const cam=new THREE.OrthographicCamera(-50,50,50,-50,-300,600);
 const hemi=new THREE.HemisphereLight('#d6ecff','#6e9a5a',0.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff1d6',1.05);sun.position.set(-40,70,35);sun.castShadow=true;
-sun.shadow.camera.left=-62;sun.shadow.camera.right=62;sun.shadow.camera.top=62;sun.shadow.camera.bottom=-62;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
+sun.shadow.camera.left=-54;sun.shadow.camera.right=54;sun.shadow.camera.top=54;sun.shadow.camera.bottom=-54;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
 scene.add(sun);scene.add(sun.target);
 const MAT=new THREE.MeshLambertMaterial({vertexColors:true});
 const MATG=new THREE.MeshBasicMaterial({vertexColors:true});
@@ -105,7 +105,7 @@ let ground,deco,lampsInst,carsInst;
 function buildStatic(){
  const gt=groundTex();
  ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:gt}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
- const far=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshLambertMaterial({color:'#5aa84e'}));far.rotation.x=-Math.PI/2;far.position.y=-.08;scene.add(far);
+ const far=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshLambertMaterial({color:'#3f8f3e'}));far.rotation.x=-Math.PI/2;far.position.y=-.08;scene.add(far);
  // Bäume + Felsen + Büsche (alles in einem Mesh)
  const mb=new MB();
  const inside=(x,z)=>x>-50&&x<66&&z>-36&&z<32;
@@ -129,14 +129,16 @@ function buildStatic(){
  // Rohre/Rack Ost
  mb.C(56,0,18,2,5,'#c9d3e0',10);mb.C(60,0,22,1.6,4,'#9fc3dc',10);
  deco=mb.mesh();scene.add(deco);
- // Straßenlampen (Instancing, bei Fortschritt mehr)
- const lamp=new MB();lamp.C(0,0,0,.12,5.4,'#59606d',6);lamp.B(0,5.2,.35,.22,.18,1.0,'#59606d');lamp.B(0,5.0,.8,.5,.14,.4,'#ffe9a8',0,true);
- const lg=lamp.mesh();W3.lampMesh=lg;
- lampsInst=[];W3.lampSpots=[];
+ // Straßenlampen: gemergtes Mesh, wächst mit dem Fortschritt (nur 2 Draw-Calls)
+ W3.lampSpots=[];
  for(let x=-44;x<=44;x+=11){W3.lampSpots.push([x,-6.5,0],[x,12,Math.PI]);}
  for(let z=-28;z<=26;z+=11){W3.lampSpots.push([-14.6,z,Math.PI*.5],[21.4,z,-Math.PI*.5]);}
- W3.lampGroup=new THREE.Group();scene.add(W3.lampGroup);
- W3.lampObjs=W3.lampSpots.map(([x,z,r])=>{const o=lg.clone();o.position.set(x,0,z);o.rotation.y=r;o.visible=false;W3.lampGroup.add(o);return o;});
+ W3.lampGroup=new THREE.Group();scene.add(W3.lampGroup);W3.lampN=-1;
+ W3.setLamps=function(n){if(n===W3.lampN)return;W3.lampN=n;
+  W3.lampGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();});W3.lampGroup.clear();
+  const lm=new MB();W3.lampSpots.slice(0,n).forEach(([x,z,r])=>{const sx=Math.sin(r),cz=Math.cos(r);
+   lm.C(x,0,z,.12,5.4,'#59606d',6);lm.B(x+sx*.5,5.2,z+cz*.5,.22,.18,1.0,'#59606d',r);lm.B(x+sx*.9,5.0,z+cz*.9,.5,.14,.4,'#ffe9a8',r,true);});
+  W3.lampGroup.add(lm.mesh());};
 }
 W3.buildStatic=buildStatic;
 W3.COLs=COL;
