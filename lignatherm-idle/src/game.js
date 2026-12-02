@@ -60,7 +60,7 @@ function newState(keep){
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
-  land:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+  land:0,loan:0,hist:[],histT:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=40+skv('cash');s.layouts=keep.layouts||[];}
  return s;}
 /* Einheiten (Units) */
@@ -146,10 +146,22 @@ function logisticsTick(dt,q){
 const halted=()=>S.halt.chips||S.halt.fuel;
 let _lay=1,_layBase=null,_layDirty=true;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
+/* ---------- Finanzen: Kredit, Konkurrenz, Statistik ---------- */
+const loanCap=()=>Math.max(5e3,income()*2400*(1+(S.pl||0)*.5));
+const LOANRATE=0.00004;                       // Zins je Sekunde (≈ 14 % pro Stunde Spielzeit)
+function borrow(a){a=Math.min(a,loanCap()-S.loan);if(a<=0)return SFX.err();S.loan+=a;S.money+=a;dirty();SFX.coin&&SFX.coin();toast('Kredit aufgenommen: '+eur(a));render(true);}
+function repay(a){a=Math.min(a,S.loan,S.money);if(a<=0)return SFX.err();S.loan-=a;S.money-=a;dirty();SFX.up();render(true);}
+const COMP=[['Nordfaser GmbH',0,1.0],['Eurodämm AG',2.1,1.3],['Holzwerke Süd',4.2,.8]];
+function compStr(k){const t=now()/1000/600;return COMP[k][2]*(.7+.3*Math.sin(t+COMP[k][1]))*(1+Math.min(1,S.total/1e13)*.6);}
+const compAvg=()=>(compStr(0)+compStr(1)+compStr(2))/3;
+const mktIdx=()=>Math.max(.85,Math.min(1.15,1+.1*((Math.min(S.rep,60)/30+rl('qlab')*.15+quality())-1.2-compAvg()*.8)));
+function finTick(dt){
+ if(S.loan>0){const i=S.loan*LOANRATE*dt;if(S.money>=i)S.money-=i;else S.loan+=i;}
+ S.histT=(S.histT||0)+dt;if(S.histT>=30){S.histT=0;S.hist.push({i:income(),m:S.money,l:S.loan});if(S.hist.length>80)S.hist.shift();}}
 const PBONUS=[0,.1,.2,.3,.4,.5];
 const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10,l-1)*10:0):l;};
 function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv('inc'))*(1+.03*rl('qlab'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
- if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult();}
+ if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult()*mktIdx();}
 let _inc=0,_incT=0;
 function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
 function dirty(){_incT=0;_layDirty=true;}
@@ -338,7 +350,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
- labTick(dt);
+ labTick(dt);finTick(dt);
  staffTick(dt);applicantTick(dt);
  { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
