@@ -1,0 +1,28 @@
+# Projektdokumentation – Lignatherm Werk (Stand dieser Session)
+
+## Architektur
+Eine Datei `index.html` (gebaut mit `python3 build.py`) aus: `src/game.js` (Logik, Wirtschaft, Logistik), `src/world1.js` (Renderer, Baukasten), `src/kit.js` (Bauteile), `src/world1b.js` (Gelände), `src/world2.js` (Anlagenmodelle, 7 Ausbaustufen), `src/world3.js` (Szene, Fahrzeuge, Kamera, Qualität), `src/ui.js` (HUD, Menüs, Speichern), `style.css`, `tests/smoke.js`. Three.js r128 (MIT) liegt in `vendor/`.
+Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt (Anzeigename „Beleimungsaggregat“), damit alte Spielstände laden.
+
+## Umgesetzt
+- 13 Anlagentypen mit Bauzeit, Level, Level-Grenzen/Modernisierung, Mitarbeitern (Bonus +25 %), Störungen, frei platzierbaren Zusatzmaschinen im 30-Felder-Raster.
+- Kasse mit Füllkreis, kein Offline-Verdienst, Titelbildschirm, Hilfe-Button, Spielgeschwindigkeit 1×/2×/4×/Pause.
+- Silos Hackschnitzel & Brennstoff mit Niveau (Stopp unter 10 %, Wiederanlauf ab 25 %), LKW-Flotte (Volumen, Tempo, Fahrer, Parkplatz), Entlade-Ring, Parkplätze.
+- Rohr-/Bandnetz zwischen Anlagen (Dampf, Blowline, Wasser, Förderband) mit laufenden Partikeln; Tag-Nacht; adaptive Grafikqualität.
+- Forschung mit Wartezeit, Kundenaufträge mit Produktvarianten, Marktereignisse, Ziele, Prestige (Aktien).
+
+## Diese Session behoben
+- Brennstoff-Silo: Niveau und LKW-Upgrades erscheinen jetzt ab Bau der Brennstoff-Annahme (vorher erst mit Energieanlage); Niveau-Anzeige am Gebäude ergänzt; Logistik-Karte oben im Menü.
+- „EVOjet“ überall in „Beleimungsaggregat“ umbenannt.
+- Zufalls-/Smoke-Tests laufen fehlerfrei.
+
+## Bekannte Lücken / noch nicht implementiert (aus dem Master-Prompt)
+Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Leitwarte und Betriebsmodi, Hackschnitzel-Verkauf an Externe mit Verkäufer, Labor/Latex-Shop/Reklamationen, Personalsystem (Bewerber, Verträge, Moral, Reserve, Schichten), Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
+Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Rendering getestet.
+
+## Nächste Schritte (empfohlene Reihenfolge)
+1. Hackschnitzel-Verkauf + Rohstoffkosten (Frühphase) mit Materialbilanz.
+2. Leitwarte + Engpass-Ursachen + Betriebsmodi.
+3. Personalsystem (Datenmodell, Zuweisung, Moral) als eigenes Modul.
+4. Baumodus (Drehen/Verschieben/Einlagern) vor Rohr-Neuberechnung.
+5. Labor/Latex/Reklamation, danach Prestige-Stufen und Forschungsbaum.

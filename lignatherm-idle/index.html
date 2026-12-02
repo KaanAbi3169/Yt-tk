@@ -130,13 +130,13 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #tut{position:fixed;right:62px;top:calc(64px + 3*51px + env(safe-area-inset-top));left:auto;margin:0;width:fit-content;max-width:min(70vw,280px);padding:10px 14px;border-radius:16px 4px 16px 16px;font:800 13px/1.3 system-ui;border:2px solid #3fb85a;z-index:12;pointer-events:auto}
 #tut::before{display:none}#tut.on{animation:none}
 #tut::after{content:"";position:absolute;right:-9px;top:6px;border:8px solid transparent;border-left-color:#3fb85a;border-right:0}
-</style></head>
+#spd{font:900 13px system-ui}</style></head>
 <body>
 <canvas id="gl"></canvas>
 <div id="labels"></div><div id="fx"></div>
 <div id="hud"><div class="pill"><span class="cn" id="hudmoney"></span><div><div id="money">0 €</div><div id="inc"></div></div></div>
  <div style="display:flex;gap:8px"><button class="hbtn" id="boostChip" onclick="boost()"></button><button class="hbtn" id="mute" onclick="S.mute=!S.mute;render(true)"></button><button class="hbtn" id="cfg" onclick="settings()"></button></div></div>
-<div id="side"><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button></div>
+<div id="side"><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button><button class="hbtn" id="spd" onclick="cycleSpeed()">1×</button></div>
 <button id="coinbtn"></button>
 <div id="sheet"><div id="grab"></div><div id="sbody"></div></div>
 <nav id="nav"></nav><div id="toast"></div><div id="modal"></div>
@@ -176,7 +176,7 @@ const TYPES=[
  {id:'energie',n:'Energieanlage (Rostfeuerung)',build:4e3,upg:40,val:0,slot:10,max:3,d:'Aus Brennstoff entsteht Feuer, daraus Dampf (31,7 t/h, 20 bar) für Refiner, Trockner und Dampfpresse. Filter, SNCR und Schornstein reinigen das Rauchgas.'},
  {id:'refiner',n:'Druckzerfaserung (Refiner)',build:6e4,upg:300,val:14,prod:'Fasern',slot:4,max:4,d:'Vordämpfen, Kochen unter Druck (ca. 4 min) und Mahlen im Einscheibenrefiner (bis 1.600 kW, 3–10 t Faser/h). Eine Blowline fördert die Fasern zum Trockner.'},
  {id:'trockner',n:'Faser-Trockner',build:8e5,upg:3e3,val:50,prod:'Trockenfasern',slot:3,max:4,d:'Rohrstromtrockner (ca. 10,3 MW Wärme) trocknet die Fasern pneumatisch auf wenige Prozent Restfeuchte, Zyklone scheiden sie ab.'},
- {id:'evojet',n:'EVOjet Beleimung & Faserbunker',build:6e6,upg:2.5e4,val:110,prod:'Beleimte Fasern',slot:2,max:3,d:'Getrocknete Fasern gehen in den Faserbunker, dann in die EVOjet-Anlage: Dosierung und feine Beleimung per Düsen, Förderung durch Rohre (Blowline).'},
+ {id:'evojet',n:'Beleimungsaggregat & Faserbunker',build:6e6,upg:2.5e4,val:110,prod:'Beleimte Fasern',slot:2,max:3,d:'Getrocknete Fasern gehen in den Faserbunker, dann in die Beleimungsaggregat-Anlage: Dosierung und feine Beleimung per Düsen, Förderung durch Rohre (Blowline).'},
  {id:'form',n:'Formstation, Faserbunker & Vorpresse',build:6e7,upg:2e5,val:240,prod:'Fasermatte',slot:1,max:3,d:'Faserbunker der Vorpresse, Streuköpfe formen die Matte auf dem Band. Sensoren prüfen Flächengewicht und Fremdkörper, die Vorpresse verdichtet vor.'},
  {id:'presse',n:'Dampfpresse',build:8e8,upg:2e6,val:800,prod:'Rohplatten',slot:0,max:3,d:'Presst und härtet die Matte mit Prozessdampf. Je nach Produkt wird die Platte anschließend mit Latex besprüht.'},
  {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',build:6e9,upg:1.5e7,val:0,slot:9,max:3,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
@@ -245,7 +245,8 @@ const KINDS=['chips','fuel'];
 const HOST={chips:'annahme',fuel:'brennstoff'};
 const KN={chips:'Hackschnitzel',fuel:'Brennstoff'};
 const hostUnits=k=>unitsOf(TI[HOST[k]]).filter(i=>built(i));
-const logActive=k=>k==='chips'?typeBuilt(TI.annahme):(typeBuilt(TI.brennstoff)&&typeBuilt(TI.energie));
+const logActive=k=>k==='chips'?typeBuilt(TI.annahme):typeBuilt(TI.brennstoff);
+const consumes=k=>k==='chips'||typeBuilt(TI.energie);
 const siloCap=k=>{let l=0;for(const i of hostUnits(k))l+=S.u[i].lv;return 300*(1+l/18)*(k==='fuel'?.8:1);};
 const siloFrac=k=>{const c=siloCap(k);if(S.sil[k]<0)S.sil[k]=c*.8;return c>0?Math.min(1,S.sil[k]/c):0;};
 const FLV={vol:{n:'LKW-Volumen',d:'+50 % Ladung je Fahrt',max:30,c:(k,l)=>(k==='fuel'?120:80)*Math.pow(2.3,l)},
@@ -278,7 +279,7 @@ function logisticsTick(dt,q){
  for(const k of KINDS){if(!logActive(k)){S.halt[k]=false;continue;}
   const cap=siloCap(k),fr=siloFrac(k);
   if(S.halt[k]){if(fr>=0.25){S.halt[k]=false;toast(KN[k]+'-Silo wieder gefüllt – Produktion läuft.');}}
-  else{S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
+  else if(consumes(k)){S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
 }
 const halted=()=>S.halt.chips||S.halt.fuel;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
@@ -804,7 +805,7 @@ function trockner(t){const c=newCtx(),mb=new MB();const hh=9;
  // Saugzuggebläse (Rotor sichtbar)
  mb.B(1.0,0,2.9,2.2,2.2,1.5,'#52627a');mb.Ch(1.0,1.1,2.1,1.0,.6,'z','#6e7a90',20);const fan=new MB();for(let i=0;i<6;i++){const a=i/6*6.283;fan.B(Math.cos(a)*.5,Math.sin(a)*.5,0,.55,.14,.06,'#d9dde4',a);}fan.Ch(0,0,0,.14,.2,'z','#3a4150',8);part(c,fan,1.0,1.1,2.45,rot('z',9,{util:true}));
  mb.B(1.0,0,4.1,1.4,1.6,.7,'#3d63b8');
- // Blowline-Abgang zum EVOjet (Westseite) + Zyklon-Ablauf
+ // Blowline-Abgang zum Beleimungsaggregat (Westseite) + Zyklon-Ablauf
  K.pipe(mb,-4.7,2.2,-1.2,-4.7,7.8,-1.2,.5,ALU);K.valve(mb,-4.7,4.0,-.5,'#d83a2a');
  mb.C(1.1,0,-3.6,.4,hh-1,'#9aa3b2',8);
  if(t>=1)K.mast(mb,4.6,4.4,8);if(t>=2){K.solar(mb,-3.6,2.9,2.8,2.4,2.2,3);K.deck(mb,3.2,6.0,-1.2,2.4,2.2,YEL);}
@@ -932,18 +933,20 @@ function brennstoff(t){const c=newCtx(),mb=new MB();
  const sh1=new MB();sh1.Ch(0,0,0,.28,1.4,'z','#c6ccd6',8);part(c,sh1,.6,2.9,2.4,rot('z',3,{util:true}));
  // Gurtförderer + Magnetabscheider + Austrag zur Energieanlage
  mb.B(-3.8,.9,-.4,2.0,.3,.9,'#2f3542');mb.B(-1.6,.9,-.4,.4,.3,.9,'#59606d');mb.B(-2.8,1.6,-.4,1.4,.5,.9,'#f2a21a');mb.B(-2.8,1.5,-.4,1.2,.1,.8,'#59606d');
+ // Niveau-Anzeige (Füllstand Brennstoff-Silo)
+ mb.B(-4.9,1.4,1.2,.5,3.2,.12,'#2f3542');const lvF=new MB();lvF.B(0,0,0,.34,1,.1,'#5fd07a',0,true);part(c,lvF,-4.9,1.55,1.28,{k:'silofuel',hmax:2.9});
  // Altholz/Rinde-Halden (animiert) und Holzstapel
  c.piles.push(part(c,(()=>{const p=new MB();p.K(0,0,0,1.9,1.9,'#7a6246',9);p.K(.7,0,.5,1.2,1.2,'#5c4630',8);p.K(-.7,0,.3,1.0,1.0,'#9a8660',7);return p;})(),-3.4,0,3.5,{k:'pile',i:1}));
  for(let i=0;i<3;i++)for(let k=0;k<4-i;k++)mb.B(-.5+k*.7+i*.35,0+i*.28,4.2,.6,.26,1.3,['#b89868','#a98a58','#c9a878'][(i+k)%3]);
  K.mast(mb,4.6,4.4,7);if(t>=1)K.mast(mb,-4.6,4.4,7);if(t>=2)K.solar(mb,-1.4,3.9,-.4,5.6,5.4,6);
  if(t>=3){mb.B(-1.4,3.5,-.4,6.4,.1,.1,'#ffcf33');}
  c.top=7;c.beacon=[-1,5.6,-.4];c.grp.add(mb.mesh());return c;}
-/* ======================= EVOjet: Faserbunker + Beleimung ======================= */
+/* ======================= Beleimungsaggregat: Faserbunker + Beleimung ======================= */
 function evojet(t){const c=newCtx(),mb=new MB();
  // Faserbunker (Ost) mit Zyklon auf der Blowline vom Trockner
  mb.B(3.0,2.4,-1.4,3.2,3.6,3.0,'#c3ccd8');mb.Kd(3.0,.3,-1.4,1.5,2.1,'#a2adbd',4);for(const [x,z] of [[1.6,-2.7],[4.4,-2.7],[1.6,-.1],[4.4,-.1]])mb.B(x,0,z,.24,2.4,.24,'#6c7a8f');mb.B(3.0,6.0,-1.4,3.3,.2,3.2,'#59606d');K.cyclone(mb,3.0,6.3,-1.4,.95,2.3);K.pipe(mb,4.7,5.2,-1.4,4.7,8.2,-1.4,.36,'#c9d0da');K.pipe(mb,4.7,8.2,-1.4,5.6,8.2,-1.4,.36,'#c9d0da');
  mb.B(3.0,3.6,.14,.5,2.4,.06,'#5fd07a',0,true);K.ladder(mb,1.5,0,6.0,.2,'z');
- // EVOjet M: Beleimkammer (liegend) mit Düsenring, Sichtfenster, Schutzluft
+ // Beleimungsaggregat: Beleimkammer (liegend) mit Düsenring, Sichtfenster, Schutzluft
  mb.Ch(-1.0,3.0,-1.2,1.15,5.0,'x','#e3e8ee',18);for(let i=0;i<6;i++)mb.Ch(-3.0+i*.9,3.0,-1.2,1.2,.12,'x','#8d96a6',18);
  for(let i=0;i<4;i++){mb.C(-2.6+i*1.1,4.1,-1.2,.1,.5,'#59606d',6);mb.B(-2.6+i*1.1,3.0,-.04,.5,.4,.06,'#ffb347',0,true);}
  mb.B(-3.6,0,-1.2,.3,3.0,.5,'#59606d');mb.B(1.6,0,-1.2,.3,3.0,.5,'#59606d');mb.B(-1.0,.9,-1.2,5.0,.35,1.2,'#8d96a6');
@@ -1293,6 +1296,7 @@ W3.update=function(dt){
    else if(k==='lift'){a.ph+=dt*act*.9;a.obj.position.y=a.base.y+(.5+.5*Math.sin(a.ph))*a.amp;}
    else if(k==='robarm'){a.ph+=dt*act*1.1;a.obj.rotation.y=Math.sin(a.ph)*1.35;a.a2.rotation.x=.25+Math.sin(a.ph*2)*.35;}
    else if(k==='silo'){const f=clampf(siloFrac('chips'),.02,1);a.obj.scale.y=Math.max(.05,f*(a.hs-3));}
+   else if(k==='silofuel'){a.obj.scale.y=Math.max(.05,clampf(siloFrac('fuel'),.02,1)*a.hmax);}
    else if(k==='flicker'){a.obj.visible=act>.05;a.obj.scale.set(1,.75+.35*Math.random(),1);}
    else if(k==='pile'){
     let tgt;if(a.i===0){tgt=clampf(.25+.75*siloFrac('chips'),.1,1);}
@@ -1468,10 +1472,11 @@ function stSheet(i){
  h+=`<div class="card"><div class="hd"><img class="thumb" src="${unitThumb(i)}"><div style="flex:1"><div class="nm">${T.n}</div><div class="sub">Level ${L} / ${lc} · ${IC.user} ${u.wk}/5 ${u.br?'<span class="tag">STÖRUNG</span>':''}${bott?'<span class="tag o">ENGPASS</span>':''}${mod?'<span class="tag o">UMBAU</span>':''}</div></div></div>
  <div class="bar g"><span>Kapazität</span><span>${fmt(c)}/s</span></div>
  ${mod?`<div class="kv" style="margin-top:6px">Umbau fertig in <b>${fmtT((u.ut-now())/1000)}</b> (Leistung 40 %)</div>`:''}
+ ${logCard(u.t)}
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
  <button class="btn or" ${u.wk>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">${IC.user} Mitarbeiter<small>${u.wk>=5?'voll':eur(wkCost(i))}</small></button></div>
- ${logCard(u.t)}
+
  <div class="btnrow"><button class="btn gr" ${extraOk&&S.money>=ec&&!anyBuilding()?'':'disabled'} onclick="startPlacing(${u.t})">${IC.hammer} Weitere Maschine platzieren (${cnt}/${T.max})<small>${extraOk?eur(ec):'Maximum erreicht'}</small></button></div>
  <div class="info-h" onclick="UI.info=!UI.info;render(true)"><span>Produktionsinfo</span><span style="transform:rotate(${UI.info?180:0}deg)">${IC.chev}</span></div>
  ${UI.info?`<div class="ds">${T.d}</div><div class="ds" style="font-size:10.5px">Beschreibung nach den Betriebsunterlagen; Preise, Kosten und Leistungen im Spiel sind Spielwerte.</div>${prodStage?`<div class="kv">Wert je Einheit <b>${eur(T.val*priceMult()*INC_SCALE)}</b></div><div class="kv">Einnahmen der Linie <b>${eur(income())}/s</b></div>`:''}
@@ -1482,9 +1487,9 @@ function logCard(t){const id=TYPES[t].id;const k=id==='annahme'?'chips':id==='br
  const active=logActive(k);const fr=siloFrac(k),f=S.fleet[k];
  const col=fr<.10?'r':fr<.3?'w':'g';
  let h=`<div class="info-h" style="border-top:0"><span>Logistik · ${KN[k]}</span><span>${active?nf0(fr*100)+' %':'inaktiv'}</span></div>`;
- if(!active)return h+`<div class="ds">Wird aktiv, sobald ${k==='fuel'?'Brennstoff-Annahme und Energieanlage':'die Annahme'} stehen.</div>`;
+ if(!active)return h+`<div class="ds">Wird aktiv, sobald die Anlage gebaut ist.</div>`;
  h+=`<div class="pb ${col==='r'?'r':col==='w'?'y':'g'}"><i style="width:${fr*100}%"></i></div>`;
- h+=`<div class="kv" style="margin-top:4px">Silo <b>${fmt(S.sil[k])} / ${fmt(siloCap(k))}</b></div><div class="kv">Verbrauch <b>${fmt(demand(k,lineQ().q))}/s</b></div><div class="kv">Anlieferung <b>${fmt(f.d.length*truckLoad(k)/(awayT(k)+unloadT(k)))}/s</b> · ${f.d.length} LKW</div>`;
+ h+=`<div class="kv" style="margin-top:4px">Silo <b>${fmt(S.sil[k])} / ${fmt(siloCap(k))}</b></div><div class="kv">Verbrauch <b>${consumes(k)?fmt(demand(k,lineQ().q))+'/s':'– (Energieanlage fehlt)'}</b></div><div class="kv">Anlieferung <b>${fmt(f.d.length*truckLoad(k)/(awayT(k)+unloadT(k)))}/s</b> · ${f.d.length} LKW</div>`;
  if(S.halt[k])h+=`<div class="hint2" style="background:#fde4e0;border-color:#e08b80;color:#6a2a22">Silo unter 10 % – die Produktion steht, bis es wieder 25 % erreicht.</div>`;
  h+=`<div class="btnrow" style="flex-wrap:wrap">`+['vol','spd','drv','park'].map(id=>{const L=fleetLv(k,id),m=FLV[id],done=L>=m.max,c=done?0:fleetCost(k,id);return `<button class="btn" style="flex:1 1 46%;font-size:11px" ${done||S.money<c?'disabled':''} onclick="fleetBuy('${k}','${id}')">${m.n} (${L}/${m.max})<small>${done?'max':eur(c)}</small></button>`;}).join('')+`</div>`;
  return h;}
@@ -1516,8 +1521,8 @@ function goalSheet(){const a=activeGoals();let h=`<h3>Ziele</h3>`;if(!a.length)h
  a.forEach(g=>{const ok=g.chk();const p=ok?1:g.pr();h+=`<div class="card goal"><div class="nm" style="font-size:14px">${g.t}</div><div class="pb y" style="margin:6px 0"><i style="width:${p*100}%"></i></div><div class="kv">Belohnung <b>${eur(Math.max(100,income()*300))}</b></div><div class="btnrow"><button class="btn gr" ${ok?'':'disabled'} onclick="claimGoal('${g.k}')">${ok?'Abholen':nf0(p*100)+' %'}</button></div></div>`;});
  return h;}
 function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><div class="hint2">Das Spiel bildet das Trockenverfahren deines Werks nach. Die Zahlen aus den Betriebsunterlagen sind belegt, Preise und Kosten im Spiel sind Spielwerte.</div>
-<details open><summary>Prozesskette im Spiel</summary><ol><li><b>Hackschnitzel- und Brennstoff-Annahme:</b> LKW liefern nur Hackschnitzel (Nadelholz-Restholz) und Brennstoff (Altholz, Rinde).</li><li><b>Energieanlage:</b> Aus Brennstoff entsteht Feuer, daraus Dampf, der über Rohre zu Refiner, Trockner und Dampfpresse geht.</li><li><b>Refiner:</b> Vordämpfen, Kochen unter Druck, Mahlen zu Fasern. Eine Blowline (Rohr) fördert sie weiter.</li><li><b>Trockner:</b> Rohrstromtrockner bringt die Fasern auf wenige Prozent Restfeuchte.</li><li><b>EVOjet:</b> Faserbunker, dann Beleimung mit fein verdüstem Harz; Förderung wieder durch Rohre.</li><li><b>Formstation:</b> Faserbunker der Vorpresse, Streuköpfe formen die Matte, Sensoren prüfen Gewicht und Fremdkörper, die Vorpresse verdichtet vor.</li><li><b>Dampfpresse:</b> Pressen und Aushärten mit Dampf; je nach Produkt wird die Platte mit Latex besprüht.</li><li><b>Diagonalsäge:</b> schneidet die laufende Platte auf Länge, Lasersensor prüft das Maß.</li><li><b>Profilierung:</b> je nach Produkt mit oder ohne Nut & Feder, Kamerakontrolle.</li><li><b>Verpackung:</b> Roboter palettieren, Kantenschutz und Packband sichern, der Palettenfolierer umhüllt die Palette.</li><li><b>Lager:</b> Paletten bis zur Abholung durch die Kunden.</li></ol></details>
-<details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>EVOjet: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
+<details open><summary>Prozesskette im Spiel</summary><ol><li><b>Hackschnitzel- und Brennstoff-Annahme:</b> LKW liefern nur Hackschnitzel (Nadelholz-Restholz) und Brennstoff (Altholz, Rinde).</li><li><b>Energieanlage:</b> Aus Brennstoff entsteht Feuer, daraus Dampf, der über Rohre zu Refiner, Trockner und Dampfpresse geht.</li><li><b>Refiner:</b> Vordämpfen, Kochen unter Druck, Mahlen zu Fasern. Eine Blowline (Rohr) fördert sie weiter.</li><li><b>Trockner:</b> Rohrstromtrockner bringt die Fasern auf wenige Prozent Restfeuchte.</li><li><b>Beleimungsaggregat:</b> Faserbunker, dann Beleimung mit fein verdüstem Harz; Förderung wieder durch Rohre.</li><li><b>Formstation:</b> Faserbunker der Vorpresse, Streuköpfe formen die Matte, Sensoren prüfen Gewicht und Fremdkörper, die Vorpresse verdichtet vor.</li><li><b>Dampfpresse:</b> Pressen und Aushärten mit Dampf; je nach Produkt wird die Platte mit Latex besprüht.</li><li><b>Diagonalsäge:</b> schneidet die laufende Platte auf Länge, Lasersensor prüft das Maß.</li><li><b>Profilierung:</b> je nach Produkt mit oder ohne Nut & Feder, Kamerakontrolle.</li><li><b>Verpackung:</b> Roboter palettieren, Kantenschutz und Packband sichern, der Palettenfolierer umhüllt die Palette.</li><li><b>Lager:</b> Paletten bis zur Abholung durch die Kunden.</li></ol></details>
+<details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>Beleimungsaggregat: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
 <details><summary>Echte Anlagendaten (Betriebsunterlagen)</summary><ul><li>Refiner: 3–10 t Faser/h, bis 1.600 kW, ca. 4 min Kochzeit unter Druck</li><li>Kessel: 23,1 MW, 31,7 t/h Dampf, 20 bar / 217 °C</li><li>Trockner 10,3 MW · Prozessdampf 8,4 MW · Warmwasser 4,3 MW</li><li>Grenzwerte: Staub 10, CO 150, NOx 150, HCl 30 mg/Nm³</li><li>Eindampfanlage: Presswasser → Kondensat + ca. 350 kg/h Konzentrat</li></ul></details>`;}
 function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.max(0,Math.ceil((S.boostCd-tn)/1000));
  return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${fmtT((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien<b>${S.aktien} (+${S.aktien*10} %)</b></div>
@@ -1591,6 +1596,7 @@ function tutText(){
  if(!S.u.some(u=>u.wk))return 'Mitarbeiter erhöhen die Kapazität einer Anlage um 25 %.';
  S.tutDone=1;return null;}
 let tutLast='',helpOpen=false,helpT=0;
+const SPEEDS=[1,2,4,0];let spdI=0;function cycleSpeed(){spdI=(spdI+1)%SPEEDS.length;const s=SPEEDS[spdI];$('spd').textContent=s?s+'×':'⏸';toast(s?'Spielgeschwindigkeit '+s+'×':'Pause');}
 function toggleHelp(){helpOpen=!helpOpen;const t=tutText()||helpFallback();const e=$('tut');e.textContent=t;e.classList.toggle('on',helpOpen);$('help').classList.remove('new');helpT=helpOpen?10:0;}
 function helpFallback(){const nt=nextType();if(nt>=0&&!anyBuilding())return S.money>=TYPES[nt].build?'Du kannst jetzt bauen: '+TYPES[nt].n+' (grünes Schild).':'Nächstes Ziel: '+TYPES[nt].n+' – '+eur(TYPES[nt].build)+'. Hole die Kasse ab und verbessere deine Anlagen.';if(anyBuilding())return 'Es wird gebaut. Währenddessen kannst du Anlagen verbessern, Mitarbeiter einstellen oder forschen.';return 'Alle Typen gebaut. Platziere Zusatzmaschinen, modernisiere Anlagen, nimm Aufträge an.';}
 function updTut(){const t=tutText();if(t!==tutLast){tutLast=t;if(!helpOpen&&t)$('help').classList.add('new');if(helpOpen){const e=$('tut');e.textContent=t||helpFallback();}}}
@@ -1616,7 +1622,7 @@ function loop(t){
  if(gap>1500)shiftClocks(gap-100);
  if(UI.title)return;
  if(CFG.eco&&(frame++&1))return;
- gameTick(dt);W3.update(dt,t/1000);W3.render(raw);
+ const sp=SPEEDS[spdI];if(sp>0){const n=sp;for(let i=0;i<n;i++)gameTick(dt);}W3.update(dt*(sp||0),t/1000);W3.render(raw);
  if(helpT>0){helpT-=dt;if(helpT<=0){helpOpen=false;$('tut').classList.remove('on');}}
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}

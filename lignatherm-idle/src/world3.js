@@ -271,6 +271,7 @@ W3.update=function(dt){
    else if(k==='lift'){a.ph+=dt*act*.9;a.obj.position.y=a.base.y+(.5+.5*Math.sin(a.ph))*a.amp;}
    else if(k==='robarm'){a.ph+=dt*act*1.1;a.obj.rotation.y=Math.sin(a.ph)*1.35;a.a2.rotation.x=.25+Math.sin(a.ph*2)*.35;}
    else if(k==='silo'){const f=clampf(siloFrac('chips'),.02,1);a.obj.scale.y=Math.max(.05,f*(a.hs-3));}
+   else if(k==='silofuel'){a.obj.scale.y=Math.max(.05,clampf(siloFrac('fuel'),.02,1)*a.hmax);}
    else if(k==='flicker'){a.obj.visible=act>.05;a.obj.scale.set(1,.75+.35*Math.random(),1);}
    else if(k==='pile'){
     let tgt;if(a.i===0){tgt=clampf(.25+.75*siloFrac('chips'),.1,1);}

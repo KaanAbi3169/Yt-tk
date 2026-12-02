@@ -11,7 +11,7 @@ const TYPES=[
  {id:'energie',n:'Energieanlage (Rostfeuerung)',build:4e3,upg:40,val:0,slot:10,max:3,d:'Aus Brennstoff entsteht Feuer, daraus Dampf (31,7 t/h, 20 bar) für Refiner, Trockner und Dampfpresse. Filter, SNCR und Schornstein reinigen das Rauchgas.'},
  {id:'refiner',n:'Druckzerfaserung (Refiner)',build:6e4,upg:300,val:14,prod:'Fasern',slot:4,max:4,d:'Vordämpfen, Kochen unter Druck (ca. 4 min) und Mahlen im Einscheibenrefiner (bis 1.600 kW, 3–10 t Faser/h). Eine Blowline fördert die Fasern zum Trockner.'},
  {id:'trockner',n:'Faser-Trockner',build:8e5,upg:3e3,val:50,prod:'Trockenfasern',slot:3,max:4,d:'Rohrstromtrockner (ca. 10,3 MW Wärme) trocknet die Fasern pneumatisch auf wenige Prozent Restfeuchte, Zyklone scheiden sie ab.'},
- {id:'evojet',n:'EVOjet Beleimung & Faserbunker',build:6e6,upg:2.5e4,val:110,prod:'Beleimte Fasern',slot:2,max:3,d:'Getrocknete Fasern gehen in den Faserbunker, dann in die EVOjet-Anlage: Dosierung und feine Beleimung per Düsen, Förderung durch Rohre (Blowline).'},
+ {id:'evojet',n:'Beleimungsaggregat & Faserbunker',build:6e6,upg:2.5e4,val:110,prod:'Beleimte Fasern',slot:2,max:3,d:'Getrocknete Fasern gehen in den Faserbunker, dann in die Beleimungsaggregat-Anlage: Dosierung und feine Beleimung per Düsen, Förderung durch Rohre (Blowline).'},
  {id:'form',n:'Formstation, Faserbunker & Vorpresse',build:6e7,upg:2e5,val:240,prod:'Fasermatte',slot:1,max:3,d:'Faserbunker der Vorpresse, Streuköpfe formen die Matte auf dem Band. Sensoren prüfen Flächengewicht und Fremdkörper, die Vorpresse verdichtet vor.'},
  {id:'presse',n:'Dampfpresse',build:8e8,upg:2e6,val:800,prod:'Rohplatten',slot:0,max:3,d:'Presst und härtet die Matte mit Prozessdampf. Je nach Produkt wird die Platte anschließend mit Latex besprüht.'},
  {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',build:6e9,upg:1.5e7,val:0,slot:9,max:3,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
@@ -80,7 +80,8 @@ const KINDS=['chips','fuel'];
 const HOST={chips:'annahme',fuel:'brennstoff'};
 const KN={chips:'Hackschnitzel',fuel:'Brennstoff'};
 const hostUnits=k=>unitsOf(TI[HOST[k]]).filter(i=>built(i));
-const logActive=k=>k==='chips'?typeBuilt(TI.annahme):(typeBuilt(TI.brennstoff)&&typeBuilt(TI.energie));
+const logActive=k=>k==='chips'?typeBuilt(TI.annahme):typeBuilt(TI.brennstoff);
+const consumes=k=>k==='chips'||typeBuilt(TI.energie);
 const siloCap=k=>{let l=0;for(const i of hostUnits(k))l+=S.u[i].lv;return 300*(1+l/18)*(k==='fuel'?.8:1);};
 const siloFrac=k=>{const c=siloCap(k);if(S.sil[k]<0)S.sil[k]=c*.8;return c>0?Math.min(1,S.sil[k]/c):0;};
 const FLV={vol:{n:'LKW-Volumen',d:'+50 % Ladung je Fahrt',max:30,c:(k,l)=>(k==='fuel'?120:80)*Math.pow(2.3,l)},
@@ -113,7 +114,7 @@ function logisticsTick(dt,q){
  for(const k of KINDS){if(!logActive(k)){S.halt[k]=false;continue;}
   const cap=siloCap(k),fr=siloFrac(k);
   if(S.halt[k]){if(fr>=0.25){S.halt[k]=false;toast(KN[k]+'-Silo wieder gefüllt – Produktion läuft.');}}
-  else{S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
+  else if(consumes(k)){S.sil[k]=Math.max(0,S.sil[k]-demand(k,q)*dt);if(S.sil[k]/cap<0.10){S.halt[k]=true;dirty();toast('Achtung: '+KN[k]+'-Silo fast leer – Produktion steht!');SFX.err();}}}
 }
 const halted=()=>S.halt.chips||S.halt.fuel;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;

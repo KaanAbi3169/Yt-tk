@@ -108,7 +108,7 @@ function trockner(t){const c=newCtx(),mb=new MB();const hh=9;
  // Saugzuggebläse (Rotor sichtbar)
  mb.B(1.0,0,2.9,2.2,2.2,1.5,'#52627a');mb.Ch(1.0,1.1,2.1,1.0,.6,'z','#6e7a90',20);const fan=new MB();for(let i=0;i<6;i++){const a=i/6*6.283;fan.B(Math.cos(a)*.5,Math.sin(a)*.5,0,.55,.14,.06,'#d9dde4',a);}fan.Ch(0,0,0,.14,.2,'z','#3a4150',8);part(c,fan,1.0,1.1,2.45,rot('z',9,{util:true}));
  mb.B(1.0,0,4.1,1.4,1.6,.7,'#3d63b8');
- // Blowline-Abgang zum EVOjet (Westseite) + Zyklon-Ablauf
+ // Blowline-Abgang zum Beleimungsaggregat (Westseite) + Zyklon-Ablauf
  K.pipe(mb,-4.7,2.2,-1.2,-4.7,7.8,-1.2,.5,ALU);K.valve(mb,-4.7,4.0,-.5,'#d83a2a');
  mb.C(1.1,0,-3.6,.4,hh-1,'#9aa3b2',8);
  if(t>=1)K.mast(mb,4.6,4.4,8);if(t>=2){K.solar(mb,-3.6,2.9,2.8,2.4,2.2,3);K.deck(mb,3.2,6.0,-1.2,2.4,2.2,YEL);}
@@ -236,18 +236,20 @@ function brennstoff(t){const c=newCtx(),mb=new MB();
  const sh1=new MB();sh1.Ch(0,0,0,.28,1.4,'z','#c6ccd6',8);part(c,sh1,.6,2.9,2.4,rot('z',3,{util:true}));
  // Gurtförderer + Magnetabscheider + Austrag zur Energieanlage
  mb.B(-3.8,.9,-.4,2.0,.3,.9,'#2f3542');mb.B(-1.6,.9,-.4,.4,.3,.9,'#59606d');mb.B(-2.8,1.6,-.4,1.4,.5,.9,'#f2a21a');mb.B(-2.8,1.5,-.4,1.2,.1,.8,'#59606d');
+ // Niveau-Anzeige (Füllstand Brennstoff-Silo)
+ mb.B(-4.9,1.4,1.2,.5,3.2,.12,'#2f3542');const lvF=new MB();lvF.B(0,0,0,.34,1,.1,'#5fd07a',0,true);part(c,lvF,-4.9,1.55,1.28,{k:'silofuel',hmax:2.9});
  // Altholz/Rinde-Halden (animiert) und Holzstapel
  c.piles.push(part(c,(()=>{const p=new MB();p.K(0,0,0,1.9,1.9,'#7a6246',9);p.K(.7,0,.5,1.2,1.2,'#5c4630',8);p.K(-.7,0,.3,1.0,1.0,'#9a8660',7);return p;})(),-3.4,0,3.5,{k:'pile',i:1}));
  for(let i=0;i<3;i++)for(let k=0;k<4-i;k++)mb.B(-.5+k*.7+i*.35,0+i*.28,4.2,.6,.26,1.3,['#b89868','#a98a58','#c9a878'][(i+k)%3]);
  K.mast(mb,4.6,4.4,7);if(t>=1)K.mast(mb,-4.6,4.4,7);if(t>=2)K.solar(mb,-1.4,3.9,-.4,5.6,5.4,6);
  if(t>=3){mb.B(-1.4,3.5,-.4,6.4,.1,.1,'#ffcf33');}
  c.top=7;c.beacon=[-1,5.6,-.4];c.grp.add(mb.mesh());return c;}
-/* ======================= EVOjet: Faserbunker + Beleimung ======================= */
+/* ======================= Beleimungsaggregat: Faserbunker + Beleimung ======================= */
 function evojet(t){const c=newCtx(),mb=new MB();
  // Faserbunker (Ost) mit Zyklon auf der Blowline vom Trockner
  mb.B(3.0,2.4,-1.4,3.2,3.6,3.0,'#c3ccd8');mb.Kd(3.0,.3,-1.4,1.5,2.1,'#a2adbd',4);for(const [x,z] of [[1.6,-2.7],[4.4,-2.7],[1.6,-.1],[4.4,-.1]])mb.B(x,0,z,.24,2.4,.24,'#6c7a8f');mb.B(3.0,6.0,-1.4,3.3,.2,3.2,'#59606d');K.cyclone(mb,3.0,6.3,-1.4,.95,2.3);K.pipe(mb,4.7,5.2,-1.4,4.7,8.2,-1.4,.36,'#c9d0da');K.pipe(mb,4.7,8.2,-1.4,5.6,8.2,-1.4,.36,'#c9d0da');
  mb.B(3.0,3.6,.14,.5,2.4,.06,'#5fd07a',0,true);K.ladder(mb,1.5,0,6.0,.2,'z');
- // EVOjet M: Beleimkammer (liegend) mit Düsenring, Sichtfenster, Schutzluft
+ // Beleimungsaggregat: Beleimkammer (liegend) mit Düsenring, Sichtfenster, Schutzluft
  mb.Ch(-1.0,3.0,-1.2,1.15,5.0,'x','#e3e8ee',18);for(let i=0;i<6;i++)mb.Ch(-3.0+i*.9,3.0,-1.2,1.2,.12,'x','#8d96a6',18);
  for(let i=0;i<4;i++){mb.C(-2.6+i*1.1,4.1,-1.2,.1,.5,'#59606d',6);mb.B(-2.6+i*1.1,3.0,-.04,.5,.4,.06,'#ffb347',0,true);}
  mb.B(-3.6,0,-1.2,.3,3.0,.5,'#59606d');mb.B(1.6,0,-1.2,.3,3.0,.5,'#59606d');mb.B(-1.0,.9,-1.2,5.0,.35,1.2,'#8d96a6');
