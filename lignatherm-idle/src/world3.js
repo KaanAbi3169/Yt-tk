@@ -173,7 +173,7 @@ W3.autoFrame=function(){let xs=[],zs=[];for(let i=0;i<N;i++){if(built(i)||nextBu
  // Ausdehnung in Bildschirmrichtung (45°-Drehung) abschätzen
  const ext=Math.max((x1-x0+z1-z0)*.5*.72,6)+9;CS.gtx=cx;CS.gtz=cz;CS.gzoom=clampf(34/ext,1.2,2.2);};
 W3.reset=function(){W3.userMoved=false;W3.autoFrame();CS.gaz=Math.PI/4;};
-W3.screen=function(x,y,z){const v=new V3(x,y,z).project(cam);return {x:(v.x*.5+.5)*W3.W,y:(-v.y*.5+.5)*W3.H,vis:v.z<1};};
+const _sv=new V3();W3.screen=function(x,y,z){const v=_sv.set(x,y,z).project(cam);return {x:(v.x*.5+.5)*W3.W,y:(-v.y*.5+.5)*W3.H,vis:v.z<1};};
 W3.pick=function(cx,cy){const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(cx/W3.W*2-1,-(cy/W3.H)*2+1),cam);const h=r.intersectObjects(W3.hits,false);return h.length?h[0].object.userData.st:-1;};
 /* ---------- Qualität ---------- */
 let Q=2;W3.quality=()=>Q;

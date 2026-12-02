@@ -124,9 +124,10 @@ function updateLabels(){
   if(b){const brk=S.broken[i],bott=lq.who===i&&PRODCHAIN.filter(id=>built(IDX[id])).length>2;
    const far=W3.CS.zoom<1.35&&!brk&&!bott&&!(UI.sheet==='st'&&UI.st===i);html=far?`<div class="lv" style="padding:1px 6px">${S.lv[i]}</div>`:`<div class="lv ${brk?'brk':bott?'bott':''}">${brk?IC.warn:IC.gear}Lv ${S.lv[i]}${S.wk[i]?`<span class="wk">${IC.user}${S.wk[i]}</span>`:''}</div>`;}
   else if(nb){const ok=S.money>=ST[i].build;html=`<div class="buy next ${ok?'':'no'}">${IC.hammer}${eur(ST[i].build)}</div>`;}
-  else html=`<div class="buy lk">${IC.lock}</div>`;
+  else html='';
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';
   if(html!==L.html){L.d.innerHTML=html;L.html=html;}if(cls!==L.cls){L.d.className=cls;L.cls=cls;}
+  if(!html){L.d.style.transform='translate(-9999px,-9999px)';continue;}
   const top=W3.stationTop(i)+1.2;const s=W3.screen(W3.POS[i][0],Math.min(top,22),W3.POS[i][1]);
   const sc=Math.max(.6,Math.min(1,W3.CS.zoom*.85));L.d.style.transform=s.vis?`translate(${s.x}px,${s.y}px) translate(-50%,-100%) scale(${sc})`:'translate(-9999px,-9999px)';}
 }
@@ -166,7 +167,8 @@ function loop(t){
  gameTick(dt);W3.update(dt,t/1000);W3.render(raw);
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
- if(t-lastLbl>90){lastLbl=t;updateLabels();$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
+ updateLabels();
+ if(t-lastLbl>250){lastLbl=t;$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
 function start(){
