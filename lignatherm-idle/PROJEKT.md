@@ -21,13 +21,18 @@ Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt 
 - Handel im Annahme-Menü: Verkauf an Externe (Reserve 25 % bzw. 50 % mit Refiner bleibt für die Produktion), 5 Absatzmärkte, Verkäufer Stufe 0–20, Auto-Verkauf. Werk-Menü zeigt Materialkosten und Nettogewinn.
 - Nicht umgesetzt: sichtbare Abhol-LKW externer Firmen, Verkauf von Fertigplatten über den Verkäufer.
 
+## Schritt 2 (Leitwarte, erledigt)
+- Betriebsmodi Eco/Normal/Volllast/Überlast (Leistung ×0,7–1,5, Energiekosten 5–30 % der Einnahmen, Störungshäufigkeit ×0,6–3).
+- Leitwarte (Anlagen-Menü): Durchsatz, Einnahmen, Betriebskosten, Netto, regelbasierte Ursachenliste (Silo, Störungen, Engpass, Überangebot zwischen Stufen, LKW-Stau, Modus rechnet sich nicht), Silo/Logistik, Anlagenstatus. Dampfdruck/Feuerleistung sind aus der Auslastung abgeleitet (keine eigene Dampfsimulation).
+- Werk-Menü: Energiekosten und Nettogewinn.
+
 ## Bekannte Lücken / noch nicht implementiert (aus dem Master-Prompt)
-Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Leitwarte und Betriebsmodi, Labor/Latex-Shop/Reklamationen, Personalsystem (Bewerber, Verträge, Moral, Reserve, Schichten), Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
+Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Temperatur-/Druck-Simulation, Labor/Latex-Shop/Reklamationen, Personalsystem (Bewerber, Verträge, Moral, Reserve, Schichten), Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
 Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Rendering getestet.
 
 ## Nächste Schritte (empfohlene Reihenfolge)
 1. (erledigt) Hackschnitzel-Verkauf + Rohstoffkosten.
-2. Leitwarte + Engpass-Ursachen + Betriebsmodi.
+2. (erledigt) Leitwarte + Engpass-Ursachen + Betriebsmodi.
 3. Personalsystem (Datenmodell, Zuweisung, Moral) als eigenes Modul.
 4. Baumodus (Drehen/Verschieben/Einlagern) vor Rohr-Neuberechnung.
 5. Labor/Latex/Reklamation, danach Prestige-Stufen und Forschungsbaum.

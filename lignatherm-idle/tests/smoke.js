@@ -17,7 +17,7 @@ await p.evaluate(()=>{G.S.pot=0;G.S.money=0;});await p.waitForTimeout(300);t('ka
 await p.evaluate(()=>{G.S.pot=potCap();});await p.evaluate(()=>collect());t('kasse auszahlen',await p.evaluate(()=>G.S.stats.collects===1&&G.S.money>0&&G.S.pot<potCap()*0.2));
 // Kein Offline-Verdienst
 const m0=await p.evaluate(()=>{G.S.pot=0;const m=G.S.money;G.S.saved=Date.now()-36e5;return m;});
-t('kein offline-geld',await p.evaluate(m=>G.S.money===m,m0));
+t('kein offline-geld',await p.evaluate(m=>G.S.money<=m+1e-6,m0));
 // Zusatzmaschine platzieren
 await p.evaluate(()=>{G.S.money=1e12;G.S.u.forEach(u=>u.bt=0);});
 t('zusatzmaschine',await p.evaluate(()=>{const s=freeSlots()[0];const n=S.u.length;buildExtra(0,s);return S.u.length===n+1;}));

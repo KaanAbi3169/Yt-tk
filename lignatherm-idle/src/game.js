@@ -52,7 +52,7 @@ function newState(keep){
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
-  trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+  mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;}
  return s;}
 /* Einheiten (Units) */
@@ -69,7 +69,10 @@ const rl=id=>S.res[id]||0;
 const tierOf=L=>L<5?0:L<12?1:L<25?2:L<50?3:L<100?4:L<200?5:6;
 function msMult(L){let m=1;for(const [l,f] of MS)if(L>=l)m*=f;return m;}
 const lvCap=i=>LVCAP[S.u[i].ct];
-function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+0.25*u.wk)*(1+0.08*rl('flow'));if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c;}
+const MODES={eco:{n:'Eco',cap:.7,opex:.05,wear:.6,d:'Weniger Leistung, kaum Energiekosten, seltener Störungen.'},normal:{n:'Normal',cap:1,opex:.10,wear:1,d:'Ausgewogener Betrieb.'},full:{n:'Volllast',cap:1.25,opex:.18,wear:1.6,d:'+25 % Leistung, deutlich höhere Energiekosten, mehr Störungen.'},over:{n:'Überlast',cap:1.5,opex:.30,wear:3,d:'+50 % Leistung, sehr hohe Energiekosten, viele Störungen.'}};
+const modeM=()=>MODES[S.mode]||MODES.normal;
+function setMode(m){if(!MODES[m])return;S.mode=m;dirty();SFX.up();toast('Betriebsmodus: '+MODES[m].n);render(true);}
+function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+0.25*u.wk)*(1+0.08*rl('flow'))*modeM().cap;if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c;}
 const typeCap=t=>{let c=0;for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)c+=cap(i);return c;};
 function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[PRODCHAIN[k]]))p=k;else break;}return PRODCHAIN[p];}
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
@@ -206,6 +209,22 @@ function checkTimers(){const t=now();
   if(u.bt&&u.bt<=t){u.bt=0;dirty();toast('Fertiggestellt: '+TY(i).n);SFX.build();FX.pop(i,'Fertig!','#ffe45c');render(true);}}
  for(let k=S.rq.length-1;k>=0;k--){const q=S.rq[k];if(q.end<=t){const r=RES.find(x=>x.id===q.id);S.res[q.id]=rl(q.id)+1;S.rq.splice(k,1);dirty();toast('Forschung abgeschlossen: '+r.n+' → Stufe '+S.res[q.id]);SFX.up();render(true);}}}
 function boost(){const t=now();if(t<S.boostCd)return;S.boostUntil=t+120000;S.boostCd=t+600000;dirty();SFX.build();toast('Schichtprämie: ×2 Einnahmen für 2 Minuten!');render(true);}
+
+/* ---------- Engpass- und Ursachenanalyse (regelbasiert, lokal) ---------- */
+function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
+ const push=(sev,text,unit)=>out.push({sev,text,unit});
+ for(const k of KINDS){if(S.halt[k])push(3,KN[k]+'-Silo unter 10 %: Die Produktion steht. Erhöhe Anlieferung (LKW-Upgrades) oder Silo-Ausbau.',firstUnit(TI[HOST[k]]));
+  else if(logActive(k)&&siloFrac(k)<.3&&consumes(k))push(2,KN[k]+'-Silo nur '+Math.round(siloFrac(k)*100)+' % gefüllt – Anlieferung reicht knapp.',firstUnit(TI[HOST[k]]));
+  if(logActive(k)){const f=S.fleet[k];const road=f.d.filter(d=>d.st==='queue'&&!d.lot).length;if(road>0)push(1,road+' LKW ('+KN[k]+') warten auf der Straße. Ein Parkplatz-Upgrade beseitigt die Verzögerung.',firstUnit(TI[HOST[k]]));}}
+ S.u.forEach((u,i)=>{if(u.br)push(3,TY(i).n+' ist gestört (nur 30 % Leistung). Reparieren!',i);if(modernizing(i))push(1,TY(i).n+' wird umgebaut (40 % Leistung).',i);});
+ if(ch.length>1){const caps=ch.map(t=>({t,c:typeCap(t)})).filter(x=>x.c>0);const mn=caps.reduce((a,b)=>a.c<b.c?a:b,caps[0]);
+  if(mn){for(const x of caps){if(x.t!==mn.t&&x.c>mn.c*1.6){push(2,TYPES[mn.t].n+' ('+fmt(mn.c)+'/s) begrenzt die Linie: '+TYPES[x.t].n+' könnte '+fmt(x.c)+'/s.',firstUnit(mn.t));break;}}
+   const pc=PRODCHAIN.map(id=>TI[id]).filter(t=>typeBuilt(t));for(let i=0;i<pc.length-1;i++){const a=typeCap(pc[i]),b=typeCap(pc[i+1]);if(a>b*2&&b>0){push(2,TYPES[pc[i]].n+' liefert mehr, als '+TYPES[pc[i+1]].n+' verarbeiten kann – Zwischenlager laufen voll.',firstUnit(pc[i+1]));break;}}}}
+ const m=modeM(),inc=income();
+ if(S.mode==='over'||S.mode==='full'){const base=inc/m.cap*(1-m.opex),cur=inc*(1-m.opex);const nrm=inc/m.cap*MODES.normal.cap*(1-MODES.normal.opex);if(cur<nrm)push(2,'Im Modus '+m.n+' sind Energiekosten und Störungen höher als der Mehrertrag – Normal ist rentabler.');}
+ const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
+ out.sort((a,b)=>b.sev-a.sev);return out;}
+const opexRate=()=>income()*modeM().opex;
 /* ---------- Kundenaufträge ---------- */
 const ORD_MAX=()=>2+(rl('ord')>=5?1:0);
 const VARIANTS=[{n:'Dämmplatte glatt',need:'presse',m:1},{n:'Dämmplatte mit Latex-Beschichtung',need:'presse',m:1.25},{n:'Dämmplatte mit Nut & Feder',need:'profil',m:1.4},{n:'Nut & Feder, Latex, palettiert',need:'verpack',m:1.7}];
@@ -215,6 +234,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
+ { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  for(let k=S.orders.length-1;k>=0;k--){const o=S.orders[k];o.prog+=q*dt;
   if(o.prog>=o.target){S.orders.splice(k,1);S.money+=o.reward;S.run+=o.reward;S.total+=o.reward;S.rep++;S.stats.orders++;dirty();toast('Auftrag erfüllt: '+o.cust+' +'+eur(o.reward)+' · Ruf '+S.rep);SFX.up();render(true);}
