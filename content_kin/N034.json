@@ -1,0 +1,171 @@
+{
+ "id": "N034",
+ "topic": "Was wäre, wenn der Mond verschwindet (Spektrum, dpa/Berliner Zeitung, Live Science, Physics World)",
+ "hook_type": "Was-wäre-wenn",
+ "group": "kin-wasseiwenn",
+ "theme": "ice",
+ "music": "wissen",
+ "tts": "piper",
+ "hl": "mond|\\d",
+ "title_tiktok": "Was wäre, wenn der Mond verschwindet? 🌕",
+ "title_youtube": "Was wäre, wenn der Mond verschwindet? Gezeiten, Nächte, Erdachse #shorts",
+ "text_tiktok": "Welche Folge würde dich am meisten beunruhigen? Schreib es in die Kommentare 👇 #waswärewenn #mond #weltraum #wissen #fürdich",
+ "text_youtube": "Ohne Mond würden die Nächte dunkler und Ebbe und Flut deutlich schwächer (nach der dpa auf etwa ein Drittel). Die Erdachse könnte langfristig stark schwanken, das geschähe aber sehr langsam. Wie sich die Tageslänge langfristig ändert, sagen die Quellen unterschiedlich. Welche Folge würde dich am meisten beunruhigen? 👇\n\nQuellen: Spektrum, dpa (über Berliner Zeitung und Volksstimme), Live Science, Physics World. Stimme und Grafiken mit KI erstellt.\n\n#shorts #waswärewenn #mond #weltraum #wusstestdu",
+ "sources": [
+  "https://www.spektrum.de/frage/was-passiert-wenn-der-mond-verschwindet/1223162",
+  "https://www.berliner-zeitung.de/article/was-ware-wenn-es-den-mond-nicht-gabe-287440",
+  "https://www.livescience.com/55477-what-if-the-moon-disappeared.html",
+  "https://physicsworld.com/a/whats-in-a-moon/"
+ ],
+ "script": "Was wäre, wenn der Mond plötzlich verschwindet? Am Ende sage ich dir, was als Erstes passieren würde. Gleich in der ersten Nacht wäre es deutlich dunkler. Dann kommt das Meer. Der Mond ist der wichtigste Antrieb für Ebbe und Flut. Die Sonne trägt nur einen Teil bei, je nach Quelle ein Drittel bis die Hälfte. Ohne Mond würden Ebbe und Flut nach Angaben der dpa auf etwa ein Drittel schrumpfen. Muscheln und Seesterne an den Küsten könnten ihren Lebensraum verlieren. Jetzt wird es ernst. Der Mond hält die Neigung der Erdachse stabil. Sie liegt bei rund dreiundzwanzig Komma fünf Grad. Mit Mond schwankt sie über Zehntausende Jahre nur zwischen gut zweiundzwanzig und gut vierundzwanzig Grad. Ohne ihn könnte sie stark schwanken, im Extremfall stünde die Achse fast senkrecht. Dann gäbe es kaum noch Jahreszeiten. Bei anderer Neigung drohten extreme Sommer, strenge Winter oder Eiszeiten. Das passiert aber sehr langsam, nicht in einem Menschenleben. Und die Tageslänge? Wie sie sich langfristig ändert, sagen die Quellen unterschiedlich. Hier die versprochene Antwort: Sofort würden die Nächte dunkler und Ebbe und Flut schwächer. Die Folgen für die Erdachse kämen erst über sehr lange Zeit. Welche Folge würde dich am meisten beunruhigen?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "MOND WEG: WAS PASSIERT?",
+   "emoji": "🌕",
+   "hl": "PASSIERT"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.06,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Was als Erstes passiert",
+    "Was langfristig kommt"
+   ]
+  },
+  {
+   "type": "foto",
+   "image": "IMG011",
+   "at": "^gleich$",
+   "fallback": 0.12,
+   "caption": "ERSTE NACHT: DUNKLER",
+   "hl": "DUNKLER"
+  },
+  {
+   "type": "hook",
+   "text": "DANN KOMMT DAS MEER",
+   "emoji": "🌊",
+   "hl": "MEER",
+   "at": "^dann$",
+   "fallback": 0.2
+  },
+  {
+   "type": "foto",
+   "image": "IMG012",
+   "at": "^ebbe$",
+   "fallback": 0.26,
+   "caption": "EBBE UND FLUT",
+   "hl": "FLUT"
+  },
+  {
+   "type": "zahl",
+   "at": "^dpa$",
+   "fallback": 0.36,
+   "value": 3,
+   "decimals": 0,
+   "static": true,
+   "text": "1/3",
+   "unit": "VON EBBE UND FLUT BLEIBT",
+   "label": "Angabe der dpa"
+  },
+  {
+   "type": "hook",
+   "text": "KÜSTENTIERE VERLIEREN LEBENSRAUM",
+   "emoji": "🐚",
+   "hl": "LEBENSRAUM",
+   "at": "^muscheln$",
+   "fallback": 0.41
+  },
+  {
+   "type": "hook",
+   "text": "JETZT WIRD ES ERNST",
+   "emoji": "⚠",
+   "hl": "ERNST",
+   "at": "^ernst$",
+   "fallback": 0.46
+  },
+  {
+   "type": "zahl",
+   "at": "^dreiundzwanzig$",
+   "fallback": 0.52,
+   "value": 23.5,
+   "decimals": 1,
+   "static": true,
+   "text": "23,5°",
+   "unit": "NEIGUNG DER ERDACHSE",
+   "label": "vom Mond stabilisiert"
+  },
+  {
+   "type": "foto",
+   "image": "IMG013",
+   "at": "^zehntausende$",
+   "fallback": 0.58,
+   "caption": "MIT MOND: 22 BIS 24 GRAD",
+   "hl": "24"
+  },
+  {
+   "type": "hook",
+   "text": "OHNE MOND: ACHSE KIPPT",
+   "emoji": "🌍",
+   "hl": "KIPPT",
+   "at": "^ohne$",
+   "fallback": 0.65
+  },
+  {
+   "type": "hook",
+   "text": "KAUM NOCH JAHRESZEITEN",
+   "emoji": "🍂",
+   "hl": "JAHRESZEITEN",
+   "at": "^jahreszeiten$",
+   "fallback": 0.71
+  },
+  {
+   "type": "hook",
+   "text": "EXTREME SOMMER, EISZEITEN",
+   "emoji": "🥵",
+   "hl": "EISZEITEN",
+   "at": "^extreme$",
+   "fallback": 0.75
+  },
+  {
+   "type": "hook",
+   "text": "ABER: SEHR LANGSAM",
+   "emoji": "🐢",
+   "hl": "LANGSAM",
+   "at": "^langsam$",
+   "fallback": 0.8
+  },
+  {
+   "type": "hook",
+   "text": "TAGESLÄNGE: QUELLEN UNEINIG",
+   "emoji": "⏱",
+   "hl": "UNEINIG",
+   "at": "^tageslänge$",
+   "fallback": 0.85
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.9,
+   "title": "DIE ANTWORT",
+   "items": [
+    "Sofort: dunklere Nächte",
+    "Sofort: schwächere Gezeiten",
+    "Achse: erst nach sehr langer Zeit"
+   ]
+  },
+  {
+   "type": "frage",
+   "at": "^welche$",
+   "fallback": 0.97,
+   "text": "WELCHE FOLGE BEUNRUHIGT DICH?",
+   "options": [
+    "DUNKLE NÄCHTE",
+    "SCHWACHE GEZEITEN",
+    "KIPPENDE ACHSE"
+   ]
+  }
+ ]
+}
