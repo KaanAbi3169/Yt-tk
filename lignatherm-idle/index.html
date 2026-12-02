@@ -1475,6 +1475,7 @@ function updateLabels(){
    html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';
   const p=W3.posOf(i),s=W3.screen(p[0],Math.min(W3.stationTop(i)+1.2,22),p[1]);setLab(L,html,cls,s.vis?s.x:null,s.y,sc);}
+ for(const k in labels){if(k[0]==='u'&&+k.slice(1)>=S.u.length)setLab(labels[k],'','lb',null,0,1);}
  // Preisschild der nächsten Baustelle
  const nt=nextType(),L2=lab('next',()=>{const t=nextType();if(t>=0&&S.money>=TYPES[t].build&&!anyBuilding())buildType(t);else if(t>=0){W3.focusSlot(TYPES[t].slot,2);}});
  if(nt>=0&&!anyBuilding()){const T=TYPES[nt],ok=S.money>=T.build,p=SLOTS[T.slot],s=W3.screen(p[0],11,p[1]);setLab(L2,`<div class="buy next ${ok?'':'no'}">${IC.hammer}${eur(T.build)}</div>`,'lb',s.vis?s.x:null,s.y,sc);}else setLab(L2,'','lb',null,0,1);
@@ -1521,10 +1522,12 @@ function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der komplette Spielsta
 function save(){if(!S||UI.title)return;S.saved=now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===4)return Object.assign(newState(),s);}catch(e){}return null;}
 /* ---------- Start ---------- */
+function shiftClocks(ms){if(!S)return;S.orders.forEach(o=>o.end+=ms);S.offers.forEach(o=>o.exp+=ms);if(S.ev)S.ev.end+=ms;S.nextOffer+=ms;S.nextEv+=ms;S.nextBreak+=ms;S.nextBonus+=ms;if(S.boostUntil>now())S.boostUntil+=ms;if(S.boostCd>now())S.boostCd+=ms;}
 let last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
 function loop(t){
  requestAnimationFrame(loop);if(!S)return;
- const raw=Math.min(t-last,100);const dt=raw/1000;last=t;
+ const gap=t-last;const raw=Math.min(gap,100);const dt=raw/1000;last=t;
+ if(gap>1500)shiftClocks(gap-100);
  if(UI.title)return;
  if(CFG.eco&&(frame++&1))return;
  gameTick(dt);W3.update(dt,t/1000);W3.render(raw);
@@ -1543,6 +1546,7 @@ function start(){
  S=load()||newState();if(!S.goals)S.goals={};
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  for(const u of S.u)u.br=0;
+ shiftClocks(Math.max(0,now()-S.saved));
  $('help').textContent='?';$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
  W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[CFG.q]||3);}
  window.addEventListener('resize',()=>{W3.resize();});
