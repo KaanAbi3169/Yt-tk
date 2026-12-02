@@ -52,7 +52,7 @@ gl.addEventListener('wheel',e=>{e.preventDefault();W3.zoomBy(e.deltaY<0?1.12:.9)
 function openSheet(k){UI.sheet=k;UI.col=false;W3.setShift(k==='closed'?0:.42);render(true);}
 function selectStation(i){W3.userMoved=true;UI.st=i;UI.sheet='st';UI.col=false;W3.focus(i,2.0);W3.setShift(.42);render(true);}
 function closeSheet(){UI.sheet='closed';W3.setShift(0);render(true);}
-function toggleCol(){UI.col=!UI.col;W3.setShift(UI.col?.06:.42);render(true);}
+function toggleCol(){closeSheet();}
 function navTo(k){if(UI.sheet===k)closeSheet();else openSheet(k);}
 function stepSt(d){let i=UI.st;for(let n=0;n<ST.length;n++){i=(i+d+ST.length)%ST.length;break;}selectStation(i);}
 function setBuy(m){S.buyMul=m;render(true);}
@@ -132,7 +132,7 @@ function render(force){
  if(navH!==render._nav){$('nav').innerHTML=navH;render._nav=navH;}
  const sh=$('sheet');sh.classList.toggle('open',UI.sheet!=='closed');sh.classList.toggle('col',UI.col);
  if(UI.sheet!=='closed'){const html=sheetHTML();if(html!==lastHTML||force){const sb=$('sbody'),y=sb.scrollTop;sb.innerHTML=html;sb.scrollTop=y;lastHTML=html;}}else lastHTML='';
- $('grab').innerHTML=`<span style="transform:rotate(${UI.col?180:0}deg);display:inline-block">${IC.chev}</span>`;
+ $('grab').innerHTML=`<span style="display:inline-block">${IC.chev}</span>`;
  // Boost-Chip
  const b=$('boostChip'),tn=now();
  if(tn<S.boostUntil){b.className='hbtn on';b.innerHTML=IC.bolt+'×2 '+Math.ceil((S.boostUntil-tn)/1000)+'s';}else if(tn<S.boostCd){b.className='hbtn cd';b.innerHTML=IC.bolt+Math.ceil((S.boostCd-tn)/60000)+' min';}else{b.className='hbtn';b.innerHTML=IC.bolt+'BOOST';}
@@ -222,6 +222,6 @@ function start(){
  setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  last=performance.now();requestAnimationFrame(loop);
 }
-$('grab').onclick=toggleCol;
+$('grab').onclick=closeSheet;
 window.addEventListener('DOMContentLoaded',()=>setTimeout(start,30));
 window.G={get S(){return S},W3,render,selectStation,openSheet,UI,tick:gameTick};
