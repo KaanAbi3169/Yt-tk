@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "search, fetch oder auto (auto: mehrere Bilder in einem Lauf, query = Suchbegriffe mit | getrennt, id = Bild-IDs mit Leerzeichen)"
+        description: "search, fetch, url oder auto (url: Bildadresse in query, Quellenname in src; auto: mehrere Bilder in einem Lauf, query = Suchbegriffe mit | getrennt, id = Bild-IDs mit Leerzeichen)"
         required: true
         default: "search"
       query:
@@ -63,6 +63,7 @@ jobs:
             search) python3 -m yt_tk.images search "$QUERY" --src "${SRC:-wikimedia}" ;;
             fetch) case "$IMG_ID" in IMG[0-9][0-9][0-9]) ;; *) echo "ID muss IMG001 aehnlich sein"; exit 1;; esac
                    python3 -m yt_tk.images fetch "$QUERY" "$IMG_ID" ;;
+            url) python3 -m yt_tk.images url "$QUERY" "$IMG_ID" "${SRC:-Quelle}" ;;   # query: Bildadresse, id: IMG0xx, src: Quellenname fuer die Einblendung
             auto) python3 -m yt_tk.images auto "$QUERY" "$IMG_ID" ;;   # query: "Suche 1|Suche 2", id: "IMG020 IMG021"
             *) echo "mode: search, fetch oder auto"; exit 1 ;;
           esac

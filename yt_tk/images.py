@@ -2,6 +2,7 @@
 
     python3 -m yt_tk.images search "Gehirn Magnetresonanz" [--n 8]      # Kandidaten mit Lizenz anzeigen (nur erlaubte Lizenzen)
     python3 -m yt_tk.images search "Voyager Raumsonde" --src openverse  # zweite Quelle (Openverse: NASA u. a.), Titel "ov:<id>"
+    python3 -m yt_tk.images url "https://…/bild.jpg" IMG030 "Rockstar Games"   # beliebiges Bild (guardrails: Ausnahme Bilder, Risiko beim Inhaber), Quelle klein im Video
     python3 -m yt_tk.images auto "Suche 1|Suche 2" "IMG020 IMG021"      # je Suche das erste erlaubte Bild laden (Openverse, dann Wikimedia)
     python3 -m yt_tk.images fetch "File:Beispiel.jpg" IMG001            # laden (Wikimedia) bzw. "ov:<id>" (Openverse) (max. 1600 px breit) und Quelle in data/images.json eintragen
 
@@ -150,6 +151,25 @@ def main(argv: list) -> int:
         e = fetch(argv[1], argv[2])
         print(json.dumps(e, ensure_ascii=False, indent=1))
         print(inventory.sync(f"Bild {argv[2]}: {e['title']} ({e['license']})"))
+        return 0
+    if len(argv) >= 4 and argv[0] == "url":
+        # url "<Bildadresse>" IMG030 "Rockstar Games": beliebiges Bild laden (Anweisung des Inhabers 02.12.2026, guardrails Abschnitt 4), Quelle klein im Video
+        import io
+
+        from PIL import Image
+        raw = _get(argv[1])
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
+        im.thumbnail((1600, 1600))
+        dest = config.DATA / "images" / f"{argv[2]}.jpg"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        im.save(dest, "JPEG", quality=90)
+        entry = {"id": argv[2], "file": f"images/{argv[2]}.jpg", "title": argv[1][:120], "author": argv[3], "license": "Rechte beim Urheber",
+                 "page": argv[1], "credit": f"Bild: {argv[3]}", "provider": "web"}
+        db = inventory._load("images.json", {"images": []})
+        db["images"] = [x for x in db["images"] if x["id"] != argv[2]] + [entry]
+        inventory._save("images.json", db)
+        print(json.dumps(entry, ensure_ascii=False, indent=1))
+        print(inventory.sync(f"Bild {argv[2]}: {argv[3]} (url)"))
         return 0
     if len(argv) >= 3 and argv[0] == "auto":
         # auto "Suche 1|Suche 2" "IMG020 IMG021": je Suchbegriff das erste erlaubte Bild (Openverse, dann Wikimedia, mindestens 1000 px breit) laden
