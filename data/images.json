@@ -38,6 +38,16 @@
       "page": "https://www.flickr.com/photos/24662369@N07/14990033062",
       "credit": "Bild: NASA Goddard Photo and Video / CC BY 2.0 / flickr",
       "provider": "flickr"
+    },
+    {
+      "id": "IMG012",
+      "file": "images/IMG012.jpg",
+      "title": "ov:12cbf4bb-764e-42da-ab65-ba9533402282",
+      "author": "rickpilot_2000",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/26531284@N02/7303123102",
+      "credit": "Bild: rickpilot_2000 / CC BY 2.0 / flickr",
+      "provider": "flickr"
     }
   ]
 }
