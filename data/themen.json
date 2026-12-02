@@ -1,295 +1,297 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "rising": [
     {
-      "title": "Parlamentswahl in Spanien 2026",
-      "views": 27388,
-      "avg_before": 1233,
-      "ratio": 22.2
+      "title": "Tokio Hotel",
+      "views": 22460,
+      "avg_before": 2500,
+      "ratio": 9.0
+    },
+    {
+      "title": "James Bond",
+      "views": 6707,
+      "avg_before": 3232,
+      "ratio": 2.1
     }
   ],
   "new": [
     {
-      "title": "The Beach Boys",
-      "views": 26390
+      "title": "Alfa Romeo 2300",
+      "views": 31349
     },
     {
-      "title": "Wenn das Licht gefriert",
-      "views": 12887
+      "title": "Frunsbeer",
+      "views": 12194
     },
     {
-      "title": "Sausage Dog Walk",
-      "views": 10291
+      "title": "Ford-Werke",
+      "views": 11752
     },
     {
-      "title": "Polizeiruf 110 (Świecko)",
-      "views": 8136
+      "title": "Rohrpost in Berlin",
+      "views": 10668
     },
     {
-      "title": "Copper Mountain (Colorado)",
-      "views": 6233
+      "title": "GroßstadtEngel",
+      "views": 10288
     },
     {
-      "title": "Der Eisenhans (2011)",
-      "views": 6220
+      "title": "Tod am Rennsteig – Auge um Auge",
+      "views": 8216
     },
     {
-      "title": "Vox (Partei)",
-      "views": 5937
-    },
-    {
-      "title": "Killington (Vermont)",
-      "views": 5406
+      "title": "Steirerhass",
+      "views": 7371
     }
   ],
   "evergreen": [
     {
       "title": "Riemannsche Vermutung",
-      "avg": 25280
-    },
-    {
-      "title": "Berlin",
-      "avg": 24700
-    },
-    {
-      "title": "ChatGPT",
-      "avg": 7423
-    },
-    {
-      "title": "Der talentierte Mr. F.",
-      "avg": 7193
-    },
-    {
-      "title": "Deutschland",
-      "avg": 7166
-    },
-    {
-      "title": "Crossair-Flug 3597",
-      "avg": 6608
-    },
-    {
-      "title": "Thanksgiving",
-      "avg": 6308
-    },
-    {
-      "title": "Grand Theft Auto",
-      "avg": 5427
+      "avg": 15392
     },
     {
       "title": "Parlamentswahl in Spanien 2026",
-      "avg": 4970
+      "avg": 9818
     },
     {
-      "title": "ZDF",
-      "avg": 4566
+      "title": "ChatGPT",
+      "avg": 7835
     },
     {
-      "title": "James Bond",
-      "avg": 3827
+      "title": "Spuren des Bösen",
+      "avg": 7547
     },
     {
-      "title": "Schachweltmeisterschaft 2026",
-      "avg": 3756
+      "title": "Deutschland",
+      "avg": 7238
     },
     {
-      "title": "Die Tribute von Panem",
-      "avg": 3720
+      "title": "Der talentierte Mr. F.",
+      "avg": 7096
     },
     {
-      "title": "Black Friday",
-      "avg": 3661
+      "title": "Steirerstich",
+      "avg": 6637
     },
     {
-      "title": "Periodensystem",
-      "avg": 3222
-    },
-    {
-      "title": "Kalte Progression",
-      "avg": 2999
-    },
-    {
-      "title": "Vereinigte Staaten",
-      "avg": 2844
-    },
-    {
-      "title": "Generation Z",
-      "avg": 2795
-    },
-    {
-      "title": "Figuren in Tolkiens Welt",
-      "avg": 2738
-    },
-    {
-      "title": "YouTube",
-      "avg": 2675
-    },
-    {
-      "title": "Russland",
-      "avg": 2652
-    },
-    {
-      "title": "ARD",
-      "avg": 2642
-    },
-    {
-      "title": "Rockstar Games",
-      "avg": 2518
+      "title": "Thanksgiving",
+      "avg": 6271
     },
     {
       "title": "Tokio Hotel",
-      "avg": 2492
+      "avg": 4995
     },
     {
-      "title": "Österreich",
-      "avg": 2360
+      "title": "ZDF",
+      "avg": 4496
+    },
+    {
+      "title": "Schachweltmeisterschaft 2026",
+      "avg": 4192
+    },
+    {
+      "title": "James Bond",
+      "avg": 3667
+    },
+    {
+      "title": "Grand Theft Auto",
+      "avg": 3616
+    },
+    {
+      "title": "Die Tribute von Panem",
+      "avg": 3564
+    },
+    {
+      "title": "Periodensystem",
+      "avg": 3416
+    },
+    {
+      "title": "Black Friday",
+      "avg": 3340
+    },
+    {
+      "title": "Vereinigte Staaten",
+      "avg": 2904
+    },
+    {
+      "title": "Berlin",
+      "avg": 2876
+    },
+    {
+      "title": "Steirerbiest",
+      "avg": 2847
+    },
+    {
+      "title": "YouTube",
+      "avg": 2760
+    },
+    {
+      "title": "ARD",
+      "avg": 2685
+    },
+    {
+      "title": "Figuren in Tolkiens Welt",
+      "avg": 2645
+    },
+    {
+      "title": "Russland",
+      "avg": 2596
+    },
+    {
+      "title": "Figuren aus dem Marvel-Universum",
+      "avg": 2453
+    },
+    {
+      "title": "Generation Z",
+      "avg": 2396
     }
   ],
-  "blocked": 9,
+  "blocked": 15,
   "days": 8,
-  "people_removed": 161,
+  "people_removed": 137,
   "youtube": [
     {
       "title": "Bujar Mustafa - Zinxhiri",
       "channel": "BM Official",
-      "views": 1430675,
+      "views": 1757719,
       "category": "10"
     },
     {
-      "title": "Avengers: Doomsday | Final Trailer | In Theaters December 18",
-      "channel": "Marvel Entertainment",
-      "views": 78734977,
+      "title": "Star Wars: Starfighter | Teaser Trailer | In Theaters May 28, 2027",
+      "channel": "Star Wars",
+      "views": 18996255,
       "category": "24"
     },
     {
       "title": "50,000 Player Minecraft War: Nether VS Overworld",
       "channel": "Parrot",
-      "views": 8415690,
+      "views": 11145895,
       "category": "20"
     },
     {
       "title": "Durim Malaj - SHEQERE (Official Music Video)",
       "channel": "Durim Malaj",
-      "views": 4817330,
+      "views": 5203497,
       "category": "10"
     },
     {
-      "title": "Hollow Knight: Silksong - Sea of Sorrow - Launch Trailer",
-      "channel": "Team Cherry",
-      "views": 3514408,
-      "category": "20"
+      "title": "Avengers: Doomsday | Final Trailer | In Theaters December 18",
+      "channel": "Marvel Entertainment",
+      "views": 82729577,
+      "category": "24"
     },
     {
-      "title": "IHR ENTSCHEIDET WIE LANG ICH MINECRAFT SPIELEN MUSS (24 STUNDEN...)",
-      "channel": "BastiGHG",
-      "views": 518674,
+      "title": "🥵😱Die PYRAMIDE STEIN für STEIN BAUEN - Das BESTE GAME dieser ART | How they build the Pyradmids",
+      "channel": "Trymacs",
+      "views": 919513,
       "category": "20"
     },
     {
       "title": "Lagui - ROULETTE RUSSE (Clip Officiel)",
       "channel": "Lagui",
-      "views": 2094477,
+      "views": 2668826,
       "category": "10"
     },
     {
-      "title": "ICE AGE 6: Am Siedepunkt Trailer German Deutsch (2027) Otto Waalkes",
+      "title": "STAR WARS: Starfighter Trailer German Deutsch (2027) Ryan Gosling, Mia Goth",
       "channel": "KinoCheck",
-      "views": 886731,
+      "views": 394262,
       "category": "24"
+    },
+    {
+      "title": "Schaffen Streamer es durch die Grundschule?",
+      "channel": "Papaplatte",
+      "views": 546096,
+      "category": "24"
+    },
+    {
+      "title": "Meda ft.Lori - Boma ni zile",
+      "channel": "MEDA",
+      "views": 239214,
+      "category": "10"
+    },
+    {
+      "title": "Hollow Knight: Silksong - Sea of Sorrow - Launch Trailer",
+      "channel": "Team Cherry",
+      "views": 3913483,
+      "category": "20"
     },
     {
       "title": "Deutsche INGENIEURSKUNST trifft auf ägyptische PYRAMIDE | How They Built the Pyramids",
       "channel": "HandOfUncut",
-      "views": 540546,
+      "views": 735056,
       "category": "20"
-    },
-    {
-      "title": "Džejla Ramović & Jakov Jozinović - Suze (Official video)",
-      "channel": "Jakov Jozinovic",
-      "views": 3860936,
-      "category": "10"
-    },
-    {
-      "title": "Avengers Doomsday | Magneto vs Doom | Get Your Tickets at TGV Now",
-      "channel": "TGV Cinemas",
-      "views": 3305108,
-      "category": "22"
-    },
-    {
-      "title": "GTA 6 ist einfach zu krass! - Test / Review ohne Story-Spoiler",
-      "channel": "GameStar",
-      "views": 3839292,
-      "category": "20"
-    },
-    {
-      "title": "Fifi x Fero - U Katritha",
-      "channel": "FIFI OFFICIAL",
-      "views": 3632672,
-      "category": "10"
-    },
-    {
-      "title": "AVENGERS DOOMSDAY: FINALER TRAILER | Meine Gedanken",
-      "channel": "BelYves",
-      "views": 173544,
-      "category": "1"
-    },
-    {
-      "title": "Aida Doci & Ermal Fejzullahu - Oj Shoqni (Official Music Video)",
-      "channel": "AINA Entertainment",
-      "views": 1066443,
-      "category": "24"
-    },
-    {
-      "title": "Fortnite Out of Time | End Event Teaser Trailer",
-      "channel": "Fortnite",
-      "views": 769307,
-      "category": "20"
-    },
-    {
-      "title": "ICH CHEATE IN GEOGUESSR",
-      "channel": "LUCREW",
-      "views": 314377,
-      "category": "24"
-    },
-    {
-      "title": "Gold AG x Meda - Krenat e Shqipes #28Nëntor",
-      "channel": "Gold AG",
-      "views": 762530,
-      "category": "10"
-    },
-    {
-      "title": "Dune: Part Three - Exclusive Teaser Trailer (2026) Timothée Chalamet, Zendaya, Robert Pattinson",
-      "channel": "IGN",
-      "views": 2281011,
-      "category": "24"
-    },
-    {
-      "title": "Ich habe eine MrBeast Challenge gewonnen",
-      "channel": "ein Holzkopf",
-      "views": 1026624,
-      "category": "24"
     },
     {
       "title": "FOREVER | UNTIL THE END ❤️ Kaelvar ft. Eira | Live Show Version | Nordic Love Anthem",
       "channel": "Kaelvar Ironvoice",
-      "views": 2205223,
+      "views": 3035861,
       "category": "10"
     },
     {
-      "title": "Avengers: Doomsday | TV SPOT “REDEMPTION” CONCEPT | Marvel Studios",
-      "channel": "MovieTrailers Entertainment",
-      "views": 4011287,
+      "title": "Voltron - Exclusive Trailer (2027) Henry Cavill, Alba Baptista, Sterling K. Brown",
+      "channel": "IGN",
+      "views": 3822193,
       "category": "24"
     },
     {
-      "title": "Kann man die Pyramiden wirklich von HAND bauen?! | How They Built the Pyramids feat. @Trymacs",
-      "channel": "Rumathandrial the 3rd",
-      "views": 322099,
+      "title": "IHR ENTSCHEIDET WIE LANG ICH MINECRAFT SPIELEN MUSS (24 STUNDEN...)",
+      "channel": "BastiGHG",
+      "views": 609527,
       "category": "20"
     },
     {
-      "title": "Levant - Forever (Official Music Video)",
-      "channel": "Levant",
-      "views": 6609960,
+      "title": "FERO - KUSH",
+      "channel": "FERO",
+      "views": 368679,
+      "category": "10"
+    },
+    {
+      "title": "The Take | Official Teaser | Netflix",
+      "channel": "Netflix",
+      "views": 5851100,
+      "category": "24"
+    },
+    {
+      "title": "GTA 6 ist einfach zu krass! - Test / Review ohne Story-Spoiler",
+      "channel": "GameStar",
+      "views": 3858324,
+      "category": "20"
+    },
+    {
+      "title": "Aida Doci & Ermal Fejzullahu - Oj Shoqni (Official Music Video)",
+      "channel": "AINA Entertainment",
+      "views": 1498266,
+      "category": "24"
+    },
+    {
+      "title": "STAR WARS : STARFIGHTER Bande Annonce VF (2027) Ryan Gosling",
+      "channel": "FilmsActu",
+      "views": 299303,
+      "category": "1"
+    },
+    {
+      "title": "ZURICH, Switzerland — 6,000 Years in 8 Minutes | 3D Timelapse",
+      "channel": "Urbavision",
+      "views": 138961,
+      "category": "27"
+    },
+    {
+      "title": "Džejla Ramović & Jakov Jozinović - Suze (Official video)",
+      "channel": "Jakov Jozinovic",
+      "views": 4487909,
+      "category": "10"
+    },
+    {
+      "title": "Honest Trailers | You Can See Everything",
+      "channel": "Screen Junkies",
+      "views": 597507,
+      "category": "22"
+    },
+    {
+      "title": "Fifi x Fero - U Katritha",
+      "channel": "FIFI OFFICIAL",
+      "views": 3892153,
       "category": "10"
     }
   ]
