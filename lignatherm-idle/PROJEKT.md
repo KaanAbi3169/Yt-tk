@@ -31,8 +31,13 @@ Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt 
 - Wirkungen: Operator → Kapazität, Elektriker → seltener Störungen, Instandhalter → automatische Reparatur, Technologe → Linien-Effizienz, Verkäufer → Verkaufspreis. Alte Mitarbeiter-Stufen werden beim Laden zu Operatoren migriert.
 - Nicht umgesetzt: Schichtplanung, Labor/Lehrlinge/Schichtleiter/Werkleiter/Service, Pausenräume/Kantine, sichtbare Reparaturwege der Mitarbeiter, Verhandlungen über Urlaub/Belastung.
 
+## Schritt 4 (Labor & Qualität, erledigt)
+- `src/lab.js`: Qualität aus Einzelfaktoren (Labor, Latexsorte, Anlagenzustand, Betriebsmodus, Technologen, Labormitarbeiter, Operator-Qualifikation, Moral) wirkt auf den Preis (×0,7–1,15). Latex-Shop: 4 Güteklassen, 2 Lieferanten, Mengenrabatt, Lieferzeit, schwankender Preis, Vorrat läuft pro Betriebssekunde. Kein Latex = −25 % Qualität.
+- Kundenklassen (Standard/Premium/Hochleistung) und Stärken (60/100/140 mm) in Aufträgen; verfehlte Klasse → Rückerstattung + Reklamation mit Ursache; zufällige Reklamationen bei Q < 90 %. Labor-Menü zeigt Faktoren, Vorrat, Reklamationsverlauf.
+- Nicht umgesetzt: freie Produktrezepte/Dichten als Spielerauswahl, Lieferverträge, Rohstoffqualität der Hackschnitzel.
+
 ## Bekannte Lücken / noch nicht implementiert (aus dem Master-Prompt)
-Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Temperatur-/Druck-Simulation, Labor/Latex-Shop/Reklamationen, Schichten und Pausenräume, Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
+Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Temperatur-/Druck-Simulation, Schichten und Pausenräume, Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
 Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Rendering getestet.
 
 ## Nächste Schritte (empfohlene Reihenfolge)
@@ -40,4 +45,4 @@ Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Re
 2. (erledigt) Leitwarte + Engpass-Ursachen + Betriebsmodi.
 3. (Kern erledigt) Personalsystem; offen: Schichten, Pausenräume, sichtbare Reparatur.
 4. Baumodus (Drehen/Verschieben/Einlagern) vor Rohr-Neuberechnung.
-5. Labor/Latex/Reklamation, danach Prestige-Stufen und Forschungsbaum.
+5. (erledigt) Labor/Latex/Reklamation. Danach: Baumodus, Prestige-Stufen, Forschungsbaum, Wirtschaft (Kredite, Konkurrenz).

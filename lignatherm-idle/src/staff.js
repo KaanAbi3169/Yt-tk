@@ -6,6 +6,7 @@ const ROLES={
  electrician:{n:'Elektriker',d:'Senkt die Störungshäufigkeit',w:1.3},
  mechanic:{n:'Instandhalter',d:'Repariert Störungen automatisch',w:1.2},
  technologist:{n:'Technologe',d:'Verbessert Effizienz der ganzen Linie',w:1.8},
+ lab:{n:'Labormitarbeiter',d:'Verbessert die Produktqualität',w:1.3},
  seller:{n:'Verkäufer',d:'Besserer Verkaufspreis für Hackschnitzel',w:1.4}};
 const RK=Object.keys(ROLES);
 const FIRST=['Lukas','Mia','Jonas','Lea','Noah','Anna','Elias','Sara','Leon','Nina','Paul','Eva','Finn','Lara','Ben','Julia','Timo','Hanna','Marco','Selin','Davor','Petra','Ivo','Kerstin'];

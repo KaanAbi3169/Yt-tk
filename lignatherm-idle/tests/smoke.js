@@ -25,6 +25,8 @@ t('kein offline-geld',await p.evaluate(m=>G.S.money<=m+1e-6,m0));
 await p.evaluate(()=>{G.S.money=1e12;G.S.u.forEach(u=>u.bt=0);});
 t('zusatzmaschine',await p.evaluate(()=>{const s=freeSlots()[0];const n=S.u.length;buildExtra(0,s);return S.u.length===n+1;}));
 t('verkauf ohne duplikat',await p.evaluate(()=>{const S=G.S;S.sil.chips=siloCap('chips')*.9;const b=S.sil.chips;sellChips();const a=S.sil.chips;sellChips();return a<b&&S.sil.chips===a&&a>=siloCap('chips')*reserveFrac()-1e-6;}));
+t('labor/latex/reklamation',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3,4,5,6,7].map(k=>mkUnit(k,TYPES[k].slot,40,0));S.money=1e12;labInit();const Q=()=>{_qT=0;return quality();};const q0=Q();labBuy();const q1=Q();S.latex.stock.prem=900;const st0=S.latex.stock.high;latexBuy('high',0);S.latex.inb[0].t=0;labTick(1);const ok1=S.latex.stock.high>st0;setGrade('prem');const q2=Q();setGrade('std');S.latex.stock.std=0;const q3=Q();S.latex.stock.std=900;
+  const m=S.money;S.orders=[{cust:'T',minq:1.2,cls:'x',reward:1e6,prog:1e9,target:1,end:Infinity,dur:1}];S.mode='normal';coreTick(1);return q1>q0&&ok1&&q2>q1&&q3<q1&&S.compl.length>0&&S.money<m+1e6;}));
 await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.u.length===1));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);

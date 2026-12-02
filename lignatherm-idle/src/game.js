@@ -4,6 +4,7 @@ const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 function fmt(n){if(!isFinite(n))return '∞';if(n<1000)return n<10?n.toFixed(2).replace('.',','):n<100?n.toFixed(1).replace('.',','):String(Math.floor(n));
  const e=Math.floor(Math.log10(n)/3);if(e>=SUF.length)return n.toExponential(2).replace('.',',').replace('e+','e');const v=n/Math.pow(10,e*3);return v.toFixed(v<10?2:v<100?1:0).replace('.',',')+' '+SUF[e];}
 const eur=n=>fmt(n)+' €';
+const nf0=x=>String(Math.round(x));
 /* ---------- Anlagentypen (nach dem echten Werk) ---------- */
 const TYPES=[
  {id:'annahme',n:'Hackschnitzel-Annahme',build:0,upg:20,val:3,prod:'Hackschnitzel',slot:5,max:3,d:'LKW liefern Hackschnitzel. Walzensieb trennt Überlauf, Silos 1–3 puffern das Holz (Rinde < 0,5 %). Ein Förderband bringt die Schnitzel zum Refiner.'},
@@ -138,7 +139,7 @@ function logisticsTick(dt,q){
 const halted=()=>S.halt.chips||S.halt.fuel;
 const evMult=()=>S.ev&&S.ev.end>now()?S.ev.m:1;
 function priceMult(){let m=(1+0.12*rl('price'))*(1+0.1*S.aktien)*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
- if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult();}
+ if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult();}
 let _inc=0,_incT=0;
 function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*TYPES[TI[lastProd()]].val*priceMult()*INC_SCALE;return _inc;}
 function dirty(){_incT=0;}
@@ -221,6 +222,7 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
    const pc=PRODCHAIN.map(id=>TI[id]).filter(t=>typeBuilt(t));for(let i=0;i<pc.length-1;i++){const a=typeCap(pc[i]),b=typeCap(pc[i+1]);if(a>b*2&&b>0){push(2,TYPES[pc[i]].n+' liefert mehr, als '+TYPES[pc[i+1]].n+' verarbeiten kann – Zwischenlager laufen voll.',firstUnit(pc[i+1]));break;}}}}
  const m=modeM(),inc=income();
  if(S.mode==='over'||S.mode==='full'){const base=inc/m.cap*(1-m.opex),cur=inc*(1-m.opex);const nrm=inc/m.cap*MODES.normal.cap*(1-MODES.normal.opex);if(cur<nrm)push(2,'Im Modus '+m.n+' sind Energiekosten und Störungen höher als der Mehrertrag – Normal ist rentabler.');}
+ if(labActive()){if(latexLeft()<=0)push(3,'Kein Latex im Lager – Qualität −25 %. Im Labor nachbestellen!');else if(latexLeft()<300)push(2,'Latexvorrat nur noch '+fmtT(latexLeft())+'.');if(quality()<0.85)push(2,'Produktqualität niedrig ('+Math.round(quality()*100)+' %), Hauptursache: '+weakest()+'.');}
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
 const opexRate=()=>income()*modeM().opex;
@@ -229,15 +231,17 @@ const ORD_MAX=()=>2+(rl('ord')>=5?1:0);
 const VARIANTS=[{n:'Dämmplatte glatt',need:'presse',m:1},{n:'Dämmplatte mit Latex-Beschichtung',need:'presse',m:1.25},{n:'Dämmplatte mit Nut & Feder',need:'profil',m:1.4},{n:'Nut & Feder, Latex, palettiert',need:'verpack',m:1.7}];
 function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(v=>typeBuilt(TI[v.need]));if(!vs.length)return;const vr=vs[Math.floor(Math.random()*vs.length)];const hard=Math.random();const dur=Math.round((150+Math.random()*330));const f=1.2+hard*.7+0.02*rl('ord');
  const names=['Holzbau Huber','Baustoffhandel Nord','Sanierungs-GU','Baumarkt-Kette','Fertighaus Süd','Zimmerei Alpina'];
- S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:lq*dur*f,variant:vr.n,reward:income()*dur*(2.4+f*2.2)*vr.m*(1+.08*rl('ord')),f,exp:now()+150000});}
+ const cl=CLASSES[Math.min(CLASSES.length-1,Math.floor(Math.random()*Math.random()*3*(1+rl('ord')/10)))],th=THICK[Math.floor(Math.random()*THICK.length)];
+ S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:lq*dur*f,variant:vr.n+' '+th.mm+' mm',cls:cl.n,minq:cl.minq,reward:income()*dur*(2.4+f*2.2)*vr.m*cl.m*th.m*(1+.08*rl('ord')),f,exp:now()+150000});}
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
+ labTick(dt);
  staffTick(dt);applicantTick(dt);
  { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  for(let k=S.orders.length-1;k>=0;k--){const o=S.orders[k];o.prog+=q*dt;
-  if(o.prog>=o.target){S.orders.splice(k,1);S.money+=o.reward;S.run+=o.reward;S.total+=o.reward;S.rep++;S.stats.orders++;dirty();toast('Auftrag erfüllt: '+o.cust+' +'+eur(o.reward)+' · Ruf '+S.rep);SFX.up();render(true);}
+  if(o.prog>=o.target){S.orders.splice(k,1);let pay=o.reward;if(o.minq&&labActive()&&quality()<o.minq){const f=Math.min(.6,(o.minq-quality())*3);pay=o.reward*(1-f);complain(o.cust+': Qualitätsklasse '+o.cls+' nicht erreicht (Q '+nf0(quality()*100)+' % < '+nf0(o.minq*100)+' %)',0,weakest());S.stats.refunds+=o.reward*f;if(S.compl[0])S.compl[0].amt=o.reward*f;toast('Rückerstattung '+eur(o.reward*f));}S.money+=pay;S.run+=pay;S.total+=pay;S.rep++;S.stats.orders++;dirty();toast('Auftrag erfüllt: '+o.cust+' +'+eur(o.reward)+' · Ruf '+S.rep);SFX.up();render(true);}
   else if(t>o.end){S.orders.splice(k,1);S.stats.fails++;toast('Auftrag verfehlt: '+o.cust);SFX.err();render(true);}}
  S.offers=S.offers.filter(o=>o.exp>t);
  if(t>S.nextOffer){S.nextOffer=t+(180+Math.random()*240)*1000/(1+0.12*rl('ord'));if(S.offers.length<3){genOffer();toast('Neue Kundenanfrage – siehe Tab „Aufträge“');render(true);}}
