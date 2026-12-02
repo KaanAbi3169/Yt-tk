@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2b8fe0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lignatherm Idle Factory</title>
+<style>
+:root{--blue:#3f4de0;--blue2:#2a35b5;--green:#3fb85a;--gray:#c9ced8;--tx:#26304a;--pur:#5b3fd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b8fe0;color:var(--tx);font:700 14px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#top{background:linear-gradient(#2b8fe0,#4aa8f0);padding:6px 12px 4px;display:flex;justify-content:space-between;align-items:center;color:#fff;text-shadow:0 2px 0 #0003}
+#money{font-size:26px;font-weight:900;letter-spacing:.5px}#inc{font-size:12px;opacity:.95}
+#boostChip{background:#ffcb2e;color:#5a3b00;border:0;border-radius:14px;padding:6px 10px;font:900 12px system-ui;box-shadow:0 3px 0 #b88a00;text-shadow:none}
+#boostChip.on{background:#ff6b3d;color:#fff;box-shadow:0 3px 0 #b03a16}
+#cv{display:block;width:100%;height:42vh;max-height:340px;min-height:230px;touch-action:manipulation;background:#7cc86a}
+#panel{flex:1;overflow-y:auto;background:#e9edf5;border-radius:18px 18px 0 0;margin-top:-10px;padding:12px 10px 90px;position:relative;-webkit-overflow-scrolling:touch}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:2px solid #d5dbe8;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;padding:7px 0 6px;font:800 10.5px system-ui;color:#8892aa;position:relative}
+nav button b{display:block;font-size:21px;line-height:1.15}nav button.on{color:var(--blue)}
+nav i{position:absolute;top:3px;right:14px;min-width:16px;height:16px;border-radius:8px;background:#ff4545;color:#fff;font:900 10px/16px system-ui;font-style:normal;text-align:center}
+.card{background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:10px;box-shadow:0 2px 0 #cfd6e6}
+.card.lock{opacity:.9;background:#f3f5fa}
+.hd{display:flex;gap:10px;align-items:flex-start}
+.lvb{background:var(--blue);color:#fff;border-radius:14px;padding:2px 10px;font:900 12px system-ui;text-align:center;min-width:64px}
+.lvb small{display:block;font-size:8.5px;opacity:.85;font-weight:700}
+.ico{width:58px;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+.nm{font:900 17px system-ui;color:var(--pur);text-transform:uppercase;letter-spacing:.2px}
+.ds{font-weight:600;font-size:11.5px;color:#6c7590;margin:1px 0 4px}
+.kv{display:flex;justify-content:space-between;font-size:11.5px;color:var(--pur);margin:1px 0;text-transform:uppercase}
+.kv b{color:var(--blue)}
+.bar{height:22px;border-radius:7px;color:#fff;font:900 11.5px/22px system-ui;padding:0 9px;display:flex;justify-content:space-between;margin-top:5px;text-transform:uppercase}
+.bar.g{background:var(--green)}.bar.b{background:#3d9bea}
+.ms{display:flex;justify-content:space-between;margin:8px 2px 2px}
+.ms div{text-align:center;font-size:10px;color:#8b94ad}
+.ms span{display:flex;width:36px;height:36px;border-radius:50%;border:3px solid #6f78e8;background:#fff;align-items:center;justify-content:center;font-size:15px;margin:0 auto 1px}
+.ms .done span{background:#6f78e8;color:#fff}.ms b{color:#3fb85a;font-size:10px}
+.btnrow{display:flex;gap:8px;margin-top:9px}
+.btn{flex:1;border:0;border-radius:10px;padding:8px 6px;color:#fff;background:var(--blue);box-shadow:0 4px 0 var(--blue2);font:900 12.5px system-ui;text-transform:uppercase;line-height:1.15}
+.btn small{display:block;font-size:12px;font-weight:900;color:#ffe87a;margin-top:1px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--blue2)}
+.btn.gr{background:var(--green);box-shadow:0 4px 0 #2a8a42}.btn.or{background:#ff8a2b;box-shadow:0 4px 0 #b85a10}.btn.red{background:#e24b4b;box-shadow:0 4px 0 #a02a2a}
+.btn:disabled{background:var(--gray);box-shadow:0 4px 0 #9aa1b2;color:#fff;opacity:1}.btn:disabled small{color:#fff}
+.tag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10px;color:#fff;background:#e24b4b;margin-left:6px;vertical-align:middle}.tag.ok{background:var(--green)}
+.mult{display:flex;gap:6px;margin-bottom:10px}.mult button{flex:1;border:0;border-radius:9px;padding:7px;background:#fff;color:var(--blue);font:900 13px system-ui;box-shadow:0 2px 0 #cfd6e6}.mult button.on{background:var(--blue);color:#fff}
+.sum{background:#fff;border-radius:14px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;font-size:12px;box-shadow:0 2px 0 #cfd6e6}
+.sum b{display:block;font:900 16px system-ui;color:var(--blue)}
+h3{margin:12px 4px 6px;color:#3a4260;font:900 15px system-ui}
+p.small{font-weight:600;font-size:12px;color:#6c7590;margin:4px 2px}
+details{background:#fff;border-radius:12px;padding:8px 12px;margin-bottom:8px}summary{font-weight:900;color:var(--pur)}details li{font-weight:600;font-size:12.5px;margin:3px 0}
+#toast{position:fixed;left:12px;right:12px;top:calc(60px + env(safe-area-inset-top));z-index:20;pointer-events:none}
+#toast div{background:#222d;color:#fff;border-radius:10px;padding:7px 10px;margin-bottom:5px;font-size:12.5px;animation:fa 3.6s forwards}
+@keyframes fa{0%{opacity:0;transform:translateY(-8px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.modal{position:fixed;inset:0;background:#000a;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}.modal .box{background:#fff;border-radius:16px;padding:16px;max-width:420px;max-height:90vh;overflow:auto}
+.modal h1{margin:0 0 6px;font:900 22px system-ui;color:var(--pur)}
+</style></head>
+<body>
+<div id="top"><div><div id="money">0 €</div><div id="inc"></div></div><button id="boostChip">⚡ BOOST</button></div>
+<canvas id="cv"></canvas>
+<div id="panel"></div>
+<nav id="nav"></nav><div id="toast"></div><div id="modal"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=Math.random;
+const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+function fmt(n){if(!isFinite(n))return '∞';if(n<1000)return n<10?n.toFixed(2).replace('.',','):n<100?n.toFixed(1).replace('.',','):String(Math.floor(n));
+ const e=Math.floor(Math.log10(n)/3);if(e>=SUF.length)return n.toExponential(2).replace('.',',').replace('e+','e');const v=n/Math.pow(10,e*3);return v.toFixed(v<10?2:v<100?1:0).replace('.',',')+' '+SUF[e];}
+const eur=n=>fmt(n)+' €';
+/* ---------- Stationen (nach euren Anlagen) ---------- */
+const ST=[
+ {id:'annahme',n:'Hackschnitzel-Annahme',ic:'🚚',shape:'box',c:['#e0b070','#b98c4e','#a07840'],gx:0,gy:0,build:0,upg:20,val:8,prod:'Hackschnitzel',d:'LKW kippen ab, das Walzensieb trennt den Überlauf. Silos 1–3 puffern das Holz (Rinde < 0,5 %).'},
+ {id:'energie',n:'Energieanlage (Rostfeuerung)',ic:'🔥',shape:'box',chim:1,c:['#d9594a','#b13f33','#97352b'],gx:0,gy:2,build:1.5e3,upg:30,d:'Dampfkessel mit 23,1 MW und 31,7 t/h Dampf bei 20 bar. Verfeuert Rinde, Restholz und Altholz A3.'},
+ {id:'refiner',n:'Druckzerfaserung (Refiner)',ic:'⚙️',shape:'tank',c:['#b9c6d6','#8fa0b6','#7a8aa0'],gx:2,gy:0,build:12e3,upg:250,val:40,prod:'Fasern',d:'ANDRITZ: Vordämpfer, Kocher (ca. 4 min unter Druck) und Refiner bis 1.600 kW – 3 bis 10 t Faser pro Stunde.'},
+ {id:'trockner',n:'Trockner & Leimdosierung',ic:'🌬️',shape:'box',c:['#f0c24e','#c9a038','#b08c2e'],gx:4,gy:0,build:250e3,upg:4e3,val:140,prod:'Trockenfasern',d:'Fasertrocknung (ca. 10,3 MW Wärme), Filter F1–F4 und Leimdosierung.'},
+ {id:'form',n:'Formstation & Vorpresse',ic:'🧱',shape:'box',c:['#8fd0a0','#62ac76','#4f9362'],gx:6,gy:0,build:6e6,upg:80e3,val:480,prod:'Fasermatten',d:'Streuen der Fasermatte, Faserbandwaage und Vorpresse auf dem Formstrang.'},
+ {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',ic:'💧',shape:'tank',c:['#8ec9f0','#5da6d8','#4a8dbd'],gx:4,gy:4,build:150e6,upg:2.5e6,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
+ {id:'presse',n:'Dampfpresse',ic:'♨️',shape:'box',c:['#c8a3e6','#a07cc2','#8864aa'],gx:6,gy:2,build:4e9,upg:60e6,val:2200,prod:'Rohplatten',d:'Härtet die Matte mit Prozessdampf (16 bar) zur Rohplatte aus. Das Presswasser geht in die Eindampfanlage.'},
+ {id:'saege',n:'Diagonalsäge & Profilierer',ic:'🪚',shape:'box',c:['#f29a6b','#cc7a4d','#b06840'],gx:4,gy:2,build:150e9,upg:2.2e9,val:10000,prod:'Profilierte Platten',d:'Besäumt die Platten und fräst Nut & Feder. Der Verschnitt wandert in den Kessel.'},
+ {id:'lager',n:'Lager & LKW-Verladung',ic:'📦',shape:'box',wide:1,c:['#9aa7f0','#7381d6','#5f6cbc'],gx:2,gy:2,build:6e12,upg:90e9,val:50000,prod:'Dämmplatten (LKW)',d:'Fertige Dämmplatten werden gelagert und auf LKW verladen – hier wird das Geld verdient.'}];
+const ORDER=['annahme','energie','refiner','trockner','form','wasser','presse','saege','lager'];
+const PRODCHAIN=['annahme','refiner','trockner','form','presse','saege','lager'];
+const IDX=Object.fromEntries(ST.map((s,i)=>[s.id,i]));
+const MS=[[10,2],[25,2],[50,2],[100,3],[200,3],[300,3],[400,5],[500,5],[600,5],[800,5],[1000,10]];
+const G_UP=1.11;
+const RES=[
+ {id:'price',n:'Verkaufsverhandlung',ic:'🤝',d:'+15 % Verkaufspreise je Stufe',max:30,c:l=>4e3*Math.pow(3,l)},
+ {id:'flow',n:'Prozessoptimierung',ic:'📈',d:'+10 % Kapazität aller Anlagen je Stufe',max:30,c:l=>1.5e4*Math.pow(3.2,l)},
+ {id:'offline',n:'Nachtschicht',ic:'🌙',d:'+10 % Ertrag, während du weg bist (Basis 50 %)',max:5,c:l=>2e5*Math.pow(8,l)},
+ {id:'auto',n:'Instandhaltungsteam',ic:'🛠️',d:'Störungen werden automatisch behoben',max:1,c:l=>3e5},
+ {id:'fsc',n:'FSC/PEFC-Zertifikat',ic:'🌳',d:'+15 % Einnahmen',max:1,c:l=>2e6},
+ {id:'nat',n:'natureplus-Zeichen',ic:'🌿',d:'+25 % Einnahmen',max:1,c:l=>8e8},
+ {id:'epd',n:'EPD (Umweltdeklaration)',ic:'📄',d:'+40 % Einnahmen',max:1,c:l=>5e11}];
+/* ---------- Spielzustand ---------- */
+let S=null;
+function newState(keep){
+ const s={v:1,saved:Date.now(),money:25,run:0,total:0,lv:ST.map((x,i)=>i===0?1:0),wk:ST.map(()=>0),broken:ST.map(()=>0),
+  res:{},aktien:0,boostUntil:0,boostCd:0,nextBreak:Date.now()+60000,nextBonus:Date.now()+40000,buyMul:1,tab:'a',trucks:0};
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;}
+ return s;
+}
+const built=i=>S.lv[i]>0;
+const rl=id=>S.res[id]||0;
+function msMult(L){let m=1;for(const [l,f] of MS)if(L>=l)m*=f;return m;}
+function cap(i){
+ if(!built(i))return 0;
+ const L=S.lv[i];let c=L*msMult(L)*(1+0.25*S.wk[i])*(1+0.1*rl('flow'));
+ if(S.broken[i])c*=0.3;return c;}
+function lastProd(){let p=0;PRODCHAIN.forEach((id,k)=>{if(built(IDX[id]))p=k;});return PRODCHAIN[p];}
+function lineQ(){
+ // Weiches Minimum: die schwächste Anlage bremst am meisten, jede Verbesserung hilft aber etwas
+ let sum=0,who=-1,mn=Infinity,n=0;
+ const ids=[];for(const id of PRODCHAIN){const i=IDX[id];if(!built(i))break;ids.push(i);}
+ for(const id of ['energie','wasser']){const i=IDX[id];if(built(i))ids.push(i);}
+ for(const i of ids){const c=cap(i);sum+=Math.pow(c,-2);n++;if(c<mn){mn=c;who=i;}}
+ return {q:n?Math.pow(sum,-0.5):0,who};
+}
+function priceMult(){
+ let m=(1+0.15*rl('price'))*(1+0.1*S.aktien);
+ if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;
+ if(Date.now()<S.boostUntil)m*=2;return m;}
+function income(){const {q}=lineQ();return q*ST[IDX[lastProd()]].val*priceMult();}
+const upCost=(i,n)=>{const L=S.lv[i];return ST[i].upg*Math.pow(G_UP,L)*(Math.pow(G_UP,n)-1)/(G_UP-1);};
+function maxBuy(i){let n=0,m=S.money,L=S.lv[i];const u=ST[i].upg;let c=u*Math.pow(G_UP,L);while(n<1000&&m>=c){m-=c;c*=G_UP;n++;}return n;}
+const wkCost=i=>ST[i].upg*40*Math.pow(5,S.wk[i]);
+function nextBuild(){for(const id of ORDER)if(!built(IDX[id]))return IDX[id];return -1;}
+function startLevel(){return Math.max(1,Math.floor(0.7*Math.max(...S.lv)));}
+/* ---------- Aktionen ---------- */
+function toast(t){const d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);while($('toast').children.length>3)$('toast').firstChild.remove();setTimeout(()=>d.remove(),3700);}
+function buy(i,mul){
+ const n=mul==='max'?maxBuy(i):mul;if(n<1)return;const c=upCost(i,n);if(S.money<c)return;
+ const before=msMult(S.lv[i]);S.money-=c;S.lv[i]+=n;if(msMult(S.lv[i])>before)toast('🏆 Meilenstein bei '+ST[i].n+'! ×'+(msMult(S.lv[i])/before));
+ addPop(i,'⬆ Lv '+S.lv[i],'#fff');render();}
+function hire(i){if(S.wk[i]>=5||S.money<wkCost(i))return;S.money-=wkCost(i);S.wk[i]++;toast('👷 Mitarbeiter eingestellt');render();}
+function build(i){if(nextBuild()!==i||S.money<ST[i].build)return;S.money-=ST[i].build;S.lv[i]=startLevel();toast('🏗️ '+ST[i].n+' gebaut!');render();}
+function repair(i){if(!S.broken[i])return;S.broken[i]=0;addPop(i,'🔧 repariert','#fff');render();}
+function buyRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(l>=r.max)return;const c=r.c(l);if(S.money<c)return;S.money-=c;S.res[id]=l+1;toast(r.ic+' '+r.n+' → Stufe '+(l+1));render();}
+function boost(){const now=Date.now();if(now<S.boostCd)return;S.boostUntil=now+120000;S.boostCd=now+600000;toast('⚡ Schichtprämie: ×2 Einnahmen für 2 Minuten!');render();}
+function aktienGain(){return Math.floor(Math.sqrt(S.run/1e12));}
+function prestige(){const g=aktienGain();if(g<1)return;showModal(`<h1>📈 Neues Werk gründen?</h1><p>Du verkaufst dein Werk an Investoren und erhältst <b>${g} Aktien</b> (je +10 % Einnahmen, dauerhaft). Anlagen und Geld werden zurückgesetzt, Forschung & Zertifikate bleiben.</p><div class="btnrow"><button class="btn gr" onclick="doPrestige()">Ja, neues Werk</button><button class="btn" onclick="$('modal').innerHTML=''">Abbrechen</button></div>`);}
+window.doPrestige=function(){const g=aktienGain();const k={res:S.res,aktien:S.aktien+g,total:S.total};S=newState(k);$('modal').innerHTML='';pops.length=0;render();toast('🎉 Neues Werk! +'+g+' Aktien');};
+window.resetAll=function(){try{localStorage.removeItem(KEY);}catch(e){}S=newState();$('modal').innerHTML='';render();};
+function showModal(h){$('modal').innerHTML=`<div class="modal"><div class="box">${h}</div></div>`;}
+/* ---------- Panel ---------- */
+const TABS=[['a','🏭','Anlagen'],['f','🔬','Forschung'],['b','⚡','Boost'],['w','🏆','Werk']];
+function nav(){const nb=S.broken.filter(x=>x).length;$('nav').innerHTML=TABS.map(([id,ic,n])=>`<button data-t="${id}" class="${S.tab===id?'on':''}"><b>${ic}</b>${n}${id==='a'&&nb?`<i>${nb}</i>`:''}</button>`).join('');}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;$('panel').scrollTop=0;render();});
+$('boostChip').addEventListener('click',boost);
+function stCard(i){
+ const s=ST[i];
+ if(!built(i)){
+  const nb=nextBuild()===i;
+  return `<div class="card lock"><div class="hd"><div class="ico" style="background:${s.c[0]};filter:grayscale(.6)">${s.ic}</div><div style="flex:1"><div class="nm">${s.n}</div><div class="ds">${s.d}</div></div></div>
+  <div class="btnrow"><button class="btn gr" ${nb&&S.money>=s.build?'':'disabled'} onclick="build(${i})">${nb?'🏗️ Bauen':'🔒 Erst vorherige Anlage bauen'}${nb?`<small>${eur(s.build)}</small>`:''}</button></div></div>`;}
+ const L=S.lv[i],c=cap(i),lq=lineQ(),bott=lq.who===i;
+ const nm=MS.find(m=>m[0]>L),prev=MS.filter(m=>m[0]<=L).pop();
+ const from=prev?prev[0]:0,to=nm?nm[0]:L;const pr=nm?(L-from)/(to-from)*100:100;
+ const mul=S.buyMul,n=mul==='max'?Math.max(1,maxBuy(i)):mul,cost=upCost(i,n);
+ const msHTML=MS.filter(m=>m[0]>=L||true).slice(Math.max(0,MS.findIndex(m=>m[0]>L)-2),Math.max(0,MS.findIndex(m=>m[0]>L)-2)+5).map(m=>`<div class="${L>=m[0]?'done':''}"><span>${L>=m[0]?'✓':'🔒'}</span>${m[0]}<br><b>×${m[1]}</b></div>`).join('');
+ const prodStage=PRODCHAIN.includes(s.id);
+ return `<div class="card"><div class="hd"><div><div class="lvb"><small>LEVEL</small>${L}</div><div class="ico" style="background:${s.c[0]};margin-top:6px">${s.ic}</div></div>
+ <div style="flex:1"><div class="nm">${s.n}${S.broken[i]?'<span class="tag">STÖRUNG</span>':''}${bott?'<span class="tag" style="background:#ff8a2b">ENGPASS</span>':''}</div><div class="ds">${s.d}</div>
+ ${prodStage?`<div class="kv">Wert je Einheit <b>${eur(s.val*priceMult())}</b></div>`:''}
+ <div class="kv">Nächster Meilenstein <b>${nm?'Lv '+nm[0]+' · ×'+nm[1]:'MAX'}</b></div><div style="height:6px;background:#dde1ee;border-radius:3px"><div style="height:6px;border-radius:3px;background:#6f78e8;width:${pr}%"></div></div>
+ <div class="kv" style="margin-top:3px">Mitarbeiter <b>👷 ${S.wk[i]}/5</b></div></div></div>
+ <div class="bar g"><span>Kapazität</span><span>${fmt(c)}/s</span></div>
+ ${prodStage?`<div class="bar b"><span>Einnahmen (Linie)</span><span>${bott||i===IDX[lastProd()]?eur(income())+'/s':'–'}</span></div>`:''}
+ <div class="ms">${msHTML}</div>
+ <div class="btnrow">
+  ${S.broken[i]?`<button class="btn red" onclick="repair(${i})">🔧 Reparieren<small>kostenlos</small></button>`:`<button class="btn" ${S.money>=cost?'':'disabled'} onclick="buy(${i},'${mul}')">Verbessern${mul==='max'||mul>1?' ×'+n:''}<small>${eur(cost)}</small></button>`}
+  <button class="btn or" ${S.wk[i]>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">Mitarbeiter einstellen<small>${S.wk[i]>=5?'voll':eur(wkCost(i))}</small></button></div></div>`;
+}
+function view(){
+ const t=S.tab;let h='';
+ if(t==='a'){
+  const lq=lineQ();
+  h+=`<div class="sum"><div>Produkt<b>${ST[IDX[lastProd()]].prod}</b></div><div>Durchsatz<b>${fmt(lq.q)}/s</b></div><div>Einnahmen<b>${eur(income())}/s</b></div></div>`;
+  h+=`<div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="S.buyMul=${typeof m==='number'?m:"'max'"};render()">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>`;
+  const nb=nextBuild();
+  const order=[...ORDER.map(id=>IDX[id])];
+  h+=order.map(stCard).join('');
+ }else if(t==='f'){
+  h+=`<h3>Forschung & Zertifikate</h3>`+RES.map(r=>{const l=rl(r.id),done=l>=r.max,c=done?0:r.c(l);
+   return `<div class="card"><div class="hd"><div class="ico" style="background:#e5e8ff">${r.ic}</div><div style="flex:1"><div class="nm">${r.n}</div><div class="ds">${r.d}</div><div class="kv">Stufe <b>${l}/${r.max}</b></div></div></div><div class="btnrow"><button class="btn" ${done||S.money<c?'disabled':''} onclick="buyRes('${r.id}')">${done?'Erledigt':'Erforschen'}<small>${done?'':eur(c)}</small></button></div></div>`;}).join('');
+ }else if(t==='b'){
+  const now=Date.now(),on=now<S.boostUntil,cd=Math.max(0,Math.ceil((S.boostCd-now)/1000));
+  h+=`<h3>Boosts</h3><div class="card"><div class="hd"><div class="ico" style="background:#fff2c2">⚡</div><div style="flex:1"><div class="nm">Schichtprämie</div><div class="ds">Alle Einnahmen ×2 für 2 Minuten. Danach 10 Minuten Pause.</div></div></div><div class="btnrow"><button class="btn gr" ${cd>0?'disabled':''} onclick="boost()">${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
+  <div class="card"><div class="nm">Tipps</div><p class="small">👆 Tippe auf Anlagen in der Fabrik: Das bringt dir sofort 3 Sekunden Einnahmen.<br>💰 Tippe auf die goldenen Aufträge, wenn sie auftauchen (+60 s Einnahmen).<br>⚠️ Bei einer Störung läuft die Anlage nur mit 30 % – tippe auf das Warnzeichen.<br>🔗 Die langsamste Anlage bestimmt den Durchsatz (ENGPASS).</p></div>`;
+ }else{
+  const g=aktienGain();
+  h+=`<h3>Werk</h3><div class="card"><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien<b>📈 ${S.aktien} (+${S.aktien*10} %)</b></div><div class="btnrow"><button class="btn gr" ${g<1?'disabled':''} onclick="prestige()">Neues Werk gründen<small>${g<1?'ab 1 T € verdient':'+'+g+' Aktien'}</small></button></div></div>
+  <h3>Echte Anlagendaten</h3>
+  <details open><summary>Druckzerfaserung (ANDRITZ)</summary><ul><li>3–10 t Faser/h, Hackschnitzel 20–26 mm, Rinde &lt; 0,5 %</li><li>Vordämpfen ca. 15 min, Kochen ca. 4 min unter Druck</li><li>Dampf 395–460 kg/t Faser, Refiner max. 1.600 kW</li></ul></details>
+  <details><summary>Energieanlage (Dieffenbacher)</summary><ul><li>Kessel 31,7 t/h, 23,1 MW, 20 bar / 217 °C</li><li>Trockner 10,3 MW · Prozessdampf 8,4 MW · Warmwasser 4,3 MW</li><li>Grenzwerte: Staub 10, CO 150, NOx 150, HCl 30 mg/Nm³</li></ul></details>
+  <details><summary>Eindampfanlage (GEA)</summary><ul><li>Presswasser → Dekanter → Verdampfer mit Brüdenverdichter</li><li>Konzentrat ca. 350 kg/h zur Verbrennung, Kondensat zum Speisewasser</li></ul></details>
+  <p class="small">Spielwerte (Preise, Kosten, Leistungen im Spiel) sind frei gewählt. Zahlen aus den Betriebsunterlagen stehen in dieser Liste.</p>
+  <div class="btnrow"><button class="btn red" onclick="showModal('<h1>Alles löschen?</h1><div class=&quot;btnrow&quot;><button class=&quot;btn red&quot; onclick=&quot;resetAll()&quot;>Ja</button><button class=&quot;btn&quot; onclick=&quot;$(\\'modal\\').innerHTML=\\'\\'&quot;>Nein</button></div>')">Spielstand löschen</button></div>`;
+ }
+ return h;
+}
+function render(){nav();const p=$('panel'),y=p.scrollTop;p.innerHTML=view();p.scrollTop=y;}
+/* ---------- Isometrische Fabrik (Canvas) ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,SC=1,OX=0,OY=0,DPR=1;
+const TW=64,TH=32;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;
+ SC=Math.min(W/440,H/312);OX=W/2-0.95*TW/2*SC;OY=(H-312*SC)/2+104*SC;}
+addEventListener('resize',resize);
+const P=(gx,gy)=>({x:OX+(gx-gy)*TW/2*SC+ (0),y:OY+(gx+gy)*TH/2*SC});
+function poly(pts,col){ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=col;ctx.fill();}
+function box(cx,cy,hw,hh,h,c){
+ poly([{x:cx,y:cy-h-hh},{x:cx+hw,y:cy-h},{x:cx,y:cy-h+hh},{x:cx-hw,y:cy-h}],c[0]);
+ poly([{x:cx-hw,y:cy-h},{x:cx,y:cy-h+hh},{x:cx,y:cy+hh},{x:cx-hw,y:cy}],c[1]);
+ poly([{x:cx+hw,y:cy-h},{x:cx,y:cy-h+hh},{x:cx,y:cy+hh},{x:cx+hw,y:cy}],c[2]);}
+function tank(cx,cy,r,h,c){
+ ctx.fillStyle=c[1];ctx.fillRect(cx-r,cy-h,r*2,h);ctx.beginPath();ctx.ellipse(cx,cy,r,r*0.5,0,0,Math.PI);ctx.fill();
+ ctx.fillStyle=c[2];ctx.fillRect(cx,cy-h,r,h);ctx.beginPath();ctx.ellipse(cx,cy,r,r*0.5,0,0,Math.PI);ctx.save();ctx.clip();ctx.fillRect(cx,cy,r,r);ctx.restore();
+ ctx.fillStyle=c[0];ctx.beginPath();ctx.ellipse(cx,cy-h,r,r*0.5,0,0,Math.PI*2);ctx.fill();}
+const pops=[],parts=[],trucks=[],bonuses=[];let tAnim=0;
+function stPos(i){return P(ST[i].gx,ST[i].gy);}
+function addPop(i,txt,col){const p=stPos(i);pops.push({x:p.x,y:p.y-60*SC,txt,col:col||'#fff',t:0});}
+function drawStation(i){
+ const s=ST[i],p=stPos(i);const L=S.lv[i];
+ const hw=TW/2*SC*0.82*(s.wide?1.15:1),hh=TH/2*SC*0.82*(s.wide?1.15:1);
+ if(!built(i)){
+  poly([{x:p.x,y:p.y-hh},{x:p.x+hw,y:p.y},{x:p.x,y:p.y+hh},{x:p.x-hw,y:p.y}],nextBuild()===i?'#e8f0a8':'#b9c4a8');
+  ctx.font=`${22*SC}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.globalAlpha=0.9;ctx.fillText(nextBuild()===i?'🏗️':'🔒',p.x,p.y+6*SC);ctx.globalAlpha=1;
+  if(nextBuild()===i){ctx.font=`bold ${11*SC}px system-ui`;ctx.fillStyle='#2b3a10';ctx.fillText(fmt(s.build)+' €',p.x,p.y+hh+14*SC);}
+  return;}
+ const h=(26+Math.min(46,Math.sqrt(L)*4))*SC;
+ // Schatten
+ poly([{x:p.x,y:p.y-hh+4},{x:p.x+hw+6,y:p.y+4},{x:p.x,y:p.y+hh+4},{x:p.x-hw-6,y:p.y+4}],'#0002');
+ if(s.shape==='tank')tank(p.x,p.y+hh*0.3,hw*0.62,h,s.c);else box(p.x,p.y,hw,hh,h,s.c);
+ if(s.chim){ctx.fillStyle='#6b6b6b';ctx.fillRect(p.x+hw*0.35,p.y-h-34*SC,9*SC,34*SC);}
+ ctx.font=`${22*SC}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(s.ic,p.x,p.y-h-4*SC-(s.chim?0:0));
+ // Level-Plakette
+ const lw=44*SC,lh=14*SC;ctx.fillStyle='#3f4de0';ctx.fillRect(p.x-lw/2,p.y+hh+3*SC,lw,lh);
+ ctx.fillStyle='#fff';ctx.font=`bold ${10*SC}px system-ui`;ctx.fillText('Lv '+L,p.x,p.y+hh+13.5*SC);
+ // Mitarbeiter
+ for(let k=0;k<S.wk[i];k++){const a=k/5*Math.PI*2,bx=p.x+Math.cos(a)*hw*1.0,by=p.y+hh*0.9+Math.sin(a)*hh*0.5+Math.sin(tAnim*4+k)*1.5;ctx.font=`${12*SC}px system-ui`;ctx.fillText('🧑‍🏭',bx,by);}
+ if(S.broken[i]){ctx.globalAlpha=0.6+0.4*Math.sin(tAnim*8);ctx.font=`${28*SC}px system-ui`;ctx.fillText('⚠️',p.x,p.y-h-26*SC);ctx.globalAlpha=1;}
+}
+function conveyor(a,b,active){
+ const A=stPos(a),B=stPos(b);ctx.strokeStyle='#6b7280';ctx.lineWidth=9*SC;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A.x,A.y+4*SC);ctx.lineTo(B.x,B.y+4*SC);ctx.stroke();
+ ctx.strokeStyle='#9aa1ad';ctx.lineWidth=5*SC;ctx.stroke();
+ if(active){const n=3;for(let k=0;k<n;k++){const u=((tAnim*0.35+k/n)%1);const x=A.x+(B.x-A.x)*u,y=A.y+(B.y-A.y)*u+1*SC;ctx.fillStyle=BOXCOL[Math.min(BOXCOL.length-1,Math.max(0,PRODCHAIN.indexOf(ST[a].id)))];ctx.fillRect(x-3*SC,y-5*SC,6*SC,6*SC);}}
+}
+const BOXCOL=['#d9a85a','#cfd8e6','#f0d070','#7fcf90','#c8a3e6','#f29a6b','#9aa7f0'];
+function drawRoad(){
+ ctx.strokeStyle='#4b505c';ctx.lineWidth=26*SC;ctx.lineCap='butt';
+ let a=P(-3,0),b=P(-0.6,0);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+ a=P(2,2.7);b=P(2,5.6);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+}
+function spawnTruck(kind){trucks.push({kind,t:0});}
+function truckPos(tr){const u=tr.t;if(tr.kind==='in'){return P(-3+u*2.2,0);}return P(2,2.6+u*3);}
+function drawTruck(tr){const p=truckPos(tr);ctx.font=`${22*SC}px system-ui`;ctx.textAlign='center';ctx.fillText(tr.kind==='in'?'🚚':'🚛',p.x,p.y-4*SC);}
+function drawBG(){
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7fd06e');g.addColorStop(1,'#68b95a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#ffffff14';for(let k=0;k<14;k++){const x=(k*97)%W,y=(k*53)%H;ctx.fillRect(x,y,3,3);}
+ // Fundament-Platte
+ const c=[P(-0.8,-0.8),P(6.8,-0.8),P(6.8,4.9),P(-0.8,4.9)];poly([c[0],c[1],c[2],c[3]],'#cbd2c0');
+ ctx.strokeStyle='#aab29c';ctx.lineWidth=2;ctx.stroke();
+ // Bäume
+ ctx.font=`${20*SC}px system-ui`;ctx.textAlign='center';
+ [[-1.6,2],[-1.8,3.5],[7.6,0.3],[7.8,2.5],[7.5,4.5],[0,5.6],[1,6.2],[5,6]].forEach(([x,y])=>{const q=P(x,y);ctx.fillText('🌲',q.x,q.y);});
+}
+function draw(){
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);drawBG();drawRoad();
+ // Förderbänder
+ const act=lineQ().q>0;
+ for(let k=0;k<PRODCHAIN.length-1;k++){const a=IDX[PRODCHAIN[k]],b=IDX[PRODCHAIN[k+1]];if(built(a)&&built(b))conveyor(a,b,act);}
+ if(built(IDX.energie)){const e=IDX.energie,r=IDX.refiner;if(built(r)){const E=stPos(e),R=stPos(r);ctx.setLineDash([4,5]);ctx.strokeStyle='#ff5a3c';ctx.lineWidth=3*SC;ctx.beginPath();ctx.moveTo(E.x,E.y);ctx.lineTo(R.x,R.y);ctx.stroke();ctx.setLineDash([]);}}
+ // Stationen (Painter)
+ const ord=ST.map((s,i)=>i).sort((a,b)=>(ST[a].gx+ST[a].gy)-(ST[b].gx+ST[b].gy));
+ for(const i of ord)drawStation(i);
+ for(const tr of trucks)drawTruck(tr);
+ // Rauch & Dampf
+ for(const p of parts){ctx.globalAlpha=Math.max(0,1-p.t);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,(4+p.t*8)*SC,0,7);ctx.fill();}
+ ctx.globalAlpha=1;
+ // Bonus-Aufträge
+ for(const b of bonuses){const p=P(b.gx,b.gy);ctx.font=`${30*SC}px system-ui`;ctx.textAlign='center';ctx.fillText('💰',p.x,p.y-Math.abs(Math.sin(tAnim*4))*8*SC);}
+ // Popups
+ ctx.textAlign='center';for(const p of pops){ctx.globalAlpha=Math.max(0,1-p.t);ctx.font=`900 ${15*SC}px system-ui`;ctx.lineWidth=3;ctx.strokeStyle='#1b6b2a';ctx.strokeText(p.txt,p.x,p.y-p.t*40*SC);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x,p.y-p.t*40*SC);}
+ ctx.globalAlpha=1;
+}
+cv.addEventListener('pointerdown',e=>{
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ for(let k=0;k<bonuses.length;k++){const p=P(bonuses[k].gx,bonuses[k].gy);if(Math.hypot(x-p.x,y-p.y+10)<30){const v=Math.max(50,income()*60);S.money+=v;S.run+=v;S.total+=v;pops.push({x:p.x,y:p.y-20,txt:'+'+fmt(v),col:'#ffe45c',t:0});bonuses.splice(k,1);return;}}
+ let best=-1,bd=1e9;ST.forEach((s,i)=>{const p=stPos(i);const d=Math.hypot(x-p.x,y-(p.y-20*SC));if(d<bd){bd=d;best=i;}});
+ if(best>=0&&bd<48*SC){
+  if(!built(best)){S.tab='a';render();const card=$('panel').children[2+ORDER.indexOf(ST[best].id)];if(card)card.scrollIntoView({block:'center'});return;}
+  if(S.broken[best]){repair(best);return;}
+  const v=income()*3;if(v>0&&Date.now()-(S.lastTap||0)>250){S.lastTap=Date.now();S.money+=v;S.run+=v;S.total+=v;addPop(best,'+'+fmt(v),'#ffe45c');}
+ }
+});
+/* ---------- Hauptschleife ---------- */
+let last=0,acc=0,lastUI=0,popAcc=0,truckAcc=0,pointerDown=false;
+addEventListener('pointerdown',()=>pointerDown=true);addEventListener('pointerup',()=>setTimeout(()=>pointerDown=false,120));addEventListener('pointercancel',()=>pointerDown=false);
+function update(dt){
+ const inc=income();S.money+=inc*dt;S.run+=inc*dt;S.total+=inc*dt;
+ tAnim+=dt;const now=Date.now();
+ // Pops & Partikel
+ for(const p of pops)p.t+=dt*0.9;for(let k=pops.length-1;k>=0;k--)if(pops[k].t>1)pops.splice(k,1);
+ for(const p of parts){p.t+=dt*0.6;p.y-=dt*14*SC;p.x+=dt*4*SC;}for(let k=parts.length-1;k>=0;k--)if(parts[k].t>1)parts.splice(k,1);
+ if(built(IDX.energie)&&rnd()<dt*4){const p=stPos(IDX.energie);const L=S.lv[IDX.energie];parts.push({x:p.x+TW/2*SC*0.82*0.35+4*SC,y:p.y-(26+Math.min(46,Math.sqrt(L)*4))*SC-34*SC,t:0,c:'#d8d8d8'});}
+ if(built(IDX.presse)&&inc>0&&rnd()<dt*3){const p=stPos(IDX.presse);parts.push({x:p.x,y:p.y-(26+Math.min(46,Math.sqrt(S.lv[IDX.presse])*4))*SC,t:0,c:'#ffffffcc'});}
+ // Trucks
+ const rate=inc>0?clamp(0.5+Math.log10(1+lineQ().q)*0.8,0.5,3):0.3;
+ truckAcc+=dt*rate;if(truckAcc>2.2){truckAcc=0;spawnTruck('in');if(built(IDX.lager)||PRODCHAIN.indexOf(lastProd())>=0)spawnTruck('out');}
+ for(const tr of trucks)tr.t+=dt*0.28;for(let k=trucks.length-1;k>=0;k--)if(trucks[k].t>1)trucks.splice(k,1);
+ // Geldpopups an Lager/letzter Station
+ popAcc+=dt;if(popAcc>1.4&&inc>0){popAcc=0;const li=IDX[lastProd()];addPop(li,'+'+fmt(inc*1.4),'#d9ff9a');}
+ // Störungen
+ if(now>S.nextBreak){S.nextBreak=now+(60+rnd()*90)*1000;const cand=ST.map((s,i)=>i).filter(i=>built(i)&&i!==0&&!S.broken[i]);
+  if(cand.length&&inc>0){const i=cand[Math.floor(rnd()*cand.length)];if(rl('auto')){addPop(i,'🔧 auto','#fff');}else{S.broken[i]=1;toast('⚠️ Störung: '+ST[i].n+' – Kapazität nur 30 %. Tippe auf die Anlage zum Reparieren!');render();}}}
+ if(now>S.nextBonus){S.nextBonus=now+(45+rnd()*60)*1000;if(bonuses.length<2){bonuses.push({gx:rnd()*6,gy:rnd()*4.5,t:12});}}
+ for(let k=bonuses.length-1;k>=0;k--){bonuses[k].t-=dt;if(bonuses[k].t<0)bonuses.splice(k,1);}
+}
+function frame(t){
+ if(!S){requestAnimationFrame(frame);return;}
+ const dt=Math.min(0.1,(t-last)/1000);last=t;update(dt);draw();
+ $('money').textContent=eur(S.money);const inc=income();$('inc').textContent='+'+eur(inc)+'/s';
+ const b=$('boostChip'),now=Date.now();
+ if(now<S.boostUntil){b.className='on';b.textContent='⚡ ×2 '+Math.ceil((S.boostUntil-now)/1000)+'s';}else if(now<S.boostCd){b.className='';b.textContent='⚡ '+Math.ceil((S.boostCd-now)/1000/60)+' min';b.style.opacity=.7;}else{b.className='';b.textContent='⚡ BOOST';b.style.opacity=1;}
+ if(t-lastUI>500&&!pointerDown&&!$('modal').innerHTML){lastUI=t;render();}
+ requestAnimationFrame(frame);
+}
+/* ---------- Speichern ---------- */
+const KEY='lignatherm_idle_v1';
+function save(){if(!S)return;S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s;}catch(e){}return null;}
+addEventListener('DOMContentLoaded',()=>{
+ S=load()||newState();
+ const el=Math.min((Date.now()-S.saved)/1000,8*3600);
+ if(el>20){const f=0.5+0.1*rl('offline');const g=income()*el*f;S.money+=g;S.run+=g;S.total+=g;
+  setTimeout(()=>showModal(`<h1>👋 Willkommen zurück!</h1><p>Während du weg warst, hat dein Werk <b>${eur(g)}</b> verdient (${Math.floor(el/60)} Min.).</p><button class="btn gr" onclick="$('modal').innerHTML=''">Einsammeln</button>`),300);}
+ S.broken=S.broken.map(()=>0);
+ resize();render();setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+ requestAnimationFrame(frame);
+});
+window.G={get S(){return S},income,lineQ,buy,build,hire,buyRes,cap,nextBuild,upCost,wkCost,maxBuy,RES,ST,update};
+</script></body></html>
