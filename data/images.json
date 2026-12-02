@@ -18,6 +18,26 @@
       "page": "https://www.flickr.com/photos/35278629@N08/6550195937",
       "credit": "Bild: NASA Goddard Space Flight Center / CC BY 2.0 / flickr",
       "provider": "flickr"
+    },
+    {
+      "id": "IMG011",
+      "file": "images/IMG011.jpg",
+      "title": "ov:86224c11-ab70-4bea-b0ae-b38afb8bc1ab",
+      "author": "",
+      "license": "CC0 1.0",
+      "page": "https://www.rawpixel.com/image/3282983/free-photo-image-sea-night-moon",
+      "credit": "Bild: unbekannt / CC0 1.0 / rawpixel",
+      "provider": "rawpixel"
+    },
+    {
+      "id": "IMG013",
+      "file": "images/IMG013.jpg",
+      "title": "ov:62eea6cb-ed93-4a0f-94ba-0433e7306a19",
+      "author": "NASA Goddard Photo and Video",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/24662369@N07/14990033062",
+      "credit": "Bild: NASA Goddard Photo and Video / CC BY 2.0 / flickr",
+      "provider": "flickr"
     }
   ]
 }
