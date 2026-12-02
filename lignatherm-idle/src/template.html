@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<meta name="theme-color" content="#2b8fe0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Lignatherm Idle Factory 3D</title>
+<style>/*CSS*/</style></head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div><div id="fx"></div>
+<div id="hud"><div class="pill"><span class="cn" id="hudmoney"></span><div><div id="money">0 €</div><div id="inc"></div></div></div>
+ <div style="display:flex;gap:8px"><button class="hbtn" id="boostChip" onclick="boost()"></button><button class="hbtn" id="mute" onclick="S.mute=!S.mute;render(true)"></button><button class="hbtn" id="cfg" onclick="settings()"></button></div></div>
+<div id="side"><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button></div>
+<button id="coinbtn"></button>
+<div id="sheet"><div id="grab"></div><div id="sbody"></div></div>
+<nav id="nav"></nav><div id="toast"></div><div id="modal"></div>
+<div id="load">Lignatherm<br><span style="font-size:14px;opacity:.9">Werk wird aufgebaut…</span></div>
+<script>/*THREE*/</script>
+<script>/*APP*/</script>
+</body></html>
