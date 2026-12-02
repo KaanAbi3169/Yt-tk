@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01T10:34:18.850787+01:00",
+  "updated": "2026-12-02T17:24:43.837033+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -20,13 +20,6 @@
       {
         "n": 2,
         "avg": 931
-      }
-    ],
-    [
-      "slot:tiktok:Tue 16",
-      {
-        "n": 1,
-        "avg": 912
       }
     ],
     [
@@ -61,7 +54,7 @@
       "slot:tiktok:Wed 16",
       {
         "n": 2,
-        "avg": 672
+        "avg": 680
       }
     ],
     [
@@ -83,6 +76,13 @@
       {
         "n": 2,
         "avg": 578
+      }
+    ],
+    [
+      "slot:tiktok:Tue 16",
+      {
+        "n": 2,
+        "avg": 563
       }
     ],
     [
@@ -123,17 +123,17 @@
       }
     ],
     [
-      "slot:youtube:Wed 16",
+      "slot:youtube:Mon 16",
       {
         "n": 2,
-        "avg": 40
+        "avg": 54
       }
     ],
     [
-      "slot:youtube:Mon 16",
+      "slot:youtube:Wed 16",
       {
-        "n": 1,
-        "avg": 33
+        "n": 2,
+        "avg": 46
       }
     ],
     [
@@ -174,7 +174,7 @@
     [
       "slot:youtube:Tue 16",
       {
-        "n": 1,
+        "n": 2,
         "avg": 0
       }
     ]
@@ -201,12 +201,12 @@
       "avg": 1
     },
     "format:wissen": {
-      "n": 41,
-      "avg": 345
+      "n": 45,
+      "avg": 327
     },
     "hook:Du machst einen Fehler": {
       "n": 6,
-      "avg": 378
+      "avg": 379
     },
     "slot:tiktok:Sun 10": {
       "n": 3,
@@ -278,7 +278,7 @@
     },
     "slot:tiktok:Wed 16": {
       "n": 2,
-      "avg": 672
+      "avg": 680
     },
     "topic:Spotlight Effekt": {
       "n": 2,
@@ -286,7 +286,7 @@
     },
     "slot:youtube:Wed 16": {
       "n": 2,
-      "avg": 40
+      "avg": 46
     },
     "hook:Alltagsfrage Warum": {
       "n": 2,
@@ -302,7 +302,7 @@
     },
     "slot:youtube:Wed 10": {
       "n": 2,
-      "avg": 112
+      "avg": 116
     },
     "hook:Mythos-Frage": {
       "n": 2,
@@ -393,48 +393,48 @@
       "avg": 167
     },
     "slot:tiktok:Mon 16": {
-      "n": 1,
-      "avg": 301
+      "n": 2,
+      "avg": 280
     },
     "topic:Schneeleopard: kann nicht brüllen, Schwanz, Sprung": {
       "n": 2,
       "avg": 167
     },
     "slot:youtube:Mon 16": {
-      "n": 1,
-      "avg": 33
+      "n": 2,
+      "avg": 54
     },
     "topic:Stosslueften": {
       "n": 2,
       "avg": 238
     },
     "hook:Zahl-Schock": {
-      "n": 10,
-      "avg": 256
+      "n": 12,
+      "avg": 232
     },
     "slot:tiktok:Tue 16": {
-      "n": 1,
-      "avg": 912
+      "n": 2,
+      "avg": 563
     },
     "topic:GTA 6: Starttag-Umsatz laut Schätzungen gegen GTA 5": {
       "n": 2,
       "avg": 456
     },
     "slot:youtube:Tue 16": {
-      "n": 1,
+      "n": 2,
       "avg": 0
     },
     "topic:Black Friday 2026: wie viel du wirklich sparst (Idealo-Auswertung)": {
       "n": 2,
-      "avg": 138
+      "avg": 140
     },
     "hook:Staunen + Rekord": {
       "n": 2,
-      "avg": 306
+      "avg": 320
     },
     "topic:Artemis II: Distanzrekord um den Mond (6. April 2026)": {
       "n": 2,
-      "avg": 306
+      "avg": 320
     },
     "slot:tiktok:Thu 10": {
       "n": 1,
@@ -475,6 +475,18 @@
     "topic:Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr minus 37,4 Prozent (Nintendo, November 2026)": {
       "n": 2,
       "avg": 162
+    },
+    "topic:Gemini und ChatGPT: je eine Milliarde Nutzer, aber nicht dieselbe Messung": {
+      "n": 2,
+      "avg": 107
+    },
+    "hook:Du-Hook": {
+      "n": 2,
+      "avg": 167
+    },
+    "topic:Spotify Wrapped 2026: Termin unbestätigt, Zahlen": {
+      "n": 2,
+      "avg": 167
     }
   }
 }
