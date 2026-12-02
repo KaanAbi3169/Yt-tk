@@ -9,7 +9,10 @@ await p.click('#t_cont');await p.waitForTimeout(800);t('spiel startet',await p.e
 await p.evaluate(()=>{G.S.money=1e7;});
 await p.evaluate(()=>{buildType(1);});t('bauen (Brennstoff)',await p.evaluate(()=>G.S.u.length===2&&G.S.u[1].bt>0));
 await p.evaluate(()=>{buy(0,10);});t('verbessern',await p.evaluate(()=>G.S.u[0].lv===11));
-await p.evaluate(()=>{hire(0);});t('mitarbeiter',await p.evaluate(()=>G.S.u[0].wk===1));
+t('mitarbeiter einstellen',await p.evaluate(()=>{const S=G.S;S.money=1e9;const a=genApplicant();a.role='operator';S.apps=[a];S.slotsX={};hireApp(a.id);staffTick(2);return S.staff.length===1&&S.staff[0].unit>=0&&opBonus(S.staff[0].unit)>0;}));
+t('lohn läuft',await p.evaluate(()=>{const S=G.S;const m=S.money;staffTick(30);return S.money<m;}));
+t('mechaniker repariert',await p.evaluate(()=>{const S=G.S;const a=genApplicant();a.role='mechanic';S.apps=[a];hireApp(a.id);S.u[0].br=1;for(let i=0;i<200;i++)staffTick(1);return S.u[0].br===0;}));
+t('stellenlimit',await p.evaluate(()=>{const S=G.S;let n=0;for(let i=0;i<8;i++){const a=genApplicant();a.role='technologist';S.apps=[a];const b=S.staff.length;hireApp(a.id);if(S.staff.length>b)n++;}return S.staff.filter(e=>e.role==='technologist').length<=slotsFor('technologist')+reserveSlots();}));
 await p.evaluate(()=>{G.selectStation(0);});await p.waitForTimeout(600);t('sheet',await p.evaluate(()=>G.UI.sheet==='st'));
 t('pick',await p.evaluate(()=>{const u=G.W3.posOf(0),s=G.W3.screen(u[0],4,u[1]);const r=G.W3.pick(s.x,s.y);return r&&r.unit===0;}));
 // Kasse: füllt sich nur im Spiel, Auszahlung bei vollem Kreis

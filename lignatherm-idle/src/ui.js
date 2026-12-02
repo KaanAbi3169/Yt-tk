@@ -88,7 +88,7 @@ function stSheet(i){
  ${logCard(u.t)}${tradeCard(u.t)}
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
- <button class="btn or" ${u.wk>=5||S.money<wkCost(i)?'disabled':''} onclick="hire(${i})">${IC.user} Mitarbeiter<small>${u.wk>=5?'voll':eur(wkCost(i))}</small></button></div>
+ <button class="btn or" onclick="hire(${i})">${IC.user} Personal<small>${opsAt(i).length}/3 Operatoren</small></button></div>
 
  <div class="btnrow"><button class="btn gr" ${extraOk&&S.money>=ec&&!anyBuilding()?'':'disabled'} onclick="startPlacing(${u.t})">${IC.hammer} Weitere Maschine platzieren (${cnt}/${T.max})<small>${extraOk?eur(ec):'Maximum erreicht'}</small></button></div>
  <div class="info-h" onclick="UI.info=!UI.info;render(true)"><span>Produktionsinfo</span><span style="transform:rotate(${UI.info?180:0}deg)">${IC.chev}</span></div>
@@ -153,6 +153,32 @@ function warteSheet(){
  h+=`<div class="card"><div class="nm" style="font-size:14px">Anlagen</div>`+S.u.map((u,i)=>{const st=constructing(i)?'Bau':u.br?'Störung':modernizing(i)?'Umbau':S.halt.chips||S.halt.fuel?'steht':lq.who===u.t&&chainTypes().length>2?'Engpass':'läuft';const col=st==='läuft'?'#2f8a46':st==='Engpass'?'#b86b00':'#c1281d';
   return `<div class="row" style="margin:4px 0;padding:6px" onclick="selectStation(${i})"><div class="mid"><div class="nm" style="font-size:12px">${TY(i).n}</div><div class="sub">Lv ${u.lv} · ${fmt(cap(i))}/s · <b style="color:${col}">${st}</b></div>${built(i)?bar(W3.vis.util[i]||0,'g'):''}</div></div>`;}).join('')+`</div>`;
  return h;}
+function avatar(e){const ini=(e.name.split(' ').map(w=>w[0]).join('')).slice(0,2);return `<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="23" fill="hsl(${e.hue},45%,62%)"/><circle cx="23" cy="18" r="8" fill="#f1cfae"/><path d="M7 44c2-11 8-15 16-15s14 4 16 15z" fill="hsl(${e.hue},50%,38%)"/><path d="M14 16a9 9 0 0118 0z" fill="#ffd400"/><text x="23" y="41" font-size="9" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui">${ini}</text></svg>`;}
+const bar5=(v,max)=>`<div class="pb g" style="height:5px;margin:1px 0 3px"><i style="width:${Math.min(100,v/max*100)}%"></i></div>`;
+function statRows(e){return `<div class="kv">Tempo <b>${e.speed.toFixed(2)}</b></div>${bar5(e.speed,1.6)}<div class="kv">Qualität <b>${e.quality.toFixed(2)}</b></div>${bar5(e.quality,1.6)}<div class="kv">Zuverlässigkeit <b>${e.reliab.toFixed(2)}</b></div>${bar5(e.reliab,1.6)}`;}
+function staffSheet(){
+ const nbu=S.u.filter((x,i)=>built(i)).length;
+ let h=`<h3>Personal</h3><div class="sum"><div>Mitarbeiter<b>${S.staff.length}</b></div><div>Lohn/s<b>${eur(wagesPerS())}</b></div><div>Moral Ø<b>${nf0(MORALE_AVG)} %</b></div></div>
+ <div class="card"><div class="nm" style="font-size:14px">Stellen</div>${RK.map(r=>`<div class="kv">${ROLES[r].n} <b>${activeOf(r)} / ${slotsFor(r)}</b></div>`).join('')}<div class="kv">Reserve <b>${S.staff.filter(e=>e.unit===-2).length} / ${reserveSlots()}</b></div>
+ <div class="btnrow" style="flex-wrap:wrap">${RK.map(r=>`<button class="btn s" style="flex:1 1 46%;font-size:11px;background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" ${S.money<slotCost(r)?'disabled':''} onclick="buySlot('${r}')">+1 Stelle ${ROLES[r].n}<small style="color:#5b3fd6">${eur(slotCost(r))}</small></button>`).join('')}</div>
+ <div class="btnrow"><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.autoRenew=!S.autoRenew;render(true)">Auto-Verlängerung: ${S.autoRenew?'AN (+8 %)':'AUS'}</button></div>
+ <div class="ds">Ein Spieljahr = 2 h Spielzeit, Verträge laufen 2 Jahre. Fehlende Operatoren senken die Moral.</div></div>`;
+ h+=`<h3>Bewerber (${S.apps.length})</h3>`;
+ if(!S.apps.length)h+='<div class="card">Keine Bewerbungen. Neue kommen alle paar Minuten.</div>';
+ S.apps.forEach(a=>{h+=`<div class="card"><div class="hd">${avatar(a)}<div style="flex:1"><div class="nm" style="font-size:14px">${a.name}</div><div class="sub">${ROLES[a.role].n} · Stufe ${a.lvl} · ${a.trait}</div></div></div>${statRows(a)}<div class="kv">Lohn <b>${eur(wageOf(Object.assign({},a,{prom:false})))}/s</b> · Antritt <b>${eur(hireCost(a))}</b></div><div class="btnrow"><button class="btn gr" ${S.money<hireCost(a)?'disabled':''} onclick="hireApp(${a.id})">Einstellen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.apps=S.apps.filter(x=>x.id!==${a.id});render(true)">Ablehnen</button></div></div>`;});
+ h+=`<h3>Belegschaft</h3>`;
+ if(!S.staff.length)h+='<div class="card">Noch niemand eingestellt.</div>';
+ S.staff.forEach(e=>{const left=e.end-S.pt,warn=left<600;const opts=e.role==='operator'?S.u.map((u,i)=>built(i)?`<option value="${i}" ${e.unit===i?'selected':''}>${TY(i).n}${opsAt(i).length?' ('+opsAt(i).length+'/3)':''}</option>`:'').join(''):'';
+  h+=`<div class="card"><div class="hd">${avatar(e)}<div style="flex:1"><div class="nm" style="font-size:14px">${e.name} ${e.prom?'⭐':''}</div><div class="sub">${ROLES[e.role].n} · Stufe ${e.lvl} · ${e.trait}</div></div></div>
+  <div class="kv">Moral <b style="color:${e.morale<40?'#c1281d':'#2f8a46'}">${nf0(e.morale)} %</b>${e.absent>0?' · <b style="color:#b86b00">abwesend</b>':''}</div>${bar5(e.morale,100)}${statRows(e)}
+  <div class="kv">Lohn <b>${eur(wageOf(e))}/s</b> · Vertrag <b style="color:${warn?'#c1281d':'inherit'}">${fmtT(left)}</b></div>
+  <div class="btnrow" style="flex-wrap:wrap"><select style="flex:1 1 100%" onchange="assign(${e.id},this.value)"><option value="-1" ${e.unit===-1?'selected':''}>${e.role==='operator'?'Nicht zugewiesen':'Aktiver Dienst'}</option>${opts}<option value="-2" ${e.unit===-2?'selected':''}>Reserve</option></select>
+  <button class="btn" style="flex:1 1 30%;font-size:11px" ${e.lvl>=10||S.money<trainCost(e)?'disabled':''} onclick="train(${e.id})">Weiterbilden<small>${eur(trainCost(e))}</small></button>
+  <button class="btn gr" style="flex:1 1 30%;font-size:11px" ${e.prom||e.lvl<5||S.money<promoCost(e)?'disabled':''} onclick="promote(${e.id})">${e.prom?'Fachkraft':'Befördern'}<small>${e.prom?'':e.lvl<5?'ab Stufe 5':eur(promoCost(e))}</small></button>
+  <button class="btn or" style="flex:1 1 30%;font-size:11px" ${S.money<staffRate()*900?'disabled':''} onclick="moraleBonus(${e.id})">Prämie<small>${eur(staffRate()*900)}</small></button>
+  ${warn?`<button class="btn gr" style="flex:1 1 46%;font-size:11px" onclick="renew(${e.id},.05)">Verlängern +5 %</button><button class="btn" style="flex:1 1 46%;font-size:11px" onclick="renew(${e.id},.15)">Verlängern +15 %</button>`:''}
+  <button class="btn red" style="flex:1 1 100%;font-size:11px" onclick="if(window.__fa===${e.id}){window.__fa=0;fire(${e.id});}else{window.__fa=${e.id};render(true);toast('Nochmal tippen zum Kündigen');}">${window.__fa===e.id?'Wirklich kündigen?':'Kündigen'}</button></div></div>`;});
+ return h;}
 function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><div class="hint2">Das Spiel bildet das Trockenverfahren deines Werks nach. Die Zahlen aus den Betriebsunterlagen sind belegt, Preise und Kosten im Spiel sind Spielwerte.</div>
 <details open><summary>Prozesskette im Spiel</summary><ol><li><b>Hackschnitzel- und Brennstoff-Annahme:</b> LKW liefern nur Hackschnitzel (Nadelholz-Restholz) und Brennstoff (Altholz, Rinde).</li><li><b>Energieanlage:</b> Aus Brennstoff entsteht Feuer, daraus Dampf, der über Rohre zu Refiner, Trockner und Dampfpresse geht.</li><li><b>Refiner:</b> Vordämpfen, Kochen unter Druck, Mahlen zu Fasern. Eine Blowline (Rohr) fördert sie weiter.</li><li><b>Trockner:</b> Rohrstromtrockner bringt die Fasern auf wenige Prozent Restfeuchte.</li><li><b>Beleimungsaggregat:</b> Faserbunker, dann Beleimung mit fein verdüstem Harz; Förderung wieder durch Rohre.</li><li><b>Formstation:</b> Faserbunker der Vorpresse, Streuköpfe formen die Matte, Sensoren prüfen Gewicht und Fremdkörper, die Vorpresse verdichtet vor.</li><li><b>Dampfpresse:</b> Pressen und Aushärten mit Dampf; je nach Produkt wird die Platte mit Latex besprüht.</li><li><b>Diagonalsäge:</b> schneidet die laufende Platte auf Länge, Lasersensor prüft das Maß.</li><li><b>Profilierung:</b> je nach Produkt mit oder ohne Nut & Feder, Kamerakontrolle.</li><li><b>Verpackung:</b> Roboter palettieren, Kantenschutz und Packband sichern, der Palettenfolierer umhüllt die Palette.</li><li><b>Lager:</b> Paletten bis zur Abholung durch die Kunden.</li></ol></details>
 <details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>Beleimungsaggregat: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
@@ -162,12 +188,12 @@ function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.ma
  <div class="btnrow"><button class="btn gr" ${g<1?'disabled':''} onclick="prestige()">Neues Werk gründen<small>${g<1?'ab 5 Mrd. € verdient':'+'+g+' Aktien'}</small></button></div></div>
  <div class="card"><div class="nm" style="font-size:14px">Schichtprämie</div><div class="ds">Die Kasse füllt sich 2 Minuten doppelt so schnell, danach 10 Minuten Pause.</div><div class="btnrow"><button class="btn or" ${cd>0?'disabled':''} onclick="boost()">${IC.bolt} ${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
  <div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
-function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();}return '';}
+function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();}return '';}
 /* ---------- Render ---------- */
 function render(force){
  if(!S)return;
  const nb=S.u.filter(u=>u.br).length,gc=GOALS.filter(g=>!S.goals[g.k]&&g.chk()).length;
- const navH=[['list','factory','Anlagen',nb],['ord','clip','Aufträge',S.offers.length],['res','flask','Forschung',0],['goals','target','Ziele',gc],['werk','trophy','Werk',0]].map(([k,ic,n,b])=>`<button class="${UI.sheet===k||(k==='list'&&(UI.sheet==='st'||UI.sheet==='warte'))||(k==='werk'&&UI.sheet==='wissen')?'on':''}" onclick="navTo('${k}')">${IC[ic]}${n}${b?`<i>${b}</i>`:''}</button>`).join('');
+ const navH=[['list','factory','Anlagen',nb],['ord','clip','Aufträge',S.offers.length],['staff','user','Personal',S.apps.length],['res','flask','Forschung',0],['goals','target','Ziele',gc],['werk','trophy','Werk',0]].map(([k,ic,n,b])=>`<button class="${UI.sheet===k||(k==='list'&&(UI.sheet==='st'||UI.sheet==='warte'))||(k==='werk'&&UI.sheet==='wissen')?'on':''}" onclick="navTo('${k}')">${IC[ic]}${n}${b?`<i>${b}</i>`:''}</button>`).join('');
  if(navH!==render._nav){$('nav').innerHTML=navH;render._nav=navH;}
  const sh=$('sheet');sh.classList.toggle('open',UI.sheet!=='closed');
  if(UI.sheet!=='closed'){const html=sheetHTML();if(html!==lastHTML||force){const sb=$('sbody'),y=sb.scrollTop;sb.innerHTML=html;sb.scrollTop=y;lastHTML=html;}}else lastHTML='';
@@ -211,7 +237,7 @@ function gameTick(dt){
  coreTick(dt);
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
- if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000/((1+.12*nb)*modeM().wear);const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);
+ if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);
   if(cand.length&&inc>0){const i=cand[Math.floor(Math.random()*cand.length)];if(rl('auto')){FX.pop(i,'auto-repariert','#fff');}else{S.u[i].br=1;dirty();SFX.err();toast('Störung: '+TY(i).n+' – Kapazität nur 30 %. Tippe auf die Anlage!');render(true);}}}
  if(tn>S.nextBonus){S.nextBonus=tn+(70+Math.random()*90)*1000;showCoin();}
 }
@@ -226,7 +252,7 @@ function tutText(){
  if(u0.lv<4)return UI.sheet==='st'&&UI.st===0?'Tippe auf „Verbessern“, um die Annahme auszubauen.':'Tippe auf die Hackschnitzel-Annahme, um sie zu verbessern.';
  const nt=nextType();
  if(nt>=0&&nt<=TI.refiner&&!anyBuilding())return S.money>=TYPES[nt].build?'Tippe auf das grüne Schild und starte den Bau: '+TYPES[nt].n+'.':'Sammle Geld für den nächsten Bauabschnitt: '+TYPES[nt].n+'.';
- if(!S.u.some(u=>u.wk))return 'Mitarbeiter erhöhen die Kapazität einer Anlage um 25 %.';
+ if(!S.staff.length)return 'Stelle im Tab „Personal“ einen Operator ein – er erhöht die Kapazität einer Anlage.';
  S.tutDone=1;return null;}
 let tutLast='',helpOpen=false,helpT=0;
 const SPEEDS=[1,2,4,0];let spdI=0;function cycleSpeed(){spdI=(spdI+1)%SPEEDS.length;const s=SPEEDS[spdI];$('spd').textContent=s?s+'×':'⏸';toast(s?'Spielgeschwindigkeit '+s+'×':'Pause');}
@@ -271,6 +297,7 @@ function start(){
  S=load()||newState();if(!S.goals)S.goals={};
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  for(const u of S.u)u.br=0;
+ migrateStaff();
  shiftClocks(Math.max(0,now()-S.saved));
  $('help').textContent='?';$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
  W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[CFG.q]||3);}

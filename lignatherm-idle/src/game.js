@@ -52,7 +52,7 @@ function newState(keep){
  const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
-  mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
+  staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;}
  return s;}
 /* Einheiten (Units) */
@@ -72,7 +72,7 @@ const lvCap=i=>LVCAP[S.u[i].ct];
 const MODES={eco:{n:'Eco',cap:.7,opex:.05,wear:.6,d:'Weniger Leistung, kaum Energiekosten, seltener Störungen.'},normal:{n:'Normal',cap:1,opex:.10,wear:1,d:'Ausgewogener Betrieb.'},full:{n:'Volllast',cap:1.25,opex:.18,wear:1.6,d:'+25 % Leistung, deutlich höhere Energiekosten, mehr Störungen.'},over:{n:'Überlast',cap:1.5,opex:.30,wear:3,d:'+50 % Leistung, sehr hohe Energiekosten, viele Störungen.'}};
 const modeM=()=>MODES[S.mode]||MODES.normal;
 function setMode(m){if(!MODES[m])return;S.mode=m;dirty();SFX.up();toast('Betriebsmodus: '+MODES[m].n);render(true);}
-function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+0.25*u.wk)*(1+0.08*rl('flow'))*modeM().cap;if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c;}
+function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+opBonus(i))*techBonus()*(1+0.08*rl('flow'))*modeM().cap;if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c;}
 const typeCap=t=>{let c=0;for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)c+=cap(i);return c;};
 function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[PRODCHAIN[k]]))p=k;else break;}return PRODCHAIN[p];}
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
@@ -85,7 +85,7 @@ const unitCost=k=>chipPrice()*(k==='chips'?0.35:0.25);                          
 const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
 const mktCost=t=>chipPrice()*400*Math.pow(6,t);
 const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
-const sellPrice=()=>chipPrice()*0.9*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller);
+const sellPrice=()=>chipPrice()*0.9*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller)*sellerBonus();
 const reserveFrac=()=>typeBuilt(TI.refiner)?0.5:0.25;                                   // Rest bleibt für die Produktion
 const sellable=()=>Math.max(0,S.sil.chips-siloCap('chips')*reserveFrac());
 function sellChips(){if(!logActive('chips'))return SFX.err();if(S.sil.chips<0)S.sil.chips=siloCap('chips')*.8;const a=sellable();if(a<1)return SFX.err();const v=a*sellPrice();S.sil.chips-=a;S.money+=v;S.trade.sold+=a;S.trade.rev+=v;S.run+=v;S.total+=v;dirty();SFX.coin();toast('Verkauft: '+fmt(a)+' Einheiten Hackschnitzel für '+eur(v));render(true);}
@@ -149,7 +149,6 @@ const potFrac=()=>Math.min(1,S.pot/potCap());
 function collect(){if(potFrac()<0.999)return SFX.err();const v=S.pot;S.pot=0;S.money+=v;S.run+=v;S.total+=v;S.stats.collects++;dirty();SFX.coin();FX.at(innerWidth/2,innerHeight*0.62,'+'+fmt(v),'#ffe45c');render(true);}
 const upCost=(i,n)=>TY(i).upg*Math.pow(G_UP,S.u[i].lv)*(Math.pow(G_UP,n)-1)/(G_UP-1);
 function maxBuy(i){const room=lvCap(i)-S.u[i].lv;let n=0,m=S.money,c=TY(i).upg*Math.pow(G_UP,S.u[i].lv);while(n<room&&n<1000&&m>=c){m-=c;c*=G_UP;n++;}return n;}
-const wkCost=i=>TY(i).upg*60*Math.pow(6,S.u[i].wk);
 const modCost=i=>TY(i).upg*Math.pow(G_UP,lvCap(i))*(5+2*S.u[i].ct);
 const modTime=i=>MODT[Math.min(S.u[i].ct,MODT.length-1)]*(1+S.u[i].t*.15);
 const speedCost=sec=>Math.max(1,sec)*(income()*2.2+TYPES[0].upg);
@@ -164,7 +163,7 @@ const slotFree=k=>!S.u.some(u=>u.slot===k);
 const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id]))r.add(t.slot);return r;};
 const freeSlots=()=>{const r=reservedSlots(),a=[];for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!r.has(k))a.push(k);return a;};
 const minLv=()=>Math.min(...S.u.filter(u=>u.lv>0).map(u=>u.lv));
-const totW=()=>S.u.reduce((a,u)=>a+u.wk,0);
+const totW=()=>S.staff.length;
 const totCt=()=>S.u.reduce((a,u)=>a+u.ct,0);
 /* ---------- Ziele ---------- */
 const GOALS=[];
@@ -193,7 +192,7 @@ function toast(t){const tb=$('toast');const d=document.createElement('div');d.te
 function buy(i,mul){const u=S.u[i],room=lvCap(i)-u.lv;if(room<=0)return SFX.err();let n=mul==='max'?maxBuy(i):Math.min(mul,room);if(n<1)return SFX.err();const c=upCost(i,n);if(S.money<c)return SFX.err();
  const before=msMult(u.lv);S.money-=c;u.lv+=n;dirty();if(msMult(u.lv)>before){toast('Meilenstein: '+TY(i).n+' ×'+(msMult(u.lv)/before));SFX.build();}else SFX.up();
  FX.pop(i,'Lv '+u.lv,'#fff');render(true);}
-function hire(i){const u=S.u[i];if(u.wk>=5||S.money<wkCost(i))return SFX.err();S.money-=wkCost(i);u.wk++;dirty();SFX.up();toast('Mitarbeiter eingestellt');render(true);}
+function hire(i){openSheet('staff');}
 function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,TYPES[t].slot,startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
 const build=buildType;
 function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!freeSlots().includes(slot)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
@@ -234,6 +233,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
+ staffTick(dt);applicantTick(dt);
  { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  for(let k=S.orders.length-1;k>=0;k--){const o=S.orders[k];o.prog+=q*dt;

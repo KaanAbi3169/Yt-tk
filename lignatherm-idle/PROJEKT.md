@@ -26,13 +26,18 @@ Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt 
 - Leitwarte (Anlagen-Menü): Durchsatz, Einnahmen, Betriebskosten, Netto, regelbasierte Ursachenliste (Silo, Störungen, Engpass, Überangebot zwischen Stufen, LKW-Stau, Modus rechnet sich nicht), Silo/Logistik, Anlagenstatus. Dampfdruck/Feuerleistung sind aus der Auslastung abgeleitet (keine eigene Dampfsimulation).
 - Werk-Menü: Energiekosten und Nettogewinn.
 
+## Schritt 3 (Personal, erledigt – Kern)
+- `src/staff.js`: 5 Rollen (Operator, Elektriker, Instandhalter, Technologe, Verkäufer), Bewerber mit Eigenschaften, Einstellen/Ablehnen/Kündigen, Weiterbilden, Befördern, Prämie, Verträge (2 Spieljahre = 4 h Spielzeit, Verlängern +5/+15 %, Auto-Verlängerung), Moral (Störungen, Unterbesetzung), Abwesenheit, Reserve vertritt, Stellenlimits (+Abteilungen kaufbar), Lohn laufend.
+- Wirkungen: Operator → Kapazität, Elektriker → seltener Störungen, Instandhalter → automatische Reparatur, Technologe → Linien-Effizienz, Verkäufer → Verkaufspreis. Alte Mitarbeiter-Stufen werden beim Laden zu Operatoren migriert.
+- Nicht umgesetzt: Schichtplanung, Labor/Lehrlinge/Schichtleiter/Werkleiter/Service, Pausenräume/Kantine, sichtbare Reparaturwege der Mitarbeiter, Verhandlungen über Urlaub/Belastung.
+
 ## Bekannte Lücken / noch nicht implementiert (aus dem Master-Prompt)
-Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Temperatur-/Druck-Simulation, Labor/Latex-Shop/Reklamationen, Personalsystem (Bewerber, Verträge, Moral, Reserve, Schichten), Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
+Nicht begonnen: Baumodus mit Drehen/Verschieben/Einlagern/Undo, A*-Rohrverlegung, Temperatur-/Druck-Simulation, Labor/Latex-Shop/Reklamationen, Schichten und Pausenräume, Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
 Grafik: Modelle bleiben Low-Poly mit Detailshader; Framerate nur mit Software-Rendering getestet.
 
 ## Nächste Schritte (empfohlene Reihenfolge)
 1. (erledigt) Hackschnitzel-Verkauf + Rohstoffkosten.
 2. (erledigt) Leitwarte + Engpass-Ursachen + Betriebsmodi.
-3. Personalsystem (Datenmodell, Zuweisung, Moral) als eigenes Modul.
+3. (Kern erledigt) Personalsystem; offen: Schichten, Pausenräume, sichtbare Reparatur.
 4. Baumodus (Drehen/Verschieben/Einlagern) vor Rohr-Neuberechnung.
 5. Labor/Latex/Reklamation, danach Prestige-Stufen und Forschungsbaum.
