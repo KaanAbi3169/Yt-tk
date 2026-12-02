@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "videos": [
     {
       "yt_id": "BibnA5CKqjE",
@@ -172,6 +172,16 @@
       "avg_pct": 38.7
     },
     {
+      "yt_id": "IscKYh9UQtw",
+      "id": "N017",
+      "format": "wissen",
+      "hook": "Zahl-Schock",
+      "title": "Switch 2: 26,35 Millionen, aber die Hardware schwächelt #shorts",
+      "views": 44,
+      "avg_s": 18.0,
+      "avg_pct": 37.1
+    },
+    {
       "yt_id": "uX5CWBsnF20",
       "id": "X003",
       "format": "waswaerewenn",
@@ -187,7 +197,7 @@
       "format": "wissen",
       "hook": "drive-reserve",
       "title": "Stoßlüften oder Fenster kippen? Was wirklich besser ist 🪟 #shorts",
-      "views": 34,
+      "views": 36,
       "avg_s": 42.0,
       "avg_pct": 68.0
     },
@@ -227,7 +237,7 @@
       "format": "–",
       "hook": "–",
       "title": "Aufwachen im Jahr 1999 – mit deinem Handy von heute 📱 #shorts",
-      "views": 21,
+      "views": 22,
       "avg_s": 25.0,
       "avg_pct": 41.6
     },
@@ -237,9 +247,19 @@
       "format": "wissen",
       "hook": "Zahl-Schock",
       "title": "Black Friday und Cyber Monday 2026: Das erwartet der Handel #shorts",
-      "views": 19,
-      "avg_s": 8.0,
-      "avg_pct": 20.6
+      "views": 21,
+      "avg_s": 10.0,
+      "avg_pct": 26.9
+    },
+    {
+      "yt_id": "WwV00e-HCbc",
+      "id": "N011",
+      "format": "wissen",
+      "hook": "Du machst einen Fehler",
+      "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
+      "views": 18,
+      "avg_s": 18.0,
+      "avg_pct": 51.3
     },
     {
       "yt_id": "sIG9byeJjCc",
@@ -250,16 +270,6 @@
       "views": 18,
       "avg_s": 175.0,
       "avg_pct": 28.2
-    },
-    {
-      "yt_id": "WwV00e-HCbc",
-      "id": "N011",
-      "format": "wissen",
-      "hook": "Du machst einen Fehler",
-      "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
-      "views": 17,
-      "avg_s": 18.0,
-      "avg_pct": 51.3
     },
     {
       "yt_id": "dxoQebLi_lM",
@@ -302,6 +312,16 @@
       "avg_pct": 55.4
     },
     {
+      "yt_id": "qg-GSqSv6Zo",
+      "id": "E003",
+      "format": "lang",
+      "hook": "Kinetic-Doku Saison",
+      "title": "Weihnachten in Zahlen: Baum, Markt, Glühwein, Geschenke und Adventskranz",
+      "views": 4,
+      "avg_s": 129.0,
+      "avg_pct": 18.3
+    },
+    {
       "yt_id": "6t884vuFjR8",
       "id": "–",
       "format": "–",
@@ -310,6 +330,16 @@
       "views": 3,
       "avg_s": 0.0,
       "avg_pct": 0.0
+    },
+    {
+      "yt_id": "vt7UasBfnQc",
+      "id": "E002",
+      "format": "lang",
+      "hook": "Kinetic-Doku Nachrichten",
+      "title": "GTA 6: Rekord-Start? Alle Zahlen im Check (Wartezeit, Trailer, Preis, Umsatz)",
+      "views": 3,
+      "avg_s": 356.0,
+      "avg_pct": 50.0
     },
     {
       "yt_id": "yMDPQ4PEV9s",
@@ -350,16 +380,6 @@
       "views": 2,
       "avg_s": 6.0,
       "avg_pct": 9.7
-    },
-    {
-      "yt_id": "vt7UasBfnQc",
-      "id": "E002",
-      "format": "lang",
-      "hook": "Kinetic-Doku Nachrichten",
-      "title": "GTA 6: Rekord-Start? Alle Zahlen im Check (Wartezeit, Trailer, Preis, Umsatz)",
-      "views": 2,
-      "avg_s": 527.0,
-      "avg_pct": 73.9
     },
     {
       "yt_id": "o-o69fu5XBA",
