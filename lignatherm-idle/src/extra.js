@@ -13,13 +13,31 @@ const BRK=[0,1,2,3],brkCost=l=>income()*1800*Math.pow(3,l)+500;
 const sM=()=>SHIFT[S.shift==null?1:S.shift];
 function ctrM(){const c=S.ctr;return c&&now()<c.end&&quality()>=c.minq?c.m:1;}
 const wd=()=>WORLDS[S.world||0];
-const xM=()=>SEAS_M[season()].p*weather().p*(REC[S.rec==null?1:S.rec].p)*wd().val*sM().q*ctrM();
-const opexX=()=>SEAS_M[season()].o*weather().o*REC[S.rec==null?1:S.rec].o*wd().opex;
+const dens=()=>S.dens||160,thk=()=>S.thk||100;
+const recO=()=>.6+.4*dens()/160+.0015*(thk()-100);
+const recP=()=>1+.0006*(dens()-160)+.0008*(thk()-100);
+const xM=()=>SEAS_M[season()].p*weather().p*recP()*wd().val*sM().q*coverageM()*ctrM();
+const opexX=()=>SEAS_M[season()].o*weather().o*recO()*wd().opex;
+/* Schichtzuteilung */
+const SHN=['Früh','Spät','Nacht'];
+const nShifts=()=>(S.shift==null?1:S.shift)+1;
+const shiftOf=e=>{const i=S.staff.indexOf(e);return e.sh!=null?e.sh%3:i%nShifts();};
+function cycleShift(i){const e=S.staff[i];if(!e)return;e.sh=(shiftOf(e)+1)%3;dirty();SFX.up();render(true);}
+function coverage(){if(!S.staff.length)return 1;const n=nShifts(),cov=new Set();for(const e of S.staff){const s=shiftOf(e);if(s<n)cov.add(s);}return cov.size/n;}
+const coverageM=()=>S.staff.length?.92+.08*coverage():1;
+/* Wartung je Anlage */
+const wearOf=i=>S.u[i].wr||0;
+function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();if((S.parts||0)>0)S.parts--;else{const c=partCost()*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
+function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.parts||0)>0?'1 Ersatzteil':eur(partCost()*2)}</small></button></div>`;}
+/* Rohstoffqualität (Charge) */
+const chipQ=()=>Math.max(.8,Math.min(1.12,1+.07*Math.sin((S.gt||0)/420)+.05*Math.sin((S.gt||0)/97)));
 const supQ=()=>SUP[S.sup==null?1:S.sup].q,supC=()=>SUP[S.sup==null?1:S.sup].c;
 const partCost=()=>Math.max(40,income()*45);
 function buyParts(n){const c=partCost()*n;if(S.money<c)return SFX.err();S.money-=c;S.parts=(S.parts||0)+n;SFX.up();render(true);}
 function setShift(k){S.shift=k;dirty();SFX.up();render(true);}
-function setRec(k){S.rec=k;dirty();SFX.up();render(true);}
+function setRec(k){S.rec=k;S.dens=[110,160,230][k];dirty();SFX.up();render(true);}
+function setDens(v){S.dens=+v;S.rec=null;dirty();render(true);}
+function setThk(v){S.thk=+v;dirty();render(true);}
 function setSup(k){S.sup=k;dirty();SFX.up();render(true);}
 function buyBrk(){const l=S.brk||0;if(l>=3||S.money<brkCost(l))return SFX.err();S.money-=brkCost(l);S.brk=l+1;SFX.build();render(true);}
 function pickWorld(k){if(WORLDS[k].pl>(S.pl||0))return SFX.err();S.nw=k;SFX.up();prestige();}
@@ -37,6 +55,7 @@ function exTick(dt){
  if(dt>0)S.gt=(S.gt||0)+dt;
  const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
  const w=weather().n;if(exTick.lw!==w){if(exTick.lw!=null&&w!=='klar')toast('Wetter: '+w);exTick.lw=w;}
+ for(let i=0;i<S.u.length;i++)if(built(i)&&S.u[i].t!==0&&!S.u[i].br)S.u[i].wr=Math.min(1,(S.u[i].wr||0)+dt/2400*modeM().wear*(1-.4*Math.min(1,MECH/3)));
  if((S.brk||0)>0)for(const e of S.staff)if(e.morale<100)e.morale=Math.min(100,e.morale+.004*S.brk*dt);
  exTick.c=(exTick.c||0)+dt;if(exTick.c>3){exTick.c=0;chTick();}}
 function extraTip(){
@@ -45,6 +64,7 @@ function extraTip(){
  if(!S.rq.length&&S.stats.collects>5)return 'Ein Labor ist frei – starte eine Forschung im Tab „Forschung“.';
  if(!S.ctr&&now()>=(S.ctrCd||0)&&quality()>=.9&&S.stats.collects>8)return 'Ein Rahmenvertrag ist verfügbar (Finanzen): Bonus auf alle Einnahmen.';
  if(S.land===0&&S.money>landCost()*1.5)return 'Du kannst Grundstück kaufen (Baumodus → Werk anpassen).';
+ if(S.u.some((u,i)=>built(i)&&u.t!==0&&(u.wr||0)>.8))return 'Eine Anlage ist stark verschlissen – warte sie, bevor sie ausfällt.';
  return null;}
 function procWindow(){const m=modeM().cap,t=(now()/1000)%60,w=Math.sin(t/60*6.283)*.5;
  return [['Refiner-Druck',8+3*m+w,'bar',11],['Refiner-Temperatur',170+8*m+w*3,'°C',182],['Trockner-Eintritt',140+10*m+w*4,'°C',158],['Pressentemperatur',185+6*m+w*2,'°C',195]];}
@@ -52,7 +72,10 @@ function opsCard(){
  const sel=(arr,cur,fn)=>`<div class="seg">${arr.map((x,k)=>`<button class="${cur===k?'on':''}" onclick="${fn}(${k})">${x.n}</button>`).join('')}</div>`;
  let h=`<div class="card"><div class="nm" style="font-size:14px">Betrieb</div>
  <div class="kv">Schichtmodell <b>×${sM().q} Leistung · ×${sM().w} Lohn</b></div>${sel(SHIFT,S.shift==null?1:S.shift,'setShift')}
- <div class="kv" style="margin-top:6px">Produkt-Rezept <b>×${REC[S.rec==null?1:S.rec].o} Energie</b></div>${sel(REC,S.rec==null?1:S.rec,'setRec')}
+ <div class="kv" style="margin-top:6px">Produkt-Rezept <b>Dichte ${dens()} kg/m³ · ${thk()} mm</b></div>${sel(REC,S.rec==null?-1:S.rec,'setRec')}
+ <div class="kv">Dichte <input type="range" min="100" max="260" step="10" value="${dens()}" style="flex:1" onchange="setDens(this.value)"></div><div class="kv">Stärke <input type="range" min="40" max="200" step="10" value="${thk()}" style="flex:1" onchange="setThk(this.value)"></div>
+ <div class="ds">Energie ×${recO().toFixed(2).replace('.',',')} · Preis ×${recP().toFixed(2).replace('.',',')} (dichter und dicker = teurer in Herstellung und Verkauf)</div>
+ <div class="kv">Rohstoffcharge <b>${nf0(chipQ()*100)} % Qualität</b></div>
  <div class="kv" style="margin-top:6px">Holz-Lieferant <b>${nf0(supC()*100)} % Preis · Qualität ${supQ()>=0?'+':''}${nf0(supQ()*100)} %</b></div>${sel(SUP,S.sup==null?1:S.sup,'setSup')}
  <div class="kv" style="margin-top:6px">Ersatzteile <b>${S.parts||0}</b></div><div class="btnrow"><button class="btn" onclick="buyParts(5)">5 Teile<small>${eur(partCost()*5)}</small></button></div>
  <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
@@ -62,3 +85,13 @@ function opsCard(){
 function chCard(){return `<div class="card"><div class="nm" style="font-size:14px">Tagesaufgaben</div>`+(S.ch||[]).map(c=>{const t=CHT.find(x=>x.k===c.k),p=Math.min(1,(t.cur()-c.base)/c.n);return `<div class="kv">${chText(c)}<b>${eur(c.rw)}</b></div><div class="pb"><i style="width:${p*100}%"></i></div>`;}).join('')+`</div>`;}
 function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${n.x}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
 function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${fmtT((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+fmtT(cd):'Annehmen'}</button></div></div>`;}
+
+/* Geführtes Tutorial für die neueren Menüs */
+function tut2(){const s=S.seen||(S.seen={});if(S.tut2Done)return null;
+ if(S.stats.collects<4)return null;
+ if(!s.warte)return 'Tipp: Öffne im Tab „Anlagen“ die Leitwarte. Dort stellst du Betriebsmodus, Schichten, Rezept und Ersatzteile ein.';
+ if(!s.bm)return 'Tipp: Der Hammer-Knopf rechts öffnet den Baumodus – Anlagen verschieben, drehen, Anschlüsse wählen.';
+ if(!s.plan)return 'Tipp: Im Baumodus findest du „Werk anpassen“: Grundstück, Layouts und Farben.';
+ if(!s.res)return 'Tipp: Im Tab „Forschung“ schaltest du Boni und neue Technologien frei.';
+ if(!s.fin)return 'Tipp: Im Tab „Werk“ gibt es Finanzen mit Kredit, Konkurrenz und Rahmenverträgen.';
+ S.tut2Done=1;return null;}

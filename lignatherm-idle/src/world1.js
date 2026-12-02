@@ -44,7 +44,7 @@ class MB{
  constructor(){this.vp=[];this.vn=[];this.vc=[];this.gp=[];this.gn=[];this.gc=[];}
  _add(kind,seg,rt,x,y,z,sx,sy,sz,q,color,glow){
   const g=base(kind,seg,rt);const pos=g.attributes.position.array;
-  _p.set(x,y,z);_s.set(sx,sy,sz);_m.compose(_p,q,_s);const e=_m.elements;
+  _p.set(x,y+(this.oy||0),z);_s.set(sx,sy,sz);_m.compose(_p,q,_s);const e=_m.elements;
   const col=new THREE.Color(color);const P=glow?this.gp:this.vp,N=glow?this.gn:this.vn,C=glow?this.gc:this.vc;
   for(let i=0;i<pos.length;i+=9){
    const v=[];for(let k=0;k<3;k++){const px=pos[i+k*3],py=pos[i+k*3+1],pz=pos[i+k*3+2];v.push(e[0]*px+e[4]*py+e[8]*pz+e[12],e[1]*px+e[5]*py+e[9]*pz+e[13],e[2]*px+e[6]*py+e[10]*pz+e[14]);}

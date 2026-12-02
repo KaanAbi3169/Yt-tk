@@ -44,6 +44,10 @@ t('betrieb/vertrag/aufgaben/kredit',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2
  setShift(2);setRec(0);setSup(2);buyParts(5);const pa=S.parts;S.u[2].br=1;repair(2);if(S.parts!==pa-1||S.u[2].br)return false;
  S.stats.collects=9;S.ctrCd=0;acceptContract();if(!S.ctr)return false;chTick();S.ch[0].base=-1e30;chTick();
  borrow(100);repay(S.loan);openSheet('fin');openSheet('warte');if(!document.getElementById('sbody').innerHTML.includes('Prozessfenster'))return false;setShift(1);setRec(1);setSup(1);return S.ch.length===3;}));
+t('wartung/schicht/rezept/tutorial',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mkUnit(k,TYPES[k].slot,40,0));S.money=1e9;S.parts=3;S.u[2].wr=.7;dirty();
+ maintain(2);if(S.u[2].wr!==0||S.parts!==2)return false;S.staff=[{name:'A B',role:'operator',unit:0,morale:70,lvl:1,wm:1,speed:1,quality:1,reliab:1,end:1e9,trait:'x',hue:1}];const c0=coverage();cycleShift(0);
+ setDens(200);setThk(120);if(!(recO()>1&&recP()>1))return false;setRec(1);if(dens()!==160)return false;S.staff=[];
+ S.stats.collects=9;S.seen={};const a=tut2();if(!a)return false;return typeof c0==='number';}));
 await p.evaluate(()=>{G.S.run=9e12;doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=2&&G.S.u.length===1));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);

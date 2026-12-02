@@ -165,11 +165,12 @@ const LANE={chips:{x:43.4,dir:1},fuel:{x:46.4,dir:1}};
 const spawnT={chips:2,fuel:6};
 
 /* ---------- Arbeiter (Instancing) ---------- */
-const workerInst=[];
+const workerInst=[];let mechInst=null;
 function buildWorkers(){
  const vest=['#ff8a2b','#2f9be0','#3fb85a'];
  const geoOf=v=>{const mb=new MB();mb.B(-.16,0,0,.15,.58,.16,'#2b3550');mb.B(.16,0,0,.15,.58,.16,'#2b3550');mb.B(-.16,0,.04,.17,.14,.24,'#3a2a20');mb.B(.16,0,.04,.17,.14,.24,'#3a2a20');mb.B(0,.58,0,.5,.62,.3,v);mb.B(0,.92,.155,.5,.07,.03,'#f2f2f2');mb.B(0,.74,.155,.5,.06,.03,'#f2f2f2');mb.B(-.34,.62,0,.12,.52,.16,v);mb.B(.34,.62,0,.12,.52,.16,v);mb.B(-.34,.55,0,.1,.12,.14,'#e0b890');mb.B(.34,.55,0,.1,.12,.14,'#e0b890');mb.C(0,1.2,0,.17,.3,'#e8c29a',8);mb.C(0,1.42,0,.22,.15,'#ffd400',9);mb.B(0,1.45,.2,.2,.04,.12,'#e6bd00');const m=mb.mesh();return m.children[0].geometry;};
  vest.forEach(v=>{const im=new THREE.InstancedMesh(geoOf(v),W3.MAT,16);im.castShadow=false;im.frustumCulled=false;im.count=0;scene.add(im);workerInst.push(im);});
+ mechInst=new THREE.InstancedMesh(geoOf('#e8d11c'),W3.MAT,8);mechInst.frustumCulled=false;mechInst.count=0;scene.add(mechInst);
 }
 /* ---------- Partikel ---------- */
 const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.55,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
@@ -350,6 +351,11 @@ function updateWorkers(dt){
  workerInst.forEach((im,ci)=>{const L=wkData[ci];const cnt=Math.min(L.length/4,16)|0;im.count=cnt;
   for(let j=0;j<cnt;j++){const o=j*4;const bob=Math.sin(tAll*3+L[o+2]*1.3+L[o+3])*.06;_wp.set(L[o],Math.abs(bob),L[o+1]);_wq.setFromAxisAngle(_Y,Math.sin(tAll*.7+L[o+2]+L[o+3])*.6);_wm.compose(_wp,_wq,_ws);im.setMatrixAt(j,_wm);}
   im.instanceMatrix.needsUpdate=true;});
+ // Mechaniker an defekten Anlagen (sichtbare Reparatur)
+ if(mechInst){let n=0;if(MECH>0)for(let i=0;i<S.u.length&&n<8;i++){const u=S.u[i];if(!u.br||u.stored)continue;const p=posOf(i);
+   _wp.set(p[0]+2.2,Math.abs(Math.sin(tAll*9+i))*.05,p[1]+5.6);_wq.setFromAxisAngle(_Y,.5+Math.sin(tAll*4)*.15);_wm.compose(_wp,_wq,_ws);mechInst.setMatrixAt(n++,_wm);
+   if(((tAll*8)|0)%3===0)emit(steam,p[0]+1.6,1.3,p[1]+5.4,'steam');if(((tAll*.6+i)|0)!==((tAll*.6+i-dt*.6)|0))FX.pop(i,'Reparatur '+nf0(Math.min(1,u.rp||0)*100)+' %','#ffe45c');}
+  W3.mechN=n;mechInst.count=n;mechInst.visible=CS.zoom>0.95;mechInst.instanceMatrix.needsUpdate=true;}
 }
 
 /* ---------- Rendern + adaptive Qualität ---------- */

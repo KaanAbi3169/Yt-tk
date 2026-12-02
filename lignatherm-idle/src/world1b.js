@@ -59,6 +59,11 @@ function terrainTex(){
  // Wald-Flecken (dunkel)
  for(let i=0;i<70;i++){g.fillStyle=R()<.5?'rgba(30,90,50,.22)':'rgba(40,100,55,.18)';g.beginPath();g.ellipse(R()*M,R()*M,(10+R()*30)*ss/2,(8+R()*22)*ss/2,R()*3,0,7);g.fill();}
  const tx=new THREE.CanvasTexture(c);tx.anisotropy=2;return tx;}
+function hgt(x,z){const r=Math.hypot(x,z);if(r<125)return 0;let f=Math.min(1,(r-125)/90);f=f*f*(3-2*f);
+ const rd=Math.min(1,Math.abs(x-44)/28),rv=Math.min(1,Math.max(0,(Math.abs(z+150)-55)/30));
+ const n=Math.sin(x*.021+1.3)*Math.cos(z*.017)+.6*Math.sin(x*.047+z*.039)+.35*Math.sin(z*.083-x*.05);
+ return Math.max(0,(n+1.1))*5.2*f*rd*rv;}
+W3.hgt=hgt;
 function buildHills(){
  const mb=new MB();
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+R()*.2,r=240+R()*40,h=26+R()*38,w=48+R()*44;const x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -72,7 +77,7 @@ function buildForest(){
   else if(k<.9){mb.C(x,0,z,.22*s,1.2*s,'#6b4a26',5);mb.C(x,1.0*s,z,1.45*s,1.6*s,['#5fae4e','#7cbc46','#4f9e4a'][Math.floor(R()*3)],8,.4);mb.C(x+.6*s,1.4*s,z+.3*s,.9*s,1.0*s,'#6fb852',7,.4);}
   else{mb.C(x,0,z,.2*s,2.4*s,'#c9c2b0',5);mb.C(x,2.0*s,z,1.1*s,1.8*s,'#8fc25a',7,.35);}};
  for(let i=0;i<230;i++){const x=(R()-.5)*150,z=(R()-.5)*150;if(inYard(x,z)||Math.abs(x-44)<5)continue;tree(near,x,z,.8+R()*.8,R());}
- for(let i=0;i<300;i++){const a=R()*Math.PI*2,r=82+R()*140;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-44)<6&&Math.abs(z)<120)continue;tree(far,x,z,1+R()*1.2,R()*.9);}
+ for(let i=0;i<300;i++){const a=R()*Math.PI*2,r=82+R()*140;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-44)<6&&Math.abs(z)<120)continue;far.oy=hgt(x,z)-.2;tree(far,x,z,1+R()*1.2,R()*.9);}far.oy=0;
  const mk=(mb,shadow)=>{const m=mb.mesh();m.traverse(o=>{if(o.isMesh){o.castShadow=shadow;}});scene.add(m);return m;};
  mk(near,true);mk(far,false);}
 /* Nebengebäude, Zaun, Fahrzeuge, Deko */
@@ -137,7 +142,8 @@ function buildSite(){
 }
 W3.buildStatic=function(){
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:groundTex()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);W3.ground=ground;
- const ter=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);
+ const tg=new THREE.PlaneGeometry(600,600,150,150);{const pa=tg.attributes.position;for(let i=0;i<pa.count;i++)pa.setZ(i,hgt(pa.getX(i),-pa.getY(i)));tg.computeVertexNormals();}
+ const ter=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);
  const far=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshLambertMaterial({color:'#6a9a4e'}));far.rotation.x=-Math.PI/2;far.position.y=-.3;scene.add(far);
  buildHills();buildForest();buildSite();
  // Straßenlampen (gemergt, wächst mit Fortschritt)

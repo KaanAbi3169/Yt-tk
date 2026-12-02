@@ -681,6 +681,7 @@ function qualityParts(){labInit();const p=[];const add=(n,v)=>p.push({n,v});
  const ops=S.staff.filter(e=>e.role==='operator'&&e.unit>=0);if(ops.length){const aq=ops.reduce((a,e)=>a+e.quality,0)/ops.length;add('Operator-Qualifikation',.06*(aq-1));}
  if(S.staff.length&&MORALE_AVG<40)add('Niedrige Moral',-.05);
  if(supQ())add('Holz-Lieferant',supQ());
+ add('Rohstoffcharge',(chipQ()-1)*.5);
  return p;}
 let _q=1.0,_qT=0;
 function quality(){const n=performance.now();if(n-_qT<500)return _q;_qT=n;_q=Math.max(.3,Math.min(1.3,qualityParts().reduce((a,x)=>a+x.v,0)));return _q;}
@@ -720,13 +721,31 @@ const BRK=[0,1,2,3],brkCost=l=>income()*1800*Math.pow(3,l)+500;
 const sM=()=>SHIFT[S.shift==null?1:S.shift];
 function ctrM(){const c=S.ctr;return c&&now()<c.end&&quality()>=c.minq?c.m:1;}
 const wd=()=>WORLDS[S.world||0];
-const xM=()=>SEAS_M[season()].p*weather().p*(REC[S.rec==null?1:S.rec].p)*wd().val*sM().q*ctrM();
-const opexX=()=>SEAS_M[season()].o*weather().o*REC[S.rec==null?1:S.rec].o*wd().opex;
+const dens=()=>S.dens||160,thk=()=>S.thk||100;
+const recO=()=>.6+.4*dens()/160+.0015*(thk()-100);
+const recP=()=>1+.0006*(dens()-160)+.0008*(thk()-100);
+const xM=()=>SEAS_M[season()].p*weather().p*recP()*wd().val*sM().q*coverageM()*ctrM();
+const opexX=()=>SEAS_M[season()].o*weather().o*recO()*wd().opex;
+/* Schichtzuteilung */
+const SHN=['Früh','Spät','Nacht'];
+const nShifts=()=>(S.shift==null?1:S.shift)+1;
+const shiftOf=e=>{const i=S.staff.indexOf(e);return e.sh!=null?e.sh%3:i%nShifts();};
+function cycleShift(i){const e=S.staff[i];if(!e)return;e.sh=(shiftOf(e)+1)%3;dirty();SFX.up();render(true);}
+function coverage(){if(!S.staff.length)return 1;const n=nShifts(),cov=new Set();for(const e of S.staff){const s=shiftOf(e);if(s<n)cov.add(s);}return cov.size/n;}
+const coverageM=()=>S.staff.length?.92+.08*coverage():1;
+/* Wartung je Anlage */
+const wearOf=i=>S.u[i].wr||0;
+function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();if((S.parts||0)>0)S.parts--;else{const c=partCost()*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
+function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.parts||0)>0?'1 Ersatzteil':eur(partCost()*2)}</small></button></div>`;}
+/* Rohstoffqualität (Charge) */
+const chipQ=()=>Math.max(.8,Math.min(1.12,1+.07*Math.sin((S.gt||0)/420)+.05*Math.sin((S.gt||0)/97)));
 const supQ=()=>SUP[S.sup==null?1:S.sup].q,supC=()=>SUP[S.sup==null?1:S.sup].c;
 const partCost=()=>Math.max(40,income()*45);
 function buyParts(n){const c=partCost()*n;if(S.money<c)return SFX.err();S.money-=c;S.parts=(S.parts||0)+n;SFX.up();render(true);}
 function setShift(k){S.shift=k;dirty();SFX.up();render(true);}
-function setRec(k){S.rec=k;dirty();SFX.up();render(true);}
+function setRec(k){S.rec=k;S.dens=[110,160,230][k];dirty();SFX.up();render(true);}
+function setDens(v){S.dens=+v;S.rec=null;dirty();render(true);}
+function setThk(v){S.thk=+v;dirty();render(true);}
 function setSup(k){S.sup=k;dirty();SFX.up();render(true);}
 function buyBrk(){const l=S.brk||0;if(l>=3||S.money<brkCost(l))return SFX.err();S.money-=brkCost(l);S.brk=l+1;SFX.build();render(true);}
 function pickWorld(k){if(WORLDS[k].pl>(S.pl||0))return SFX.err();S.nw=k;SFX.up();prestige();}
@@ -744,6 +763,7 @@ function exTick(dt){
  if(dt>0)S.gt=(S.gt||0)+dt;
  const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
  const w=weather().n;if(exTick.lw!==w){if(exTick.lw!=null&&w!=='klar')toast('Wetter: '+w);exTick.lw=w;}
+ for(let i=0;i<S.u.length;i++)if(built(i)&&S.u[i].t!==0&&!S.u[i].br)S.u[i].wr=Math.min(1,(S.u[i].wr||0)+dt/2400*modeM().wear*(1-.4*Math.min(1,MECH/3)));
  if((S.brk||0)>0)for(const e of S.staff)if(e.morale<100)e.morale=Math.min(100,e.morale+.004*S.brk*dt);
  exTick.c=(exTick.c||0)+dt;if(exTick.c>3){exTick.c=0;chTick();}}
 function extraTip(){
@@ -752,6 +772,7 @@ function extraTip(){
  if(!S.rq.length&&S.stats.collects>5)return 'Ein Labor ist frei – starte eine Forschung im Tab „Forschung“.';
  if(!S.ctr&&now()>=(S.ctrCd||0)&&quality()>=.9&&S.stats.collects>8)return 'Ein Rahmenvertrag ist verfügbar (Finanzen): Bonus auf alle Einnahmen.';
  if(S.land===0&&S.money>landCost()*1.5)return 'Du kannst Grundstück kaufen (Baumodus → Werk anpassen).';
+ if(S.u.some((u,i)=>built(i)&&u.t!==0&&(u.wr||0)>.8))return 'Eine Anlage ist stark verschlissen – warte sie, bevor sie ausfällt.';
  return null;}
 function procWindow(){const m=modeM().cap,t=(now()/1000)%60,w=Math.sin(t/60*6.283)*.5;
  return [['Refiner-Druck',8+3*m+w,'bar',11],['Refiner-Temperatur',170+8*m+w*3,'°C',182],['Trockner-Eintritt',140+10*m+w*4,'°C',158],['Pressentemperatur',185+6*m+w*2,'°C',195]];}
@@ -759,7 +780,10 @@ function opsCard(){
  const sel=(arr,cur,fn)=>`<div class="seg">${arr.map((x,k)=>`<button class="${cur===k?'on':''}" onclick="${fn}(${k})">${x.n}</button>`).join('')}</div>`;
  let h=`<div class="card"><div class="nm" style="font-size:14px">Betrieb</div>
  <div class="kv">Schichtmodell <b>×${sM().q} Leistung · ×${sM().w} Lohn</b></div>${sel(SHIFT,S.shift==null?1:S.shift,'setShift')}
- <div class="kv" style="margin-top:6px">Produkt-Rezept <b>×${REC[S.rec==null?1:S.rec].o} Energie</b></div>${sel(REC,S.rec==null?1:S.rec,'setRec')}
+ <div class="kv" style="margin-top:6px">Produkt-Rezept <b>Dichte ${dens()} kg/m³ · ${thk()} mm</b></div>${sel(REC,S.rec==null?-1:S.rec,'setRec')}
+ <div class="kv">Dichte <input type="range" min="100" max="260" step="10" value="${dens()}" style="flex:1" onchange="setDens(this.value)"></div><div class="kv">Stärke <input type="range" min="40" max="200" step="10" value="${thk()}" style="flex:1" onchange="setThk(this.value)"></div>
+ <div class="ds">Energie ×${recO().toFixed(2).replace('.',',')} · Preis ×${recP().toFixed(2).replace('.',',')} (dichter und dicker = teurer in Herstellung und Verkauf)</div>
+ <div class="kv">Rohstoffcharge <b>${nf0(chipQ()*100)} % Qualität</b></div>
  <div class="kv" style="margin-top:6px">Holz-Lieferant <b>${nf0(supC()*100)} % Preis · Qualität ${supQ()>=0?'+':''}${nf0(supQ()*100)} %</b></div>${sel(SUP,S.sup==null?1:S.sup,'setSup')}
  <div class="kv" style="margin-top:6px">Ersatzteile <b>${S.parts||0}</b></div><div class="btnrow"><button class="btn" onclick="buyParts(5)">5 Teile<small>${eur(partCost()*5)}</small></button></div>
  <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
@@ -769,6 +793,16 @@ function opsCard(){
 function chCard(){return `<div class="card"><div class="nm" style="font-size:14px">Tagesaufgaben</div>`+(S.ch||[]).map(c=>{const t=CHT.find(x=>x.k===c.k),p=Math.min(1,(t.cur()-c.base)/c.n);return `<div class="kv">${chText(c)}<b>${eur(c.rw)}</b></div><div class="pb"><i style="width:${p*100}%"></i></div>`;}).join('')+`</div>`;}
 function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${n.x}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
 function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${fmtT((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+fmtT(cd):'Annehmen'}</button></div></div>`;}
+
+/* Geführtes Tutorial für die neueren Menüs */
+function tut2(){const s=S.seen||(S.seen={});if(S.tut2Done)return null;
+ if(S.stats.collects<4)return null;
+ if(!s.warte)return 'Tipp: Öffne im Tab „Anlagen“ die Leitwarte. Dort stellst du Betriebsmodus, Schichten, Rezept und Ersatzteile ein.';
+ if(!s.bm)return 'Tipp: Der Hammer-Knopf rechts öffnet den Baumodus – Anlagen verschieben, drehen, Anschlüsse wählen.';
+ if(!s.plan)return 'Tipp: Im Baumodus findest du „Werk anpassen“: Grundstück, Layouts und Farben.';
+ if(!s.res)return 'Tipp: Im Tab „Forschung“ schaltest du Boni und neue Technologien frei.';
+ if(!s.fin)return 'Tipp: Im Tab „Werk“ gibt es Finanzen mit Kredit, Konkurrenz und Rahmenverträgen.';
+ S.tut2Done=1;return null;}
 
 /* =====================  3D-WELT  (Three.js, orthografische Iso-Kamera)  =====================
    Teil 1: Renderer, Geometrie-Baukasten (gemergte Low-Poly-Modelle), Bodentextur, statische Deko */
@@ -816,7 +850,7 @@ class MB{
  constructor(){this.vp=[];this.vn=[];this.vc=[];this.gp=[];this.gn=[];this.gc=[];}
  _add(kind,seg,rt,x,y,z,sx,sy,sz,q,color,glow){
   const g=base(kind,seg,rt);const pos=g.attributes.position.array;
-  _p.set(x,y,z);_s.set(sx,sy,sz);_m.compose(_p,q,_s);const e=_m.elements;
+  _p.set(x,y+(this.oy||0),z);_s.set(sx,sy,sz);_m.compose(_p,q,_s);const e=_m.elements;
   const col=new THREE.Color(color);const P=glow?this.gp:this.vp,N=glow?this.gn:this.vn,C=glow?this.gc:this.vc;
   for(let i=0;i<pos.length;i+=9){
    const v=[];for(let k=0;k<3;k++){const px=pos[i+k*3],py=pos[i+k*3+1],pz=pos[i+k*3+2];v.push(e[0]*px+e[4]*py+e[8]*pz+e[12],e[1]*px+e[5]*py+e[9]*pz+e[13],e[2]*px+e[6]*py+e[10]*pz+e[14]);}
@@ -996,6 +1030,11 @@ function terrainTex(){
  // Wald-Flecken (dunkel)
  for(let i=0;i<70;i++){g.fillStyle=R()<.5?'rgba(30,90,50,.22)':'rgba(40,100,55,.18)';g.beginPath();g.ellipse(R()*M,R()*M,(10+R()*30)*ss/2,(8+R()*22)*ss/2,R()*3,0,7);g.fill();}
  const tx=new THREE.CanvasTexture(c);tx.anisotropy=2;return tx;}
+function hgt(x,z){const r=Math.hypot(x,z);if(r<125)return 0;let f=Math.min(1,(r-125)/90);f=f*f*(3-2*f);
+ const rd=Math.min(1,Math.abs(x-44)/28),rv=Math.min(1,Math.max(0,(Math.abs(z+150)-55)/30));
+ const n=Math.sin(x*.021+1.3)*Math.cos(z*.017)+.6*Math.sin(x*.047+z*.039)+.35*Math.sin(z*.083-x*.05);
+ return Math.max(0,(n+1.1))*5.2*f*rd*rv;}
+W3.hgt=hgt;
 function buildHills(){
  const mb=new MB();
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+R()*.2,r=240+R()*40,h=26+R()*38,w=48+R()*44;const x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -1009,7 +1048,7 @@ function buildForest(){
   else if(k<.9){mb.C(x,0,z,.22*s,1.2*s,'#6b4a26',5);mb.C(x,1.0*s,z,1.45*s,1.6*s,['#5fae4e','#7cbc46','#4f9e4a'][Math.floor(R()*3)],8,.4);mb.C(x+.6*s,1.4*s,z+.3*s,.9*s,1.0*s,'#6fb852',7,.4);}
   else{mb.C(x,0,z,.2*s,2.4*s,'#c9c2b0',5);mb.C(x,2.0*s,z,1.1*s,1.8*s,'#8fc25a',7,.35);}};
  for(let i=0;i<230;i++){const x=(R()-.5)*150,z=(R()-.5)*150;if(inYard(x,z)||Math.abs(x-44)<5)continue;tree(near,x,z,.8+R()*.8,R());}
- for(let i=0;i<300;i++){const a=R()*Math.PI*2,r=82+R()*140;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-44)<6&&Math.abs(z)<120)continue;tree(far,x,z,1+R()*1.2,R()*.9);}
+ for(let i=0;i<300;i++){const a=R()*Math.PI*2,r=82+R()*140;const x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x-44)<6&&Math.abs(z)<120)continue;far.oy=hgt(x,z)-.2;tree(far,x,z,1+R()*1.2,R()*.9);}far.oy=0;
  const mk=(mb,shadow)=>{const m=mb.mesh();m.traverse(o=>{if(o.isMesh){o.castShadow=shadow;}});scene.add(m);return m;};
  mk(near,true);mk(far,false);}
 /* Nebengebäude, Zaun, Fahrzeuge, Deko */
@@ -1074,7 +1113,8 @@ function buildSite(){
 }
 W3.buildStatic=function(){
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:groundTex()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);W3.ground=ground;
- const ter=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);
+ const tg=new THREE.PlaneGeometry(600,600,150,150);{const pa=tg.attributes.position;for(let i=0;i<pa.count;i++)pa.setZ(i,hgt(pa.getX(i),-pa.getY(i)));tg.computeVertexNormals();}
+ const ter=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);
  const far=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshLambertMaterial({color:'#6a9a4e'}));far.rotation.x=-Math.PI/2;far.position.y=-.3;scene.add(far);
  buildHills();buildForest();buildSite();
  // Straßenlampen (gemergt, wächst mit Fortschritt)
@@ -1581,11 +1621,12 @@ const LANE={chips:{x:43.4,dir:1},fuel:{x:46.4,dir:1}};
 const spawnT={chips:2,fuel:6};
 
 /* ---------- Arbeiter (Instancing) ---------- */
-const workerInst=[];
+const workerInst=[];let mechInst=null;
 function buildWorkers(){
  const vest=['#ff8a2b','#2f9be0','#3fb85a'];
  const geoOf=v=>{const mb=new MB();mb.B(-.16,0,0,.15,.58,.16,'#2b3550');mb.B(.16,0,0,.15,.58,.16,'#2b3550');mb.B(-.16,0,.04,.17,.14,.24,'#3a2a20');mb.B(.16,0,.04,.17,.14,.24,'#3a2a20');mb.B(0,.58,0,.5,.62,.3,v);mb.B(0,.92,.155,.5,.07,.03,'#f2f2f2');mb.B(0,.74,.155,.5,.06,.03,'#f2f2f2');mb.B(-.34,.62,0,.12,.52,.16,v);mb.B(.34,.62,0,.12,.52,.16,v);mb.B(-.34,.55,0,.1,.12,.14,'#e0b890');mb.B(.34,.55,0,.1,.12,.14,'#e0b890');mb.C(0,1.2,0,.17,.3,'#e8c29a',8);mb.C(0,1.42,0,.22,.15,'#ffd400',9);mb.B(0,1.45,.2,.2,.04,.12,'#e6bd00');const m=mb.mesh();return m.children[0].geometry;};
  vest.forEach(v=>{const im=new THREE.InstancedMesh(geoOf(v),W3.MAT,16);im.castShadow=false;im.frustumCulled=false;im.count=0;scene.add(im);workerInst.push(im);});
+ mechInst=new THREE.InstancedMesh(geoOf('#e8d11c'),W3.MAT,8);mechInst.frustumCulled=false;mechInst.count=0;scene.add(mechInst);
 }
 /* ---------- Partikel ---------- */
 const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.55,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
@@ -1766,6 +1807,11 @@ function updateWorkers(dt){
  workerInst.forEach((im,ci)=>{const L=wkData[ci];const cnt=Math.min(L.length/4,16)|0;im.count=cnt;
   for(let j=0;j<cnt;j++){const o=j*4;const bob=Math.sin(tAll*3+L[o+2]*1.3+L[o+3])*.06;_wp.set(L[o],Math.abs(bob),L[o+1]);_wq.setFromAxisAngle(_Y,Math.sin(tAll*.7+L[o+2]+L[o+3])*.6);_wm.compose(_wp,_wq,_ws);im.setMatrixAt(j,_wm);}
   im.instanceMatrix.needsUpdate=true;});
+ // Mechaniker an defekten Anlagen (sichtbare Reparatur)
+ if(mechInst){let n=0;if(MECH>0)for(let i=0;i<S.u.length&&n<8;i++){const u=S.u[i];if(!u.br||u.stored)continue;const p=posOf(i);
+   _wp.set(p[0]+2.2,Math.abs(Math.sin(tAll*9+i))*.05,p[1]+5.6);_wq.setFromAxisAngle(_Y,.5+Math.sin(tAll*4)*.15);_wm.compose(_wp,_wq,_ws);mechInst.setMatrixAt(n++,_wm);
+   if(((tAll*8)|0)%3===0)emit(steam,p[0]+1.6,1.3,p[1]+5.4,'steam');if(((tAll*.6+i)|0)!==((tAll*.6+i-dt*.6)|0))FX.pop(i,'Reparatur '+nf0(Math.min(1,u.rp||0)*100)+' %','#ffe45c');}
+  W3.mechN=n;mechInst.count=n;mechInst.visible=CS.zoom>0.95;mechInst.instanceMatrix.needsUpdate=true;}
 }
 
 /* ---------- Rendern + adaptive Qualität ---------- */
@@ -1834,7 +1880,7 @@ function endPtr(e){ptrs.delete(e.pointerId);
 gl.addEventListener('pointerup',endPtr);gl.addEventListener('pointercancel',endPtr);
 gl.addEventListener('wheel',e=>{e.preventDefault();W3.zoomBy(e.deltaY<0?1.12:.9);},{passive:false});
 /* ---------- Auswahl / Sheets / Platzieren ---------- */
-function openSheet(k){UI.sheet=k;W3.setShift(k==='closed'?0:.42);render(true);}
+function openSheet(k){(S.seen||(S.seen={}))[k]=1;UI.sheet=k;W3.setShift(k==='closed'?0:.42);render(true);}
 function selectStation(i){W3.userMoved=true;UI.st=i;UI.sheet='st';W3.focus(i,2.0);W3.setShift(.42);render(true);}
 function closeSheet(){UI.sheet='closed';W3.setShift(0);render(true);}
 function navTo(k){if(UI.sheet===k)closeSheet();else openSheet(k);}
@@ -1844,7 +1890,7 @@ function startPlacing(t){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||anyB
 function stopPlacing(){UI.placing=null;UI.pmode=null;UI.pi=null;W3.setPlacing(null);render(true);}
 function startMove(i){UI.pmode='move';UI.pi=i;UI.placing=S.u[i].t;W3.setPlacing(S.u[i].t);W3.userMoved=true;render(true);}
 function startRestore(i){UI.pmode='restore';UI.pi=i;UI.placing=S.u[i].t;UI.sheet='closed';W3.setShift(0);W3.setPlacing(S.u[i].t);W3.userMoved=true;render(true);}
-function toggleBM(){UI.bm=!UI.bm;UI.bsel=null;W3.selectRing(null);if(UI.bm){UI.sheet='closed';W3.setShift(0);}else if(UI.pmode)stopPlacing();render(true);}
+function toggleBM(){UI.bm=!UI.bm;(S.seen||(S.seen={})).bm=1;UI.bsel=null;W3.selectRing(null);if(UI.bm){UI.sheet='closed';W3.setShift(0);}else if(UI.pmode)stopPlacing();render(true);}
 function thumbOf(t,tier){return W3.thumb(t,tier||0);}
 const unitThumb=i=>S.u[i].lv>0&&built(i)?W3.thumb(S.u[i].t,tierL(i)):W3.thumb(99,0);
 /* ---------- Sheet-Inhalte ---------- */
@@ -1871,7 +1917,7 @@ function stSheet(i){
  h+=`<div class="card"><div class="hd"><img class="thumb" src="${unitThumb(i)}"><div style="flex:1"><div class="nm">${T.n}</div><div class="sub">Level ${L} / ${lc} · ${IC.user} ${u.wk}/5 ${u.br?'<span class="tag">STÖRUNG</span>':''}${bott?'<span class="tag o">ENGPASS</span>':''}${mod?'<span class="tag o">UMBAU</span>':''}</div></div></div>
  <div class="bar g"><span>Kapazität</span><span>${fmt(c)}/s</span></div>
  ${mod?`<div class="kv" style="margin-top:6px">Umbau fertig in <b>${fmtT((u.ut-now())/1000)}</b> (Leistung 40 %)</div>`:''}
- ${logCard(u.t)}${tradeCard(u.t)}
+ ${wearCard(i)}${logCard(u.t)}${tradeCard(u.t)}
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
  <button class="btn or" onclick="hire(${i})">${IC.user} Personal<small>${opsAt(i).length}/3 Operatoren</small></button></div>
@@ -1949,6 +1995,7 @@ function staffSheet(){
  <div class="card"><div class="nm" style="font-size:14px">Stellen</div>${RK.map(r=>`<div class="kv">${ROLES[r].n} <b>${activeOf(r)} / ${slotsFor(r)}</b></div>`).join('')}<div class="kv">Reserve <b>${S.staff.filter(e=>e.unit===-2).length} / ${reserveSlots()}</b></div>
  <div class="btnrow" style="flex-wrap:wrap">${RK.map(r=>`<button class="btn s" style="flex:1 1 46%;font-size:11px;background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" ${S.money<slotCost(r)?'disabled':''} onclick="buySlot('${r}')">+1 Stelle ${ROLES[r].n}<small style="color:#5b3fd6">${eur(slotCost(r))}</small></button>`).join('')}</div>
  <div class="btnrow"><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.autoRenew=!S.autoRenew;render(true)">Auto-Verlängerung: ${S.autoRenew?'AN (+8 %)':'AUS'}</button></div>
+ <div class="kv">Schichtabdeckung <b>${nf0(coverage()*100)} %</b></div><div class="ds">Jede Schicht des Schichtmodells braucht mindestens einen Mitarbeiter (Tippe auf das Schicht-Schild eines Mitarbeiters). Fehlende Schichten senken die Leistung bis −8 %.</div>
  <div class="ds">Ein Spieljahr = 2 h Spielzeit, Verträge laufen 2 Jahre. Fehlende Operatoren senken die Moral.</div></div>`;
  h+=`<h3>Bewerber (${S.apps.length})</h3>`;
  if(!S.apps.length)h+='<div class="card">Keine Bewerbungen. Neue kommen alle paar Minuten.</div>';
@@ -1956,7 +2003,7 @@ function staffSheet(){
  h+=`<h3>Belegschaft</h3>`;
  if(!S.staff.length)h+='<div class="card">Noch niemand eingestellt.</div>';
  S.staff.forEach(e=>{const left=e.end-S.pt,warn=left<600;const opts=e.role==='operator'?S.u.map((u,i)=>built(i)?`<option value="${i}" ${e.unit===i?'selected':''}>${TY(i).n}${opsAt(i).length?' ('+opsAt(i).length+'/3)':''}</option>`:'').join(''):'';
-  h+=`<div class="card"><div class="hd">${avatar(e)}<div style="flex:1"><div class="nm" style="font-size:14px">${e.name} ${e.prom?'⭐':''}</div><div class="sub">${ROLES[e.role].n} · Stufe ${e.lvl} · ${e.trait}</div></div></div>
+  h+=`<div class="card"><div class="hd">${avatar(e)}<div style="flex:1"><div class="nm" style="font-size:14px">${e.name} ${e.prom?'⭐':''} <span class="tag" style="background:#5b6b8a;cursor:pointer" onclick="cycleShift(${S.staff.indexOf(e)})">${SHN[shiftOf(e)]}</span></div><div class="sub">${ROLES[e.role].n} · Stufe ${e.lvl} · ${e.trait}</div></div></div>
   <div class="kv">Moral <b style="color:${e.morale<40?'#c1281d':'#2f8a46'}">${nf0(e.morale)} %</b>${e.absent>0?' · <b style="color:#b86b00">abwesend</b>':''}</div>${bar5(e.morale,100)}${statRows(e)}
   <div class="kv">Lohn <b>${eur(wageOf(e))}/s</b> · Vertrag <b style="color:${warn?'#c1281d':'inherit'}">${fmtT(left)}</b></div>
   <div class="btnrow" style="flex-wrap:wrap"><select style="flex:1 1 100%" onchange="assign(${e.id},this.value)"><option value="-1" ${e.unit===-1?'selected':''}>${e.role==='operator'?'Nicht zugewiesen':'Aktiver Dienst'}</option>${opts}<option value="-2" ${e.unit===-2?'selected':''}>Reserve</option></select>
@@ -2073,7 +2120,7 @@ function gameTick(dt){
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
  if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);
-  if(cand.length&&inc>0){const i=cand[Math.floor(Math.random()*cand.length)];if(rl('auto')){FX.pop(i,'auto-repariert','#fff');}else{S.u[i].br=1;dirty();SFX.err();toast('Störung: '+TY(i).n+' – Kapazität nur 30 %. Tippe auf die Anlage!');render(true);}}}
+  if(cand.length&&inc>0){const wts=cand.map(k=>.3+(S.u[k].wr||0)*1.4),tot=wts.reduce((a,b)=>a+b,0);let rr=Math.random()*tot,ci=0;while(ci<cand.length-1&&rr>wts[ci]){rr-=wts[ci];ci++;}const i=cand[ci];S.u[i].wr=0;if(rl('auto')){FX.pop(i,'auto-repariert','#fff');}else{S.u[i].br=1;dirty();SFX.err();toast('Störung: '+TY(i).n+' – Kapazität nur 30 %. Tippe auf die Anlage!');render(true);}}}
  if(tn>S.nextBonus){S.nextBonus=tn+(70+Math.random()*90)*1000;showCoin();}
 }
 let coinT=0;
@@ -2081,7 +2128,7 @@ function showCoin(){const b=$('coinbtn');b.style.left=(60+Math.random()*(innerWi
 $('coinbtn').onclick=()=>{const v=Math.max(30,income()*45);S.money+=v;S.run+=v;S.total+=v;const b=$('coinbtn');FX.at(parseFloat(b.style.left)+30,parseFloat(b.style.top),'+'+fmt(v),'#ffe45c');b.style.display='none';coinT=0;SFX.coin();};
 /* ---------- Tutorial ---------- */
 function tutText(){
- if(S.tutDone||UI.placing!=null)return null;
+ if(UI.placing!=null)return null;if(S.tutDone)return tut2();
  const u0=S.u[0];
  if(S.stats.collects<1)return potFrac()>=.999?'Der Kreis ist voll – tippe auf die Kasse oben links und hole dein Geld ab!':'Dein Werk produziert. Die Kasse oben links füllt sich – warte, bis der Kreis voll ist.';
  if(u0.lv<4)return UI.sheet==='st'&&UI.st===0?'Tippe auf „Verbessern“, um die Annahme auszubauen.':'Tippe auf die Hackschnitzel-Annahme, um sie zu verbessern.';

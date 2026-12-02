@@ -47,6 +47,7 @@ Spielstand: `localStorage` `lignatherm_idle_v4`. Interne Typ-ID `evojet` bleibt 
 - Forschungsbaum mit Voraussetzungen (14 Techs): Energieeffizienz, Wartung, Spedition, Qualitätslabor, Personal, Marktzugang.
 - Finanzen: Kredit mit Zins, 3 Konkurrenten + Preisindex, Einnahmen-Statistik, Rahmenvertrag.
 - Betrieb: Jahreszeiten (20 min) und Wetter mit Kosten-/Preiswirkung (Bodenfarbe wechselt), Schichtmodelle, Produkt-Rezepte (Dichte), Holz-Lieferant (Preis/Qualität), Ersatzteile (Reparatur braucht Teile), Pausenraum, Tagesaufgaben, Meldungszentrale, abgeleitetes Prozessfenster (Druck/Temperatur), dynamische Hilfe-Tipps.
+- Nachtrag: Geländehügel außerhalb des Werks (Straße/Fluss bleiben flach), Wartung je Anlage (Verschleiß, Warten mit Ersatzteil, Ausfälle treffen eher verschlissene Anlagen), Schichtzuteilung je Mitarbeiter mit Abdeckung (max. −8 %), freie Rezepte (Dichte 100–260, Stärke 40–200), Rohstoffcharge als schwankende Qualität, sichtbarer Mechaniker an defekten Anlagen, geführtes Tutorial für die neuen Menüs.
 - Ehrlich: Prozessfenster ist eine Anzeige, keine physikalische Simulation; Branchen ändern nur Wirtschaftswerte, nicht die 3D-Modelle; Wetter hat keine Partikeleffekte.
  / noch nicht implementiert (aus dem Master-Prompt)
 Nicht begonnen: Temperatur-/Druck-Simulation, Schichten und Pausenräume, Wartungs-/Ersatzteilsystem, Konkurrenz/Kredite, Forschungsbaum, 5 Prestigestufen, weitere Welten, Wetter/Jahreszeiten, Farbindividualisierung, Assistent mit Analyseansichten, Benachrichtigungszentrale.
