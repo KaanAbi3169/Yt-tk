@@ -28,7 +28,7 @@ svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.15em}
 .lb.sel .lv,.lb.sel .buy{outline:3px solid #fff}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
 .fxp{position:absolute;transform:translate(-50%,-50%);font:900 17px system-ui;color:#fff;text-shadow:0 2px 0 #1b6b2a,0 0 6px #0008;animation:rise 1.4s ease-out forwards;white-space:nowrap}
-@keyframes rise{0%{opacity:0;margin-top:0;scale:.6}12%{opacity:1;scale:1.1}100%{opacity:0;margin-top:-70px;scale:1}}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-130px) scale(1)}}
 #coinbtn{position:fixed;z-index:9;width:60px;height:60px;border:0;background:none;font-size:56px;animation:bob 1s infinite;display:none;filter:drop-shadow(0 4px 4px #0006)}
 @keyframes bob{50%{transform:translateY(-8px) scale(1.06)}}
 nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;background:linear-gradient(#2c3550f2,#1d2438f2);border-radius:20px;padding:6px;z-index:10;box-shadow:0 4px 0 #0007,inset 0 1px 0 #fff3}

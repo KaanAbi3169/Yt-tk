@@ -158,14 +158,15 @@ function save(){if(!S)return;S.saved=Date.now();try{localStorage.setItem(KEY,JSO
 function load(){try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2)return Object.assign(newState(),s);
  const o=JSON.parse(localStorage.getItem('lignatherm_idle_v1'));if(o&&o.lv){const n=newState();for(const k of ['money','run','total','lv','wk','res','aktien','boostUntil','boostCd','buyMul'])if(o[k]!==undefined)n[k]=o[k];return n;}}catch(e){}return null;}
 /* ---------- Start ---------- */
-let last=0,lastLbl=0,lastRender=0,frame=0;
+let last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
 function loop(t){
  requestAnimationFrame(loop);if(!S)return;
  const raw=Math.min(t-last,100);const dt=raw/1000;
  if(CFG.eco&&(frame++&1))return;last=t;
  gameTick(dt);W3.update(dt,t/1000);W3.render(raw);
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
- if(t-lastLbl>40){lastLbl=t;updateLabels();$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
+ if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
+ if(t-lastLbl>90){lastLbl=t;updateLabels();$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
 function start(){
