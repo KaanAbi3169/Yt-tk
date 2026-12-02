@@ -126,11 +126,14 @@ def auto_split(scenes: list, starts: list, words: list, dur: float, limit: float
         if not cand:
             continue
         k = min(cand, key=lambda j: abs(words[j]["s"] - mid))
-        frag = [re.sub(r"[^\wäöüÄÖÜß-]", "", w["w"]) for w in words[k:k + 3]]
-        frag = [f for f in frag if f]
-        if not frag:
+        # ein starkes Wort (Zahl oder langes Wort) aus einem Fenster um die Mitte, gross als Hook: besser als ein Wortfetzen
+        fenster = [(j, re.sub(r"[^\wäöüÄÖÜß-]", "", words[j]["w"])) for j in range(max(0, k - 2), min(len(words), k + 4)) if t0 + 2.5 <= words[j]["s"] <= t1 - 2.5]
+        fenster = [(j, w) for j, w in fenster if len(w) >= 6 or any(ch.isdigit() for ch in w)]
+        if not fenster:
             continue
-        out_s.append({"type": "hook", "text": " ".join(frag).upper()[:58], "emoji": "💬", "hl": max(frag, key=len).upper(), "auto": True})
+        k, wort = max(fenster, key=lambda x: (len(x[1]), -abs(words[x[0]]["s"] - mid)))
+        frag = [wort]
+        out_s.append({"type": "hook", "text": wort.upper()[:40], "emoji": "\u2728", "hl": wort.upper()[:40], "auto": True})
         out_t.append(round(words[k]["s"] - 0.05, 3))
         n_new += 1
         log(f"Auto-Szene bei {words[k]['s']:.1f} s in Szene {i} ({t1 - t0:.1f} s lang): {' '.join(frag)}")
@@ -280,7 +283,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
         th = config.DATA / "thumbs" / f"{vid}.jpg"
         th.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.9", "-i", str(out), "-frames:v", "1", "-q:v", "3", str(th)], check=True)
-        contact_sheet(out, config.DATA / "qa" / f"{vid}.jpg", d)
+        contact_sheet(out, config.DATA / "qa" / f"{vid}.jpg", d, extra=[(x["s"] + x["e"]) / 2 for x in scenes if x.get("type") == "foto"])
     if bild_quellen:  # Namensnennung der Bilder auch in der Beschreibung (CC BY), nicht nur klein im Video
         zeile = "Bilder: " + "; ".join(dict.fromkeys(bild_quellen))
         for k in ("text_youtube", "text_tiktok"):

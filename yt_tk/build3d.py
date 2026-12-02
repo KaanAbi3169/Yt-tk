@@ -257,20 +257,21 @@ def build(vid: str, px: float, dry: bool) -> int:
     return 0
 
 
-def contact_sheet(src: Path, dest: Path, d: float) -> None:
+def contact_sheet(src: Path, dest: Path, d: float, extra: tuple = ()) -> None:
     """Prueffoto: sechs Standbilder (8, 25, 42, 58, 75, 92 Prozent) nebeneinander, Branch media -> qa/<ID>.jpg.
     Der Tageszyklus sieht damit Layoutfehler (Beschriftung auf den Untertiteln, abgeschnittener Text) ohne Frames von Hand zu ziehen."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         files = []
-        for k, f in enumerate((0.08, 0.25, 0.42, 0.58, 0.75, 0.92)):
+        zeiten = [d * f for f in (0.08, 0.25, 0.42, 0.58, 0.75, 0.92)] + [min(max(t, 0.0), d - 0.1) for t in list(extra)[:4]]  # extra: z. B. Mitte der Bildszenen
+        for k, t in enumerate(zeiten):
             fp = Path(td) / f"s{k}.jpg"
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{d * f:.2f}", "-i", str(src), "-frames:v", "1", "-vf", "scale=360:-2", str(fp)], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(src), "-frames:v", "1", "-vf", "scale=360:-2", str(fp)], check=True)
             files.append(fp)
         cmd = ["ffmpeg", "-v", "error", "-y"]
         for fp in files:
             cmd += ["-i", str(fp)]
-        subprocess.run(cmd + ["-filter_complex", "hstack=inputs=6", "-q:v", "4", str(dest)], check=True)
+        subprocess.run(cmd + ["-filter_complex", f"hstack=inputs={len(files)}", "-q:v", "4", str(dest)], check=True)
 
 
 def main(argv: list) -> int:
