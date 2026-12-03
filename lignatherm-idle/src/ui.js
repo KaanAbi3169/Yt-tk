@@ -337,7 +337,7 @@ function loop(t){
  requestAnimationFrame(loop);if(!S)return;
  const gap=t-last;const raw=Math.min(gap,100);const dt=raw/1000;last=t;
  if(gap>1500)shiftClocks(gap-100);
- if(UI.title)return;
+ if(UI.title){if(!(CFG.eco&&(frame++&1))){W3.update(dt*.4,t/1000);W3.render(raw);}return;}   // Titel: Welt lebt (Kamerafahrt), Simulation steht
  const sp=SPEEDS[spdI];if(gap<=1500)OFFS+=(sp-1)*Math.min(gap,250);simAdvance(gap>1500?0:gap/1000,sp,gameTick);   // Simulation: fester Schritt, unabhängig von FPS/Energiesparen
  anim+=dt*(sp||0);if(CFG.eco&&(frame++&1))return;           // Energiesparen überspringt nur die Darstellung
  W3.update(anim,t/1000);anim=0;W3.render(raw);

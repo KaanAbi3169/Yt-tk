@@ -254,7 +254,7 @@ const crateMat=new THREE.Matrix4();let tAll=0,frameN=0,fpsAcc=0,fpsN=0,lowT=0,hi
 W3.vis={q:0,sp:0.2,util:[],bott:-1};
 const DAYC=[new THREE.Color('#9fd6f5'),new THREE.Color('#34487a')],HS=[new THREE.Color('#d6ecff'),new THREE.Color('#5a6aa0')];
 W3.setTime=t=>{tAll=t;};
-function dayNight(){const ph=(tAll/300)%1;const k=clampf(.5-.5*Math.cos(ph*Math.PI*2)*1.4,0,1);
+function dayNight(){const ph=(typeof UI!=='undefined'&&UI.title)?.02:(tAll/300)%1;const k=clampf(.5-.5*Math.cos(ph*Math.PI*2)*1.4,0,1);
  scene.background.copy(DAYC[0]).lerp(DAYC[1],k);scene.fog.color.copy(scene.background);W3.hemi.color.copy(HS[0]).lerp(HS[1],k);W3.hemi.intensity=.62-.1*k;sun.intensity=.9-.5*k;
  sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;}
 let nextAcc=0,tcap=[];
@@ -323,7 +323,7 @@ W3.update=function(dt){updLand();updWeather(dt);
  const li=firstBuilt(TI.lager);if(li>=0&&palletInst&&sObj[li]){const fl=sObj[li];const sg=tcap[TI.verpack],lg=tcap[TI.lager];const tgt=clampf(.4+.5*(sg-lg)/(sg+lg+1e-9)+.1*Math.sin(tAll*.1),.1,1);fl.fill+=(tgt-fl.fill)*Math.min(1,dt*.6);if(frameN%10===0)placePallets(fl.fill);}
  applyCamSmooth(dt);
 };
-function applyCamSmooth(dt){const k=1-Math.exp(-dt*8);CS.tx+=(CS.gtx-CS.tx)*k;CS.tz+=(CS.gtz-CS.tz)*k;CS.zoom+=(CS.gzoom-CS.zoom)*k;CS.shift=-(CS.sfrac||0)*2*CS.hh/CS.zoom;
+function applyCamSmooth(dt){if(typeof UI!=='undefined'&&UI.title){if(!W3._tt){W3._tt={az:CS.gaz,z:CS.gzoom,x:CS.gtx,zz:CS.gtz};}CS.gaz+=dt*.045;CS.gzoom=1.05;CS.gtx=14;CS.gtz=-6;CS.sfrac=.28;}else if(W3._tt){CS.gaz=W3._tt.az;CS.gzoom=W3._tt.z;CS.gtx=W3._tt.x;CS.gtz=W3._tt.zz;CS.sfrac=0;W3._tt=null;}const k=1-Math.exp(-dt*8);CS.tx+=(CS.gtx-CS.tx)*k;CS.tz+=(CS.gtz-CS.tz)*k;CS.zoom+=(CS.gzoom-CS.zoom)*k;CS.shift=-(CS.sfrac||0)*2*CS.hh/CS.zoom;
  let da=CS.gaz-CS.az;CS.az+=da*k;applyCam();}
 const LOT={chips:{z:-35,x0:50.8},fuel:{z:-19,x0:50.8}};
 function truckTarget(k,d,i,stopZ){const L=LANE[k];
