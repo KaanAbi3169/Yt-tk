@@ -34,4 +34,16 @@ W3.fitUnit=function(ctx,u,i){
  ctx.emit.forEach((e,k)=>{const o=ctx.emit0[k],q=tf(o.x,o.z);e.x=q[0];e.z=q[1];e.y=o.y*s;});
  {const q=tf(ctx.beacon0[0],ctx.beacon0[2]);ctx.beacon=[q[0],ctx.beacon0[1]*s,q[1]];}
  fit.slot=u.slot;ctx.fit=fit;(W3.fits=W3.fits||{})[i]=fit;return fit;};
+
+/* Fußwege: markierte Gehstreifen entlang der Fahrgassen, Zebrastreifen an Querungen */
+const WL={xs:[-26,-13,0,13,26],zs:[-19.5,-6.5,6.5,19.5],off:1.0,w:1.0};W3.walkLanes=WL;
+W3.inWalk=(x,z)=>{for(const x0 of WL.xs)if(Math.abs(x-(x0+WL.off))<=WL.w/2&&Math.abs(z)<30)return true;for(const z0 of WL.zs)if(Math.abs(z-(z0+WL.off))<=WL.w/2&&Math.abs(x)<37)return true;return false;};
+W3.buildWalkways=function(){if(W3._walk)return;const mb=new W3.MB();const G='#3f8f55',L='#f1f1ea';
+ const strip=(ax,c,a,b)=>{const len=b-a;if(len<.3)return;const m=(a+b)/2;
+  if(ax==='z'){mb.B(c,.0,m,WL.w,.03,len,G);mb.B(c-WL.w/2,.0,m,.1,.045,len,L);mb.B(c+WL.w/2,.0,m,.1,.045,len,L);}
+  else{mb.B(m,.0,c,len,.03,WL.w,G);mb.B(m,.0,c-WL.w/2,len,.045,.1,L);mb.B(m,.0,c+WL.w/2,len,.045,.1,L);}};
+ for(const x0 of WL.xs){let a=-30;for(const zc of WL.zs){strip('z',x0+WL.off,a,zc-1.8);a=zc+1.8;
+   for(let k=0;k<4;k++)mb.B(x0+WL.off,.0,zc-1.35+k*.9,WL.w+.2,.04,.45,L);}strip('z',x0+WL.off,a,30);}
+ for(const z0 of WL.zs){let a=-37;for(const xc of WL.xs){strip('x',z0+WL.off,a,xc-1.8);a=xc+1.8;}strip('x',z0+WL.off,a,37);}
+ const m=mb.mesh();m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.renderOrder=1;}});W3._walk=m;W3.scene.add(m);};
 })();

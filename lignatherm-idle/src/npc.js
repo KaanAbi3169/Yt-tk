@@ -44,7 +44,7 @@ function findPath(ax,az,bx,bz){
  while(heap.length&&guard++<40000){const k=hpop();if(k===t)break;const c=k%NX,r=(k/NX)|0;
   for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dc&&!dr)continue;const c2=c+dc,r2=r+dr;if(!inG(c2,r2))continue;const k2=r2*NX+c2;if(blk[k2])continue;
    if(dc&&dr&&(blk[r*NX+c2]||blk[r2*NX+c]))continue;
-   const pen=dst[k2]<4?(4-dst[k2])*.5:0;const g=G[k]+(dc&&dr?1.414:1)*(1+pen);
+   const pen=dst[k2]<4?(4-dst[k2])*.5:0;const g=G[k]+(dc&&dr?1.414:1)*(1+pen)*(W3.inWalk&&W3.inWalk(wx_(c2),wz_(r2))?.7:1);
    if(ST[k2]!==stamp||g<G[k2]){ST[k2]=stamp;G[k2]=g;PA[k2]=k;F[k2]=g+Math.hypot(tc-c2,tr-r2);hp(k2);}}}
  if(ST[t]!==stamp)return null;
  const cells=[];for(let k=t;k>=0;k=PA[k])cells.push([wx_(k%NX),wz_((k/NX)|0)]);cells.reverse();
@@ -75,6 +75,7 @@ const ROLE={
  mechanic:{vest:'#e8872a',helmet:'#f2c12a',shirt:'#c76a1c',pants:'#d0701c',glove:'#2a2d34',noVest:1},
  technologist:{vest:'#3fb85a',helmet:'#fbf0cc',shirt:'#f4ebd0',pants:'#56627a',glove:'#d8d8d0'},
  lab:{vest:'#f6edd0',helmet:null,shirt:'#f6edd0',pants:'#4a5160',glove:'#4fa6d8',coat:1},
+ lead:{vest:'#f2c12a',helmet:'#c8372d',shirt:'#f4ebd0',pants:'#2f3544',glove:'#2a2d34'},
  seller:{vest:'#e04040',helmet:'#fbf0cc',shirt:'#5a86c0',pants:'#46506a',glove:'#2a2d34'}};
 const SK=['#e0b890','#c99a72','#f0cfae','#a8774f'];
 function bodyGeo(role,P,skin){const mb=new W3.MB();const B=(...a)=>mb.B(...a),C=(...a)=>mb.C(...a);
@@ -109,12 +110,14 @@ const HAIR=['#2a1f18','#4a3524','#8a6a3a','#b8a070','#1c1c20','#6a3a24','#9a9a9a
 function headGeo(w){const mb=new W3.MB();mb.B(0,1.46,0,.1,.08,.1,w);mb.B(0,1.52,0,.17,.2,.18,w);mb.C(0,1.52,0,.098,.2,w,10);mb.B(0,1.52,.0,.15,.19,.2,w);
  for(const sx of [-1,1])mb.B(sx*.098,1.58,0,.02,.06,.04,w);mb.B(0,1.57,.098,.03,.05,.03,w);mb.B(0,1.5,.09,.1,.04,.03,w);return mb.mesh().children[0].geometry;}
 function hairGeo(w){const mb=new W3.MB();mb.C(0,1.6,-.03,.104,.12,w,10);mb.B(0,1.6,-.1,.19,.1,.05,w);return mb.mesh().children[0].geometry;}
-let HEADS=[],HAIRS=[];const NPCM={};let built=false,blob=null;
+let HEADS=[],HAIRS=[],BOXM=null;const NPCM={};let built=false,blob=null;
 const CAP=14;
 function buildMeshes(){if(built)return;built=true;const sc=W3.scene;
  for(const role in ROLE){const P=ROLE[role];const mk=(g,n)=>{const im=new THREE.InstancedMesh(g,W3.MAT,n);im.frustumCulled=false;im.count=0;im.castShadow=false;sc.add(im);return im;};
   NPCM[role]={body:mk(bodyGeo(role,P,SK[0]),CAP),leg:mk(legGeo(P,role),CAP*2),arm:mk(armGeo(P,role,SK[0]),CAP*2)};}
  {const mk2=g=>{const im=new THREE.InstancedMesh(g,W3.MAT,24);im.frustumCulled=false;im.castShadow=false;im.count=0;sc.add(im);return im;};HEADS=SK.map(c=>mk2(headGeo(c)));HAIRS=HAIR.map(c=>mk2(hairGeo(c)));}
+ {const mb=new W3.MB();mb.B(-.16,0,-.13,.32,.22,.26,'#b58a55');mb.B(-.165,.1,-.0,.33,.02,.03,'#e8dcc0');BOXM=new THREE.InstancedMesh(mb.mesh().children[0].geometry,W3.MAT,24);BOXM.frustumCulled=false;BOXM.count=0;BOXM.castShadow=false;sc.add(BOXM);}
+ W3.buildWalkways&&W3.buildWalkways();
  const bg=new THREE.CircleGeometry(.42,14);bg.rotateX(-Math.PI/2);
  blob=new THREE.InstancedMesh(bg,new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.26,depthWrite:false}),64);blob.frustumCulled=false;blob.count=0;blob.renderOrder=2;sc.add(blob);}
 /* ---- Agenten ---- */
@@ -130,6 +133,7 @@ function rebuildRoster(){
  const keep=new Set();const cap=40;
  want.slice(0,cap).forEach(w=>{const key='s'+w[2];keep.add(key);let a=agents.find(q=>q.key===key);
   if(!a){a=mkAgent(w[0],w[1],key,w[3]);spawnRole(a);agents.push(a);}a.unit=w[1];a.e=w[3];a.role=w[0];});
+ if(keep.size>=6){keep.add('lead');if(!agents.some(q=>q.key==='lead')){const a=mkAgent('lead',-1,'lead',null);spawnRole(a);agents.push(a);}}
  for(let i=agents.length-1;i>=0;i--){const a=agents[i];if(a.tmp)continue;if(!keep.has(a.key))agents.splice(i,1);}}
 function spawnRole(a){_pa=a;const sv=SERVICE[a.unit];if(a.role==='operator'&&sv&&a.unit>=0){const p=pick(sv.stand,0)||sv.entry;if(p){a.x=p.x;a.z=p.z;a.yaw=p.yaw;a.place=p;a.mode='control';a.timer=rnd(4,12);return;}}
  const ids=builtIds();const i=ids.length?ids[(Math.random()*ids.length)|0]:-1;const s2=SERVICE[i];const p=s2&&pick(s2.stand,1);if(p){a.x=p.x;a.z=p.z;a.yaw=p.yaw;a.place=p;}else spawnAt(a,[0,0]);a.timer=rnd(.5,3);}
@@ -155,6 +159,7 @@ function patrol(a){const ids=builtIds();if(!ids.length){a.mode='idle';a.timer=3;
  let pts,mode,dur;
  switch(a.role){
   case 'mechanic':pts=Math.random()<.5?sv.repair:sv.inspect;mode=Math.random()<.5?'repair':'inspect';dur=rnd(6,10);break;
+  case 'lead':pts=Math.random()<.5?sv.stand:sv.inspect;mode='inspect';dur=rnd(5,9);break;
   case 'electrician':pts=sv.inspect;mode='inspect';dur=rnd(7,12);break;
   case 'technologist':pts=sv.stand;mode='inspect';dur=rnd(7,12);break;
   case 'lab':pts=sv.inspect;mode='inspect';dur=rnd(5,9);break;
@@ -181,7 +186,7 @@ function pose(a,dt){const ph=a.ph,m=a.mode,w=Math.sin(ph),c=Math.sin(ph*.5);P_.y
 const _ax=new THREE.Vector3(1,0,0),_ay=new THREE.Vector3(0,1,0);
 const rx=(m,a)=>{_Z.setFromAxisAngle(_ax,a);m.makeRotationFromQuaternion(_Z);return m;};
 function setInst(im,j,M){im.setMatrixAt(j,M);}
-function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0;const hc=HEADS.map(()=>0),hr=HAIRS.map(()=>0);
+function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0,bc=0;const hc=HEADS.map(()=>0),hr=HAIRS.map(()=>0);
  const vis=W3.CS.zoom>.95;
  agents.forEach(a=>{const N=NPCM[a.role];if(!N)return;const j=cnt[a.role];if(j>=CAP)return;cnt[a.role]++;const p=pose(a);
   _Z.setFromAxisAngle(_ay,a.yaw+P_.yaw);_V.set(a.x,P_.y,a.z);_S.set(a.sc*a.wd,a.sc,a.sc*a.wd);_B.compose(_V,_Z,_S);
@@ -192,10 +197,12 @@ function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0;const hc=HE
   for(let s=0;s<2;s++){const sx=s?1:-1;
    _T.makeTranslation(sx*.1,.92+P_.y*0,0);_M.copy(B0).multiply(_T).multiply(rx(_R,s?p.r:p.l));N.leg.setMatrixAt(j*2+s,_M);
    _T.makeTranslation(sx*.28,1.42,0);_M.copy(_U).multiply(_T).multiply(rx(_R,s?p.ar:p.al));N.arm.setMatrixAt(j*2+s,_M);}
+  if(a.carry&&a.mode==='walk'&&bc<24){_T.makeTranslation(0,.95,.34);_M.copy(_U).multiply(_T);BOXM.setMatrixAt(bc++,_M);}
   if(nb<64){_V.set(a.x,.03,a.z);_Z.identity();_S.set(a.sc,1,a.sc);_P.compose(_V,_Z,_S);blob.setMatrixAt(nb++,_P);}});
  for(const r in NPCM){const N=NPCM[r];N.body.count=cnt[r];N.leg.count=cnt[r]*2;N.arm.count=cnt[r]*2;
   for(const k of ['body','leg','arm']){N[k].visible=vis;N[k].instanceMatrix.needsUpdate=true;}}
  HEADS.forEach((m,k)=>{m.count=hc[k];m.visible=vis;m.instanceMatrix.needsUpdate=true;});HAIRS.forEach((m,k)=>{m.count=hr[k];m.visible=vis;m.instanceMatrix.needsUpdate=true;});
+ BOXM.count=bc;BOXM.visible=vis;BOXM.instanceMatrix.needsUpdate=true;
  blob.count=nb;blob.visible=vis;blob.instanceMatrix.needsUpdate=true;}
 /* ---- Update ---- */
 let mechCount=0;
