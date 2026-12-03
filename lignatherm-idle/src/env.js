@@ -225,7 +225,7 @@ function buildVeg(){
  const SP=[{g:spruce(true,5),gl:spruce(false,6)},{g:broadleaf(true,9,0),gl:broadleaf(false,10,0)},{g:broadleaf(true,21,1),gl:broadleaf(false,22,1)},{g:broadleaf(true,31,2),gl:broadleaf(false,32,2)}];
  const lists=SP.map(()=>({near:[],far:[]}));const bush=[];
  const okTree=(x,z)=>{if(Math.hypot(Math.max(0,Math.abs(x)-62),Math.max(0,Math.abs(z)-60))<9)return false;if(roadD(x,z)<8||riverD(x,z)<13)return false;return true;};
- const place=(x,z,sp,s)=>{const y=hgt(x,z);if(y>48)return;const d=Math.hypot(x,z);(d<NEARD?lists[sp].near:lists[sp].far).push([x,y,z,s,r()*6.28]);};
+ const place=(x,z,sp,s)=>{if(x>-70&&x<68&&z>-64&&z<62)return;const y=hgt(x,z);if(y>48)return;const d=Math.hypot(x,z);(d<NEARD?lists[sp].near:lists[sp].far).push([x,y,z,s,r()*6.28]);};
  // Wälder
  for(let i=0;i<26000;i++){const x=(r()-.5)*880,z=(r()-.5)*880;const d=forestDens(x,z);if(d<.12||r()>d*.55)continue;if(!okTree(x,z))continue;const y=hgt(x,z);
   const alt=y/40,n=fbm(x*.03,z*.03,2);const sp=(alt>.25||n>.55)?0:(n>.4?(r()<.5?1:3):2);place(x,z,r()<.18?1:sp,(.85+r()*.55)*(sp===0?1.15:1));}

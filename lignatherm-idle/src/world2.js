@@ -10,11 +10,11 @@ const chips=(mb,x,z,r,h)=>{mb.K(x,0,z,r,h,'#cf9a45',10);mb.K(x+r*.28,0,z+r*.2,r*
 /* ======================= 1. Hackschnitzel-Annahme ======================= */
 function annahme(t){const c=newCtx(),mb=new MB();const hs=8+Math.min(t,6)*1.7,r=1.22,n=t>=3?4:t>=1?3:2,xs=[-3.2,-.55,2.1,4.75];
  for(let i=0;i<n;i++)K.silo(mb,xs[i],-2.9,r,hs,t>=3?'#e3e7ed':'#d0d5dc');
- // Stufenausbau: Entstaubung, Steuerhaus, Überdachung
- if(t>=2){const fx=xs[n-1]+2.6;mb.C(fx,0,-2.9,.55,hs*.55,'#aeb7c4',10);mb.K(fx,hs*.55,-2.9,.7,.9,'#7d8798',10);mb.Beam(fx,hs*.5,-2.9,xs[n-1]+.9,hs-.5,-2.9,.12,'#8d939d');}
- if(t>=3){K.hall(mb,7.3,.8,3.2,3.4,3.0,'#e7eaee',{trim:'#2f6fb5',win:[1.0,2.2],winx:[1.0,2.2],ribs:false});mb.B(7.3,3.0,.8,3.6,.25,3.8,'#2f6fb5');}
+ // Stufenausbau: Entstaubung, Steuerhaus, Überdachung (alles innerhalb des Hüllraums)
+ if(t>=2){const fx=-5.2;mb.C(fx,0,-4.6,.5,hs*.5,'#aeb7c4',10);mb.K(fx,hs*.5,-4.6,.65,.9,'#7d8798',10);mb.Beam(fx,hs*.45,-4.6,xs[0]-.9,hs-.5,-2.9,.12,'#8d939d');}
+ if(t>=3)W3.kit.cabin(mb,4.6,3.7,2.6,2.4,2.8,{col:'#e7eaee',trim:'#2f6fb5',roof:'flat',door:{face:'z+',at:-.3},win:[{face:'x-',at:0},{face:'x+',at:0}]});
  if(t>=4){mb.B(1.5,3.3,3.7,4.2,.2,3.0,'#2f6fb5');for(const [px,pz] of [[-.5,2.4],[3.5,2.4],[-.5,5],[3.5,5]])mb.B(px,0,pz,.2,3.3,.2,'#59606d');}
- if(t>=5){for(let i=0;i<n;i++)mb.Ch(xs[i],hs+.5,-2.9,.12,2.2,'y','#d93a3a',6);mb.B(8.5,0,4.5,2.6,.25,6.5,'#7d838e');mb.B(8.5,.25,4.5,2.2,.12,6,'#3a4150');}
+ if(t>=5){for(let i=0;i<n;i++)mb.Ch(xs[i],hs+.5,-2.9,.12,2.2,'y','#d93a3a',6);}
  // weitere Silos in zweiter Reihe (ab Ausbaustufe 4 / 5 / 6)
  [[-1.9,-5.5,4],[.8,-5.5,5],[3.5,-5.5,6]].forEach(([x,z,tt])=>{if(t>=tt){K.silo(mb,x,z,r,hs-2,'#d3d9e2');}});
  // Plattform + Galerie über den Silos
@@ -66,11 +66,11 @@ function energie(t){const c=newCtx(),mb=new MB();const hh=9+Math.min(t,4);
  K.pipe(mb,.6,hh+1.9,-.8,.6,hh+4,-.8,.2,ALU);K.pipe(mb,.6,hh+4,-.8,.6,hh+4,-4.2,.2,ALU);K.valve(mb,.6,hh+4.2,-2.2,'#d83a2a');K.pipe(mb,1.6,.8,-4.4,1.6,.8,-5,.25,'#c9ced8');
  if(t>=1)K.mast(mb,4.4,4.0,8);if(t>=2){K.solar(mb,.6,hh+.4,-.8,3.0,2.6,4);K.tank(mb,-4.6,.3,.55,3.4,'#eef2f6',{cone:.3});}
  if(t>=3){mb.B(.6,hh+.1,-.8,5.2,.1,4.6,'#ffcf33');K.hazard(mb,.6,2.0,1.33,4.2,.1);}
- // Ausbaustufen: Economiser, Turbinenhalle, Elektrofilter, Rückkühler
- if(t>=1){mb.B(-5.2,0,-1.0,1.6,3.2,2.6,'#7d8798');for(let i=0;i<4;i++)mb.B(-5.2,.4+i*.7,.35,1.5,.12,.08,'#59606d');mb.Ch(-4.0,2.4,-1.0,.14,2.2,'x','#aeb7c4',8);}
- if(t>=3){K.hall(mb,7.2,-1.2,3.6,4.6,4.8,'#e7eaee',{trim:'#2f6fb5',win:[1.0,2.4],winx:[1.0,2.4],ribs:false});mb.B(7.2,4.8,-1.2,4.0,.25,5.0,'#454d5c');mb.Ch(5.3,2.0,-1.2,.45,2.6,'z','#8d939d',10);}
- if(t>=4){mb.B(.6,0,-6.6,5.4,4.6,2.4,'#8a93a3');for(let i=0;i<5;i++)mb.K(-1.4+i*1.0,-.6,-6.6,.5,1.0,'#59606d',6);mb.B(.6,4.6,-6.6,5.6,.2,2.6,'#3a4150');K.pipe(mb,3.3,3.6,-6.6,3.3,3.6,-3.0,.22,'#c9ced8');}
- if(t>=5){for(let i=0;i<4;i++){mb.B(7.2-1.2+i*.8,4.9,-1.2,.7,.5,2.4,'#aeb7c4');mb.C(7.2-1.2+i*.8,5.4,-1.2,.3,.1,'#2a2d34',8);}mb.C(-1.6,0,-6.6,.5,12.5,'#9aa3af',10);mb.B(-1.6,11.8,-6.6,.9,.5,.9,'#d83a2a');}
+ // Ausbaustufen: Economiser, Schaltanlage, Elektrofilter, Rückkühler (innerhalb des Hüllraums)
+ if(t>=1){mb.B(-4.9,0,-1.0,1.5,3.2,2.4,'#7d8798');for(let i=0;i<4;i++)mb.B(-4.9,.4+i*.7,.2,1.4,.12,.08,'#59606d');mb.Ch(-4.0,2.4,-1.0,.14,2.2,'x','#aeb7c4',8);}
+ if(t>=3)W3.kit.cabin(mb,4.6,2.6,2.0,2.8,3.4,{col:'#e7eaee',trim:'#2f6fb5',roof:'flat',door:{face:'z+',at:0},win:[{face:'x+',at:0}],ac:true,acFace:'x+'});
+ if(t>=4){mb.B(.6,0,-4.7,5.0,3.6,1.8,'#8a93a3');for(let i=0;i<5;i++)mb.K(-1.4+i*1.0,-.6,-4.7,.45,1.0,'#59606d',6);mb.B(.6,3.6,-4.7,5.2,.2,2.0,'#3a4150');}
+ if(t>=5){mb.C(-2.6,0,-4.7,.45,11.5,'#9aa3af',10);mb.B(-2.6,10.9,-4.7,.9,.5,.9,'#d83a2a');}
  const gl=new MB();gl.B(0,0,0,1.8,1.0,.05,'#ff7a1a',0,true);part(c,gl,-.9,1.6,1.32,{k:'flicker'});
  c.emit.push({x:2.9,y:chh+.3,z:-3.5,kind:'smoke',rate:2.6});c.emit.push({x:-1.0,y:hh+2.6,z:-.8,kind:'steam',rate:.8});
  c.top=chh+2;c.beacon=[.6,hh+2.5,-.8];c.grp.add(mb.mesh());return c;}
@@ -323,7 +323,7 @@ function plot(next){const c=newCtx(),mb=new MB();
   for(let i=0;i<n;i+=2){const x=x0+(x1-x0)*(i+.5)/n,z=z0+(z1-z0)*(i+.5)/n;mb.B(x,.5,z,Math.abs(x1-x0)>1?1.0:.06,.9,Math.abs(x1-x0)>1?.06:1.0,i%4?'#f2c12a':'#e8e8e8');}};
  fz(-4.3,4.3,4.3,4.3);fz(4.3,4.3,4.3,-4.3);
  // Baumaterial, Container, Bagger, Kran
- mb.B(-2.6,.1,-2.6,2.6,2.4,2.4,next?'#3d6fc4':'#7a8696');mb.B(-2.6,2.5,-2.6,2.7,.1,2.5,'#3a4150');mb.B(-2.6,1.2,-1.38,.9,.9,.06,'#a9d4ea');
+ W3.kit.cabin(mb,-2.6,-2.6,2.7,2.4,2.6,{col:next?'#3d6fc4':'#7a8696',trim:'#2a3140',roof:'flat',door:{face:'z+',at:-.6},win:[{face:'z+',at:.55,w:.9,h:.8},{face:'x+',at:0,w:.9,h:.8}]});
  for(let i=0;i<4;i++)mb.Ch(2.4,.4+(i%2)*.6,-2.9+i*.34,.3,3.2,'x','#9aa7b8',8);
  for(let i=0;i<3;i++)for(let k=0;k<3;k++)mb.B(1.6+k*.8,.1+i*.3,2.2,.75,.28,.75,'#c9a46a');
  mb.B(-1.0,.1,2.4,1.9,.55,1.0,'#f2c12a');mb.B(-1.0,.65,2.3,.8,.5,.7,'#f2c12a');mb.Beam(-1.5,.9,2.3,-2.4,2.0,2.5,.14,'#e0a800');
@@ -339,14 +339,14 @@ function grow(c,t,w){if(t<3)return c;const mb=new MB(),K=W3.kit;
  if(t>=6){mb.B(-4.9,0,0,.3,.3,9.6,'#ffcf33');mb.B(4.9,0,0,.3,.3,9.6,'#ffcf33');}
  c.grp.add(mb.mesh());return c;}
 const ANX={refiner:'#c8553d',trockner:'#d9a02a',evojet:'#2f6fb5',form:'#3a8aa0',presse:'#8a5fb0',wasser:'#3fa0a8',saege:'#d96a2a',profil:'#5a7d4a',verpack:'#2f6fb5',lager:'#8d939d',brennstoff:'#7a6a4a'};
-function annex(c,t,k){ // Ausbaustufen-Anbauten am Anlagenrand (Schaltschrank-Container, Rohrtrasse, Tank, Abluftkamin)
- if(t<1||!ANX[k])return;const mb=new MB(),ac=ANX[k];
- if(t>=1){for(let z=-5;z<=5;z+=2.5)mb.B(-6.0,0,z,.16,2.4,.16,'#59606d');mb.Beam(-6.0,2.3,-5,-6.0,2.3,5,.12,'#8d939d');mb.Beam(-6.0,1.7,-5,-6.0,1.7,5,.16,ac);mb.Beam(-6.0,1.2,-5,-6.0,1.2,5,.12,'#c9ced8');}
- if(t>=2){mb.B(5.8,0,-5.4,2.6,2.7,2.4,'#dfe3e8');mb.B(5.8,2.7,-5.4,2.8,.18,2.6,ac);mb.B(5.8,0,-4.18,1.0,2.0,.05,'#59606d');for(let i=0;i<3;i++)mb.B(4.5,.8+i*.55,-5.4,.04,.3,1.8,'#8d939d');}
- if(t>=3){mb.C(-5.2,0,5.4,1.05,3.4,'#eef1f5',14);mb.K(-5.2,3.4,5.4,1.1,.5,'#aeb7c4',14);mb.B(-4.1,0,5.4,.1,3.3,.35,'#59606d');mb.B(-5.2,1.0,5.4,2.1,.1,.1,ac);}
- if(t>=4){mb.C(5.8,0,5.6,.4,7.5,'#d9dde3',10);for(const y of [3.2,5.4])mb.C(5.8,y,5.6,.41,.7,'#d83a2a',10);mb.B(5.8,7.5,5.6,.9,.14,.9,'#59606d');}
- if(t>=5){mb.B(2.2,0,-6.0,2.4,2.4,1.8,'#e7eaee');mb.B(2.2,2.4,-6.0,2.6,.18,2.0,'#2f6fb5');K.hazard(mb,0,.04,5.2,3.0,.1);for(let i=0;i<4;i++)mb.B(-1.5+i*1.0,3.0,-6.2,.7,.05,.5,'#3a6fc4');}
+/* Ausbaustufen-Anbauten: liegen INNERHALB der Hüllraum-Grenze (±5,2 m), werden nicht skaliert und nie ueber den Bauplatz hinaus gebaut */
+function annex(c,t,k){if(t<1||!ANX[k])return;const mb=new MB(),ac=ANX[k],KK=W3.kit;
+ if(t>=1){for(let z=-4.4;z<=4.4;z+=2.2)mb.B(-5.0,0,z,.16,2.4,.16,'#59606d');mb.Beam(-5.0,2.3,-4.4,-5.0,2.3,4.4,.12,'#8d939d');mb.Beam(-5.0,1.7,-4.4,-5.0,1.7,4.4,.16,ac);mb.Beam(-5.0,1.2,-4.4,-5.0,1.2,4.4,.12,'#c9ced8');}
+ if(t>=2)KK.cabin(mb,4.0,-4.0,2.6,2.2,2.6,{col:'#dfe3e8',trim:ac,roof:'flat',door:{face:'z+',at:.4},win:[{face:'x+',at:0}],ac:true});
+ if(t>=3){mb.C(-4.2,0,4.3,.95,3.4,'#eef1f5',14);mb.K(-4.2,3.4,4.3,1.0,.5,'#aeb7c4',14);mb.B(-3.2,0,4.3,.1,3.3,.35,'#59606d');mb.B(-4.2,1.0,4.3,1.9,.1,.1,ac);}
+ if(t>=4){mb.C(4.6,0,4.5,.36,7.5,'#d9dde3',10);for(const y of [3.2,5.4])mb.C(4.6,y,4.5,.37,.7,'#d83a2a',10);mb.B(4.6,7.5,4.5,.8,.14,.8,'#59606d');}
+ if(t>=5){KK.cabin(mb,.4,-4.4,2.4,1.8,2.4,{col:'#e7eaee',trim:'#2f6fb5',roof:'gable',door:{face:'z+',at:-.4},win:[{face:'x+',at:0}]});}
  c.grp.add(mb.mesh());}
-const wrap=(f,k)=>(t,L)=>{const c=f(t,L);annex(c,t,k);const s=1+0.02*Math.min(t,6);c.grp.scale.set(s,s,s);return grow(c,t);};
+const wrap=(f,k)=>(t,L)=>{const c=f(t,L);const base=new THREE.Group();while(c.grp.children.length)base.add(c.grp.children[0]);c.grp.add(base);c.base=base;annex(c,t,k);return grow(c,t);};
 const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager};W3.MODELS={plot};for(const k in MD)W3.MODELS[k]=wrap(MD[k],k);
 })();

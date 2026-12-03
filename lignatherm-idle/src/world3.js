@@ -26,6 +26,7 @@ function buildStation(i){
  const isB=built(i),t=isB?tierOf(u.lv):0;
  const ctx=isB?W3.MODELS[TYPES[u.t].id](t):W3.MODELS.plot(true);
  const p=posOf(i);ctx.grp.position.set(p[0],0,p[1]);ctx.grp.rotation.y=u.rot>0?(u.rot-1)*Math.PI/2:0;ctx.grp.visible=!u.stored;scene.add(ctx.grp);o.grp=ctx.grp;o.ctx=ctx;o.sig=sigOf(i);o.tier=t;o.type=u.t;
+ if(W3.fitUnit)W3.fitUnit(ctx,u,i);
  ctx.anim.forEach(a=>{a.ph=Math.random()*6;});
  if(!o.hit){o.hit=new THREE.Mesh(hitGeo,hitMat);scene.add(o.hit);W3.hits.push(o.hit);}
  o.hit.userData={unit:i};o.hit.visible=!u.stored;
@@ -196,7 +197,7 @@ function setArm(im,j,pos,yawQ,ang){_wm.compose(pos,yawQ,_ws);_aq.setFromAxisAngl
 /* ---------- Partikel ---------- */
 const puffTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.55,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
 function mkParticles(color,op,max){const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color,map:puffTex,transparent:true,opacity:op,depthWrite:false}),max);im.count=0;im.frustumCulled=false;im.renderOrder=5;scene.add(im);return {im,p:[],max};}
-let steam,smoke;
+let steam,smoke;W3.steamAt=(x,y,z)=>{if(steam)emit(steam,x,y,z,'steam');};
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(),_pp=new THREE.Vector3();
 function emit(ps,x,y,z,kind){if(ps.p.length>=ps.max)return;ps.p.push({x:x+(Math.random()-.5)*.5,y,z:z+(Math.random()-.5)*.5,vx:(Math.random()-.4)*.5+(kind==='smoke'?.8:.2),vy:(kind==='smoke'?1.9:2.3)+Math.random()*.6,vz:(Math.random()-.5)*.4,life:0,max:(kind==='smoke'?5:3.4)+Math.random()*1.6});}
 function stepParticles(ps,dt,kind){
@@ -389,6 +390,7 @@ function updateVehicles(dt,sp,q){
 const _wl=[[],[],[]],_Y=new THREE.Vector3(0,1,0),_wm=new THREE.Matrix4(),_wq=new THREE.Quaternion(),_wp=new THREE.Vector3(),_ws=new THREE.Vector3(1.3,1.3,1.3);
 let wkSig='',wkData=null;
 function updateWorkers(dt){
+ if(W3.npcUpdate){W3.npcUpdate(dt);return;}
  const sig=S.u.map(u=>u.wk+':'+u.slot).join(',');
  if(sig!==wkSig){wkSig=sig;wkData=[[],[],[]];S.u.forEach((u,i)=>{if(u.stored)return;const p=posOf(i);for(let k=0;k<u.wk;k++)wkData[(i+k)%3].push(p[0]+(k-2)*1.5,p[1]+5.3+((k+i)%2)*.6,i,k);});}
  workerInst.forEach((im,ci)=>{const L=wkData[ci];const cnt=Math.min(L.length/4,16)|0;im.count=cnt;

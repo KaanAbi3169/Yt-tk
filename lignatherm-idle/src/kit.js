@@ -1,7 +1,44 @@
 /* Detail-Baukasten: realistische Industrie-Bauteile aus gemergten Primitiven.
    Die Kamera sieht die +x- und +z-Seiten, dort sitzt der Großteil der Details. */
 (function(){
-const MB=W3.MB;const K={};W3.kit=K;
+const MB=W3.MB;const K={};
+/* ===== Kleingebäude (Pförtner, Steuerkabine, Technikraum, Schaltschrank-Haus) =====
+   K.cabin(mb,x,z,w,d,h,{col,trim,roof:'flat'|'gable',ry,door:{face,at},win:[{face,at,w,h}],ac,glassCol})
+   Sockel, Fassadenfugen, Eckprofile, Dachüberstand mit Blende/Regenrinne, Tür mit Zarge/Vordach/Stufen, Fenster mit Rahmen/Kreuz/Fensterbank. ry nur Vielfache von 90°. */
+const WV=(c,s)=>{const f=.62+.38*(((Math.sin(s*12.9898)*43758.5453)%1+1)%1);const n=parseInt(c.slice(1),16);return '#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join('');};
+K.cabin=(mb,x,z,w,d,h,o)=>{o=o||{};const col=o.col||'#dfe3e8',trim=o.trim||'#2f6fb5',ry=o.ry||0,cs=Math.cos(ry),sn=Math.sin(ry);
+ const P=(a,f)=>[x+a*cs+f*sn,z-a*sn+f*cs];
+ const Bl=(a,y,f,bw,bh,bd,c,gl)=>{const p=P(a,f);mb.B(p[0],y,p[1],bw,bh,bd,c,ry,gl);};
+ // Seitenflächen-Helfer: tangential t, Höhe y, Vorsprung e, Breite bw, Höhe bh, Tiefe bd
+ const FB=(face,t,y,e,bw,bh,bd,c,gl)=>{if(face==='z+')Bl(t,y,d/2+e,bw,bh,bd,c,gl);else if(face==='z-')Bl(-t,y,-d/2-e,bw,bh,bd,c,gl);else if(face==='x+')Bl(w/2+e,y,t,bd,bh,bw,c,gl);else Bl(-w/2-e,y,-t,bd,bh,bw,c,gl);};
+ const rc=sh(col,-.18),dk='#2f3542',base=.28;
+ Bl(0,0,0,w+.18,base,d+.18,'#8d939d');Bl(0,base,0,w,h-base,d,col);
+ for(let y=base+.45;y<h-.1;y+=.45)Bl(0,y,0,w+.03,.03,d+.03,rc);          // Fassadenfugen
+ for(const sx of [-1,1])for(const sz of [-1,1])Bl(sx*w/2,base,sz*d/2,.11,h-base,.11,sh(col,.25));   // Eckprofile
+ // Dach
+ if(o.roof==='gable'){const D=d+.7,rise=Math.max(.9,d*.34),W=w+.6;const rcol=o.roofCol||'#4a5160';
+  const p1=P(0,D/4),p2=P(0,-D/4);mb.W(p1[0],h,p1[1],W,rise,D/2,rcol,ry+Math.PI);mb.W(p2[0],h,p2[1],W,rise,D/2,rcol,ry);
+  Bl(0,h+rise-.02,0,W,.08,.14,sh(rcol,.2));Bl(0,h-.1,D/2-.05,W,.12,.08,trim);Bl(0,h-.1,-D/2+.05,W,.12,.08,trim);
+  if(!o.ry||ry%Math.PI===0){const pa=P(0,D/2),pb=P(0,-D/2);const ax=Math.abs(sn)>.5?'z':'x';mb.Ch(pa[0],h-.18,pa[1],.05,W,ax,'#aeb7c4',6);mb.Ch(pb[0],h-.18,pb[1],.05,W,ax,'#aeb7c4',6);}
+  Bl(w/2-.1,.3,D/2-.15,.07,h-.45,.07,'#aeb7c4');
+ }else{const e=.25;Bl(0,h,0,w+e*2,.14,d+e*2,sh(trim,-.2));Bl(0,h+.14,0,w+e*2-.1,.05,d+e*2-.1,'#5a606b');
+  for(const sz of [-1,1])Bl(0,h+.14,sz*(d/2+e-.04),w+e*2,.14,.08,trim);for(const sx of [-1,1])Bl(sx*(w/2+e-.04),h+.14,0,.08,.14,d+e*2-.1,trim);
+  Bl(-w/4,h+.19,-d/4,.3,.25,.3,'#aeb7c4');Bl(-w/4,h+.44,-d/4,.4,.05,.4,'#59606d');}
+ // Tür
+ if(o.door){const f=o.door.face||'z+',t=o.door.at||0;
+  FB(f,t,0,.02,1.2,2.2,.07,dk);FB(f,t,.05,.07,1.0,2.1,.05,sh(trim,-.05));FB(f,t,.9,.1,.8,.5,.03,sh(trim,-.25));FB(f,t,.2,.1,.8,.5,.03,sh(trim,-.25));
+  FB(f,t-.36,1.0,.12,.05,.14,.06,'#c9ced8');FB(f,t,.05,.1,.9,.2,.03,'#6c7a8f');
+  FB(f,t,2.3,.45,1.5,.1,1.0,sh(trim,-.15));for(const s2 of [-1,1])FB(f,t+s2*.65,2.2,.2,.07,.1,.5,'#59606d');
+  FB(f,t,.0,.4,1.4,.14,.5,'#a2a7b0');FB(f,t,.14,.28,1.2,.14,.3,'#b4b9c2');
+  FB(f,t+.95,1.9,.12,.18,.1,.1,'#ffe9a8',true);}
+ // Fenster
+ for(const wi of (o.win||[])){const f=wi.face||'x+',t=wi.at||0,ww=wi.w||1.1,wh=wi.h||1.0,y0=wi.y||1.0;
+  FB(f,t,y0-.07,.02,ww+.16,wh+.14,.07,sh(col,.5));FB(f,t,y0,.06,ww,wh,.04,WV(o.glass||'#5d93b8',x*7+z*3+t*11),2);
+  FB(f,t,y0+wh/2-.02,.09,ww,.04,.03,'#e8edf3');FB(f,t,y0,.09,.04,wh,.03,'#e8edf3');FB(f,t,y0-.1,.14,ww+.24,.06,.14,'#b4b9c2');}
+ if(o.ac){const f=o.acFace||'x-';FB(f,0,1.5,.3,.9,.5,.5,'#e7eaee');FB(f,0,1.62,.57,.3,.3,.04,'#59606d');FB(f,0,2.05,.1,.07,.1,.07,'#2a2d34');}
+ return mb;};
+
+W3.kit=K;
 const sh=(c,f)=>{const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,t=f<0?0:255,a=Math.abs(f);return '#'+[r,g,b].map(v=>Math.round(v+(t-v)*a).toString(16).padStart(2,'0')).join('');};
 K.sh=sh;
 /* Geländer */

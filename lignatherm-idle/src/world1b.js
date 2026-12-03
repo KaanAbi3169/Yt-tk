@@ -110,10 +110,20 @@ function container(mb,x,y,z,col,ry){const t=ry||0,cs=Math.cos(t),sn=Math.sin(t);
  for(const sx of [-1,1])for(const sz of [-1,1])B(sx*1.2,y+2.4,sz*3.0,.18,.18,.18,'#2a2d34');}
 function buildSite(){
  const mb=new MB();
- const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/2.5);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;mb.B(x,0,z,.14,2.1,.14,'#6b7480');}mb.Beam(x0,1.95,z0,x1,1.95,z1,.07,'#9aa3af');mb.Beam(x0,.9,z0,x1,.9,z1,.06,'#9aa3af');mb.Beam(x0,.2,z0,x1,.2,z1,.05,'#9aa3af');mb.Beam(x0,2.15,z0,x1,2.15,z1,.04,'#4a5160');};
+ // Werkszaun-Modul: Betonsockel, verzinkte Pfosten mit Kappe, Maschendraht-Feld (Textur), Ober-/Unterriegel, Stacheldraht auf Auslegern
+ const fcv=document.createElement('canvas');fcv.width=fcv.height=64;{const g=fcv.getContext('2d');g.clearRect(0,0,64,64);g.strokeStyle='rgba(150,158,170,1)';g.lineWidth=2.2;for(let k=-64;k<=128;k+=16){g.beginPath();g.moveTo(k,0);g.lineTo(k+64,64);g.stroke();g.beginPath();g.moveTo(k+64,0);g.lineTo(k,64);g.stroke();}}
+ const ftex=new THREE.CanvasTexture(fcv);ftex.wrapS=ftex.wrapT=THREE.RepeatWrapping;
+ const fenceMesh=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0);const t=ftex.clone();t.needsUpdate=true;t.repeat.set(L/1.0,1.8/1.0);const m=new THREE.Mesh(new THREE.PlaneGeometry(L,1.8),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.4,side:THREE.DoubleSide,color:'#cfd6e0'}));m.position.set((x0+x1)/2,.3+.9,(z0+z1)/2);m.rotation.y=Math.atan2(-(z1-z0),x1-x0);scene.add(m);};
+ const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.5)),hz=Math.abs(z1-z0)<.01;
+  const cx=(x0+x1)/2,cz=(z0+z1)/2;mb.B(cx,0,cz,hz?L+.3:.34,.3,hz?.34:L+.3,'#9a9fa8');           // Betonsockel
+  for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;mb.B(x,0,z,.13,2.45,.13,'#8a939f');mb.B(x,2.45,z,.19,.07,.19,'#59606d');
+   const ox=hz?0:(x0<0?1:-1)*.28,oz=hz?(z0<0?1:-1)*.28:0;mb.Beam(x,2.3,z,x+ox,2.7,z+oz,.05,'#8a939f');}
+  mb.Beam(x0,2.2,z0,x1,2.2,z1,.07,'#8a939f');mb.Beam(x0,.42,z0,x1,.42,z1,.06,'#8a939f');
+  const ox=hz?0:(x0<0?1:-1)*.28,oz=hz?(z0<0?1:-1)*.28:0;mb.Beam(x0+ox,2.7,z0+oz,x1+ox,2.7,z1+oz,.025,'#3a4150');mb.Beam(x0,2.55,z0,x1,2.55,z1,.025,'#3a4150');
+  fenceMesh(x0,z0,x1,z1);};
  fence(-39.5,-32.5,39.5,-32.5);fence(-39.5,32.5,39.5,32.5);fence(-39.5,-32.5,-39.5,32.5);fence(39.5,-32.5,39.5,32.5);
  // Pförtnerhaus, Schranke, Waage an der Zufahrt (Nord-Ost)
- K.hall(mb,52,-41,3.6,3.4,3.0,'#e7eaee',{trim:'#2f6fb5',winx:[1.1,2.4],win:[1.1,2.4],ribs:false});mb.B(52,3.4,-41,4.0,.3,3.8,'#2f6fb5');
+ K.cabin(mb,52,-41,4.4,3.2,2.9,{col:'#e7eaee',trim:'#2f6fb5',roof:'flat',door:{face:'z+',at:1.4},win:[{face:'z+',at:-.6,w:1.8,h:1.1},{face:'x-',at:0,w:1.6,h:1.1},{face:'x+',at:0,w:1.6,h:1.1},{face:'z-',at:0,w:1.8,h:1.1}],ac:true,acFace:'z-'});
  mb.B(49.6,0,-45.4,.3,1.2,.3,'#4a5160');mb.Beam(49.6,1.2,-45.4,49.8,4.2,-45.4,.14,'#d93a3a');for(let i=0;i<5;i++)mb.B(49.7,1.5+i*.55,-45.4,.16,.2,.16,'#f2f2f2');
  for(const [fz,fc] of [[-38.6,'#d93a3a'],[-40,'#f2f2f2'],[-41.4,'#2f6fb5']]){mb.C(50,0,fz,.07,7.5,'#aeb7c4',6);mb.B(50.1,6.2,fz+.5,.04,.6,1.0,fc);}
  // Bürogebäude (West, außerhalb) mit Parkplatz
@@ -126,13 +136,13 @@ function buildSite(){
  // Container-Lager, Trafostation, Wasserturm, Tanklager, Rundholz (Ost, hinter der Straße)
  const cc=['#c8553d','#2f6fb5','#d9a02a','#5a7d4a','#8d939d','#a83a3a','#3a8aa0'];
  for(let col=0;col<3;col++)for(let row=0;row<3;row++){const hgt=1+Math.floor(R()*3);for(let lv=0;lv<hgt;lv++)container(mb,54.5+col*2.7,lv*2.6,8+row*6.5,cc[Math.floor(R()*cc.length)],0);}
- for(let i=0;i<2;i++){const x=56+i*5;mb.B(x,0,-28.5,2.2,2.4,1.6,'#8d939d');for(let k=0;k<6;k++)mb.B(x-.9+k*.36,.3,-27.65,.16,1.8,.1,'#59606d');mb.B(x,2.4,-28.5,2.4,.18,1.8,'#5a606b');for(const dx of [-.6,0,.6])mb.C(x+dx,2.6,-28.5,.14,.7,'#d9d0c0',6);}
+ for(let i=0;i<2;i++){const x=56+i*5;K.cabin(mb,x,-28.5,2.6,2.0,2.7,{col:'#b9bec7',trim:'#59606d',roof:'flat',door:{face:'z+',at:0},win:[]});for(const dx of [-.7,0,.7])mb.C(x+dx,2.95,-28.5,.14,.7,'#d9d0c0',6);}
  mb.B(61,0,-26,.2,7,.2,'#6b7480');mb.B(61,6.4,-26,3.2,.18,.18,'#6b7480');mb.B(61,5.6,-26,2.4,.14,.14,'#6b7480');
  mb.C(64,0,-26,.5,11,'#9aa3af',10);mb.C(64,11,-26,2.4,2.8,'#c9d0da',16);mb.K(64,13.8,-26,2.6,1.2,'#7d8798',16);mb.C(64,9.6,-26,2.5,.2,'#6c7a8f',16);
  for(const z of [28,31.5]){mb.Ch(58,1.4,z,1.2,5,'x','#d9d4c4',14);mb.B(56,0,z,.3,1.0,1.3,'#59606d');mb.B(60,0,z,.3,1.0,1.3,'#59606d');}mb.B(58,0,33.3,6.2,.4,1.2,'#8d939d');
  for(let r=0;r<3;r++)for(let k=0;k<5-r;k++){mb.Ch(-49+k*1.1+r*.55,.55+r*.95,-30,.52,8,'z',['#8a5f3a','#9a6c42','#7a5232'][(k+r)%3],8);}
  mb.K(-46,0,-46,5.5,3.2,'#c98f3a',9);mb.K(-43,0,-47.5,4.0,2.4,'#d9a24a',8);
- for(let i=0;i<48;i++){mb.B(37.6,0,-60+i*2.5,.9,.8,2.4,'#3f8f46');}
+ for(let i=0;i<48;i++){mb.B(40.7,0,-60+i*2.5,.9,.8,2.4,'#3f8f46');}
  // Werkhof-Details: Paletten, Poller, Schilder, Rohrbrücke, Hecke
  for(let i=0;i<14;i++){const px=-30+(i%7)*2.3,pz=-30.6+Math.floor(i/7)*1.6,hh=1+Math.floor(R()*3);mb.B(px,0,pz,1.2,.14,1.0,'#b58a55');for(let k=0;k<3;k++)mb.B(px,.14,pz-.4+k*.4,1.2,.08,.12,'#9a7344');
   for(let l=0;l<hh;l++)mb.B(px,.22+l*.42,pz,1.05,.4,.88,['#d9c9a3','#c9b88c','#e4e0d4'][(i+l)%3]);mb.B(px,.22,pz,1.1,.05,.92,'#8da4c4');}
@@ -151,7 +161,7 @@ W3.buildStatic=function(){
  const far=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshLambertMaterial({color:'#7d9a6a'}));far.rotation.x=-Math.PI/2;far.position.y=-.6;scene.add(far);
  W3.buildEnv();buildSite();
  // Straßenlampen (gemergt, wächst mit Fortschritt)
- W3.lampSpots=[];for(let x=-32.5;x<=32.5;x+=13){for(const z of [-19.5,-6.5,6.5,19.5]){W3.lampSpots.push([x+6.5,z,0]);}}for(let z=-60;z<=60;z+=15)W3.lampSpots.push([39.2,z,Math.PI*.5]);
+ W3.lampSpots=[];for(let x=-32.5;x<=19.5;x+=13){for(const z of [-19.5,-6.5,6.5,19.5]){W3.lampSpots.push([x+6.5,z,0]);}}for(let z=-60;z<=60;z+=15)W3.lampSpots.push([Math.abs(z)<=30?37.85:41.2,z,Math.PI*.5]);
  W3.lampGroup=new THREE.Group();scene.add(W3.lampGroup);W3.lampN=-1;
  W3.setLamps=function(n){if(n===W3.lampN)return;W3.lampN=n;W3.lampGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();});W3.lampGroup.clear();
   const lm=new MB();W3.lampSpots.slice(0,n).forEach(([x,z,r])=>{const sx=Math.sin(r),cz=Math.cos(r);lm.C(x,0,z,.12,5.6,'#59606d',6);lm.Beam(x,5.4,z,x+sx*.9,5.9,z+cz*.9,.09,'#59606d');lm.B(x+sx*1.1,5.75,z+cz*1.1,.6,.14,.34,'#ffe9a8',r,true);lm.B(x+sx*1.1,5.85,z+cz*1.1,.7,.08,.44,'#3a4150',r);});
