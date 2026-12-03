@@ -108,9 +108,9 @@ float gRough;vec3 gNrm;`)
    vec3 conc=texture2D(tConc,p*.17).rgb*vec3(1.0,1.0,1.02);
    if(inPad>.5){
     if(st>1.5){float jt=min(abs(fract(lc.x/3.2+.5)-.5)*3.2,abs(fract(lc.y/3.2+.5)-.5)*3.2);yc=conc*(1.-.22*smoothstep(.07,.0,jt));nC=texture2D(tConcN,p*.17).rgb*2.-1.;wC=1.;wA=0.;rough=.82;}
-    else if(st>.5){yc=texture2D(tGrav,p*.25).rgb*vec3(.8,.78,.74);rough=.95;}
-    else {yc=mix(dirt*vec3(.8,.7,.55),grass*.8,smoothstep(.4,.7,gn(p*.6)));rough=.97;}
-    float eg=abs(max(abs(lc.x),abs(lc.y))-4.8);yc*=1.-.35*smoothstep(.22,.0,eg)*(st>.5?1.:.0);
+    else if(st>.5){yc=texture2D(tGrav,p*.25).rgb*vec3(.62,.6,.57);rough=.95;}
+    else {vec3 gv=texture2D(tGrav,p*.25).rgb*vec3(.5,.49,.46);yc=mix(gv,grass*.55,smoothstep(.62,.8,gn(p*.8))*.55);yc=mix(yc,asph*.8,.25*(1.-uBuild));rough=.97;}
+    float eg=abs(max(abs(lc.x),abs(lc.y))-4.8);yc*=1.-(.12+.3*uBuild)*smoothstep(.22,.0,eg)*(st>.5?1.:.0);
    }else{ wA=1.;rough=.86;
     // Entwässerungsrinne in der Gassenmitte + Gullydeckel an Kreuzungen
     vec2 gp=vec2(fract((p.x+6.5)/13.)-.5,fract((p.y+39.)/13.)-.5)*13.;
@@ -192,10 +192,10 @@ function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return
 function tintCol(r,g,b){return new THREE.Color(r,g,b);}
 function mk(parts){ // parts: Arrays von {p:[x,y,z],c:[r,g,b]} Dreiecksliste -> BufferGeometry mit Vertexfarben
  const P=[],C=[];for(const t of parts){for(const v of t){P.push(...v.p);C.push(...v.c);}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g;}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();const N=g.attributes.normal,A={};for(let i=0;i<N.count;i++){const k=Math.round(P[i*3]*40)+','+Math.round(P[i*3+1]*40)+','+Math.round(P[i*3+2]*40);const e=A[k]||(A[k]=[0,0,0]);e[0]+=N.getX(i);e[1]+=N.getY(i);e[2]+=N.getZ(i);}for(let i=0;i<N.count;i++){const k=Math.round(P[i*3]*40)+','+Math.round(P[i*3+1]*40)+','+Math.round(P[i*3+2]*40);const e=A[k],l=Math.hypot(e[0],e[1],e[2])||1;N.setXYZ(i,e[0]/l,e[1]/l,e[2]/l);}return g;}
 function lump(cx,cy,cz,rx,ry,rz,det,seed,cols,out){ // verformte Ikosphäre (Laubkrone)
  const ico=new THREE.IcosahedronGeometry(1,det),pa=ico.attributes.position,r=rng(seed);const tri=[];const offs={};
- const off=(x,y,z)=>{const k=(Math.round(x*50))+','+(Math.round(y*50))+','+(Math.round(z*50));if(!offs[k])offs[k]=.78+r()*.5;return offs[k];};
+ const off=(x,y,z)=>{const k=(Math.round(x*50))+','+(Math.round(y*50))+','+(Math.round(z*50));if(!offs[k])offs[k]=.86+r()*.3;return offs[k];};
  for(let i=0;i<pa.count;i+=3){const t=[];for(let j=0;j<3;j++){const x=pa.getX(i+j),y=pa.getY(i+j),z=pa.getZ(i+j);const o=off(x,y,z);
    const h=(y+1)/2;const c=[mix(cols[0][0],cols[1][0],h),mix(cols[0][1],cols[1][1],h),mix(cols[0][2],cols[1][2],h)];const nv=.88+.24*off(z,x,y);
    t.push({p:[cx+x*rx*o,cy+y*ry*(y<0?o*.8:o),cz+z*rz*o],c:[c[0]*nv,c[1]*nv,c[2]*nv]});}out.push(t);}}
