@@ -1,7 +1,7 @@
 # Grafik-Überarbeitung (Stand dieser Session)
 
 Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `docs/grafik/`:
-`vorher_gesamt/nah.png` (Stand vor der Überarbeitung), `nachher_gesamt/nah.png`, `menue_neu.png`, `nacht.png`, `ui_eingeklappt.png`.
+`vorher_gesamt/nah.png` (Stand vor der Überarbeitung), `nachher_gesamt/nah.png`, `menue_neu.png`, `nacht.png`, `regen.png`, `ausbaustufen.png`, `ui_eingeklappt.png`.
 
 ## Umgesetzt
 - **Landschaft** (`src/env.js`): Gelände mit Splat-Shader (Gras, Erde, Fels, Schotter, Asphalt als PBR-Texturen mit Normal-Maps), Fluss als animiertes Band, Laub- und Nadelbäume mit unregelmäßigen, glatt schattierten Kronen (Instancing, Nah/Fern-LOD, Windbewegung), Sträucher, Wohnhäuser, Strommasten mit Leitungen, Berge im Hintergrund. Wald-/Feldverteilung über Dichtefunktionen statt Raster.

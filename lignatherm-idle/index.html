@@ -1562,7 +1562,7 @@ function lump(cx,cy,cz,rx,ry,rz,det,seed,cols,out){ // verformte Ikosphäre (Lau
  const ico=new THREE.IcosahedronGeometry(1,det),pa=ico.attributes.position,r=rng(seed);const tri=[];const offs={};
  const off=(x,y,z)=>{const k=(Math.round(x*50))+','+(Math.round(y*50))+','+(Math.round(z*50));if(!offs[k])offs[k]=.86+r()*.3;return offs[k];};
  for(let i=0;i<pa.count;i+=3){const t=[];for(let j=0;j<3;j++){const x=pa.getX(i+j),y=pa.getY(i+j),z=pa.getZ(i+j);const o=off(x,y,z);
-   const h=(y+1)/2;const c=[mix(cols[0][0],cols[1][0],h),mix(cols[0][1],cols[1][1],h),mix(cols[0][2],cols[1][2],h)];const nv=.88+.24*off(z,x,y);
+   const h=(y+1)/2;const c=[mix(cols[0][0],cols[1][0],h),mix(cols[0][1],cols[1][1],h),mix(cols[0][2],cols[1][2],h)];const nv=.74+.5*off(z,x,y)*off(x,z,y);
    t.push({p:[cx+x*rx*o,cy+y*ry*(y<0?o*.8:o),cz+z*rz*o],c:[c[0]*nv,c[1]*nv,c[2]*nv]});}out.push(t);}}
 function cylT(x,z,r0,r1,h,seg,col,out,y0){y0=y0||0;for(let i=0;i<seg;i++){const a0=i/seg*6.2832,a1=(i+1)/seg*6.2832;const A=[x+Math.cos(a0)*r0,y0,z+Math.sin(a0)*r0],B=[x+Math.cos(a1)*r0,y0,z+Math.sin(a1)*r0],C2=[x+Math.cos(a1)*r1,y0+h,z+Math.sin(a1)*r1],D=[x+Math.cos(a0)*r1,y0+h,z+Math.sin(a0)*r1];
   out.push([{p:A,c:col},{p:C2,c:col},{p:B,c:col}],[{p:A,c:col},{p:D,c:col},{p:C2,c:col}]);}}
