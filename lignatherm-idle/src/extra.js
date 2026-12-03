@@ -29,7 +29,7 @@ function coverage(){if(!S.staff.length)return 1;const n=nShifts(),cov=new Set();
 const coverageM=()=>1;
 /* Wartung je Anlage */
 const wearOf=i=>S.u[i].wr||0;
-function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();ppInit();if(!usePart('v')){const c=partCost('v')*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
+function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();ppInit();if(!usePart('v')){const c=partCost('v')*2;if(S.money<c)return SFX.err();S.money-=c;S.stats.maint=(S.stats.maint||0)+c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
 function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.pp&&S.pp.v>0)?'1 Verschleißteil':eur(partCost('v')*2)}</small></button></div>`;}
 /* Rohstoffqualität (Charge) */
 const chipQ=()=>Math.max(.8,Math.min(1.12,1+.07*Math.sin((S.gt||0)/420)+.05*Math.sin((S.gt||0)/97)));
@@ -142,3 +142,21 @@ function mkFault(i,type){const k=type||FTK[Math.floor(Math.random()*FTK.length)]
 function faultCard(i){const u=S.u[i];if(!u.br||!u.fault)return '';const f=u.fault,w=S.staff.find(x=>x.id===u.rw);
  const st=u.chk>0?'Funktionsprüfung …':u.waitPart?'Wartet auf Ersatzteil: '+partName(f.part):u.waitWho?'Wartet auf '+f.need.map(r=>ROLES[r].n).join(' / ')+' (Schicht '+SHN[curShift()]+')':w?w.name+' repariert':'In Bearbeitung';
  return `<div class="card goal"><div class="nm" style="font-size:14px;color:#c1281d">${f.n} · Schweregrad ${f.sev}</div><div class="kv">Ursache<b>${f.why}</b></div><div class="kv">Benötigt<b>${f.need.map(r=>ROLES[r].n).join(' / ')}${f.part?' + '+partName(f.part):''}</b></div><div class="kv">Status<b>${st}</b></div><div class="pb y"><i style="width:${(u.rp||0)*100}%"></i></div></div>`;}
+
+/* ---------- Buchhaltung ---------- */
+function books(){const st=S.stats,rev=S.run;
+ const varC=(st.spent||0)+(st.energy||0)+(st.latex||0)+(st.refunds||0);
+ const fixC=(st.wages||0)+(st.parts||0)+(st.maint||0);
+ const op=rev-varC-fixC,net=op-(st.interest||0);
+ const lagerSilo=KINDS.reduce((a,k)=>a+(logActive(k)?Math.max(0,S.sil[k])*unitCost(k):0),0),lagerParts=PARTC.reduce((a,[c])=>a+(S.pp&&S.pp[c]||0)*partCost(c)*.6,0);
+ const anl=S.u.reduce((a,u)=>a+(u.stored?0:TYPES[u.t].build*.5),0);
+ const lager=lagerSilo+lagerParts,debt=S.loan+apOpen();
+ const known=varC+fixC+(st.interest||0);
+ const resid=rev+(S.loan-((S.led&&S.led.intAcc)||0))+(st.credit||0)-apOpen()-(S.money-(S.mstart||0))-known;   // Investitionen/Sonstiges (Rest aus der Geldbilanz)
+ return {rev,varC,fixC,op,net,lager,debt,anl,wert:S.money+S.pot+lager+anl-debt,inv:Math.max(0,resid),lost:st.lost||0};}
+function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv">${n}<b style="${c?'color:'+c:''}">${eur(v)}</b></div>`;
+ return `<div class="card"><div class="nm" style="font-size:14px">Gewinn- und Verlustrechnung (dieses Werk)</div>
+ ${r('Umsatz (abgeholt + Aufträge + Handel)',b.rev)}${r('− Rohstoffe (bezahlt)',st.spent||0)}${r('− Energie / Betrieb',st.energy||0)}${r('− Latex',st.latex||0)}${r('− Rückerstattungen',st.refunds||0)}
+ ${r('= Deckungsbeitrag',b.rev-b.varC)}${r('− Löhne',st.wages||0)}${r('− Ersatzteile',st.parts||0)}${r('− Reparatur / Wartung',st.maint||0)}
+ ${r('= Betriebsergebnis',b.op,b.op<0?'#c1281d':'#2f8a46')}${r('− Zinsen',st.interest||0)}${r('= Nettogewinn',b.net,b.net<0?'#c1281d':'#2f8a46')}</div>
+ <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}

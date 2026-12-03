@@ -47,6 +47,7 @@ const RES=[
  {id:'trk',n:'Rahmenverträge Spedition',d:'−8 % Kosten für LKW-Upgrades je Stufe',max:6,c:l=>1e5*Math.pow(3.5,l),t:l=>120*Math.pow(1.6,l),req:['price',2]},
  {id:'qlab',n:'Qualitätslabor',d:'+3 % Einnahmen je Stufe (bessere Platten)',max:8,c:l=>4e5*Math.pow(3.8,l),t:l=>200*Math.pow(1.7,l),req:['flow',4]},
  {id:'stf',n:'Personalentwicklung',d:'−5 % Lohnkosten je Stufe',max:6,c:l=>3e5*Math.pow(3.4,l),t:l=>180*Math.pow(1.6,l),req:['ord',1]},
+ {id:'cash',n:'Kassenautomatik',d:'Die Kasse zahlt automatisch aus, sobald sie voll ist (keine verlorenen Einnahmen)',max:1,c:l=>3e5,t:l=>600,req:['stock',2]},
  {id:'mkt',n:'Marktzugang Hackschnitzel',d:'+6 % Verkaufspreis für Hackschnitzel je Stufe',max:6,c:l=>2e5*Math.pow(3.3,l),t:l=>150*Math.pow(1.6,l),req:['price',3]}];
 const resLocked=r=>r.req&&rl(r.req[0])<r.req[1];
 /* ---------- Zustand ---------- */
@@ -57,18 +58,18 @@ function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
 function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
 function newState(keep){
  const t=now();
- const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
+ const s={v:4,saved:t,money:150,mstart:150,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
   land:0,parts:3,loan:0,hist:[],histT:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
- if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=40+skv('cash');s.mig5=1;s.layouts=keep.layouts||[];}
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];}
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
-function sanitizeState(){const fin=(v,d)=>Number.isFinite(v)?v:d;
+function sanitizeState(){if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
  ppInit();
  if(!S.ordV){S.offers=[];S.orders=[];S.ordV=2;}
  if(!S.mig5){S.sp=(S.sp||0)+Math.min(10,Math.floor(Math.sqrt(S.aktien||0)));S.mig5=1;}
- S.money=Math.max(0,fin(S.money,0));S.pot=Math.max(0,fin(S.pot,0));S.run=fin(S.run,0);S.total=fin(S.total,0);S.loan=Math.max(0,fin(S.loan,0));S.aktien=Math.max(0,fin(S.aktien,0));S.parts=Math.max(0,fin(S.parts,0));
+ S.money=Math.max(0,fin(S.money,0));if(!S.apq)S.apq=[];S.pot=Math.max(0,fin(S.pot,0));S.run=fin(S.run,0);S.total=fin(S.total,0);S.loan=Math.max(0,fin(S.loan,0));S.aktien=Math.max(0,fin(S.aktien,0));S.parts=Math.max(0,fin(S.parts,0));
  if(!Array.isArray(S.u)||!S.u.length)S.u=[mkUnit(0,TYPES[0].slot,1,0)];
  const seen=new Set();
  for(const u of S.u){u.lv=Math.max(0,Math.floor(fin(u.lv,1)));u.ct=Math.max(0,Math.min(LVCAP.length-1,Math.floor(fin(u.ct,0))));
@@ -104,15 +105,11 @@ function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){c
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
 const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp*(1+.06*rl('mkt'));          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
-const ucRaw=k=>chipPrice()*(k==='chips'?0.35:0.25)*(k==='chips'?supC():1);
-/* Materialkosten dürfen nie mehr als ~45 % der möglichen Einnahmen betragen (sonst verliert man Geld, obwohl man produziert) */
-function matScale(){const q=lineQ().q;if(q<=0)return 1;const rev=q*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;let cost=0;for(const k of KINDS)if(consumes(k))cost+=demand(k,q)*ucRaw(k);return cost>0?Math.min(1,.45*rev/cost):1;}
-let _ms=1,_msT=0;const matS=()=>{const n=performance.now();if(n-_msT>300){_msT=n;_ms=matScale();}return _ms;};
-const unitCost=k=>ucRaw(k)*matS();                                 // Einkaufspreis je Einheit
+const unitCost=k=>chipPrice()*(k==='chips'?0.22:0.16)*(k==='chips'?supC():1);   // Einkaufspreis je Einheit (statisch, nicht an Einnahmen gekoppelt)                                 // Einkaufspreis je Einheit
 const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
 const mktCost=t=>chipPrice()*400*Math.pow(6,t);
 const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
-const sellPrice=()=>chipPrice()*0.9*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller)*sellerBonus();
+const sellPrice=()=>chipPrice()*0.55*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller)*sellerBonus();
 const reserveFrac=()=>typeBuilt(TI.refiner)?0.5:0.25;                                   // Rest bleibt für die Produktion
 const sellable=()=>Math.max(0,S.sil.chips-siloCap('chips')*reserveFrac());
 function sellChips(){if(!logActive('chips'))return SFX.err();if(S.sil.chips<0)S.sil.chips=siloCap('chips')*.8;const a=sellable();if(a<1)return SFX.err();const v=a*sellPrice();S.sil.chips-=a;S.money+=v;S.trade.sold+=a;S.trade.rev+=v;S.run+=v;S.total+=v;dirty();SFX.coin();toast('Verkauft: '+fmt(a)+' Einheiten Hackschnitzel für '+eur(v));render(true);}
@@ -138,6 +135,10 @@ const truckLoad=k=>40*Math.pow(1.5,S.fleet[k].vol);
 const awayT=k=>40/Math.pow(1.25,S.fleet[k].spd);
 const unloadT=k=>8/Math.pow(1.25,S.fleet[k].spd);
 const demand=(k,q)=>(k==='chips'?0.08:0.05)*Math.pow(Math.max(q,0),0.8);
+/* Lieferantenkredit */
+const apOpen=()=>(S.apq||[]).reduce((a,x)=>a+x.amt,0);
+const apLimit=()=>Math.max(200,income()*600*(1+(S.pl||0)*.5));
+function apTick(){if(!S.apq)S.apq=[];const t=now();for(let k=S.apq.length-1;k>=0;k--){const x=S.apq[k];if(t<x.due&&S.money<x.amt*3)continue;const p=Math.min(Math.max(0,S.money),x.amt);if(t>=x.due||S.money>x.amt*3){S.money-=p;S.stats.spent+=p;x.amt-=p;if(x.amt<=1e-9)S.apq.splice(k,1);else if(t>=x.due){x.amt*=1.0004;}}}}
 function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;return;}
  while(f.d.length<f.drv)f.d.push({st:'away',t:awayT(k)*(.3+.7*Math.random()),ph:0});
  f.d.length=f.drv;
@@ -150,7 +151,11 @@ function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;retur
  let qi=0;for(const d of f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)){d.qt+=dt;d.qi=qi++;d.lot=d.qi<P;}
  if(unloading){const d=unloading;const road=f.d.filter(x=>x.st==='queue'&&!x.lot).length;const slow=road>0?1.3:1;
   if(S.sil[k]+truckLoad(k)*0.5<=cap||S.sil[k]<cap*.98){d.p+=dt/(unloadT(k)*slow);
-   if(d.p>=1){let add=Math.min(truckLoad(k),Math.max(0,cap-S.sil[k]));const un=unitCost(k);const aff=Math.max(0,S.money)/un;if(aff<add)add=Math.max(add*.25,aff);const pay=Math.min(Math.max(0,S.money),add*un);S.money-=pay;S.stats.spent+=pay;S.sil[k]+=add;d.st='away';d.t=awayT(k);d.p=0;}}}
+   if(d.p>=1){let add=Math.min(truckLoad(k),Math.max(0,cap-S.sil[k]));const un=unitCost(k);
+    // Bezahlung: zuerst Bargeld, Rest als Lieferantenrechnung (Zahlungsfrist 5 min) bis zum Kreditlimit
+    const room=Math.max(0,apLimit()-apOpen());const afford=(Math.max(0,S.money)+room)/Math.max(un,1e-12);if(afford<add)add=Math.max(0,afford);
+    if(add>0){const cost=add*un,cash=Math.min(Math.max(0,S.money),cost);S.money-=cash;S.stats.spent+=cash;if(cost-cash>1e-9){S.apq.push({amt:cost-cash,due:now()+300000});S.stats.credit=(S.stats.credit||0)+(cost-cash);}S.sil[k]+=add;}
+    d.st='away';d.t=awayT(k);d.p=0;}}}
 }
 let _pt=0;
 function logisticsTick(dt,q){
@@ -175,7 +180,7 @@ function compStr(k){const t=now()/1000/600;return COMP[k][2]*(.7+.3*Math.sin(t+C
 const compAvg=()=>(compStr(0)+compStr(1)+compStr(2))/3;
 const mktIdx=()=>Math.max(.85,Math.min(1.15,1+.1*((Math.min(S.rep,60)/30+rl('qlab')*.15+quality())-1.2-compAvg()*.8)));
 function finTick(dt){
- if(S.loan>0){const i=S.loan*LOANRATE*dt;if(S.money>=i)S.money-=i;else S.loan+=i;}
+ if(S.loan>0){const i=S.loan*LOANRATE*dt;if(S.money>=i){S.money-=i;S.stats.interest=(S.stats.interest||0)+i;}else{S.loan+=i;S.led=S.led||{};S.led.intAcc=(S.led.intAcc||0)+i;}}
  S.histT=(S.histT||0)+dt;if(S.histT>=30){S.histT=0;S.hist.push({i:income(),m:S.money,l:S.loan});if(S.hist.length>80)S.hist.shift();}}
 const PBONUS=[0,.1,.2,.3,.4,.5];
 const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10,l-1)*10:0):l;};
@@ -258,7 +263,7 @@ function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
-function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;}S.money-=fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
+function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;S.stats.maint=(S.stats.maint||0)+c2;}S.money-=fee;S.stats.maint=(S.stats.maint||0)+fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
 function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
@@ -372,7 +377,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
- labTick(dt);finTick(dt);exTick(dt);
+ apTick();labTick(dt);finTick(dt);exTick(dt);
  staffTick(dt);applicantTick(dt);
  { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;

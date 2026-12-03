@@ -37,7 +37,9 @@ const body=`
  // 9 Prestige: Mitarbeiterübernahme begrenzt
  fresh();S.pl=1;S.run=9e12;S.rep=100;for(const x of TYPES)if(!typeBuilt(TI[x.id]))S.u.push(mkUnit(TI[x.id],defSlot(TI[x.id]),30,0));const st=[hireR('operator'),hireR('mechanic'),hireR('electrician')];S.carry=st.map(x=>x.id);
  labInit();for(const k in S.latex.stock)S.latex.stock[k]=1e6;dirty();const ready=pReady();if(ready){doPrestige();}t('Prestige 2 übernimmt max. 1 Mitarbeiter',ready&&S.pl===2&&S.staff.length===1);
- // 10 Materialkosten
+ // 10 Materialkosten bleiben in jeder Ausbaustufe unter 60 % der Einnahmen (statisch, nicht einkommensabhängig)
+ for(const n of [1,2,3,4,6]){S=newState();CLOCK=1e12;S.u=[...Array(n).keys()].map(k=>mkUnit(k,TYPES[k].slot,Math.max(1,30-k*3),0));sanitizeState();dirty();const q=lineQ().q;let c=0;for(const k of KINDS)if(consumes(k))c+=demand(k,q)*unitCost(k);const rev=q*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;t('Materialanteil Kette '+n+' <= 60 % ('+Math.round(c/rev*100)+' %)',c<=rev*.6);}
+ // 10b
  fresh();{const q=lineQ().q;let c=0;for(const k of KINDS)if(consumes(k))c+=demand(k,q)*unitCost(k);t('Materialkosten > 0',c>0);}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}

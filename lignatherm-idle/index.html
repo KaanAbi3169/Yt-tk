@@ -219,6 +219,7 @@ const RES=[
  {id:'trk',n:'Rahmenverträge Spedition',d:'−8 % Kosten für LKW-Upgrades je Stufe',max:6,c:l=>1e5*Math.pow(3.5,l),t:l=>120*Math.pow(1.6,l),req:['price',2]},
  {id:'qlab',n:'Qualitätslabor',d:'+3 % Einnahmen je Stufe (bessere Platten)',max:8,c:l=>4e5*Math.pow(3.8,l),t:l=>200*Math.pow(1.7,l),req:['flow',4]},
  {id:'stf',n:'Personalentwicklung',d:'−5 % Lohnkosten je Stufe',max:6,c:l=>3e5*Math.pow(3.4,l),t:l=>180*Math.pow(1.6,l),req:['ord',1]},
+ {id:'cash',n:'Kassenautomatik',d:'Die Kasse zahlt automatisch aus, sobald sie voll ist (keine verlorenen Einnahmen)',max:1,c:l=>3e5,t:l=>600,req:['stock',2]},
  {id:'mkt',n:'Marktzugang Hackschnitzel',d:'+6 % Verkaufspreis für Hackschnitzel je Stufe',max:6,c:l=>2e5*Math.pow(3.3,l),t:l=>150*Math.pow(1.6,l),req:['price',3]}];
 const resLocked=r=>r.req&&rl(r.req[0])<r.req[1];
 /* ---------- Zustand ---------- */
@@ -229,18 +230,18 @@ function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
 function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
 function newState(keep){
  const t=now();
- const s={v:4,saved:t,money:40,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
+ const s={v:4,saved:t,money:150,mstart:150,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
   land:0,parts:3,loan:0,hist:[],histT:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
- if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=40+skv('cash');s.mig5=1;s.layouts=keep.layouts||[];}
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];}
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
-function sanitizeState(){const fin=(v,d)=>Number.isFinite(v)?v:d;
+function sanitizeState(){if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
  ppInit();
  if(!S.ordV){S.offers=[];S.orders=[];S.ordV=2;}
  if(!S.mig5){S.sp=(S.sp||0)+Math.min(10,Math.floor(Math.sqrt(S.aktien||0)));S.mig5=1;}
- S.money=Math.max(0,fin(S.money,0));S.pot=Math.max(0,fin(S.pot,0));S.run=fin(S.run,0);S.total=fin(S.total,0);S.loan=Math.max(0,fin(S.loan,0));S.aktien=Math.max(0,fin(S.aktien,0));S.parts=Math.max(0,fin(S.parts,0));
+ S.money=Math.max(0,fin(S.money,0));if(!S.apq)S.apq=[];S.pot=Math.max(0,fin(S.pot,0));S.run=fin(S.run,0);S.total=fin(S.total,0);S.loan=Math.max(0,fin(S.loan,0));S.aktien=Math.max(0,fin(S.aktien,0));S.parts=Math.max(0,fin(S.parts,0));
  if(!Array.isArray(S.u)||!S.u.length)S.u=[mkUnit(0,TYPES[0].slot,1,0)];
  const seen=new Set();
  for(const u of S.u){u.lv=Math.max(0,Math.floor(fin(u.lv,1)));u.ct=Math.max(0,Math.min(LVCAP.length-1,Math.floor(fin(u.ct,0))));
@@ -276,15 +277,11 @@ function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){c
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
 const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp*(1+.06*rl('mkt'));          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
-const ucRaw=k=>chipPrice()*(k==='chips'?0.35:0.25)*(k==='chips'?supC():1);
-/* Materialkosten dürfen nie mehr als ~45 % der möglichen Einnahmen betragen (sonst verliert man Geld, obwohl man produziert) */
-function matScale(){const q=lineQ().q;if(q<=0)return 1;const rev=q*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;let cost=0;for(const k of KINDS)if(consumes(k))cost+=demand(k,q)*ucRaw(k);return cost>0?Math.min(1,.45*rev/cost):1;}
-let _ms=1,_msT=0;const matS=()=>{const n=performance.now();if(n-_msT>300){_msT=n;_ms=matScale();}return _ms;};
-const unitCost=k=>ucRaw(k)*matS();                                 // Einkaufspreis je Einheit
+const unitCost=k=>chipPrice()*(k==='chips'?0.22:0.16)*(k==='chips'?supC():1);   // Einkaufspreis je Einheit (statisch, nicht an Einnahmen gekoppelt)                                 // Einkaufspreis je Einheit
 const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
 const mktCost=t=>chipPrice()*400*Math.pow(6,t);
 const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
-const sellPrice=()=>chipPrice()*0.9*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller)*sellerBonus();
+const sellPrice=()=>chipPrice()*0.55*MKT[S.trade.mkt].m*(1+0.08*S.trade.seller)*sellerBonus();
 const reserveFrac=()=>typeBuilt(TI.refiner)?0.5:0.25;                                   // Rest bleibt für die Produktion
 const sellable=()=>Math.max(0,S.sil.chips-siloCap('chips')*reserveFrac());
 function sellChips(){if(!logActive('chips'))return SFX.err();if(S.sil.chips<0)S.sil.chips=siloCap('chips')*.8;const a=sellable();if(a<1)return SFX.err();const v=a*sellPrice();S.sil.chips-=a;S.money+=v;S.trade.sold+=a;S.trade.rev+=v;S.run+=v;S.total+=v;dirty();SFX.coin();toast('Verkauft: '+fmt(a)+' Einheiten Hackschnitzel für '+eur(v));render(true);}
@@ -310,6 +307,10 @@ const truckLoad=k=>40*Math.pow(1.5,S.fleet[k].vol);
 const awayT=k=>40/Math.pow(1.25,S.fleet[k].spd);
 const unloadT=k=>8/Math.pow(1.25,S.fleet[k].spd);
 const demand=(k,q)=>(k==='chips'?0.08:0.05)*Math.pow(Math.max(q,0),0.8);
+/* Lieferantenkredit */
+const apOpen=()=>(S.apq||[]).reduce((a,x)=>a+x.amt,0);
+const apLimit=()=>Math.max(200,income()*600*(1+(S.pl||0)*.5));
+function apTick(){if(!S.apq)S.apq=[];const t=now();for(let k=S.apq.length-1;k>=0;k--){const x=S.apq[k];if(t<x.due&&S.money<x.amt*3)continue;const p=Math.min(Math.max(0,S.money),x.amt);if(t>=x.due||S.money>x.amt*3){S.money-=p;S.stats.spent+=p;x.amt-=p;if(x.amt<=1e-9)S.apq.splice(k,1);else if(t>=x.due){x.amt*=1.0004;}}}}
 function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;return;}
  while(f.d.length<f.drv)f.d.push({st:'away',t:awayT(k)*(.3+.7*Math.random()),ph:0});
  f.d.length=f.drv;
@@ -322,7 +323,11 @@ function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;retur
  let qi=0;for(const d of f.d.filter(d=>d.st==='queue').sort((a,b)=>b.qt-a.qt)){d.qt+=dt;d.qi=qi++;d.lot=d.qi<P;}
  if(unloading){const d=unloading;const road=f.d.filter(x=>x.st==='queue'&&!x.lot).length;const slow=road>0?1.3:1;
   if(S.sil[k]+truckLoad(k)*0.5<=cap||S.sil[k]<cap*.98){d.p+=dt/(unloadT(k)*slow);
-   if(d.p>=1){let add=Math.min(truckLoad(k),Math.max(0,cap-S.sil[k]));const un=unitCost(k);const aff=Math.max(0,S.money)/un;if(aff<add)add=Math.max(add*.25,aff);const pay=Math.min(Math.max(0,S.money),add*un);S.money-=pay;S.stats.spent+=pay;S.sil[k]+=add;d.st='away';d.t=awayT(k);d.p=0;}}}
+   if(d.p>=1){let add=Math.min(truckLoad(k),Math.max(0,cap-S.sil[k]));const un=unitCost(k);
+    // Bezahlung: zuerst Bargeld, Rest als Lieferantenrechnung (Zahlungsfrist 5 min) bis zum Kreditlimit
+    const room=Math.max(0,apLimit()-apOpen());const afford=(Math.max(0,S.money)+room)/Math.max(un,1e-12);if(afford<add)add=Math.max(0,afford);
+    if(add>0){const cost=add*un,cash=Math.min(Math.max(0,S.money),cost);S.money-=cash;S.stats.spent+=cash;if(cost-cash>1e-9){S.apq.push({amt:cost-cash,due:now()+300000});S.stats.credit=(S.stats.credit||0)+(cost-cash);}S.sil[k]+=add;}
+    d.st='away';d.t=awayT(k);d.p=0;}}}
 }
 let _pt=0;
 function logisticsTick(dt,q){
@@ -347,7 +352,7 @@ function compStr(k){const t=now()/1000/600;return COMP[k][2]*(.7+.3*Math.sin(t+C
 const compAvg=()=>(compStr(0)+compStr(1)+compStr(2))/3;
 const mktIdx=()=>Math.max(.85,Math.min(1.15,1+.1*((Math.min(S.rep,60)/30+rl('qlab')*.15+quality())-1.2-compAvg()*.8)));
 function finTick(dt){
- if(S.loan>0){const i=S.loan*LOANRATE*dt;if(S.money>=i)S.money-=i;else S.loan+=i;}
+ if(S.loan>0){const i=S.loan*LOANRATE*dt;if(S.money>=i){S.money-=i;S.stats.interest=(S.stats.interest||0)+i;}else{S.loan+=i;S.led=S.led||{};S.led.intAcc=(S.led.intAcc||0)+i;}}
  S.histT=(S.histT||0)+dt;if(S.histT>=30){S.histT=0;S.hist.push({i:income(),m:S.money,l:S.loan});if(S.hist.length>80)S.hist.shift();}}
 const PBONUS=[0,.1,.2,.3,.4,.5];
 const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10,l-1)*10:0):l;};
@@ -430,7 +435,7 @@ function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
-function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;}S.money-=fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
+function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;S.stats.maint=(S.stats.maint||0)+c2;}S.money-=fee;S.stats.maint=(S.stats.maint||0)+fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
 function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
@@ -544,7 +549,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 function coreTick(dt){
- labTick(dt);finTick(dt);exTick(dt);
+ apTick();labTick(dt);finTick(dt);exTick(dt);
  staffTick(dt);applicantTick(dt);
  { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
@@ -793,7 +798,7 @@ function coverage(){if(!S.staff.length)return 1;const n=nShifts(),cov=new Set();
 const coverageM=()=>1;
 /* Wartung je Anlage */
 const wearOf=i=>S.u[i].wr||0;
-function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();ppInit();if(!usePart('v')){const c=partCost('v')*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
+function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();ppInit();if(!usePart('v')){const c=partCost('v')*2;if(S.money<c)return SFX.err();S.money-=c;S.stats.maint=(S.stats.maint||0)+c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
 function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.pp&&S.pp.v>0)?'1 Verschleißteil':eur(partCost('v')*2)}</small></button></div>`;}
 /* Rohstoffqualität (Charge) */
 const chipQ=()=>Math.max(.8,Math.min(1.12,1+.07*Math.sin((S.gt||0)/420)+.05*Math.sin((S.gt||0)/97)));
@@ -906,6 +911,24 @@ function mkFault(i,type){const k=type||FTK[Math.floor(Math.random()*FTK.length)]
 function faultCard(i){const u=S.u[i];if(!u.br||!u.fault)return '';const f=u.fault,w=S.staff.find(x=>x.id===u.rw);
  const st=u.chk>0?'Funktionsprüfung …':u.waitPart?'Wartet auf Ersatzteil: '+partName(f.part):u.waitWho?'Wartet auf '+f.need.map(r=>ROLES[r].n).join(' / ')+' (Schicht '+SHN[curShift()]+')':w?w.name+' repariert':'In Bearbeitung';
  return `<div class="card goal"><div class="nm" style="font-size:14px;color:#c1281d">${f.n} · Schweregrad ${f.sev}</div><div class="kv">Ursache<b>${f.why}</b></div><div class="kv">Benötigt<b>${f.need.map(r=>ROLES[r].n).join(' / ')}${f.part?' + '+partName(f.part):''}</b></div><div class="kv">Status<b>${st}</b></div><div class="pb y"><i style="width:${(u.rp||0)*100}%"></i></div></div>`;}
+
+/* ---------- Buchhaltung ---------- */
+function books(){const st=S.stats,rev=S.run;
+ const varC=(st.spent||0)+(st.energy||0)+(st.latex||0)+(st.refunds||0);
+ const fixC=(st.wages||0)+(st.parts||0)+(st.maint||0);
+ const op=rev-varC-fixC,net=op-(st.interest||0);
+ const lagerSilo=KINDS.reduce((a,k)=>a+(logActive(k)?Math.max(0,S.sil[k])*unitCost(k):0),0),lagerParts=PARTC.reduce((a,[c])=>a+(S.pp&&S.pp[c]||0)*partCost(c)*.6,0);
+ const anl=S.u.reduce((a,u)=>a+(u.stored?0:TYPES[u.t].build*.5),0);
+ const lager=lagerSilo+lagerParts,debt=S.loan+apOpen();
+ const known=varC+fixC+(st.interest||0);
+ const resid=rev+(S.loan-((S.led&&S.led.intAcc)||0))+(st.credit||0)-apOpen()-(S.money-(S.mstart||0))-known;   // Investitionen/Sonstiges (Rest aus der Geldbilanz)
+ return {rev,varC,fixC,op,net,lager,debt,anl,wert:S.money+S.pot+lager+anl-debt,inv:Math.max(0,resid),lost:st.lost||0};}
+function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv">${n}<b style="${c?'color:'+c:''}">${eur(v)}</b></div>`;
+ return `<div class="card"><div class="nm" style="font-size:14px">Gewinn- und Verlustrechnung (dieses Werk)</div>
+ ${r('Umsatz (abgeholt + Aufträge + Handel)',b.rev)}${r('− Rohstoffe (bezahlt)',st.spent||0)}${r('− Energie / Betrieb',st.energy||0)}${r('− Latex',st.latex||0)}${r('− Rückerstattungen',st.refunds||0)}
+ ${r('= Deckungsbeitrag',b.rev-b.varC)}${r('− Löhne',st.wages||0)}${r('− Ersatzteile',st.parts||0)}${r('− Reparatur / Wartung',st.maint||0)}
+ ${r('= Betriebsergebnis',b.op,b.op<0?'#c1281d':'#2f8a46')}${r('− Zinsen',st.interest||0)}${r('= Nettogewinn',b.net,b.net<0?'#c1281d':'#2f8a46')}</div>
+ <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
 
 /* =====================  3D-WELT  (Three.js, orthografische Iso-Kamera)  =====================
    Teil 1: Renderer, Geometrie-Baukasten (gemergte Low-Poly-Modelle), Bodentextur, statische Deko */
@@ -2156,7 +2179,7 @@ function finSheet(){
  const hs=S.hist||[];let svg='<div class="sub">Noch keine Daten (alle 30 s ein Messpunkt)</div>';
  if(hs.length>1){const mx=Math.max(...hs.map(x=>x.i),1e-9),W=320,H=70;const pts=hs.map((x,k)=>(k/(hs.length-1)*W).toFixed(1)+','+(H-x.i/mx*(H-4)-2).toFixed(1)).join(' ');svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="80"><polyline fill="none" stroke="#3ddc6a" stroke-width="2" points="${pts}"/></svg><div class="sub">Einnahmen/s im Verlauf (Spitze ${eur(mx)}/s)</div>`;}
  h+=`<div class="card"><div class="nm" style="font-size:14px">Einnahmen-Statistik</div>${svg}</div>`;
- h+=ctrCard();
+ h+=bookCard();h+=ctrCard();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Kredit</div><div class="kv">Schulden<b>${eur(S.loan)}</b></div><div class="kv">Zins<b>${nf0(LOANRATE*3600*100)} % je Stunde</b></div><div class="kv">Rahmen frei<b>${eur(Math.max(0,loanCap()-S.loan))}</b></div><div class="btnrow"><button class="btn gr" ${loanCap()-S.loan>1?'':'disabled'} onclick="borrow(Math.max(1,(loanCap()-S.loan)/2))">Hälfte leihen</button><button class="btn" ${S.loan>0&&S.money>0?'':'disabled'} onclick="repay(S.loan)">Zurückzahlen</button></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Konkurrenz · Preisindex ×${mktIdx().toFixed(2).replace('.',',')}</div><div class="sub">Dein Ruf, Qualität und Labor bestimmen deinen Marktpreis gegenüber den Wettbewerbern.</div>${COMP.map((c,k)=>`<div class="kv">${c[0]}<b>Stärke ${compStr(k).toFixed(2).replace('.',',')}</b></div>`).join('')}</div>`;
  return h;}
@@ -2174,7 +2197,7 @@ function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><
 <details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>Beleimungsaggregat: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
 <details><summary>Echte Anlagendaten (Betriebsunterlagen)</summary><ul><li>Refiner: 3–10 t Faser/h, bis 1.600 kW, ca. 4 min Kochzeit unter Druck</li><li>Kessel: 23,1 MW, 31,7 t/h Dampf, 20 bar / 217 °C</li><li>Trockner 10,3 MW · Prozessdampf 8,4 MW · Warmwasser 4,3 MW</li><li>Grenzwerte: Staub 10, CO 150, NOx 150, HCl 30 mg/Nm³</li><li>Eindampfanlage: Presswasser → Kondensat + ca. 350 kg/h Konzentrat</li></ul></details>`;}
 function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.max(0,Math.ceil((S.boostCd-tn)/1000));
- return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${fmtT((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Energiekosten (Betrieb)<b>${eur(S.stats.energy||0)}</b></div><div class="kv">Materialkosten (Einkauf)<b>${eur(S.stats.spent||0)}</b></div><div class="kv">Hackschnitzel-Verkauf<b>${eur(S.trade.rev||0)}</b></div><div class="kv">Nettogewinn (Einnahmen − Material − Energie)<b>${eur(S.run-(S.stats.spent||0)-(S.stats.energy||0))}</b></div><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien (gesammelt)<b>${S.aktien}</b></div>${pReqs().map(r=>`<div class="kv" style="color:${r.ok?'#2a7a40':'#b86b00'}">${r.ok?'✓':'○'} ${r.t}</div>`).join('')}
+ return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${fmtT((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Energiekosten (Betrieb)<b>${eur(S.stats.energy||0)}</b></div><div class="kv">Materialkosten (Einkauf)<b>${eur(S.stats.spent||0)}</b></div><div class="kv">Hackschnitzel-Verkauf<b>${eur(S.trade.rev||0)}</b></div><div class="kv">Nettogewinn (alle Kosten, siehe Finanzen)<b>${eur(books().net)}</b></div><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien (gesammelt)<b>${S.aktien}</b></div>${pReqs().map(r=>`<div class="kv" style="color:${r.ok?'#2a7a40':'#b86b00'}">${r.ok?'✓':'○'} ${r.t}</div>`).join('')}
  <div class="btnrow"><button class="btn gr" ${pReady()?'':'disabled'} onclick="prestige()">${(S.pl||0)>=5?'Höchste Stufe erreicht':'Stufe '+((S.pl||0)+1)+' starten'}<small>${(S.pl||0)>=5?'':pReady()?'+'+g+' Aktien':'ab '+eur(PNEED(S.pl||0))+' verdient'}</small></button></div></div>
  <div class="card"><div class="nm" style="font-size:14px">${PNAME[S.pl||0]} · Stufe ${S.pl||0}/5 · +${PBONUS[S.pl||0]*100} % Einnahmen</div><div class="ds">Fähigkeitspunkte: <b>${S.sp||0}</b></div>${SKILLS.map(s=>{const l=S.sk[s.id]||0;return `<div class="btnrow" style="margin-top:6px"><span style="flex:1"><b>${s.n}</b> ${l}/${s.max}<br><small>${s.d}</small></span><button class="btn" ${l<s.max&&S.sp>=skCost(l)?'':'disabled'} onclick="buySkill('${s.id}')">${l>=s.max?'max':skCost(l)+' P.'}</button></div>`;}).join('')}</div>
  <div class="card"><div class="btnrow"><button class="btn" onclick="openSheet('fin')">Finanzen, Kredit &amp; Konkurrenz</button></div></div>
@@ -2236,7 +2259,7 @@ function updateLabels(){
 /* ---------- Spiel-Tick: Kasse füllen, Störungen, Bonus ---------- */
 let popAcc=0;
 function gameTick(dt){
- const inc=income();const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+inc*dt);
+ const inc=income();const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+inc*dt);else S.stats.lost=(S.stats.lost||0)+inc*dt;if(S.autoCollect&&rl('cash')&&potFrac()>=.999)collect();
  coreTick(dt);
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
