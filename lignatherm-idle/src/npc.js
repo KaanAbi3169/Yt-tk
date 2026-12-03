@@ -132,7 +132,7 @@ function rebuildRoster(){
   if(!a){a=mkAgent(w[0],w[1],key,w[3]);spawnRole(a);agents.push(a);}a.unit=w[1];a.e=w[3];a.role=w[0];});
  for(let i=agents.length-1;i>=0;i--){const a=agents[i];if(a.tmp)continue;if(!keep.has(a.key))agents.splice(i,1);}}
 function spawnRole(a){_pa=a;const sv=SERVICE[a.unit];if(a.role==='operator'&&sv&&a.unit>=0){const p=pick(sv.stand,0)||sv.entry;if(p){a.x=p.x;a.z=p.z;a.yaw=p.yaw;a.place=p;a.mode='control';a.timer=rnd(4,12);return;}}
- const ids=builtIds();const i=ids.length?ids[(Math.random()*ids.length)|0]:-1;const s2=SERVICE[i];const p=s2&&pick(s2.stand,1);if(p){a.x=p.x;a.z=p.z;a.yaw=p.yaw;}else spawnAt(a,[0,0]);a.timer=rnd(.5,3);}
+ const ids=builtIds();const i=ids.length?ids[(Math.random()*ids.length)|0]:-1;const s2=SERVICE[i];const p=s2&&pick(s2.stand,1);if(p){a.x=p.x;a.z=p.z;a.yaw=p.yaw;a.place=p;}else spawnAt(a,[0,0]);a.timer=rnd(.5,3);}
 function builtIds(){const r=[];for(const i in SERVICE){if(S.u[i]&&!S.u[i].stored)r.push(+i);}return r;}
 function taken(a,pt){return agents.some(q=>q!==a&&((q.place&&q.mode!=='walk'&&Math.hypot(q.place.x-pt.x,q.place.z-pt.z)<1.0)||(q.next&&Math.hypot(q.next.pt.x-pt.x,q.next.pt.z-pt.z)<1.0)));}
 function goTo(a,pt,mode,dur){if(!pt)return false;const p=findPath(a.x,a.z,pt.x,pt.z);if(!p){a.mode='idle';a.timer=rnd(2,4);a.path=null;return false;}a.path=p;a.pi=0;a.next={pt,mode,dur};a.mode='walk';return true;}
@@ -207,7 +207,7 @@ W3.npcUpdate=function(dt){
  for(let i=agents.length-1;i>=0;i--){const a=agents[i];if(a.dead){agents.splice(i,1);continue;}
   a.ph+=dt*(a.mode==='walk'?5.9:1);
   if(a.mode==='walk'&&a.path){const t=a.path[a.pi];if(!t){arrive(a);}else{const dx=t[0]-a.x,dz=t[1]-a.z,d=Math.hypot(dx,dz),st=a.spd*dt;
-    if(d<=st+.02){a.x=t[0];a.z=t[1];a.pi++;}else{let ux=dx/d,uz=dz/d;for(const q of agents){if(q===a)continue;const ex=a.x-q.x,ez=a.z-q.z,ed=Math.hypot(ex,ez);if(ed>0&&ed<.7){const w=(.7-ed)/.7;ux+=ex/ed*w*1.2;uz+=ez/ed*w*1.2;}}const ul=Math.hypot(ux,uz)||1;const nx=a.x+ux/ul*st,nz=a.z+uz/ul*st;if(free(nx,nz,1)){a.x=nx;a.z=nz;}else{a.x+=dx/d*st;a.z+=dz/d*st;}const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*9);}}}
+    if(d<=st+.02){a.x=t[0];a.z=t[1];a.pi++;}else{let ux=dx/d,uz=dz/d;for(const q of agents){if(q===a)continue;const ex=a.x-q.x,ez=a.z-q.z,ed=Math.hypot(ex,ez);if(ed>0&&ed<.7){const w=(.7-ed)/.7;ux+=ex/ed*w*1.2;uz+=ez/ed*w*1.2;}}const ul=Math.hypot(ux,uz)||1;const nx=a.x+ux/ul*st,nz=a.z+uz/ul*st;if(free(nx,nz,1)){a.x=nx;a.z=nz;}else{const fx=a.x+dx/d*st,fz=a.z+dz/d*st;if(free(fx,fz,0)){a.x=fx;a.z=fz;}else{a.path=null;a.mode='idle';a.timer=.3;}}const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*9);}}}
   else{
    if(a.place&&(a.mode!=='idle')&&a.mode!=='walk'){let dy=a.place.yaw-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*5);}
    a.timer-=dt;if(a.timer<=0&&!(a.tmp&&a.mode==='repair'&&a.timer>-1e8&&false))think(a);}
