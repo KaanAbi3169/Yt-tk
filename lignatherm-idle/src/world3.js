@@ -47,7 +47,9 @@ function updLand(){const lr=landRows();if(lr===lockRows)return;lockRows=lr;lockM
  for(let k=0;k<SL.length;k++)if(slotLocked(k)){const m=new THREE.Mesh(new THREE.BoxGeometry(11.4,.18,11.4),new THREE.MeshBasicMaterial({color:'#6b5a44',transparent:true,opacity:.82}));m.position.set(SL[k][0],.16,SL[k][1]);scene.add(m);lockMeshes.push(m);}}
 W3.updLand=updLand;
 W3.setTheme=function(k){const c=new THREE.Color(THEMES[k||0][1]);W3.themeU.value.copy(c);};
-W3.setCut=function(on){W3.cutU.value=on?1:0;};
+W3.setCut=function(on){W3.cutU.value=on?1:0;W3.cutOn=!!on;};
+W3.camGet=function(){return {tx:CS.gtx,tz:CS.gtz,zoom:CS.gzoom,az:CS.gaz};};
+W3.camSet=function(c){if(!c||![c.tx,c.tz,c.zoom,c.az].every(Number.isFinite))return false;W3.userMoved=true;CS.gtx=c.tx;CS.gtz=c.tz;CS.gzoom=clampf(c.zoom,0.5,4.5);CS.gaz=c.az;return true;};
 W3.setPlacing=function(t){placing=t;const fs=t==null?[]:freeSlots();markers.forEach((m,k)=>{m.visible=fs.includes(k);});};
 W3.getPlacing=()=>placing;
 const selRing=new THREE.Mesh(new THREE.RingGeometry(6.4,7.0,40),new THREE.MeshBasicMaterial({color:'#ffcb2e',transparent:true,opacity:.9,side:THREE.DoubleSide}));selRing.rotation.x=-Math.PI/2;selRing.position.y=.3;selRing.visible=false;scene.add(selRing);

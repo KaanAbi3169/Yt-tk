@@ -32,7 +32,9 @@ MAT.onBeforeCompile=sh=>{
   float roof=up*(vn(vWP.xz*.22)*.55+vn(vWP.xz*1.1)*.45)*.20;
   float tex=1.-seam-low-streak-roof;diffuseColor.rgb*=tex*mix(vec3(1.),uTheme,.55*side+.3*up);
   {float rib=side*(.5+.5*sin((vWP.x+vWP.z)*13.))*.07*uMod;float ao=side*smoothstep(1.5,0.,vWP.y)*.2*uMod;float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lm),.2*uMod)*(1.-rib-ao);}
-  if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`);};
+  if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {vec3 wn=normalize(vWN);if(uMod>.5&&abs(wn.y)<.4){float ph=(vWP.x+vWP.z)*13.;vec3 tg=normalize(vec3(-wn.z,0.,wn.x));normal=normalize(normal+ (viewMatrix*vec4(tg,0.)).xyz*cos(ph)*.18*uMod);}}`);};
 W3.renderer=renderer;W3.scene=scene;W3.cam=cam;W3.sun=sun;W3.MAT=MAT;
 /* ---------- Geometrie-Baukasten ---------- */
 const GC={};

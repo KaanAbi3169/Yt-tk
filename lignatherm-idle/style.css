@@ -136,3 +136,4 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #sheet{position:fixed}#ssz,#sx{position:absolute;top:4px;width:30px;height:26px;border:0;border-radius:8px;background:#d5dbe8;color:#445;font-size:14px;z-index:2}#ssz{right:44px}#sx{right:8px}
 #sheet.sz0{max-height:26vh}#sheet.sz2{max-height:calc(100vh - 150px - env(safe-area-inset-top))}
 #inc.neg{color:#ff8a80}
+#hud{padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}#side{right:calc(10px + env(safe-area-inset-right))}nav{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}#pot{left:calc(10px + env(safe-area-inset-left))}

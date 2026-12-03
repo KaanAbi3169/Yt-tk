@@ -318,10 +318,14 @@ let CFG={q:'auto',eco:false};
 function cfgLoad(){try{Object.assign(CFG,JSON.parse(localStorage.getItem('lig_cfg')||'{}'));}catch(e){}}
 function cfgSave(){try{localStorage.setItem('lig_cfg',JSON.stringify(CFG));}catch(e){}}
 function settings(){showModal(`<h1>Einstellungen</h1><div class="kv">Grafikqualität</div><div class="seg">${['auto','ultra','hoch','mittel','niedrig'].map(q=>`<button class="${CFG.q===q?'on':''}" onclick="setQ('${q}')">${q}</button>`).join('')}</div>
+ <div class="kv">Kamera</div><div class="seg"><button onclick="camSave()">Position speichern</button><button onclick="camRestore()">Gespeicherte laden</button></div>
+ <div class="kv">Innenansicht (Dächer aus)</div><div class="seg"><button class="${W3.cutOn?'on':''}" onclick="W3.setCut(true);settings()">An</button><button class="${W3.cutOn?'':'on'}" onclick="W3.setCut(false);settings()">Aus</button></div>
  <div class="kv">Grafikstil</div><div class="seg"><button class="${CFG.mod===0?'':'on'}" onclick="setStyle(1)">Modern</button><button class="${CFG.mod===0?'on':''}" onclick="setStyle(0)">Klassisch</button></div>
  <div class="kv">Energiesparen (30 FPS)</div><div class="seg"><button class="${CFG.eco?'on':''}" onclick="CFG.eco=true;cfgSave();settings()">An</button><button class="${CFG.eco?'':'on'}" onclick="CFG.eco=false;cfgSave();settings()">Aus</button></div>
  <div class="kv">Ton</div><div class="seg"><button class="${S.mute?'':'on'}" onclick="S.mute=false;settings();render(true)">An</button><button class="${S.mute?'on':''}" onclick="S.mute=true;settings();render(true)">Aus</button></div>
  <div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button><button class="btn" onclick="savesSheet()">Spielstände</button><button class="btn red" onclick="askReset()">Spielstand löschen</button></div>`);}
+function camSave(){S.cam=W3.camGet();save();toast('Kameraposition gespeichert');}
+function camRestore(){if(!W3.camSet(S.cam))toast('Keine Kameraposition gespeichert');else closeModal();}
 function setStyle(v){CFG.mod=v;W3.modU.value=v;cfgSave();try{W3.redrawNow();}catch(e){}settings();}
 function setQ(q){CFG.q=q;cfgSave();if(q==='auto'){W3.lockQ=false;}else{W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[q]);}settings();}
 function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird gelöscht. Ein Backup bleibt unter Einstellungen → Spielstände erhalten.</p><div class="btnrow"><button class="btn red" onclick="resetAll()">Ja, löschen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
@@ -344,7 +348,7 @@ function loop(t){
  if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);{const nt=income()-opexRate();$('inc').textContent=(nt>=0?'+':'−')+eur(Math.abs(nt))+'/s netto';$('inc').classList.toggle('neg',nt<0);}}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
-function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();render(true);}
+function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();if(S.cam)W3.camSet(S.cam);render(true);}
 function titleMenu(){const had=!!stoGet(KEY);$('t_cont').textContent=had?'Weiterspielen':'Spielen';}
 function newGameFromTitle(){showModal(`<h1>Neues Spiel?</h1><p>Der aktuelle Spielstand wird als Backup gesichert (Einstellungen → Spielstände) und danach ersetzt.</p><div class="btnrow"><button class="btn red" onclick="confirmNewGame()">Ja, neu beginnen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 function confirmNewGame(){try{if(stoGet(KEY)){const r=parseSave(stoGet(KEY));if(r.s){S=r.s;saveSlotBackup('vor-neues-spiel');}}localStorage.removeItem(KEY);}catch(e){}SAVEI.hold=true;location.reload();}

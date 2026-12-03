@@ -141,6 +141,7 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #sheet{position:fixed}#ssz,#sx{position:absolute;top:4px;width:30px;height:26px;border:0;border-radius:8px;background:#d5dbe8;color:#445;font-size:14px;z-index:2}#ssz{right:44px}#sx{right:8px}
 #sheet.sz0{max-height:26vh}#sheet.sz2{max-height:calc(100vh - 150px - env(safe-area-inset-top))}
 #inc.neg{color:#ff8a80}
+#hud{padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}#side{right:calc(10px + env(safe-area-inset-right))}nav{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right))}#pot{left:calc(10px + env(safe-area-inset-left))}
 </style></head>
 <body>
 <canvas id="gl"></canvas>
@@ -1001,7 +1002,9 @@ MAT.onBeforeCompile=sh=>{
   float roof=up*(vn(vWP.xz*.22)*.55+vn(vWP.xz*1.1)*.45)*.20;
   float tex=1.-seam-low-streak-roof;diffuseColor.rgb*=tex*mix(vec3(1.),uTheme,.55*side+.3*up);
   {float rib=side*(.5+.5*sin((vWP.x+vWP.z)*13.))*.07*uMod;float ao=side*smoothstep(1.5,0.,vWP.y)*.2*uMod;float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lm),.2*uMod)*(1.-rib-ao);}
-  if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`);};
+  if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`)
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {vec3 wn=normalize(vWN);if(uMod>.5&&abs(wn.y)<.4){float ph=(vWP.x+vWP.z)*13.;vec3 tg=normalize(vec3(-wn.z,0.,wn.x));normal=normalize(normal+ (viewMatrix*vec4(tg,0.)).xyz*cos(ph)*.18*uMod);}}`);};
 W3.renderer=renderer;W3.scene=scene;W3.cam=cam;W3.sun=sun;W3.MAT=MAT;
 /* ---------- Geometrie-Baukasten ---------- */
 const GC={};
@@ -1667,7 +1670,9 @@ function updLand(){const lr=landRows();if(lr===lockRows)return;lockRows=lr;lockM
  for(let k=0;k<SL.length;k++)if(slotLocked(k)){const m=new THREE.Mesh(new THREE.BoxGeometry(11.4,.18,11.4),new THREE.MeshBasicMaterial({color:'#6b5a44',transparent:true,opacity:.82}));m.position.set(SL[k][0],.16,SL[k][1]);scene.add(m);lockMeshes.push(m);}}
 W3.updLand=updLand;
 W3.setTheme=function(k){const c=new THREE.Color(THEMES[k||0][1]);W3.themeU.value.copy(c);};
-W3.setCut=function(on){W3.cutU.value=on?1:0;};
+W3.setCut=function(on){W3.cutU.value=on?1:0;W3.cutOn=!!on;};
+W3.camGet=function(){return {tx:CS.gtx,tz:CS.gtz,zoom:CS.gzoom,az:CS.gaz};};
+W3.camSet=function(c){if(!c||![c.tx,c.tz,c.zoom,c.az].every(Number.isFinite))return false;W3.userMoved=true;CS.gtx=c.tx;CS.gtz=c.tz;CS.gzoom=clampf(c.zoom,0.5,4.5);CS.gaz=c.az;return true;};
 W3.setPlacing=function(t){placing=t;const fs=t==null?[]:freeSlots();markers.forEach((m,k)=>{m.visible=fs.includes(k);});};
 W3.getPlacing=()=>placing;
 const selRing=new THREE.Mesh(new THREE.RingGeometry(6.4,7.0,40),new THREE.MeshBasicMaterial({color:'#ffcb2e',transparent:true,opacity:.9,side:THREE.DoubleSide}));selRing.rotation.x=-Math.PI/2;selRing.position.y=.3;selRing.visible=false;scene.add(selRing);
@@ -2419,10 +2424,14 @@ let CFG={q:'auto',eco:false};
 function cfgLoad(){try{Object.assign(CFG,JSON.parse(localStorage.getItem('lig_cfg')||'{}'));}catch(e){}}
 function cfgSave(){try{localStorage.setItem('lig_cfg',JSON.stringify(CFG));}catch(e){}}
 function settings(){showModal(`<h1>Einstellungen</h1><div class="kv">Grafikqualität</div><div class="seg">${['auto','ultra','hoch','mittel','niedrig'].map(q=>`<button class="${CFG.q===q?'on':''}" onclick="setQ('${q}')">${q}</button>`).join('')}</div>
+ <div class="kv">Kamera</div><div class="seg"><button onclick="camSave()">Position speichern</button><button onclick="camRestore()">Gespeicherte laden</button></div>
+ <div class="kv">Innenansicht (Dächer aus)</div><div class="seg"><button class="${W3.cutOn?'on':''}" onclick="W3.setCut(true);settings()">An</button><button class="${W3.cutOn?'':'on'}" onclick="W3.setCut(false);settings()">Aus</button></div>
  <div class="kv">Grafikstil</div><div class="seg"><button class="${CFG.mod===0?'':'on'}" onclick="setStyle(1)">Modern</button><button class="${CFG.mod===0?'on':''}" onclick="setStyle(0)">Klassisch</button></div>
  <div class="kv">Energiesparen (30 FPS)</div><div class="seg"><button class="${CFG.eco?'on':''}" onclick="CFG.eco=true;cfgSave();settings()">An</button><button class="${CFG.eco?'':'on'}" onclick="CFG.eco=false;cfgSave();settings()">Aus</button></div>
  <div class="kv">Ton</div><div class="seg"><button class="${S.mute?'':'on'}" onclick="S.mute=false;settings();render(true)">An</button><button class="${S.mute?'on':''}" onclick="S.mute=true;settings();render(true)">Aus</button></div>
  <div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button><button class="btn" onclick="savesSheet()">Spielstände</button><button class="btn red" onclick="askReset()">Spielstand löschen</button></div>`);}
+function camSave(){S.cam=W3.camGet();save();toast('Kameraposition gespeichert');}
+function camRestore(){if(!W3.camSet(S.cam))toast('Keine Kameraposition gespeichert');else closeModal();}
 function setStyle(v){CFG.mod=v;W3.modU.value=v;cfgSave();try{W3.redrawNow();}catch(e){}settings();}
 function setQ(q){CFG.q=q;cfgSave();if(q==='auto'){W3.lockQ=false;}else{W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[q]);}settings();}
 function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird gelöscht. Ein Backup bleibt unter Einstellungen → Spielstände erhalten.</p><div class="btnrow"><button class="btn red" onclick="resetAll()">Ja, löschen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
@@ -2445,7 +2454,7 @@ function loop(t){
  if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);{const nt=income()-opexRate();$('inc').textContent=(nt>=0?'+':'−')+eur(Math.abs(nt))+'/s netto';$('inc').classList.toggle('neg',nt<0);}}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
-function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();render(true);}
+function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();if(S.cam)W3.camSet(S.cam);render(true);}
 function titleMenu(){const had=!!stoGet(KEY);$('t_cont').textContent=had?'Weiterspielen':'Spielen';}
 function newGameFromTitle(){showModal(`<h1>Neues Spiel?</h1><p>Der aktuelle Spielstand wird als Backup gesichert (Einstellungen → Spielstände) und danach ersetzt.</p><div class="btnrow"><button class="btn red" onclick="confirmNewGame()">Ja, neu beginnen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 function confirmNewGame(){try{if(stoGet(KEY)){const r=parseSave(stoGet(KEY));if(r.s){S=r.s;saveSlotBackup('vor-neues-spiel');}}localStorage.removeItem(KEY);}catch(e){}SAVEI.hold=true;location.reload();}

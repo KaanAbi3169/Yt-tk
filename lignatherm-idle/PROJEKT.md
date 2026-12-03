@@ -34,7 +34,7 @@ Einnahmen = Durchsatz × (1−Auftragsanteil) × Wert × Preisfaktor × Welt × 
 | V3 | Thema | Status |
 |---|---|---|
 | §2 | Schwarze Welt in Screenshots | ⚠ nicht reproduzierbar; abgemildert (sofortiges Neuzeichnen, Context-Loss-Handling). Ursache nicht sicher belegt |
-| §3–5,8 | Grafik-/Kartenmodernisierung, Innenansicht, Kamera speichern | 🟡 Schalter „Grafikstil Modern/Klassisch“ (Shader: Trapezblech-Rippung, Kontakt-Schatten am Boden, leicht entsättigte Farben); Vorher/Nachher in `docs/vergleich/`. Unterschied bewusst dezent. ⬜ neue Modelle/Normal Maps/Straßen-Redesign, Innenansicht, Kamera speichern |
+| §3–5,8 | Grafik-/Kartenmodernisierung, Innenansicht, Kamera speichern | 🟡 Schalter „Grafikstil Modern/Klassisch“ (Shader: Trapezblech-Rippung, Kontakt-Schatten am Boden, leicht entsättigte Farben); Vorher/Nachher in `docs/vergleich/`. Unterschied bewusst dezent. Zusätzlich: Rippen als Bump (Normalenstörung im Shader, kein Normal-Map-Asset), Innenansicht (Dächer ausblenden, Einstellungen), Kameraposition speichern/laden (im Spielstand), Safe-Area links/rechts. ⬜ neue Modelle, Straßen-Redesign, echte begehbare Innenräume |
 | §6–7 | Gebäudegrundflächen 1×2/2×2, Vorschau, Deko/Zäune | ⬜ |
 | §9–10 | UI-Designsystem, Bottom-Sheet-Größen, Netto-HUD | 🟡 Netto-HUD (Netto/s, rot bei Verlust), Sheet-Größen kompakt/mittel/groß (⇕, gemerkt) mit ✕, Titelmenü. ⬜ durchgängiges Designsystem, Safe-Area-Prüfung auf Gerät |
 | §11–14 | Echte Materialfluss-Simulation, Absauganlage, Rohr-Verluste/Analyse | ⬜ (Rohrrouting & Verlust je Länge vorhanden) |
