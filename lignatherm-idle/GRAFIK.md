@@ -4,7 +4,7 @@ Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `doc
 `vorher_gesamt/nah.png` (Stand vor der Überarbeitung), `nachher_gesamt/nah.png`, `menue_neu.png`, `nacht.png`, `regen.png`, `ausbaustufen.png`, `ui_eingeklappt.png`.
 
 ## Umgesetzt
-- **Landschaft** (`src/env.js`): Gelände mit Splat-Shader (Gras, Erde, Fels, Schotter, Asphalt als PBR-Texturen mit Normal-Maps), Fluss als animiertes Band, Laub- und Nadelbäume mit unregelmäßigen, glatt schattierten Kronen (Instancing, Nah/Fern-LOD, Windbewegung), Sträucher, Wohnhäuser, Strommasten mit Leitungen, Berge im Hintergrund. Wald-/Feldverteilung über Dichtefunktionen statt Raster.
+- **Landschaft** (`src/env.js`): Gelände mit Splat-Shader (Gras, Erde, Fels, Schotter, Asphalt als PBR-Texturen mit Normal-Maps), Fluss als animiertes Band, Laub- und Nadelbäume mit unregelmäßigen, glatt schattierten Kronen (Instancing, Nah/Fern-LOD, Windbewegung), Sträucher, Wohnhäuser, Strommasten mit Leitungen, Berge im Hintergrund. Wald-/Feldverteilung über Dichtefunktionen statt Raster. Felder mit Pflanzreihen, Furchen und Flecken (Getreide, gepflügt, Raps, Wiese) statt grober Streifen.
 - **Werkhof:** Asphalt mit Rinnen, Gullys, Ölflecken, Bordstein; unbebaute Plots als verdichteter Schotter; **Baugitter und Rahmen nur im Baumodus**. Paletten, Poller, Schilder, Rohrbrücke, Hecke, Pförtnerhaus/Schranke/Waage (schon vorhanden).
 - **Rendering:** Standard-PBR-Material mit Rippen-Bump, Verwitterung, analytischer Himmelsspiegelung (IBL über PMREM funktionierte im Test-Renderer nicht und wurde verworfen). Farbkette bewusst display-referiert, kein Tone-Mapping. Nacht: Lichtpfützen unter Lampen, warm beleuchtete Fenster (eigenes Fenstermaterial mit Tag/Nacht-Tönung, je Scheibe unterschiedlich hell). Wetter: Regen/Schnee/Sturm dämpfen Sonne, Himmel und Nebel.
 - **Hauptmenü:** echte 3D-Welt als Hintergrund mit langsamer Kamerafahrt, anthrazites Panel, neues Logo.
@@ -20,7 +20,7 @@ Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `doc
 
 ## Nicht umgesetzt / ehrliche Grenzen
 - Keine GLB-Modelle, keine echten Referenzbilder erhalten (nur Textbeschreibung).
-- Bäume und Felder wirken noch stilisiert, nicht fotorealistisch; Felder sind Streifenmuster.
-- Grundmodelle von Refiner, Trockner, Presse usw. unverändert; Elektrofilter/Kamin 2 der Energiezentrale und einige Annahme-Details liegen in der Ansicht teils verdeckt. Keine neuen Lkw/Arbeiter-Modelle, kein SSAO/Postprocessing; die Wetterstimmung ist nur eine Farb-/Lichtdämpfung.
+- Bäume wirken noch stilisiert, nicht fotorealistisch; Felder sind jetzt Shader-Muster, keine einzelnen Pflanzen.
+- Grundmodelle von Refiner, Trockner, Presse usw. unverändert; Elektrofilter/Kamin 2 der Energiezentrale und einige Annahme-Details liegen in der Ansicht teils verdeckt. Lkw nur um Details ergänzt (Auspuff, Dieseltanks, Kotflügel, Seitenschutz; visuell nicht per Nahaufnahme geprüft), Arbeiter unverändert, kein SSAO/Postprocessing; die Wetterstimmung ist nur eine Farb-/Lichtdämpfung.
 - Menühintergrund bei neuem Spiel: nur leerer Werkhof, keine Fahrzeuge/Arbeiter/Dampf.
 - **Leistung nicht auf iPhone gemessen.** Im Software-Renderer 360–440 ms/Bild über alle Stufen (nicht aussagekräftig).

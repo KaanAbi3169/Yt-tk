@@ -124,6 +124,10 @@ function makeTruck(cabCol,trCol){
  ch.B(0,1.0,3.0,.3,.1,.5,'#f2c12a');ch.B(0,3.95,3.1,.8,.14,.3,'#f2c12a',0,true);
  for(const z of [3.0,-1.6,-3.0])for(const sx of [-1.1,1.1])wheel(ch,sx,z,.56);
  for(const sx of [-1.1,1.1])wheel(ch,sx,.1,.56);
+ // Details: Auspuff, Dieseltanks, Kotflügel, Seitenschutz, Lufthörner
+ for(const sx of [-1,1]){ch.C(sx*1.15,1.6,1.9,.09,2.7,'#aeb7c4',8);ch.C(sx*1.15,4.3,1.9,.13,.15,'#59606d',8);ch.Ch(sx*1.1,.95,.5,.34,1.7,'z','#c9d0da',12);ch.B(sx*1.25,.35,-1.8,.08,.5,6.0,dk);
+  for(const z of [3.0,.1,-1.6,-3.0])ch.B(sx*1.16,1.18,z,.46,.1,1.25,dk);}
+ ch.B(0,3.98,3.1,1.6,.1,.5,'#8d939d');ch.B(0,.15,4.35,2.5,.22,.25,'#59606d');ch.B(0,.48,-4.3,1.8,.2,.12,'#f2f2f2');
  g.add(ch.mesh());
  const tr=new THREE.Group();tr.position.set(0,.95,-3.5);const tb=new MB();
  tb.B(0,0,3.4,2.5,.3,6.8,dk);tb.B(0,.3,3.4,2.4,2.5,6.8,trCol);

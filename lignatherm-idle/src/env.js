@@ -75,10 +75,11 @@ float gRough;vec3 gNrm;`)
   // Felder
   float ft=mk.g;float ang=mk.b*3.14159;float u=dot(p,vec2(cos(ang),sin(ang)));float stripe=.5+.5*sin(u*2.7+gn(p*.2)*2.);
   if(ft>.02){
-   if(ft<.3){col=grass*vec3(1.12,1.12,.95);}                                   // Wiese / Mahd
-   else if(ft<.55){col=mix(grass*vec3(1.35,1.2,.62),vec3(.78,.66,.32),.35)*(.86+.2*stripe);}  // Getreide
-   else if(ft<.8){col=dirt*vec3(.9,.78,.66)*(.72+.45*stripe);rough=.98;}      // gepflügt
-   else {col=grassD*vec3(1.15,1.25,.75)*(.84+.22*stripe);}                    // Raps/Grünfutter
+   float rowf=smoothstep(.2,.5,abs(fract(u*1.15)-.5)*2.);float ptc=gn(p*.07)*.35+gn(p*.55)*.15;float rowf2=smoothstep(.25,.5,abs(fract(u*.55)-.5)*2.);
+   if(ft<.3){col=grass*vec3(1.1,1.12,.95)*(.88+.3*ptc);}                                   // Wiese / Mahd
+   else if(ft<.55){col=mix(grass*vec3(1.3,1.15,.6),vec3(.8,.68,.3),.35+.4*ptc)*(1.05-.22*rowf)*(.9+.2*ptc);}  // Getreide
+   else if(ft<.8){col=dirt*vec3(.95,.8,.66)*(1.02-.55*rowf2*rowf2)*(.85+.3*ptc);rough=.98;}      // gepflügt
+   else {vec3 gr=grassD*vec3(1.1,1.22,.7)*(1.0-.25*rowf);col=mix(gr,vec3(.95,.85,.25)*(1.-.15*rowf),smoothstep(.45,.62,ptc+.3)*.85);}  // Raps/Grünfutter
   }
   // Wald
   float fo=smoothstep(.15,.6,mk.r);col=mix(col,grassD*vec3(.62,.66,.55)*(.8+.4*gn(p*.8)),fo);col=mix(col,dirt*.55,fo*smoothstep(.55,.8,gn(p*.3+7.))*.7);
