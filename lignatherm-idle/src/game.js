@@ -65,6 +65,7 @@ function newState(keep){
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
 function sanitizeState(){const fin=(v,d)=>Number.isFinite(v)?v:d;
+ ppInit();
  if(!S.ordV){S.offers=[];S.orders=[];S.ordV=2;}
  if(!S.mig5){S.sp=(S.sp||0)+Math.min(10,Math.floor(Math.sqrt(S.aktien||0)));S.mig5=1;}
  S.money=Math.max(0,fin(S.money,0));S.pot=Math.max(0,fin(S.pot,0));S.run=fin(S.run,0);S.total=fin(S.total,0);S.loan=Math.max(0,fin(S.loan,0));S.aktien=Math.max(0,fin(S.aktien,0));S.parts=Math.max(0,fin(S.parts,0));
@@ -72,7 +73,7 @@ function sanitizeState(){const fin=(v,d)=>Number.isFinite(v)?v:d;
  const seen=new Set();
  for(const u of S.u){u.lv=Math.max(0,Math.floor(fin(u.lv,1)));u.ct=Math.max(0,Math.min(LVCAP.length-1,Math.floor(fin(u.ct,0))));
   if(u.lv>LVCAP[u.ct]){const k=LVCAP.findIndex(c=>c>=u.lv);u.ct=k<0?LVCAP.length-1:k;u.lv=Math.min(u.lv,LVCAP[u.ct]);}
-  u.wk=Math.max(0,Math.min(5,Math.floor(fin(u.wk,0))));u.br=u.br?1:0;u.wr=Math.max(0,Math.min(1,fin(u.wr,0)));u.rp=Math.max(0,Math.min(1,fin(u.rp,0)));u.rot=((Math.floor(fin(u.rot,0))%5)+5)%5;u.bt=fin(u.bt,0);u.ut=fin(u.ut,0);
+  u.wk=Math.max(0,Math.min(5,Math.floor(fin(u.wk,0))));u.br=u.br?1:0;if(u.br&&!u.fault)u.fault=mkFault(S.u.indexOf(u));if(!u.br)u.fault=null;u.wr=Math.max(0,Math.min(1,fin(u.wr,0)));u.rp=Math.max(0,Math.min(1,fin(u.rp,0)));u.rot=((Math.floor(fin(u.rot,0))%5)+5)%5;u.bt=fin(u.bt,0);u.ut=fin(u.ut,0);
   if(!u.stored){if(!(u.slot>=0&&u.slot<SLOTS.length)||seen.has(u.slot)){const k=SLOTS.findIndex((_,j)=>!seen.has(j)&&!S.u.some(x=>x!==u&&!x.stored&&x.slot===j));u.slot=k;}seen.add(u.slot);}}
  for(const k of KINDS){if(!Number.isFinite(S.sil[k]))S.sil[k]=-1;else if(S.sil[k]>=0)S.sil[k]=Math.min(S.sil[k],siloCap(k));}
  if(!S.staff)S.staff=[];S.staff=S.staff.filter(e=>e&&typeof e==='object');
@@ -257,7 +258,7 @@ function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
-function repair(i){if(!S.u[i].br)return;if((S.parts||0)>0)S.parts--;else{const c=partCost()*4;if(S.money<c)return SFX.err();S.money-=c;}S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
+function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;}S.money-=fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
 function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}

@@ -1,0 +1,43 @@
+/* Headless-Logiktests (ohne Browser): node tests/logic.js */
+const fs=require('fs'),path=require('path');
+const src=['game.js','staff.js','lab.js','extra.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8')).join('\n');
+const body=`
+ window={};var $=()=>({innerHTML:'',classList:{add(){},remove(){},toggle(){}},appendChild(){},children:[]});
+ var FX={pop(){},at(){},clear(){}},render=()=>{},performance={now:()=>(window.__p=(window.__p||0)+1000)};
+ ${src.replace("'use strict';","").replace("const $=id=>document.getElementById(id),","const ")}
+ SFX.up=SFX.build=SFX.err=SFX.fix=SFX.coin=()=>{};toast=()=>{};
+ const R=[];const t=(n,ok)=>R.push([n,!!ok]);
+ const fresh=()=>{S=newState();CLOCK=1e12;S.nextBreak=S.nextBonus=S.nextOffer=S.nextEv=Infinity;S.u=[0,1,2,3,4,5].map(k=>mkUnit(k,TYPES[k].slot,30,0));S.money=1e9;sanitizeState();dirty();};
+ const tick=(n)=>{for(let k=0;k<n;k++){CLOCK+=1000;dirty();coreTick(1);}};
+ const hireR=(role)=>{const a=genApplicant();a.role=role;a.wm=1;S.apps.push(a);hireApp(a.id);return S.staff[S.staff.length-1];};
+ // 1 Vertragslohn bleibt stabil
+ fresh();let e=hireR('operator');const w0=wageOf(e);S.u.forEach(u=>u.lv=200);dirty();income();t('Vertragslohn unabhängig von Einnahmen',Math.abs(wageOf(e)-w0)<1e-9);
+ // 2 ein Operator je Anlage und Schicht
+ fresh();S.shift=1;const a1=hireR('operator'),a2=hireR('operator'),a3=hireR('operator');
+ const cell=(i,s)=>S.staff.filter(x=>x.role==='operator'&&x.unit===i&&shiftOf(x)===s).length;
+ let okc=true;for(let i=0;i<S.u.length;i++)for(let s=0;s<3;s++)if(cell(i,s)>1)okc=false;t('max. 1 Operator je Anlage und Schicht',okc);
+ t('Operatorplätze = Anlagen × Schichten',slotsFor('operator')===S.u.filter((u,i)=>built(i)).length*2);
+ // 3 Schichtkalender: Bonus nur in aktiver Schicht
+ fresh();S.shift=1;const o1=hireR('operator');o1.unit=0;o1.sh=0;S.gt=0;tick(2);const b0=opBonus(0);S.gt=480;tick(2);const b1=opBonus(0);t('Operator wirkt nur in eigener Schicht',b0>0&&b1===0);
+ // 4 Reparatur: ohne Mitarbeiter kein Fortschritt, mit Mitarbeiter + Teil verbraucht
+ fresh();S.shift=0;S.u[2].br=1;S.u[2].fault=mkFault(2,'hydraulik');ppInit();S.pp.h=2;tick(30);t('ohne Instandhalter keine Reparatur',S.u[2].br===1&&S.u[2].rp===0);
+ const m=hireR('mechanic');m.sh=0;S.gt=0;tick(5);t('Ersatzteil wird verbraucht',S.pp.h===1);
+ tick(200);t('Reparatur endet mit Prüfung',S.u[2].br===0&&!S.u[2].fault);
+ fresh();S.shift=0;S.u[3].br=1;S.u[3].fault=mkFault(3,'hydraulik');ppInit();S.pp.h=0;const m2=hireR('mechanic');m2.sh=0;S.gt=0;tick(60);t('ohne Teil wartet die Reparatur',S.u[3].br===1&&S.u[3].waitPart===1&&(S.u[3].rp||0)===0);
+ // 5 eine Aufgabe je Mitarbeiter
+ fresh();S.shift=0;ppInit();for(const c in S.pp)S.pp[c]=5;S.u[1].br=1;S.u[2].br=1;S.u[1].fault=mkFault(1,'hydraulik');S.u[2].fault=mkFault(2,'hydraulik');const m3=hireR('mechanic');m3.sh=0;S.gt=0;tick(3);t('Mitarbeiter bearbeitet nur eine Aufgabe',(S.u[1].rw===m3.id)!==(S.u[2].rw===m3.id));
+ // 6 Aufträge teilen die Produktion
+ fresh();const inc0=income();S.orders=[{prog:0,target:1e9,end:CLOCK+1e9,reward:1,cust:'x',cls:'s',minq:0}];dirty();const inc1=income();S.orders.push({prog:0,target:1e9,end:CLOCK+1e9,reward:1,cust:'y',cls:'s',minq:0});dirty();const inc2=income();
+ t('Aufträge binden Durchsatz (Einnahmen sinken)',inc1<inc0&&inc2<inc1);
+ fresh();S.orders=[{prog:0,target:1e9,end:CLOCK+1e9,reward:1,cust:'x'},{prog:0,target:1e9,end:CLOCK+1e9,reward:1,cust:'y'}];tick(10);const q=lineQ().q;t('Summe der Auftragsfortschritte <= Durchsatz',S.orders[0].prog+S.orders[1].prog<=q*10*orderDiv()+1e-6);
+ // 7 Prestige-Bonus ohne Aktien-Multiplikator
+ fresh();S.aktien=0;const p0=priceMult();S.aktien=42;const p1=priceMult();t('Aktien erhöhen Einnahmen nicht',Math.abs(p0-p1)<1e-12);
+ // 8 Validierung
+ fresh();S.money=NaN;S.u[0].lv=1e9;S.u[1].br=1;S.u[1].fault=null;sanitizeState();t('NaN bereinigt',Number.isFinite(S.money)&&S.u[0].lv<=LVCAP[S.u[0].ct]);t('Störung bleibt nach Laden erhalten',S.u[1].br===1&&!!S.u[1].fault);
+ // 9 Prestige: Mitarbeiterübernahme begrenzt
+ fresh();S.pl=1;S.run=9e12;S.rep=100;for(const x of TYPES)if(!typeBuilt(TI[x.id]))S.u.push(mkUnit(TI[x.id],defSlot(TI[x.id]),30,0));const st=[hireR('operator'),hireR('mechanic'),hireR('electrician')];S.carry=st.map(x=>x.id);
+ labInit();for(const k in S.latex.stock)S.latex.stock[k]=1e6;dirty();const ready=pReady();if(ready){doPrestige();}t('Prestige 2 übernimmt max. 1 Mitarbeiter',ready&&S.pl===2&&S.staff.length===1);
+ // 10 Materialkosten
+ fresh();{const q=lineQ().q;let c=0;for(const k of KINDS)if(consumes(k))c+=demand(k,q)*unitCost(k);t('Materialkosten > 0',c>0);}
+ console.log(JSON.stringify(R));`;
+try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}

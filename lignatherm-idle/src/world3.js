@@ -370,7 +370,7 @@ function updateWorkers(dt){
   for(let j=0;j<cnt;j++){const o=j*4;const bob=Math.sin(tAll*3+L[o+2]*1.3+L[o+3])*.06;_wp.set(L[o],Math.abs(bob),L[o+1]);_wq.setFromAxisAngle(_Y,Math.sin(tAll*.7+L[o+2]+L[o+3])*.6);_wm.compose(_wp,_wq,_ws);im.setMatrixAt(j,_wm);}
   im.instanceMatrix.needsUpdate=true;});
  // Mechaniker an defekten Anlagen (sichtbare Reparatur)
- if(mechInst){let n=0;if(MECH>0)for(let i=0;i<S.u.length&&n<8;i++){const u=S.u[i];if(!u.br||u.stored)continue;const p=posOf(i);
+ if(mechInst){let n=0;for(let i=0;i<S.u.length&&n<8;i++){const u=S.u[i];if(!u.br||u.stored||!u.rw||u.waitPart)continue;const p=posOf(i);
    _wp.set(p[0]+2.2,Math.abs(Math.sin(tAll*9+i))*.05,p[1]+5.6);_wq.setFromAxisAngle(_Y,.5+Math.sin(tAll*4)*.15);_wm.compose(_wp,_wq,_ws);mechInst.setMatrixAt(n++,_wm);
    if(((tAll*8)|0)%3===0)emit(steam,p[0]+1.6,1.3,p[1]+5.4,'steam');if(((tAll*.6+i)|0)!==((tAll*.6+i-dt*.6)|0))FX.pop(i,'Reparatur '+nf0(Math.min(1,u.rp||0)*100)+' %','#ffe45c');}
   W3.mechN=n;mechInst.count=n;mechInst.visible=CS.zoom>0.95;mechInst.instanceMatrix.needsUpdate=true;}

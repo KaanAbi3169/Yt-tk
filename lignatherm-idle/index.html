@@ -237,6 +237,7 @@ function newState(keep){
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
 function sanitizeState(){const fin=(v,d)=>Number.isFinite(v)?v:d;
+ ppInit();
  if(!S.ordV){S.offers=[];S.orders=[];S.ordV=2;}
  if(!S.mig5){S.sp=(S.sp||0)+Math.min(10,Math.floor(Math.sqrt(S.aktien||0)));S.mig5=1;}
  S.money=Math.max(0,fin(S.money,0));S.pot=Math.max(0,fin(S.pot,0));S.run=fin(S.run,0);S.total=fin(S.total,0);S.loan=Math.max(0,fin(S.loan,0));S.aktien=Math.max(0,fin(S.aktien,0));S.parts=Math.max(0,fin(S.parts,0));
@@ -244,7 +245,7 @@ function sanitizeState(){const fin=(v,d)=>Number.isFinite(v)?v:d;
  const seen=new Set();
  for(const u of S.u){u.lv=Math.max(0,Math.floor(fin(u.lv,1)));u.ct=Math.max(0,Math.min(LVCAP.length-1,Math.floor(fin(u.ct,0))));
   if(u.lv>LVCAP[u.ct]){const k=LVCAP.findIndex(c=>c>=u.lv);u.ct=k<0?LVCAP.length-1:k;u.lv=Math.min(u.lv,LVCAP[u.ct]);}
-  u.wk=Math.max(0,Math.min(5,Math.floor(fin(u.wk,0))));u.br=u.br?1:0;u.wr=Math.max(0,Math.min(1,fin(u.wr,0)));u.rp=Math.max(0,Math.min(1,fin(u.rp,0)));u.rot=((Math.floor(fin(u.rot,0))%5)+5)%5;u.bt=fin(u.bt,0);u.ut=fin(u.ut,0);
+  u.wk=Math.max(0,Math.min(5,Math.floor(fin(u.wk,0))));u.br=u.br?1:0;if(u.br&&!u.fault)u.fault=mkFault(S.u.indexOf(u));if(!u.br)u.fault=null;u.wr=Math.max(0,Math.min(1,fin(u.wr,0)));u.rp=Math.max(0,Math.min(1,fin(u.rp,0)));u.rot=((Math.floor(fin(u.rot,0))%5)+5)%5;u.bt=fin(u.bt,0);u.ut=fin(u.ut,0);
   if(!u.stored){if(!(u.slot>=0&&u.slot<SLOTS.length)||seen.has(u.slot)){const k=SLOTS.findIndex((_,j)=>!seen.has(j)&&!S.u.some(x=>x!==u&&!x.stored&&x.slot===j));u.slot=k;}seen.add(u.slot);}}
  for(const k of KINDS){if(!Number.isFinite(S.sil[k]))S.sil[k]=-1;else if(S.sil[k]>=0)S.sil[k]=Math.min(S.sil[k],siloCap(k));}
  if(!S.staff)S.staff=[];S.staff=S.staff.filter(e=>e&&typeof e==='object');
@@ -429,7 +430,7 @@ function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
-function repair(i){if(!S.u[i].br)return;if((S.parts||0)>0)S.parts--;else{const c=partCost()*4;if(S.money<c)return SFX.err();S.money-=c;}S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
+function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;}S.money-=fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
 function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
@@ -611,13 +612,16 @@ const rndi=n=>Math.floor(Math.random()*n);
 const YEAR=7200;                                  // 1 Spieljahr = 2 h Spielzeit
 const CONTRACT=2*YEAR;
 const staffRate=()=>0.03*Math.pow(Math.max(1,income()),0.88);   // Basislohn je Sekunde
-const wageOf=e=>staffRate()*e.wm*(1+0.08*(e.lvl-1))*(e.prom?1.25:1);
+const wageNow=e=>staffRate()*e.wm*(1+0.08*(e.lvl-1))*(e.prom?1.25:1);       // Marktlohn (nur für Angebote/Neuverträge)
+const wageOf=e=>(e.wage!=null?e.wage:wageNow(e));                          // vereinbarter Vertragslohn (ändert sich nicht von selbst)
+const wageEff=e=>wageOf(e)*(shiftOf(e)===2?1.25:1);                        // Nachtzuschlag
 const staffOf=r=>S.staff.filter(e=>e.role===r);
 const opsAt=i=>S.staff.filter(e=>e.role==='operator'&&e.unit===i);
-function slotsFor(r){const n=S.u.filter((u,i)=>built(i)).length;const x=S.slotsX||{};
- if(r==='operator')return n*3+(x.operator||0);
+const opCell=(i,sh,except)=>S.staff.find(e=>e!==except&&e.role==='operator'&&e.unit===i&&shiftOf(e)===sh);
+function slotsFor(r){const n=S.u.filter((u,i)=>built(i)).length;const x=S.slotsX||{};const ns=nShifts();
+ if(r==='operator')return n*ns+(x.operator||0);                       // 1 Operator je Anlage und Schicht
  if(r==='seller')return 1+(x.seller||0);
- return 1+Math.floor(n/6)+(x[r]||0);}
+ return (1+Math.floor(n/6)+(x[r]||0))*ns;}                            // Abteilungen × Schichten
 const reserveSlots=()=>2+(S.slotsX&&S.slotsX.reserve||0);
 const slotCost=r=>staffRate()*3600*(1+(S.slotsX&&S.slotsX[r]||0))*2;
 function genApplicant(){const r=RK[rndi(RK.length)];const tr=TRAITS[rndi(TRAITS.length)];const lv=1+rndi(3);
@@ -628,22 +632,25 @@ function hireApp(id){const k=S.apps.findIndex(a=>a.id===id);if(k<0)return;const 
  if(staffOf(a.role).length>=slotsFor(a.role)+(a.role==='operator'?0:0)&&!freeReserve())return toast('Keine freie Stelle für '+ROLES[a.role].n+'. Abteilung erweitern oder Reserveplatz nutzen.'),SFX.err();
  const c=hireCost(a);if(S.money<c)return SFX.err();S.money-=c;S.apps.splice(k,1);
  const e=Object.assign({},a,{xp:0,morale:72,unit:-1,absent:0,end:S.pt+CONTRACT,prom:false,low:0,bonusAt:0,prev:null});
- delete e.exp;S.staff.push(e);autoAssign(e);SFX.up();toast(e.name+' ('+ROLES[e.role].n+') eingestellt');render(true);}
+ delete e.exp;e.wage=+wageNow(e).toFixed(4);S.staff.push(e);autoAssign(e);SFX.up();toast(e.name+' ('+ROLES[e.role].n+') eingestellt');render(true);}
 const freeReserve=()=>S.staff.filter(e=>e.unit===-2).length<reserveSlots();
 const activeOf=r=>S.staff.filter(e=>e.role===r&&e.unit!==-2).length;
-function autoAssign(e){if(e.role==='operator'){let best=-1,bc=1e9;S.u.forEach((u,i)=>{if(!built(i))return;const c=opsAt(i).length;if(c<3&&c<bc){bc=c;best=i;}});if(best>=0){e.unit=best;return;}}
+function pickShift(e){const ns=nShifts();let bs=0,bc=1e9;for(let s=0;s<ns;s++){const c=S.staff.filter(x=>x!==e&&x.role===e.role&&x.unit!==-2&&shiftOf(x)===s).length;if(c<bc){bc=c;bs=s;}}return bs;}
+function autoAssign(e){const ns=nShifts();
+ if(e.role==='operator'){for(let s0=0;s0<ns;s0++){const sh=(pickShift(e)+s0)%ns;for(let i=0;i<S.u.length;i++){if(!built(i)||S.u[i].t===undefined)continue;if(!opCell(i,sh,e)){e.unit=i;e.sh=sh;return;}}}}
+ e.sh=pickShift(e);
  if(activeOf(e.role)>slotsFor(e.role)){if(freeReserve())e.unit=-2;}else e.unit=-1;}
 function assign(id,unit){const e=S.staff.find(x=>x.id===id);if(!e)return;unit=+unit;
  if(unit===-2){if(e.unit!==-2&&!freeReserve())return toast('Reserve voll.'),SFX.err();}
- else if(e.role==='operator'&&unit>=0){if(opsAt(unit).filter(x=>x!==e).length>=3)return toast('Diese Anlage ist voll bemannt (3).'),SFX.err();}
+ else if(e.role==='operator'&&unit>=0){const ns=nShifts();let ok=false;for(let k=0;k<ns;k++){const sh=(shiftOf(e)+k)%ns;if(!opCell(unit,sh,e)){e.sh=sh;ok=true;break;}}if(!ok)return toast('Diese Anlage ist in allen Schichten besetzt (1 Operator je Schicht).'),SFX.err();}
  else if(unit===-1&&e.unit===-2){if(activeOf(e.role)>=slotsFor(e.role))return toast('Keine freie Stelle im aktiven Dienst.'),SFX.err();}
  e.unit=unit;render(true);}
 function fire(id){const k=S.staff.findIndex(e=>e.id===id);if(k<0)return;const e=S.staff[k];S.staff.splice(k,1);toast(e.name+' wurde gekündigt');render(true);}
 const trainCost=e=>staffRate()*1800*e.lvl;
-function train(id){const e=S.staff.find(x=>x.id===id);if(!e||e.lvl>=10)return SFX.err();const c=trainCost(e);if(S.money<c)return SFX.err();S.money-=c;e.lvl++;e.speed=+(e.speed+.03*e.learn).toFixed(2);e.quality=+(e.quality+.03*e.learn).toFixed(2);e.morale=Math.min(100,e.morale+4);SFX.up();toast(e.name+' hat sich weitergebildet (Stufe '+e.lvl+')');render(true);}
+function train(id){const e=S.staff.find(x=>x.id===id);if(!e||e.lvl>=10)return SFX.err();const c=trainCost(e);if(S.money<c)return SFX.err();S.money-=c;e.lvl++;e.wage=+(wageOf(e)*1.08).toFixed(4);e.speed=+(e.speed+.03*e.learn).toFixed(2);e.quality=+(e.quality+.03*e.learn).toFixed(2);e.morale=Math.min(100,e.morale+4);SFX.up();toast(e.name+' hat sich weitergebildet (Stufe '+e.lvl+')');render(true);}
 const promoCost=e=>staffRate()*3600;
-function promote(id){const e=S.staff.find(x=>x.id===id);if(!e||e.prom||e.lvl<5)return SFX.err();const c=promoCost(e);if(S.money<c)return SFX.err();S.money-=c;e.prom=true;e.speed=+(e.speed*1.1).toFixed(2);e.quality=+(e.quality*1.1).toFixed(2);e.morale=Math.min(100,e.morale+10);SFX.build();toast(e.name+' befördert (Fachkraft)');render(true);}
-function renew(id,raise){const e=S.staff.find(x=>x.id===id);if(!e)return;e.wm=+(e.wm*(1+raise)).toFixed(3);e.end=Math.max(e.end,S.pt)+CONTRACT;e.morale=Math.min(100,e.morale+(raise>=.1?8:2));SFX.up();toast('Vertrag von '+e.name+' verlängert (2 Jahre, Lohn +'+Math.round(raise*100)+' %)');render(true);}
+function promote(id){const e=S.staff.find(x=>x.id===id);if(!e||e.prom||e.lvl<5)return SFX.err();const c=promoCost(e);if(S.money<c)return SFX.err();S.money-=c;e.prom=true;e.wage=+(wageOf(e)*1.25).toFixed(4);e.speed=+(e.speed*1.1).toFixed(2);e.quality=+(e.quality*1.1).toFixed(2);e.morale=Math.min(100,e.morale+10);SFX.build();toast(e.name+' befördert (Fachkraft)');render(true);}
+function renew(id,raise){const e=S.staff.find(x=>x.id===id);if(!e)return;e.wm=+(e.wm*(1+raise)).toFixed(3);e.wage=+(wageOf(e)*(1+raise)).toFixed(4);e.end=Math.max(e.end,S.pt)+CONTRACT;e.morale=Math.min(100,e.morale+(raise>=.1?8:2));SFX.up();toast('Vertrag von '+e.name+' verlängert (2 Jahre, Lohn +'+Math.round(raise*100)+' %)');render(true);}
 function moraleBonus(id){const e=S.staff.find(x=>x.id===id);if(!e)return;const c=staffRate()*900;if(S.money<c)return SFX.err();S.money-=c;e.morale=Math.min(100,e.morale+20);SFX.up();render(true);}
 function buySlot(r){const c=slotCost(r);if(S.money<c)return SFX.err();S.money-=c;S.slotsX=S.slotsX||{};S.slotsX[r]=(S.slotsX[r]||0)+1;SFX.up();render(true);}
 /* abgeleitete Wirkungen (jede Sekunde neu berechnet) */
@@ -657,7 +664,7 @@ let _st=0,_sick=0;
 function staffTick(dt){
  S.pt=(S.pt||0)+dt;_st+=dt;
  // Lohn laufend
- let w=0;for(const e of S.staff)w+=wageOf(e);const pay=Math.min(Math.max(0,S.money),w*dt);S.money-=pay;S.stats.wages=(S.stats.wages||0)+pay;
+ const pay=Math.min(Math.max(0,S.money),wagesPerS()*dt);S.money-=pay;S.stats.wages=(S.stats.wages||0)+pay;
  if(_st<1)return;const step=_st;_st=0;_sick+=step;
  // Abwesenheit & Moral
  const broken=S.u.filter(u=>u.br).length,nb=S.u.filter((u,i)=>built(i)).length,ops=staffOf('operator').filter(e=>e.unit>=0).length;
@@ -669,24 +676,34 @@ function staffTick(dt){
   if(_sick>=60&&!e.absent&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab){e.absent=120;}
   if(e.morale<25){e.low+=step;if(e.low>240&&Math.random()<.01){toast(e.name+' hat wegen niedriger Moral gekündigt.');S.staff.splice(S.staff.indexOf(e),1);continue;}}else e.low=0;
   if(e.end-S.pt<-0){// Vertrag abgelaufen
-   if(S.autoRenew){const raise=.08;const nw=wageOf(Object.assign({},e,{wm:e.wm*(1+raise)}));if(nw<=staffRate()*(S.autoCap||2.5)){renew(e.id,raise);continue;}}
+   if(S.autoRenew){const raise=.08;if(wageOf(e)*(1+raise)<=wageNow(e)*(S.autoCap||2.5)*.6){renew(e.id,raise);continue;}}
    toast(e.name+' hat das Unternehmen verlassen (Vertrag abgelaufen).');S.staff.splice(S.staff.indexOf(e),1);continue;}}
  if(_sick>=60)_sick=0;
  MORALE_AVG=S.staff.length?sum/S.staff.length:70;
- // Wirkungen
- OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.role==='operator'&&e.unit===-2&&!e.absent);
- S.u.forEach((u,i)=>{let b=0,c=0;for(const e of opsAt(i)){let x=e;if(e.absent){const r=reserve.find(q=>!used.has(q));if(r){used.add(r);x=r;}else continue;}b+=0.25*eff(x);c++;}OPB[i]=b;u.wk=c;});
- const act=r=>S.staff.filter(e=>e.role===r&&e.unit!==-2&&!e.absent);
- const sub=r=>S.staff.filter(e=>e.role===r&&e.unit===-2&&!e.absent);
- const pool=r=>{const a=act(r);const miss=S.staff.filter(e=>e.role===r&&e.unit!==-2&&e.absent).length;return a.concat(sub(r).slice(0,miss));};
- MECH=pool('mechanic').reduce((a,e)=>a+eff(e),0);ELEC=pool('electrician').reduce((a,e)=>a+eff(e),0);
- TECH=pool('technologist').reduce((a,e)=>a+0.04*eff(e),0);SELL=pool('seller').reduce((a,e)=>a+0.1*eff(e),0);
- // automatische Reparatur
- if(MECH>0)for(const u of S.u){if(u.br){u.rp=(u.rp||0)+step*MECH/90;if(u.rp>=1){u.br=0;u.rp=0;dirty();}}else u.rp=0;}
+ // Wirkungen (Schichtkalender: nur die Mitarbeiter der aktuellen Schicht arbeiten)
+ const cur=curShift();OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.unit===-2&&!e.absent);
+ const subFor=role=>{const r=reserve.find(q=>q.role===role&&!used.has(q));if(r)used.add(r);return r;};
+ S.u.forEach((u,i)=>{let b=0,c=0;const e=opCell(i,cur);if(e){let x=e;if(e.absent){x=subFor('operator');}if(x){b+=0.5*eff(x);c++;}}OPB[i]=b;u.wk=c;});
+ const onDuty=r=>{const out=[];for(const e of S.staff){if(e.role!==r||e.unit===-2||shiftOf(e)!==cur)continue;if(e.absent){const q=subFor(r);if(q)out.push(q);}else out.push(e);}return out;};
+ const MEC=onDuty('mechanic'),ELE=onDuty('electrician'),TEC=onDuty('technologist'),LAB=onDuty('lab');
+ MECH=MEC.reduce((a,e)=>a+eff(e),0);ELEC=ELE.reduce((a,e)=>a+eff(e),0);
+ TECH=TEC.reduce((a,e)=>a+0.04*eff(e),0);SELL=S.staff.filter(e=>e.role==='seller'&&e.unit!==-2&&!e.absent).reduce((a,e)=>a+0.1*eff(e),0);
+ // Aufgabenwarteschlange Reparatur: jeder Mitarbeiter bearbeitet nur eine Aufgabe, Ersatzteile werden beim Start verbraucht
+ const free=[...MEC,...ELE,...TEC,...LAB,...S.staff.filter(e=>e.role==='operator'&&!e.absent&&shiftOf(e)===cur&&e.unit>=0)];
+ const busy=new Set();
+ for(const e of S.staff)e.task=null;
+ const brk=S.u.map((u,i)=>i).filter(i=>S.u[i].br&&!S.u[i].stored).sort((a,b)=>(S.u[a].bt0||0)-(S.u[b].bt0||0));
+ for(const i of brk){const u=S.u[i];if(!u.fault)u.fault=mkFault(i);const f=u.fault;
+  const w=free.find(e=>!busy.has(e)&&f.need.includes(e.role)&&(e.role!=='operator'||e.unit===i));
+  u.rw=null;if(!w){u.waitWho=1;continue;}u.waitWho=0;busy.add(w);w.task=i;u.rw=w.id;
+  if(f.part&&!u.rstart){if((S.pp[f.part]||0)>0){S.pp[f.part]--;u.rstart=1;u.waitPart=0;}else{u.waitPart=1;continue;}}else u.waitPart=0;
+  if(u.chk>0){u.chk-=step;if(u.chk<=0){u.br=0;u.fault=null;u.rp=0;u.rstart=0;u.chk=0;u.rw=null;toast(TY(i).n+': Funktionsprüfung bestanden – wieder in Betrieb.');}continue;}
+  u.rp=(u.rp||0)+step*eff(w)*(rl('auto')?1.4:1)/f.dur;if(u.rp>=1){u.rp=1;u.chk=5;}}
+ for(const u of S.u)if(!u.br){u.rp=0;u.rw=null;u.fault=null;u.rstart=0;u.waitPart=0;}
  dirty();
 }
 const breakFactor=()=>1/(1+0.25*ELEC);
-const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageOf(e),0)*(1-.05*rl('stf'))*SHIFT[S.shift==null?1:S.shift].w;
+const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageEff(e),0)*(1-.05*rl('stf'));
 let _ap=0;
 function applicantTick(dt){_ap+=dt;if(_ap>150){_ap=0;if(S.apps.length<6&&S.u.length>0)S.apps.push(genApplicant());S.apps=S.apps.filter(a=>Math.random()>.1);}}
 function migrateStaff(){if(!S.staff)S.staff=[];if(!S.apps)S.apps=[];if(S.pt===undefined)S.pt=0;
@@ -768,19 +785,19 @@ const opexX=()=>SEAS_M[season()].o*weather().o*recO()*wd().opex;
 /* Schichtzuteilung */
 const SHN=['Früh','Spät','Nacht'];
 const nShifts=()=>(S.shift==null?1:S.shift)+1;
-const shiftOf=e=>{const i=S.staff.indexOf(e);return e.sh!=null?e.sh%3:i%nShifts();};
+const SHIFT_LEN=480;                                    // Spielsekunden je Schicht
+const curShift=()=>Math.floor((S.gt||0)/SHIFT_LEN)%nShifts();
+const shiftOf=e=>{const i=S.staff.indexOf(e);return e.sh!=null?e.sh%3:Math.max(0,i)%nShifts();};
 function cycleShift(i){const e=S.staff[i];if(!e)return;e.sh=(shiftOf(e)+1)%3;dirty();SFX.up();render(true);}
 function coverage(){if(!S.staff.length)return 1;const n=nShifts(),cov=new Set();for(const e of S.staff){const s=shiftOf(e);if(s<n)cov.add(s);}return cov.size/n;}
-const coverageM=()=>S.staff.length?.92+.08*coverage():1;
+const coverageM=()=>1;
 /* Wartung je Anlage */
 const wearOf=i=>S.u[i].wr||0;
-function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();if((S.parts||0)>0)S.parts--;else{const c=partCost()*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
-function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.parts||0)>0?'1 Ersatzteil':eur(partCost()*2)}</small></button></div>`;}
+function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();ppInit();if(!usePart('v')){const c=partCost('v')*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
+function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.pp&&S.pp.v>0)?'1 Verschleißteil':eur(partCost('v')*2)}</small></button></div>`;}
 /* Rohstoffqualität (Charge) */
 const chipQ=()=>Math.max(.8,Math.min(1.12,1+.07*Math.sin((S.gt||0)/420)+.05*Math.sin((S.gt||0)/97)));
 const supQ=()=>SUP[S.sup==null?1:S.sup].q,supC=()=>SUP[S.sup==null?1:S.sup].c;
-const partCost=()=>Math.max(40,income()*45);
-function buyParts(n){const c=partCost()*n;if(S.money<c)return SFX.err();S.money-=c;S.parts=(S.parts||0)+n;SFX.up();render(true);}
 function setShift(k){S.shift=k;dirty();SFX.up();render(true);}
 function setRec(k){S.rec=k;S.dens=[110,160,230][k];dirty();SFX.up();render(true);}
 function setDens(v){S.dens=+v;S.rec=null;dirty();render(true);}
@@ -799,6 +816,7 @@ function chTick(){if(!S.ch)S.ch=[];while(S.ch.length<3)S.ch.push(chGen());
  for(let i=0;i<S.ch.length;i++){const c=S.ch[i],t=CHT.find(x=>x.k===c.k);if(t.cur()-c.base>=c.n){S.money+=c.rw;toast('Aufgabe erledigt: +'+eur(c.rw));SFX.up();S.ch[i]=chGen();}}}
 function chText(c){const t=CHT.find(x=>x.k===c.k);return t.d(c.k==='earn'?c.n:Math.round(c.n));}
 function exTick(dt){
+ partsTick(dt);
  procTick(dt);if(exTick.lwd!==(S.world||0)){exTick.lwd=S.world||0;applyWorld();}
  if(dt>0)S.gt=(S.gt||0)+dt;
  const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
@@ -808,7 +826,7 @@ function exTick(dt){
  exTick.c=(exTick.c||0)+dt;if(exTick.c>3){exTick.c=0;chTick();}}
 function extraTip(){
  if(S.ev&&S.ev.end>now())return null;
- if((S.parts||0)<1&&S.u.some(u=>u.br))return 'Keine Ersatzteile! Reparaturen kosten jetzt mehr – kaufe Teile in der Leitwarte.';
+ {const w=S.u.find(u=>u.br&&u.waitPart);if(w)return 'Eine Reparatur wartet auf Ersatzteile ('+partName(w.fault&&w.fault.part)+') – bestelle sie in der Leitwarte.';}
  if(!S.rq.length&&S.stats.collects>5)return 'Ein Labor ist frei – starte eine Forschung im Tab „Forschung“.';
  if(!S.ctr&&now()>=(S.ctrCd||0)&&quality()>=.9&&S.stats.collects>8)return 'Ein Rahmenvertrag ist verfügbar (Finanzen): Bonus auf alle Einnahmen.';
  if(S.land===0&&S.money>landCost()*1.5)return 'Du kannst Grundstück kaufen (Baumodus → Werk anpassen).';
@@ -829,7 +847,7 @@ function procPenalty(){let over=0,under=0;for(const [n,v,u,hi,lo] of procWindow(
 const procQ=()=>{const p=procPenalty();return -.05*p.over-.04*p.under;};
 const procM=()=>SPF[spI()]*(1-.04*procPenalty().under);
 function setSpt(k){S.spt=k;dirty();SFX.up();render(true);}
-function opsCard(){
+function opsCard(){ppInit();
  const sel=(arr,cur,fn)=>`<div class="seg">${arr.map((x,k)=>`<button class="${cur===k?'on':''}" onclick="${fn}(${k})">${x.n}</button>`).join('')}</div>`;
  let h=`<div class="card"><div class="nm" style="font-size:14px">Betrieb</div>
  <div class="kv">Schichtmodell <b>×${sM().q} Leistung · ×${sM().w} Lohn</b></div>${sel(SHIFT,S.shift==null?1:S.shift,'setShift')}
@@ -838,7 +856,7 @@ function opsCard(){
  <div class="ds">Energie ×${recO().toFixed(2).replace('.',',')} · Preis ×${recP().toFixed(2).replace('.',',')} (dichter und dicker = teurer in Herstellung und Verkauf)</div>
  <div class="kv">Rohstoffcharge <b>${nf0(chipQ()*100)} % Qualität</b></div>
  <div class="kv" style="margin-top:6px">Holz-Lieferant <b>${nf0(supC()*100)} % Preis · Qualität ${supQ()>=0?'+':''}${nf0(supQ()*100)} %</b></div>${sel(SUP,S.sup==null?1:S.sup,'setSup')}
- <div class="kv" style="margin-top:6px">Ersatzteile <b>${S.parts||0}</b></div><div class="btnrow"><button class="btn" onclick="buyParts(5)">5 Teile<small>${eur(partCost()*5)}</small></button></div>
+ <div class="kv" style="margin-top:6px">Ersatzteillager <b>${partTotal()} Teile · Lieferzeit ${PDELIV} s</b></div>${PARTC.map(([c,n])=>`<div class="kv">${n}<b>${S.pp[c]||0}/${PCAP}${S.pq.some(o=>o.c===c)?' (+'+S.pq.filter(o=>o.c===c).reduce((a,o)=>a+o.n,0)+' unterwegs)':''}</b></div><div class="btnrow" style="margin:2px 0"><button class="btn" style="font-size:11px" onclick="buyPart('${c}',3)">+3<small>${eur(partCost(c)*3)}</small></button></div>`).join('')}<div class="btnrow"><button class="btn ${S.pauto?'gr':''}" onclick="S.pauto=S.pauto?0:1;render(true)">Auto-Nachbestellung: ${S.pauto?'AN (unter 2 Stück)':'AUS'}</button></div>
  <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Umwelt</div><div class="kv">Jahreszeit <b>${SEASONS[season()]}</b></div><div class="kv">Wetter <b>${weather().n}</b></div><div class="kv">Branche <b>${wd().n}</b></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster</div><div class="seg">${SPN.map((n,k)=>`<button class="${spI()===k?'on':''}" onclick="setSpt(${k})">${n}</button>`).join('')}</div><div class="ds">Sollwert-Fahrweise: ×${SPF[spI()]} Leistung. Zu hohe Werte senken die Qualität und erhöhen den Verschleiß, zu niedrige (Dampfmangel) kosten Leistung.</div>`+procWindow().map(([n,v,u,hi,lo])=>`<div class="kv">${n}<b style="color:${v>hi||v<lo?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u} <small>(${lo}–${hi})</small></b></div>`).join('')+`</div>`;
@@ -863,6 +881,31 @@ const WNAMES={0:null,1:['Hackschnitzel','Holzfasern','Trockenfasern','Beleimte F
 const PRODT=['annahme','refiner','trockner','evojet','form','presse','saege','profil','verpack','lager'];
 let _origProd=null;
 function applyWorld(){if(!_origProd)_origProd=PRODT.map(id=>TYPES[TI[id]].prod);const w=WNAMES[S.world||0];PRODT.forEach((id,k)=>{TYPES[TI[id]].prod=w?w[k]:_origProd[k];});}
+
+/* ---------- Ersatzteile (9 Kategorien), Lieferzeit, Mindestbestand ---------- */
+const PARTC=[['s','Sensoren'],['e','Elektrik'],['m','Motoren'],['l','Lager'],['h','Hydraulik'],['f','Filter'],['t','Fördertechnik'],['d','Dichtungen'],['v','Verschleißteile']];
+const PCAP=12,PDELIV=45;
+const partName=c=>(PARTC.find(x=>x[0]===c)||[0,'Teil'])[1];
+function ppInit(){if(!S.pp){S.pp={};const base=Math.max(2,Math.floor((S.parts||0)/3)+1);for(const [c] of PARTC)S.pp[c]=Math.min(PCAP,base);}if(!S.pq)S.pq=[];if(S.pauto==null)S.pauto=0;}
+const partCost=c=>Math.max(40,income()*30)*(c==='m'||c==='h'?1.6:c==='s'||c==='e'?1.2:1);
+const partTotal=()=>PARTC.reduce((a,[c])=>a+(S.pp[c]||0),0);
+function buyPart(c,n){ppInit();const have=(S.pp[c]||0)+S.pq.filter(o=>o.c===c).reduce((a,o)=>a+o.n,0);n=Math.min(n,PCAP-have);if(n<=0)return SFX.err();const cost=partCost(c)*n;if(S.money<cost)return SFX.err();S.money-=cost;S.stats.parts=(S.stats.parts||0)+cost;S.pq.push({c,n,t:PDELIV});SFX.up();render(true);}
+function usePart(c){ppInit();if((S.pp[c]||0)>0){S.pp[c]--;return true;}return false;}
+function partsTick(dt){ppInit();for(let k=S.pq.length-1;k>=0;k--){const o=S.pq[k];o.t-=dt;if(o.t<=0){S.pp[o.c]=Math.min(PCAP,(S.pp[o.c]||0)+o.n);S.pq.splice(k,1);}}
+ if(S.pauto){for(const [c] of PARTC){const have=(S.pp[c]||0)+S.pq.filter(o=>o.c===c).reduce((a,o)=>a+o.n,0);if(have<2&&S.money>partCost(c)*6)buyPart(c,3);}}}
+/* ---------- Störungsarten ---------- */
+const FT={sensor:{n:'Sensorstörung',need:['electrician'],part:'s',dur:60},motor:{n:'Motorstörung',need:['electrician','mechanic'],part:'m',dur:100},
+ hydraulik:{n:'Hydraulikstörung',need:['mechanic'],part:'h',dur:90},stau:{n:'Materialstau',need:['operator','mechanic'],part:'t',dur:50},
+ qual:{n:'Qualitätsabweichung',need:['technologist','lab'],part:null,dur:70},filter:{n:'Filterverstopfung',need:['mechanic'],part:'f',dur:60},
+ lager:{n:'Lagerschaden',need:['mechanic'],part:'l',dur:110},dicht:{n:'Dichtungsleck',need:['mechanic'],part:'d',dur:60}};
+const FTK=Object.keys(FT);
+let _fid=1;
+function mkFault(i,type){const k=type||FTK[Math.floor(Math.random()*FTK.length)],d=FT[k],w=S.u[i].wr||0;
+ return {id:(S.fid=(S.fid||0)+1),type:k,n:d.n,need:d.need,part:d.part,dur:d.dur*(1+.5*w),sev:w>.7?3:w>.4?2:1,why:w>.5?'Verschleiß '+Math.round(w*100)+' %':'Zufälliger Ausfall'};}
+
+function faultCard(i){const u=S.u[i];if(!u.br||!u.fault)return '';const f=u.fault,w=S.staff.find(x=>x.id===u.rw);
+ const st=u.chk>0?'Funktionsprüfung …':u.waitPart?'Wartet auf Ersatzteil: '+partName(f.part):u.waitWho?'Wartet auf '+f.need.map(r=>ROLES[r].n).join(' / ')+' (Schicht '+SHN[curShift()]+')':w?w.name+' repariert':'In Bearbeitung';
+ return `<div class="card goal"><div class="nm" style="font-size:14px;color:#c1281d">${f.n} · Schweregrad ${f.sev}</div><div class="kv">Ursache<b>${f.why}</b></div><div class="kv">Benötigt<b>${f.need.map(r=>ROLES[r].n).join(' / ')}${f.part?' + '+partName(f.part):''}</b></div><div class="kv">Status<b>${st}</b></div><div class="pb y"><i style="width:${(u.rp||0)*100}%"></i></div></div>`;}
 
 /* =====================  3D-WELT  (Three.js, orthografische Iso-Kamera)  =====================
    Teil 1: Renderer, Geometrie-Baukasten (gemergte Low-Poly-Modelle), Bodentextur, statische Deko */
@@ -1886,7 +1929,7 @@ function updateWorkers(dt){
   for(let j=0;j<cnt;j++){const o=j*4;const bob=Math.sin(tAll*3+L[o+2]*1.3+L[o+3])*.06;_wp.set(L[o],Math.abs(bob),L[o+1]);_wq.setFromAxisAngle(_Y,Math.sin(tAll*.7+L[o+2]+L[o+3])*.6);_wm.compose(_wp,_wq,_ws);im.setMatrixAt(j,_wm);}
   im.instanceMatrix.needsUpdate=true;});
  // Mechaniker an defekten Anlagen (sichtbare Reparatur)
- if(mechInst){let n=0;if(MECH>0)for(let i=0;i<S.u.length&&n<8;i++){const u=S.u[i];if(!u.br||u.stored)continue;const p=posOf(i);
+ if(mechInst){let n=0;for(let i=0;i<S.u.length&&n<8;i++){const u=S.u[i];if(!u.br||u.stored||!u.rw||u.waitPart)continue;const p=posOf(i);
    _wp.set(p[0]+2.2,Math.abs(Math.sin(tAll*9+i))*.05,p[1]+5.6);_wq.setFromAxisAngle(_Y,.5+Math.sin(tAll*4)*.15);_wm.compose(_wp,_wq,_ws);mechInst.setMatrixAt(n++,_wm);
    if(((tAll*8)|0)%3===0)emit(steam,p[0]+1.6,1.3,p[1]+5.4,'steam');if(((tAll*.6+i)|0)!==((tAll*.6+i-dt*.6)|0))FX.pop(i,'Reparatur '+nf0(Math.min(1,u.rp||0)*100)+' %','#ffe45c');}
   W3.mechN=n;mechInst.count=n;mechInst.visible=CS.zoom>0.95;mechInst.instanceMatrix.needsUpdate=true;}
@@ -1987,7 +2030,7 @@ function stSheet(i){
  const msH=MS.slice(mi,mi+5).map(m=>`<div class="${L>=m[0]?'done':''}"><span>${L>=m[0]?'✓':IC.lock}</span>${m[0]}<br><b>×${m[1]}</b></div>`).join('');
  const mod=modernizing(i);
  let act;
- if(u.br)act=`<button class="btn red" onclick="repair(${i})">${IC.wrench} Reparieren<small>${(S.parts||0)>0?'1 Ersatzteil':eur(partCost()*4)}</small></button>`;
+ if(u.br)act=`<button class="btn red" onclick="repair(${i})">${IC.wrench} Notreparatur<small>${eur(partCost((u.fault&&u.fault.part)||'v')*2)}</small></button>`;
  else if(mod){const sec=(u.ut-now())/1000;act=`<button class="btn or" ${S.money>=speedCost(sec)?'':'disabled'} onclick="speedMod(${i})">${IC.bolt} Umbau beschleunigen<small>${eur(speedCost(sec))}</small></button>`;}
  else if(atCap){act=u.ct>=LVCAP.length-1?`<button class="btn" disabled>Maximale Ausbaustufe</button>`:`<button class="btn gr" ${S.money>=modCost(i)?'':'disabled'} onclick="modernize(${i})">${IC.hammer} Modernisieren<small>${eur(modCost(i))} · ${fmtT(modTime(i))}</small></button>`;}
  else act=`<button class="btn" ${S.money>=cost?'':'disabled'} onclick="buy(${i},'${mul}')">${IC.up} Verbessern${mul==='max'||mul>1?' ×'+n:''}<small>${eur(cost)}</small></button>`;
@@ -1995,7 +2038,7 @@ function stSheet(i){
  h+=`<div class="card"><div class="hd"><img class="thumb" src="${unitThumb(i)}"><div style="flex:1"><div class="nm">${T.n}</div><div class="sub">Level ${L} / ${lc} · ${IC.user} ${u.wk}/5 ${u.br?'<span class="tag">STÖRUNG</span>':''}${bott?'<span class="tag o">ENGPASS</span>':''}${mod?'<span class="tag o">UMBAU</span>':''}</div></div></div>
  <div class="bar g"><span>Kapazität</span><span>${fmt(c)}/s</span></div>
  ${mod?`<div class="kv" style="margin-top:6px">Umbau fertig in <b>${fmtT((u.ut-now())/1000)}</b> (Leistung 40 %)</div>`:''}
- ${wearCard(i)}${logCard(u.t)}${tradeCard(u.t)}
+ ${faultCard(i)}${wearCard(i)}${logCard(u.t)}${tradeCard(u.t)}
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
  <button class="btn or" onclick="hire(${i})">${IC.user} Personal<small>${opsAt(i).length}/3 Operatoren</small></button></div>
@@ -2198,7 +2241,7 @@ function gameTick(dt){
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
  if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);
-  if(cand.length&&inc>0){const wts=cand.map(k=>.3+(S.u[k].wr||0)*1.4),tot=wts.reduce((a,b)=>a+b,0);let rr=Math.random()*tot,ci=0;while(ci<cand.length-1&&rr>wts[ci]){rr-=wts[ci];ci++;}const i=cand[ci];S.u[i].wr=0;if(rl('auto')){FX.pop(i,'auto-repariert','#fff');}else{S.u[i].br=1;dirty();SFX.err();toast('Störung: '+TY(i).n+' – Kapazität nur 30 %. Tippe auf die Anlage!');render(true);}}}
+  if(cand.length&&inc>0){const wts=cand.map(k=>.3+(S.u[k].wr||0)*1.4),tot=wts.reduce((a,b)=>a+b,0);let rr=Math.random()*tot,ci=0;while(ci<cand.length-1&&rr>wts[ci]){rr-=wts[ci];ci++;}const i=cand[ci];S.u[i].fault=mkFault(i);S.u[i].wr=0;S.u[i].br=1;S.u[i].bt0=now();S.u[i].rp=0;S.u[i].rstart=0;dirty();SFX.err();toast('Störung: '+TY(i).n+' – '+S.u[i].fault.n+' (Kapazität nur 30 %)');render(true);}}
  if(tn>S.nextBonus){S.nextBonus=tn+(70+Math.random()*90)*1000;showCoin();}
 }
 let coinT=0;

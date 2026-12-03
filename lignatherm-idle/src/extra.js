@@ -21,19 +21,19 @@ const opexX=()=>SEAS_M[season()].o*weather().o*recO()*wd().opex;
 /* Schichtzuteilung */
 const SHN=['Früh','Spät','Nacht'];
 const nShifts=()=>(S.shift==null?1:S.shift)+1;
-const shiftOf=e=>{const i=S.staff.indexOf(e);return e.sh!=null?e.sh%3:i%nShifts();};
+const SHIFT_LEN=480;                                    // Spielsekunden je Schicht
+const curShift=()=>Math.floor((S.gt||0)/SHIFT_LEN)%nShifts();
+const shiftOf=e=>{const i=S.staff.indexOf(e);return e.sh!=null?e.sh%3:Math.max(0,i)%nShifts();};
 function cycleShift(i){const e=S.staff[i];if(!e)return;e.sh=(shiftOf(e)+1)%3;dirty();SFX.up();render(true);}
 function coverage(){if(!S.staff.length)return 1;const n=nShifts(),cov=new Set();for(const e of S.staff){const s=shiftOf(e);if(s<n)cov.add(s);}return cov.size/n;}
-const coverageM=()=>S.staff.length?.92+.08*coverage():1;
+const coverageM=()=>1;
 /* Wartung je Anlage */
 const wearOf=i=>S.u[i].wr||0;
-function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();if((S.parts||0)>0)S.parts--;else{const c=partCost()*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
-function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.parts||0)>0?'1 Ersatzteil':eur(partCost()*2)}</small></button></div>`;}
+function maintain(i){const u=S.u[i];if(!built(i)||u.br)return SFX.err();ppInit();if(!usePart('v')){const c=partCost('v')*2;if(S.money<c)return SFX.err();S.money-=c;}u.wr=0;SFX.fix();FX.pop(i,'gewartet','#9dffb0');render(true);}
+function wearCard(i){if(!built(i)||S.u[i].t===0)return '';const w=wearOf(i);return `<div class="kv" style="margin-top:6px">Verschleiß <b style="color:${w>.8?'#c1281d':w>.5?'#b86b00':'inherit'}">${nf0(w*100)} %</b></div><div class="pb ${w>.8?'r':w>.5?'y':'g'}"><i style="width:${w*100}%"></i></div><div class="btnrow"><button class="btn" ${S.u[i].br||w<.05?'disabled':''} onclick="maintain(${i})">Warten<small>${(S.pp&&S.pp.v>0)?'1 Verschleißteil':eur(partCost('v')*2)}</small></button></div>`;}
 /* Rohstoffqualität (Charge) */
 const chipQ=()=>Math.max(.8,Math.min(1.12,1+.07*Math.sin((S.gt||0)/420)+.05*Math.sin((S.gt||0)/97)));
 const supQ=()=>SUP[S.sup==null?1:S.sup].q,supC=()=>SUP[S.sup==null?1:S.sup].c;
-const partCost=()=>Math.max(40,income()*45);
-function buyParts(n){const c=partCost()*n;if(S.money<c)return SFX.err();S.money-=c;S.parts=(S.parts||0)+n;SFX.up();render(true);}
 function setShift(k){S.shift=k;dirty();SFX.up();render(true);}
 function setRec(k){S.rec=k;S.dens=[110,160,230][k];dirty();SFX.up();render(true);}
 function setDens(v){S.dens=+v;S.rec=null;dirty();render(true);}
@@ -52,6 +52,7 @@ function chTick(){if(!S.ch)S.ch=[];while(S.ch.length<3)S.ch.push(chGen());
  for(let i=0;i<S.ch.length;i++){const c=S.ch[i],t=CHT.find(x=>x.k===c.k);if(t.cur()-c.base>=c.n){S.money+=c.rw;toast('Aufgabe erledigt: +'+eur(c.rw));SFX.up();S.ch[i]=chGen();}}}
 function chText(c){const t=CHT.find(x=>x.k===c.k);return t.d(c.k==='earn'?c.n:Math.round(c.n));}
 function exTick(dt){
+ partsTick(dt);
  procTick(dt);if(exTick.lwd!==(S.world||0)){exTick.lwd=S.world||0;applyWorld();}
  if(dt>0)S.gt=(S.gt||0)+dt;
  const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
@@ -61,7 +62,7 @@ function exTick(dt){
  exTick.c=(exTick.c||0)+dt;if(exTick.c>3){exTick.c=0;chTick();}}
 function extraTip(){
  if(S.ev&&S.ev.end>now())return null;
- if((S.parts||0)<1&&S.u.some(u=>u.br))return 'Keine Ersatzteile! Reparaturen kosten jetzt mehr – kaufe Teile in der Leitwarte.';
+ {const w=S.u.find(u=>u.br&&u.waitPart);if(w)return 'Eine Reparatur wartet auf Ersatzteile ('+partName(w.fault&&w.fault.part)+') – bestelle sie in der Leitwarte.';}
  if(!S.rq.length&&S.stats.collects>5)return 'Ein Labor ist frei – starte eine Forschung im Tab „Forschung“.';
  if(!S.ctr&&now()>=(S.ctrCd||0)&&quality()>=.9&&S.stats.collects>8)return 'Ein Rahmenvertrag ist verfügbar (Finanzen): Bonus auf alle Einnahmen.';
  if(S.land===0&&S.money>landCost()*1.5)return 'Du kannst Grundstück kaufen (Baumodus → Werk anpassen).';
@@ -82,7 +83,7 @@ function procPenalty(){let over=0,under=0;for(const [n,v,u,hi,lo] of procWindow(
 const procQ=()=>{const p=procPenalty();return -.05*p.over-.04*p.under;};
 const procM=()=>SPF[spI()]*(1-.04*procPenalty().under);
 function setSpt(k){S.spt=k;dirty();SFX.up();render(true);}
-function opsCard(){
+function opsCard(){ppInit();
  const sel=(arr,cur,fn)=>`<div class="seg">${arr.map((x,k)=>`<button class="${cur===k?'on':''}" onclick="${fn}(${k})">${x.n}</button>`).join('')}</div>`;
  let h=`<div class="card"><div class="nm" style="font-size:14px">Betrieb</div>
  <div class="kv">Schichtmodell <b>×${sM().q} Leistung · ×${sM().w} Lohn</b></div>${sel(SHIFT,S.shift==null?1:S.shift,'setShift')}
@@ -91,7 +92,7 @@ function opsCard(){
  <div class="ds">Energie ×${recO().toFixed(2).replace('.',',')} · Preis ×${recP().toFixed(2).replace('.',',')} (dichter und dicker = teurer in Herstellung und Verkauf)</div>
  <div class="kv">Rohstoffcharge <b>${nf0(chipQ()*100)} % Qualität</b></div>
  <div class="kv" style="margin-top:6px">Holz-Lieferant <b>${nf0(supC()*100)} % Preis · Qualität ${supQ()>=0?'+':''}${nf0(supQ()*100)} %</b></div>${sel(SUP,S.sup==null?1:S.sup,'setSup')}
- <div class="kv" style="margin-top:6px">Ersatzteile <b>${S.parts||0}</b></div><div class="btnrow"><button class="btn" onclick="buyParts(5)">5 Teile<small>${eur(partCost()*5)}</small></button></div>
+ <div class="kv" style="margin-top:6px">Ersatzteillager <b>${partTotal()} Teile · Lieferzeit ${PDELIV} s</b></div>${PARTC.map(([c,n])=>`<div class="kv">${n}<b>${S.pp[c]||0}/${PCAP}${S.pq.some(o=>o.c===c)?' (+'+S.pq.filter(o=>o.c===c).reduce((a,o)=>a+o.n,0)+' unterwegs)':''}</b></div><div class="btnrow" style="margin:2px 0"><button class="btn" style="font-size:11px" onclick="buyPart('${c}',3)">+3<small>${eur(partCost(c)*3)}</small></button></div>`).join('')}<div class="btnrow"><button class="btn ${S.pauto?'gr':''}" onclick="S.pauto=S.pauto?0:1;render(true)">Auto-Nachbestellung: ${S.pauto?'AN (unter 2 Stück)':'AUS'}</button></div>
  <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Umwelt</div><div class="kv">Jahreszeit <b>${SEASONS[season()]}</b></div><div class="kv">Wetter <b>${weather().n}</b></div><div class="kv">Branche <b>${wd().n}</b></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster</div><div class="seg">${SPN.map((n,k)=>`<button class="${spI()===k?'on':''}" onclick="setSpt(${k})">${n}</button>`).join('')}</div><div class="ds">Sollwert-Fahrweise: ×${SPF[spI()]} Leistung. Zu hohe Werte senken die Qualität und erhöhen den Verschleiß, zu niedrige (Dampfmangel) kosten Leistung.</div>`+procWindow().map(([n,v,u,hi,lo])=>`<div class="kv">${n}<b style="color:${v>hi||v<lo?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u} <small>(${lo}–${hi})</small></b></div>`).join('')+`</div>`;
@@ -116,3 +117,28 @@ const WNAMES={0:null,1:['Hackschnitzel','Holzfasern','Trockenfasern','Beleimte F
 const PRODT=['annahme','refiner','trockner','evojet','form','presse','saege','profil','verpack','lager'];
 let _origProd=null;
 function applyWorld(){if(!_origProd)_origProd=PRODT.map(id=>TYPES[TI[id]].prod);const w=WNAMES[S.world||0];PRODT.forEach((id,k)=>{TYPES[TI[id]].prod=w?w[k]:_origProd[k];});}
+
+/* ---------- Ersatzteile (9 Kategorien), Lieferzeit, Mindestbestand ---------- */
+const PARTC=[['s','Sensoren'],['e','Elektrik'],['m','Motoren'],['l','Lager'],['h','Hydraulik'],['f','Filter'],['t','Fördertechnik'],['d','Dichtungen'],['v','Verschleißteile']];
+const PCAP=12,PDELIV=45;
+const partName=c=>(PARTC.find(x=>x[0]===c)||[0,'Teil'])[1];
+function ppInit(){if(!S.pp){S.pp={};const base=Math.max(2,Math.floor((S.parts||0)/3)+1);for(const [c] of PARTC)S.pp[c]=Math.min(PCAP,base);}if(!S.pq)S.pq=[];if(S.pauto==null)S.pauto=0;}
+const partCost=c=>Math.max(40,income()*30)*(c==='m'||c==='h'?1.6:c==='s'||c==='e'?1.2:1);
+const partTotal=()=>PARTC.reduce((a,[c])=>a+(S.pp[c]||0),0);
+function buyPart(c,n){ppInit();const have=(S.pp[c]||0)+S.pq.filter(o=>o.c===c).reduce((a,o)=>a+o.n,0);n=Math.min(n,PCAP-have);if(n<=0)return SFX.err();const cost=partCost(c)*n;if(S.money<cost)return SFX.err();S.money-=cost;S.stats.parts=(S.stats.parts||0)+cost;S.pq.push({c,n,t:PDELIV});SFX.up();render(true);}
+function usePart(c){ppInit();if((S.pp[c]||0)>0){S.pp[c]--;return true;}return false;}
+function partsTick(dt){ppInit();for(let k=S.pq.length-1;k>=0;k--){const o=S.pq[k];o.t-=dt;if(o.t<=0){S.pp[o.c]=Math.min(PCAP,(S.pp[o.c]||0)+o.n);S.pq.splice(k,1);}}
+ if(S.pauto){for(const [c] of PARTC){const have=(S.pp[c]||0)+S.pq.filter(o=>o.c===c).reduce((a,o)=>a+o.n,0);if(have<2&&S.money>partCost(c)*6)buyPart(c,3);}}}
+/* ---------- Störungsarten ---------- */
+const FT={sensor:{n:'Sensorstörung',need:['electrician'],part:'s',dur:60},motor:{n:'Motorstörung',need:['electrician','mechanic'],part:'m',dur:100},
+ hydraulik:{n:'Hydraulikstörung',need:['mechanic'],part:'h',dur:90},stau:{n:'Materialstau',need:['operator','mechanic'],part:'t',dur:50},
+ qual:{n:'Qualitätsabweichung',need:['technologist','lab'],part:null,dur:70},filter:{n:'Filterverstopfung',need:['mechanic'],part:'f',dur:60},
+ lager:{n:'Lagerschaden',need:['mechanic'],part:'l',dur:110},dicht:{n:'Dichtungsleck',need:['mechanic'],part:'d',dur:60}};
+const FTK=Object.keys(FT);
+let _fid=1;
+function mkFault(i,type){const k=type||FTK[Math.floor(Math.random()*FTK.length)],d=FT[k],w=S.u[i].wr||0;
+ return {id:(S.fid=(S.fid||0)+1),type:k,n:d.n,need:d.need,part:d.part,dur:d.dur*(1+.5*w),sev:w>.7?3:w>.4?2:1,why:w>.5?'Verschleiß '+Math.round(w*100)+' %':'Zufälliger Ausfall'};}
+
+function faultCard(i){const u=S.u[i];if(!u.br||!u.fault)return '';const f=u.fault,w=S.staff.find(x=>x.id===u.rw);
+ const st=u.chk>0?'Funktionsprüfung …':u.waitPart?'Wartet auf Ersatzteil: '+partName(f.part):u.waitWho?'Wartet auf '+f.need.map(r=>ROLES[r].n).join(' / ')+' (Schicht '+SHN[curShift()]+')':w?w.name+' repariert':'In Bearbeitung';
+ return `<div class="card goal"><div class="nm" style="font-size:14px;color:#c1281d">${f.n} · Schweregrad ${f.sev}</div><div class="kv">Ursache<b>${f.why}</b></div><div class="kv">Benötigt<b>${f.need.map(r=>ROLES[r].n).join(' / ')}${f.part?' + '+partName(f.part):''}</b></div><div class="kv">Status<b>${st}</b></div><div class="pb y"><i style="width:${(u.rp||0)*100}%"></i></div></div>`;}

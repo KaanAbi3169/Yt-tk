@@ -41,11 +41,11 @@ t('land/layouts/theme',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mk
  applyLayout(0);if(S.u[0].slot!==u0)return false;undo();if(S.u[0].slot!==fs[0])return false;redo();if(S.u[0].slot!==u0)return false;
  setTheme(3);if(S.theme!==3)return false;W3.setCut(true);W3.setCut(false);const m=S.money;applyLayout(5);return S.money===m;}));
 t('betrieb/vertrag/aufgaben/kredit',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mkUnit(k,TYPES[k].slot,40,0));S.money=1e9;dirty();
- setShift(2);setRec(0);setSup(2);buyParts(5);const pa=S.parts;S.u[2].br=1;repair(2);if(S.parts!==pa-1||S.u[2].br)return false;
+ setShift(2);setRec(0);setSup(2);ppInit();const pa=partTotal();S.u[2].br=1;S.u[2].fault=mkFault(2);S.u[2].fault.part='v';repair(2);if(S.u[2].br)return false;
  S.stats.collects=9;S.ctrCd=0;acceptContract();if(!S.ctr)return false;chTick();S.ch[0].base=-1e30;chTick();
  borrow(100);repay(S.loan);openSheet('fin');openSheet('warte');if(!document.getElementById('sbody').innerHTML.includes('Prozessfenster'))return false;setShift(1);setRec(1);setSup(1);return S.ch.length===3;}));
-t('wartung/schicht/rezept/tutorial',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mkUnit(k,TYPES[k].slot,40,0));S.money=1e9;S.parts=3;S.u[2].wr=.7;dirty();
- maintain(2);if(S.u[2].wr!==0||S.parts!==2)return false;S.staff=[{name:'A B',role:'operator',unit:0,morale:70,lvl:1,wm:1,speed:1,quality:1,reliab:1,end:1e9,trait:'x',hue:1}];const c0=coverage();cycleShift(0);
+t('wartung/schicht/rezept/tutorial',await p.evaluate(()=>{const S=G.S;S.u=[0,1,2,3].map(k=>mkUnit(k,TYPES[k].slot,40,0));S.money=1e9;ppInit();S.pp.v=3;S.u[2].wr=.7;dirty();
+ maintain(2);if(S.u[2].wr!==0||S.pp.v!==2)return false;S.staff=[{name:'A B',role:'operator',unit:0,morale:70,lvl:1,wm:1,speed:1,quality:1,reliab:1,end:1e9,trait:'x',hue:1}];const c0=coverage();cycleShift(0);
  setDens(200);setThk(120);if(!(recO()>1&&recP()>1))return false;setRec(1);if(dens()!==160)return false;S.staff=[];
  S.stats.collects=9;S.seen={};const a=tut2();if(!a)return false;return typeof c0==='number';}));
 t('prozess/wetter/branche',await p.evaluate(()=>{const S=G.S;S.mode='over';S.spt=2;for(let i=0;i<40;i++)procTick(5);const bad=procPenalty().over>0&&procQ()<0;S.mode='eco';S.spt=0;for(let i=0;i<40;i++)procTick(5);const ok=procPenalty().over===0;S.mode='normal';S.spt=1;

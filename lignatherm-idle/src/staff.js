@@ -16,13 +16,16 @@ const rndi=n=>Math.floor(Math.random()*n);
 const YEAR=7200;                                  // 1 Spieljahr = 2 h Spielzeit
 const CONTRACT=2*YEAR;
 const staffRate=()=>0.03*Math.pow(Math.max(1,income()),0.88);   // Basislohn je Sekunde
-const wageOf=e=>staffRate()*e.wm*(1+0.08*(e.lvl-1))*(e.prom?1.25:1);
+const wageNow=e=>staffRate()*e.wm*(1+0.08*(e.lvl-1))*(e.prom?1.25:1);       // Marktlohn (nur für Angebote/Neuverträge)
+const wageOf=e=>(e.wage!=null?e.wage:wageNow(e));                          // vereinbarter Vertragslohn (ändert sich nicht von selbst)
+const wageEff=e=>wageOf(e)*(shiftOf(e)===2?1.25:1);                        // Nachtzuschlag
 const staffOf=r=>S.staff.filter(e=>e.role===r);
 const opsAt=i=>S.staff.filter(e=>e.role==='operator'&&e.unit===i);
-function slotsFor(r){const n=S.u.filter((u,i)=>built(i)).length;const x=S.slotsX||{};
- if(r==='operator')return n*3+(x.operator||0);
+const opCell=(i,sh,except)=>S.staff.find(e=>e!==except&&e.role==='operator'&&e.unit===i&&shiftOf(e)===sh);
+function slotsFor(r){const n=S.u.filter((u,i)=>built(i)).length;const x=S.slotsX||{};const ns=nShifts();
+ if(r==='operator')return n*ns+(x.operator||0);                       // 1 Operator je Anlage und Schicht
  if(r==='seller')return 1+(x.seller||0);
- return 1+Math.floor(n/6)+(x[r]||0);}
+ return (1+Math.floor(n/6)+(x[r]||0))*ns;}                            // Abteilungen × Schichten
 const reserveSlots=()=>2+(S.slotsX&&S.slotsX.reserve||0);
 const slotCost=r=>staffRate()*3600*(1+(S.slotsX&&S.slotsX[r]||0))*2;
 function genApplicant(){const r=RK[rndi(RK.length)];const tr=TRAITS[rndi(TRAITS.length)];const lv=1+rndi(3);
@@ -33,22 +36,25 @@ function hireApp(id){const k=S.apps.findIndex(a=>a.id===id);if(k<0)return;const 
  if(staffOf(a.role).length>=slotsFor(a.role)+(a.role==='operator'?0:0)&&!freeReserve())return toast('Keine freie Stelle für '+ROLES[a.role].n+'. Abteilung erweitern oder Reserveplatz nutzen.'),SFX.err();
  const c=hireCost(a);if(S.money<c)return SFX.err();S.money-=c;S.apps.splice(k,1);
  const e=Object.assign({},a,{xp:0,morale:72,unit:-1,absent:0,end:S.pt+CONTRACT,prom:false,low:0,bonusAt:0,prev:null});
- delete e.exp;S.staff.push(e);autoAssign(e);SFX.up();toast(e.name+' ('+ROLES[e.role].n+') eingestellt');render(true);}
+ delete e.exp;e.wage=+wageNow(e).toFixed(4);S.staff.push(e);autoAssign(e);SFX.up();toast(e.name+' ('+ROLES[e.role].n+') eingestellt');render(true);}
 const freeReserve=()=>S.staff.filter(e=>e.unit===-2).length<reserveSlots();
 const activeOf=r=>S.staff.filter(e=>e.role===r&&e.unit!==-2).length;
-function autoAssign(e){if(e.role==='operator'){let best=-1,bc=1e9;S.u.forEach((u,i)=>{if(!built(i))return;const c=opsAt(i).length;if(c<3&&c<bc){bc=c;best=i;}});if(best>=0){e.unit=best;return;}}
+function pickShift(e){const ns=nShifts();let bs=0,bc=1e9;for(let s=0;s<ns;s++){const c=S.staff.filter(x=>x!==e&&x.role===e.role&&x.unit!==-2&&shiftOf(x)===s).length;if(c<bc){bc=c;bs=s;}}return bs;}
+function autoAssign(e){const ns=nShifts();
+ if(e.role==='operator'){for(let s0=0;s0<ns;s0++){const sh=(pickShift(e)+s0)%ns;for(let i=0;i<S.u.length;i++){if(!built(i)||S.u[i].t===undefined)continue;if(!opCell(i,sh,e)){e.unit=i;e.sh=sh;return;}}}}
+ e.sh=pickShift(e);
  if(activeOf(e.role)>slotsFor(e.role)){if(freeReserve())e.unit=-2;}else e.unit=-1;}
 function assign(id,unit){const e=S.staff.find(x=>x.id===id);if(!e)return;unit=+unit;
  if(unit===-2){if(e.unit!==-2&&!freeReserve())return toast('Reserve voll.'),SFX.err();}
- else if(e.role==='operator'&&unit>=0){if(opsAt(unit).filter(x=>x!==e).length>=3)return toast('Diese Anlage ist voll bemannt (3).'),SFX.err();}
+ else if(e.role==='operator'&&unit>=0){const ns=nShifts();let ok=false;for(let k=0;k<ns;k++){const sh=(shiftOf(e)+k)%ns;if(!opCell(unit,sh,e)){e.sh=sh;ok=true;break;}}if(!ok)return toast('Diese Anlage ist in allen Schichten besetzt (1 Operator je Schicht).'),SFX.err();}
  else if(unit===-1&&e.unit===-2){if(activeOf(e.role)>=slotsFor(e.role))return toast('Keine freie Stelle im aktiven Dienst.'),SFX.err();}
  e.unit=unit;render(true);}
 function fire(id){const k=S.staff.findIndex(e=>e.id===id);if(k<0)return;const e=S.staff[k];S.staff.splice(k,1);toast(e.name+' wurde gekündigt');render(true);}
 const trainCost=e=>staffRate()*1800*e.lvl;
-function train(id){const e=S.staff.find(x=>x.id===id);if(!e||e.lvl>=10)return SFX.err();const c=trainCost(e);if(S.money<c)return SFX.err();S.money-=c;e.lvl++;e.speed=+(e.speed+.03*e.learn).toFixed(2);e.quality=+(e.quality+.03*e.learn).toFixed(2);e.morale=Math.min(100,e.morale+4);SFX.up();toast(e.name+' hat sich weitergebildet (Stufe '+e.lvl+')');render(true);}
+function train(id){const e=S.staff.find(x=>x.id===id);if(!e||e.lvl>=10)return SFX.err();const c=trainCost(e);if(S.money<c)return SFX.err();S.money-=c;e.lvl++;e.wage=+(wageOf(e)*1.08).toFixed(4);e.speed=+(e.speed+.03*e.learn).toFixed(2);e.quality=+(e.quality+.03*e.learn).toFixed(2);e.morale=Math.min(100,e.morale+4);SFX.up();toast(e.name+' hat sich weitergebildet (Stufe '+e.lvl+')');render(true);}
 const promoCost=e=>staffRate()*3600;
-function promote(id){const e=S.staff.find(x=>x.id===id);if(!e||e.prom||e.lvl<5)return SFX.err();const c=promoCost(e);if(S.money<c)return SFX.err();S.money-=c;e.prom=true;e.speed=+(e.speed*1.1).toFixed(2);e.quality=+(e.quality*1.1).toFixed(2);e.morale=Math.min(100,e.morale+10);SFX.build();toast(e.name+' befördert (Fachkraft)');render(true);}
-function renew(id,raise){const e=S.staff.find(x=>x.id===id);if(!e)return;e.wm=+(e.wm*(1+raise)).toFixed(3);e.end=Math.max(e.end,S.pt)+CONTRACT;e.morale=Math.min(100,e.morale+(raise>=.1?8:2));SFX.up();toast('Vertrag von '+e.name+' verlängert (2 Jahre, Lohn +'+Math.round(raise*100)+' %)');render(true);}
+function promote(id){const e=S.staff.find(x=>x.id===id);if(!e||e.prom||e.lvl<5)return SFX.err();const c=promoCost(e);if(S.money<c)return SFX.err();S.money-=c;e.prom=true;e.wage=+(wageOf(e)*1.25).toFixed(4);e.speed=+(e.speed*1.1).toFixed(2);e.quality=+(e.quality*1.1).toFixed(2);e.morale=Math.min(100,e.morale+10);SFX.build();toast(e.name+' befördert (Fachkraft)');render(true);}
+function renew(id,raise){const e=S.staff.find(x=>x.id===id);if(!e)return;e.wm=+(e.wm*(1+raise)).toFixed(3);e.wage=+(wageOf(e)*(1+raise)).toFixed(4);e.end=Math.max(e.end,S.pt)+CONTRACT;e.morale=Math.min(100,e.morale+(raise>=.1?8:2));SFX.up();toast('Vertrag von '+e.name+' verlängert (2 Jahre, Lohn +'+Math.round(raise*100)+' %)');render(true);}
 function moraleBonus(id){const e=S.staff.find(x=>x.id===id);if(!e)return;const c=staffRate()*900;if(S.money<c)return SFX.err();S.money-=c;e.morale=Math.min(100,e.morale+20);SFX.up();render(true);}
 function buySlot(r){const c=slotCost(r);if(S.money<c)return SFX.err();S.money-=c;S.slotsX=S.slotsX||{};S.slotsX[r]=(S.slotsX[r]||0)+1;SFX.up();render(true);}
 /* abgeleitete Wirkungen (jede Sekunde neu berechnet) */
@@ -62,7 +68,7 @@ let _st=0,_sick=0;
 function staffTick(dt){
  S.pt=(S.pt||0)+dt;_st+=dt;
  // Lohn laufend
- let w=0;for(const e of S.staff)w+=wageOf(e);const pay=Math.min(Math.max(0,S.money),w*dt);S.money-=pay;S.stats.wages=(S.stats.wages||0)+pay;
+ const pay=Math.min(Math.max(0,S.money),wagesPerS()*dt);S.money-=pay;S.stats.wages=(S.stats.wages||0)+pay;
  if(_st<1)return;const step=_st;_st=0;_sick+=step;
  // Abwesenheit & Moral
  const broken=S.u.filter(u=>u.br).length,nb=S.u.filter((u,i)=>built(i)).length,ops=staffOf('operator').filter(e=>e.unit>=0).length;
@@ -74,24 +80,34 @@ function staffTick(dt){
   if(_sick>=60&&!e.absent&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab){e.absent=120;}
   if(e.morale<25){e.low+=step;if(e.low>240&&Math.random()<.01){toast(e.name+' hat wegen niedriger Moral gekündigt.');S.staff.splice(S.staff.indexOf(e),1);continue;}}else e.low=0;
   if(e.end-S.pt<-0){// Vertrag abgelaufen
-   if(S.autoRenew){const raise=.08;const nw=wageOf(Object.assign({},e,{wm:e.wm*(1+raise)}));if(nw<=staffRate()*(S.autoCap||2.5)){renew(e.id,raise);continue;}}
+   if(S.autoRenew){const raise=.08;if(wageOf(e)*(1+raise)<=wageNow(e)*(S.autoCap||2.5)*.6){renew(e.id,raise);continue;}}
    toast(e.name+' hat das Unternehmen verlassen (Vertrag abgelaufen).');S.staff.splice(S.staff.indexOf(e),1);continue;}}
  if(_sick>=60)_sick=0;
  MORALE_AVG=S.staff.length?sum/S.staff.length:70;
- // Wirkungen
- OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.role==='operator'&&e.unit===-2&&!e.absent);
- S.u.forEach((u,i)=>{let b=0,c=0;for(const e of opsAt(i)){let x=e;if(e.absent){const r=reserve.find(q=>!used.has(q));if(r){used.add(r);x=r;}else continue;}b+=0.25*eff(x);c++;}OPB[i]=b;u.wk=c;});
- const act=r=>S.staff.filter(e=>e.role===r&&e.unit!==-2&&!e.absent);
- const sub=r=>S.staff.filter(e=>e.role===r&&e.unit===-2&&!e.absent);
- const pool=r=>{const a=act(r);const miss=S.staff.filter(e=>e.role===r&&e.unit!==-2&&e.absent).length;return a.concat(sub(r).slice(0,miss));};
- MECH=pool('mechanic').reduce((a,e)=>a+eff(e),0);ELEC=pool('electrician').reduce((a,e)=>a+eff(e),0);
- TECH=pool('technologist').reduce((a,e)=>a+0.04*eff(e),0);SELL=pool('seller').reduce((a,e)=>a+0.1*eff(e),0);
- // automatische Reparatur
- if(MECH>0)for(const u of S.u){if(u.br){u.rp=(u.rp||0)+step*MECH/90;if(u.rp>=1){u.br=0;u.rp=0;dirty();}}else u.rp=0;}
+ // Wirkungen (Schichtkalender: nur die Mitarbeiter der aktuellen Schicht arbeiten)
+ const cur=curShift();OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.unit===-2&&!e.absent);
+ const subFor=role=>{const r=reserve.find(q=>q.role===role&&!used.has(q));if(r)used.add(r);return r;};
+ S.u.forEach((u,i)=>{let b=0,c=0;const e=opCell(i,cur);if(e){let x=e;if(e.absent){x=subFor('operator');}if(x){b+=0.5*eff(x);c++;}}OPB[i]=b;u.wk=c;});
+ const onDuty=r=>{const out=[];for(const e of S.staff){if(e.role!==r||e.unit===-2||shiftOf(e)!==cur)continue;if(e.absent){const q=subFor(r);if(q)out.push(q);}else out.push(e);}return out;};
+ const MEC=onDuty('mechanic'),ELE=onDuty('electrician'),TEC=onDuty('technologist'),LAB=onDuty('lab');
+ MECH=MEC.reduce((a,e)=>a+eff(e),0);ELEC=ELE.reduce((a,e)=>a+eff(e),0);
+ TECH=TEC.reduce((a,e)=>a+0.04*eff(e),0);SELL=S.staff.filter(e=>e.role==='seller'&&e.unit!==-2&&!e.absent).reduce((a,e)=>a+0.1*eff(e),0);
+ // Aufgabenwarteschlange Reparatur: jeder Mitarbeiter bearbeitet nur eine Aufgabe, Ersatzteile werden beim Start verbraucht
+ const free=[...MEC,...ELE,...TEC,...LAB,...S.staff.filter(e=>e.role==='operator'&&!e.absent&&shiftOf(e)===cur&&e.unit>=0)];
+ const busy=new Set();
+ for(const e of S.staff)e.task=null;
+ const brk=S.u.map((u,i)=>i).filter(i=>S.u[i].br&&!S.u[i].stored).sort((a,b)=>(S.u[a].bt0||0)-(S.u[b].bt0||0));
+ for(const i of brk){const u=S.u[i];if(!u.fault)u.fault=mkFault(i);const f=u.fault;
+  const w=free.find(e=>!busy.has(e)&&f.need.includes(e.role)&&(e.role!=='operator'||e.unit===i));
+  u.rw=null;if(!w){u.waitWho=1;continue;}u.waitWho=0;busy.add(w);w.task=i;u.rw=w.id;
+  if(f.part&&!u.rstart){if((S.pp[f.part]||0)>0){S.pp[f.part]--;u.rstart=1;u.waitPart=0;}else{u.waitPart=1;continue;}}else u.waitPart=0;
+  if(u.chk>0){u.chk-=step;if(u.chk<=0){u.br=0;u.fault=null;u.rp=0;u.rstart=0;u.chk=0;u.rw=null;toast(TY(i).n+': Funktionsprüfung bestanden – wieder in Betrieb.');}continue;}
+  u.rp=(u.rp||0)+step*eff(w)*(rl('auto')?1.4:1)/f.dur;if(u.rp>=1){u.rp=1;u.chk=5;}}
+ for(const u of S.u)if(!u.br){u.rp=0;u.rw=null;u.fault=null;u.rstart=0;u.waitPart=0;}
  dirty();
 }
 const breakFactor=()=>1/(1+0.25*ELEC);
-const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageOf(e),0)*(1-.05*rl('stf'))*SHIFT[S.shift==null?1:S.shift].w;
+const wagesPerS=()=>S.staff.reduce((a,e)=>a+wageEff(e),0)*(1-.05*rl('stf'));
 let _ap=0;
 function applicantTick(dt){_ap+=dt;if(_ap>150){_ap=0;if(S.apps.length<6&&S.u.length>0)S.apps.push(genApplicant());S.apps=S.apps.filter(a=>Math.random()>.1);}}
 function migrateStaff(){if(!S.staff)S.staff=[];if(!S.apps)S.apps=[];if(S.pt===undefined)S.pt=0;

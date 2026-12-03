@@ -79,7 +79,7 @@ function stSheet(i){
  const msH=MS.slice(mi,mi+5).map(m=>`<div class="${L>=m[0]?'done':''}"><span>${L>=m[0]?'✓':IC.lock}</span>${m[0]}<br><b>×${m[1]}</b></div>`).join('');
  const mod=modernizing(i);
  let act;
- if(u.br)act=`<button class="btn red" onclick="repair(${i})">${IC.wrench} Reparieren<small>${(S.parts||0)>0?'1 Ersatzteil':eur(partCost()*4)}</small></button>`;
+ if(u.br)act=`<button class="btn red" onclick="repair(${i})">${IC.wrench} Notreparatur<small>${eur(partCost((u.fault&&u.fault.part)||'v')*2)}</small></button>`;
  else if(mod){const sec=(u.ut-now())/1000;act=`<button class="btn or" ${S.money>=speedCost(sec)?'':'disabled'} onclick="speedMod(${i})">${IC.bolt} Umbau beschleunigen<small>${eur(speedCost(sec))}</small></button>`;}
  else if(atCap){act=u.ct>=LVCAP.length-1?`<button class="btn" disabled>Maximale Ausbaustufe</button>`:`<button class="btn gr" ${S.money>=modCost(i)?'':'disabled'} onclick="modernize(${i})">${IC.hammer} Modernisieren<small>${eur(modCost(i))} · ${fmtT(modTime(i))}</small></button>`;}
  else act=`<button class="btn" ${S.money>=cost?'':'disabled'} onclick="buy(${i},'${mul}')">${IC.up} Verbessern${mul==='max'||mul>1?' ×'+n:''}<small>${eur(cost)}</small></button>`;
@@ -87,7 +87,7 @@ function stSheet(i){
  h+=`<div class="card"><div class="hd"><img class="thumb" src="${unitThumb(i)}"><div style="flex:1"><div class="nm">${T.n}</div><div class="sub">Level ${L} / ${lc} · ${IC.user} ${u.wk}/5 ${u.br?'<span class="tag">STÖRUNG</span>':''}${bott?'<span class="tag o">ENGPASS</span>':''}${mod?'<span class="tag o">UMBAU</span>':''}</div></div></div>
  <div class="bar g"><span>Kapazität</span><span>${fmt(c)}/s</span></div>
  ${mod?`<div class="kv" style="margin-top:6px">Umbau fertig in <b>${fmtT((u.ut-now())/1000)}</b> (Leistung 40 %)</div>`:''}
- ${wearCard(i)}${logCard(u.t)}${tradeCard(u.t)}
+ ${faultCard(i)}${wearCard(i)}${logCard(u.t)}${tradeCard(u.t)}
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
  <button class="btn or" onclick="hire(${i})">${IC.user} Personal<small>${opsAt(i).length}/3 Operatoren</small></button></div>
@@ -290,7 +290,7 @@ function gameTick(dt){
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
  if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);
-  if(cand.length&&inc>0){const wts=cand.map(k=>.3+(S.u[k].wr||0)*1.4),tot=wts.reduce((a,b)=>a+b,0);let rr=Math.random()*tot,ci=0;while(ci<cand.length-1&&rr>wts[ci]){rr-=wts[ci];ci++;}const i=cand[ci];S.u[i].wr=0;if(rl('auto')){FX.pop(i,'auto-repariert','#fff');}else{S.u[i].br=1;dirty();SFX.err();toast('Störung: '+TY(i).n+' – Kapazität nur 30 %. Tippe auf die Anlage!');render(true);}}}
+  if(cand.length&&inc>0){const wts=cand.map(k=>.3+(S.u[k].wr||0)*1.4),tot=wts.reduce((a,b)=>a+b,0);let rr=Math.random()*tot,ci=0;while(ci<cand.length-1&&rr>wts[ci]){rr-=wts[ci];ci++;}const i=cand[ci];S.u[i].fault=mkFault(i);S.u[i].wr=0;S.u[i].br=1;S.u[i].bt0=now();S.u[i].rp=0;S.u[i].rstart=0;dirty();SFX.err();toast('Störung: '+TY(i).n+' – '+S.u[i].fault.n+' (Kapazität nur 30 %)');render(true);}}
  if(tn>S.nextBonus){S.nextBonus=tn+(70+Math.random()*90)*1000;showCoin();}
 }
 let coinT=0;
