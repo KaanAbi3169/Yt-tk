@@ -11,13 +11,13 @@ await p.evaluate(()=>{buildType(1);});t('bauen (Brennstoff)',await p.evaluate(()
 await p.evaluate(()=>{buy(0,10);});t('verbessern',await p.evaluate(()=>G.S.u[0].lv===11));
 t('mitarbeiter einstellen',await p.evaluate(()=>{const S=G.S;S.money=1e9;const a=genApplicant();a.role='operator';S.apps=[a];S.slotsX={};hireApp(a.id);staffTick(2);return S.staff.length===1&&S.staff[0].unit>=0&&opBonus(S.staff[0].unit)>0;}));
 t('lohn läuft',await p.evaluate(()=>{const S=G.S;const m=S.money;staffTick(30);return S.money<m;}));
-t('mechaniker repariert',await p.evaluate(()=>{const S=G.S;const a=genApplicant();a.role='mechanic';S.apps=[a];hireApp(a.id);S.u[0].br=1;for(let i=0;i<200;i++)staffTick(1);return S.u[0].br===0;}));
+t('mechaniker repariert',await p.evaluate(()=>{const S=G.S;const a=genApplicant();a.role='mechanic';S.apps=[a];hireApp(a.id);S.shift=0;S.gt=0;ppInit();for(const c in S.pp)S.pp[c]=5;S.staff[S.staff.length-1].sh=0;S.u[0].br=1;S.u[0].fault=mkFault(0,'hydraulik');for(let i=0;i<400;i++){S.gt=0;staffTick(1);}return S.u[0].br===0;}));
 t('stellenlimit',await p.evaluate(()=>{const S=G.S;let n=0;for(let i=0;i<8;i++){const a=genApplicant();a.role='technologist';S.apps=[a];const b=S.staff.length;hireApp(a.id);if(S.staff.length>b)n++;}return S.staff.filter(e=>e.role==='technologist').length<=slotsFor('technologist')+reserveSlots();}));
 await p.evaluate(()=>{G.selectStation(0);});await p.waitForTimeout(600);t('sheet',await p.evaluate(()=>G.UI.sheet==='st'));
 t('pick',await p.evaluate(()=>{const u=G.W3.posOf(0),s=G.W3.screen(u[0],4,u[1]);const r=G.W3.pick(s.x,s.y);return r&&r.unit===0;}));
 // Kasse: füllt sich nur im Spiel, Auszahlung bei vollem Kreis
 await p.evaluate(()=>{G.S.pot=0;G.S.money=0;});await p.waitForTimeout(300);t('kasse füllt sich',await p.evaluate(()=>G.S.pot>0&&G.S.money===0));
-await p.evaluate(()=>{G.S.pot=potCap();});await p.evaluate(()=>collect());t('kasse auszahlen',await p.evaluate(()=>G.S.stats.collects===1&&G.S.money>0&&G.S.pot<potCap()*0.2));
+await p.evaluate(()=>{G.S.autoCollect=0;G.S.stats.collects=0;G.S.pot=potCap();collect();});t('kasse auszahlen',await p.evaluate(()=>G.S.stats.collects===1&&G.S.money>0&&G.S.pot<potCap()*0.2));
 // Kein Offline-Verdienst
 const m0=await p.evaluate(()=>{G.S.pot=0;const m=G.S.money;G.S.saved=Date.now()-36e5;return m;});
 t('kein offline-geld',await p.evaluate(m=>G.S.money<=m+1e-6,m0));
@@ -52,6 +52,8 @@ t('prozess/wetter/branche',await p.evaluate(()=>{const S=G.S;S.mode='over';S.spt
  S.world=1;applyWorld();const n1=TYPES[TI.presse].prod;S.world=0;applyWorld();return bad&&ok&&n1==='MDF-Rohplatten'&&TYPES[TI.presse].prod==='Rohplatten';}));
 t('Lieferantenkredit/Buchhaltung',await p.evaluate(()=>{const S=G.S;S.money=0;S.apq=[];S.stats.spent=0;const un=unitCost('chips');S.sil.chips=0;const f=S.fleet.chips;f.d=[{st:'unload',p:.999,t:0}];dirty();fleetTick('chips',5);const open=apOpen();const b=books();return open>0&&open<=apLimit()+1e-6&&Number.isFinite(b.wert)&&Number.isFinite(b.net);}));
 await p.evaluate(()=>{const S=G.S;S.u=TYPES.map((t,k)=>mkUnit(k,t.slot,30,0));S.rep=40;labInit();for(const k in S.latex.stock)S.latex.stock[k]=1e6;dirty();S.run=9e12;S.aktien=5;S.pl=0;S.carry=[];doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=7&&G.S.pl===1&&G.S.u.length===1&&G.S.sp>=1));
+// Spielstände: Slots, Export/Import, defekter Stand
+t('spielstände',await p.evaluate(()=>{savesSheet();const ok1=document.getElementById('modal').innerHTML.includes('Slot 1');slotSave(0);const ok2=slotInfo(0)&&slotData(0).money===G.S.money;const r=parseSave(exportSave());const ok3=!!r.s&&r.s.u.length===G.S.u.length;const ok4=!!parseSave('{"v":4}').err;closeModal();return ok1&&ok2&&ok3&&ok4;}));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);
 await b.close();process.exit(ok.every(x=>x[1])?0:1);})();

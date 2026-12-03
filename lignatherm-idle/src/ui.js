@@ -318,12 +318,10 @@ function cfgSave(){try{localStorage.setItem('lig_cfg',JSON.stringify(CFG));}catc
 function settings(){showModal(`<h1>Einstellungen</h1><div class="kv">Grafikqualität</div><div class="seg">${['auto','ultra','hoch','mittel','niedrig'].map(q=>`<button class="${CFG.q===q?'on':''}" onclick="setQ('${q}')">${q}</button>`).join('')}</div>
  <div class="kv">Energiesparen (30 FPS)</div><div class="seg"><button class="${CFG.eco?'on':''}" onclick="CFG.eco=true;cfgSave();settings()">An</button><button class="${CFG.eco?'':'on'}" onclick="CFG.eco=false;cfgSave();settings()">Aus</button></div>
  <div class="kv">Ton</div><div class="seg"><button class="${S.mute?'':'on'}" onclick="S.mute=false;settings();render(true)">An</button><button class="${S.mute?'on':''}" onclick="S.mute=true;settings();render(true)">Aus</button></div>
- <div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button><button class="btn red" onclick="askReset()">Spielstand löschen</button></div>`);}
+ <div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button><button class="btn" onclick="savesSheet()">Spielstände</button><button class="btn red" onclick="askReset()">Spielstand löschen</button></div>`);}
 function setQ(q){CFG.q=q;cfgSave();if(q==='auto'){W3.lockQ=false;}else{W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[q]);}settings();}
-function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der komplette Spielstand geht verloren.</p><div class="btnrow"><button class="btn red" onclick="resetAll()">Ja, löschen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
+function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird gelöscht. Ein Backup bleibt unter Einstellungen → Spielstände erhalten.</p><div class="btnrow"><button class="btn red" onclick="resetAll()">Ja, löschen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 /* ---------- Speichern / Laden ---------- */
-function save(){if(!S||UI.title)return;S.saved=now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===4)return Object.assign(newState(),s);}catch(e){}return null;}
 /* ---------- Start ---------- */
 function shiftClocks(ms){if(!S)return;S.orders.forEach(o=>o.end+=ms);S.offers.forEach(o=>o.exp+=ms);if(S.ev)S.ev.end+=ms;S.nextOffer+=ms;S.nextEv+=ms;S.nextBreak+=ms;S.nextBonus+=ms;if(S.boostUntil>now())S.boostUntil+=ms;if(S.boostCd>now())S.boostCd+=ms;}
 let last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
@@ -341,12 +339,37 @@ function loop(t){
  if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
-function enterGame(){UI.title=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();render(true);}
-function titleMenu(){const had=!!load();$('t_cont').textContent=had?'Weiterspielen':'Spielen';}
-function newGameFromTitle(){showModal(`<h1>Neues Spiel?</h1><p>Der bisherige Spielstand wird gelöscht.</p><div class="btnrow"><button class="btn red" onclick="try{localStorage.removeItem(KEY)}catch(e){};location.reload()">Ja, neu beginnen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
+function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();render(true);}
+function titleMenu(){const had=!!stoGet(KEY);$('t_cont').textContent=had?'Weiterspielen':'Spielen';}
+function newGameFromTitle(){showModal(`<h1>Neues Spiel?</h1><p>Der aktuelle Spielstand wird als Backup gesichert (Einstellungen → Spielstände) und danach ersetzt.</p><div class="btnrow"><button class="btn red" onclick="confirmNewGame()">Ja, neu beginnen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
+function confirmNewGame(){try{if(stoGet(KEY)){const r=parseSave(stoGet(KEY));if(r.s){S=r.s;saveSlotBackup('vor-neues-spiel');}}localStorage.removeItem(KEY);}catch(e){}SAVEI.hold=true;location.reload();}
+function fmtT(t){try{return new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function savesSheet(msg){
+ let h='<h1>Spielstände</h1>'+(msg?`<p style="color:#ffb74d">${msg}</p>`:'')+(SAVEI.err?`<p style="color:#ff6b6b">⚠ Letzter Speicherversuch fehlgeschlagen: ${SAVEI.err}</p>`:'');
+ h+='<div class="kv">Manuelle Slots</div>';
+ for(let i=0;i<NSLOT;i++){const s=slotInfo(i);h+=`<div class="card"><div class="kv">Slot ${i+1}<b>${s?(s.bad?'defekt':fmtT(s.t)+' · '+s.name):'leer'}</b></div><div class="btnrow">${S&&!UI.title?`<button class="btn gr" onclick="doSlot(${i},'save')">Speichern</button>`:''}${s&&!s.bad?`<button class="btn" onclick="doSlot(${i},'load')">Laden</button>`:''}${s?`<button class="btn red" onclick="doSlot(${i},'del')">×</button>`:''}</div></div>`;}
+ let m=[];try{m=JSON.parse(stoGet(SK.bakT)||'[]');}catch(e){}
+ h+='<div class="kv">Automatische Backups</div>';
+ for(let i=0;i<NBAK;i++){const b=stoGet(SK.bak(i));if(!b)continue;const mi=m[i];h+=`<div class="card"><div class="kv">${mi?fmtT(mi.t)+' · '+mi.l:'Backup '+(i+1)}<b>${mi?eur(mi.m):''}</b></div><div class="btnrow"><button class="btn" onclick="doSlot(${i},'bak')">Wiederherstellen</button></div></div>`;}
+ if(stoGet(SK.corrupt))h+=`<div class="card"><div class="kv">Gesichertes defektes Original</div><div class="btnrow"><button class="btn" onclick="exportBox(stoGet(SK.corrupt))">Anzeigen</button></div></div>`;
+ h+=`<div class="kv">Export / Import (JSON)</div><div class="btnrow">${S&&!UI.title?'<button class="btn" onclick="exportBox()">Exportieren</button>':''}<button class="btn" onclick="importBox()">Importieren</button></div><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`;
+ showModal(h);}
+function doSlot(i,a){
+ if(a==='save'){slotSave(i);return savesSheet('Gespeichert in Slot '+(i+1)+'.');}
+ if(a==='del'){slotDelete(i);return savesSheet();}
+ const d=a==='bak'?(()=>{const r=parseSave(stoGet(SK.bak(i))||'');return r.s;})():slotData(i);
+ if(!d)return savesSheet('Dieser Stand ist beschädigt und kann nicht geladen werden.');
+ showModal(`<h1>Stand laden?</h1><p>Der aktuelle Fortschritt wird vorher als Backup gesichert.</p><div class="btnrow"><button class="btn red" id="ldgo">Ja, laden</button><button class="btn" onclick="savesSheet()">Abbrechen</button></div>`);
+ $('ldgo').onclick=()=>{const e=installSave(d,'laden');if(e)return savesSheet(e);location.reload();};}
+function exportBox(txt){const j=txt||exportSave();showModal(`<h1>Export</h1><p>Zum Sichern den Text kopieren oder als Datei speichern.</p><textarea id="expta" readonly style="width:100%;height:120px;font-size:11px">${j.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><div class="btnrow"><button class="btn gr" onclick="dlSave()">Datei speichern</button><button class="btn" onclick="savesSheet()">Zurück</button></div>`);UI._exp=j;}
+function dlSave(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([UI._exp||exportSave()],{type:'application/json'}));a.download='lignatherm-spielstand.json';document.body.appendChild(a);a.click();a.remove();}catch(e){toast('Download nicht möglich – Text kopieren');}}
+function importBox(){showModal(`<h1>Import</h1><p>JSON-Text einfügen. Der Stand wird geprüft; der aktuelle wird vorher gesichert.</p><textarea id="impta" style="width:100%;height:120px;font-size:11px"></textarea><div class="btnrow"><button class="btn gr" id="impgo">Importieren</button><button class="btn" onclick="savesSheet()">Zurück</button></div>`);
+ $('impgo').onclick=()=>{const r=parseSave($('impta').value);if(!r.s)return savesSheet('Import abgelehnt: '+r.err+'. Nichts wurde geändert.');const e=installSave(r.s,'import');if(e)return savesSheet(e);location.reload();};}
+function statsSheet(){const st=S.stats||{};showModal(`<h1>Statistiken</h1><div class="card"><div class="kv">Gesamtverdienst<b>${eur(S.total||0)}</b></div><div class="kv">Kasse<b>${eur(S.money)}</b></div><div class="kv">Prestige-Stufe<b>${S.pl||0}</b></div><div class="kv">Maschinen<b>${S.u.length}</b></div><div class="kv">Spielzeit<b>${Math.round((S.gt||0)/60)} min</b></div></div><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
+function helpSheet(){showModal(`<h1>Hilfe</h1><p>Baue Maschinen in der Reihenfolge Hackschnitzel → Trocknung → Formung → Presse → Aushärtung. Lade Rohstoffe, halte Mitarbeiter und Wartung im Blick, erfülle Aufträge. Im Spiel zeigt das ?-Symbol den nächsten sinnvollen Schritt.</p><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
 function start(){
  cfgLoad();let old=false;try{old=!load()&&!!(localStorage.getItem('lignatherm_idle_v3')||localStorage.getItem('lignatherm_idle_v2'));}catch(e){}
- S=load()||newState();if(!S.goals)S.goals={};
+ S=load()||newState();if(!S.goals)S.goals={};if(SAVEI.notice&&stoGet(KEY)&&!parseSave(stoGet(KEY)).s)SAVEI.hold=true;
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  sanitizeState();
  migrateStaff();labInit();
@@ -356,7 +379,7 @@ function start(){
  window.addEventListener('resize',()=>{W3.resize();});
  $('pot').onclick=collect;$('pbcancel').onclick=stopPlacing;
  render(true);$('load').style.display='none';
- const T=$('title');T.classList.add('on');titleMenu();$('t_cont').onclick=enterGame;$('t_new').onclick=newGameFromTitle;$('t_set').onclick=settings;
+ const T=$('title');T.classList.add('on');titleMenu();$('t_cont').onclick=enterGame;$('t_new').onclick=newGameFromTitle;$('t_set').onclick=settings;$('t_sav').onclick=()=>savesSheet();$('t_stat').onclick=()=>S&&statsSheet();$('t_help').onclick=helpSheet;if(SAVEI.notice){const nn=SAVEI.notice;setTimeout(()=>savesSheet(nn),500);}
  if(old)setTimeout(()=>showModal('<h1>Neues Werk-Layout</h1><p>Das Spiel wurde stark erweitert (neue Maschinen, Platzieren, Kasse). Dein alter Spielstand ist damit nicht mehr kompatibel, du startest neu.</p><button class="btn gr" onclick="closeModal()">OK</button>'),400);
  setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  last=performance.now();requestAnimationFrame(loop);

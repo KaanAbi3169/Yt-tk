@@ -3,7 +3,7 @@
 import pathlib
 r=pathlib.Path(__file__).parent
 t=(r/'src/template.html').read_text()
-app=''.join((r/'src'/f).read_text()+'\n' for f in ['game.js','staff.js','lab.js','extra.js','world1.js','kit.js','world1b.js','world2.js','world3.js','ui.js'])
+app=''.join((r/'src'/f).read_text()+'\n' for f in ['game.js','staff.js','lab.js','extra.js','world1.js','kit.js','world1b.js','world2.js','world3.js','save.js','ui.js'])
 t=t.replace('/*CSS*/',(r/'style.css').read_text()).replace('/*THREE*/',(r/'vendor/three.min.js').read_text()).replace('/*APP*/',app)
 (r/'index.html').write_text(t)
 print('index.html',len(t)//1024,'KB')

@@ -425,4 +425,4 @@ function doPrestige(){if(!pReady())return closeModal();const g=aktienGain(),np=(
  const carried=S.staff.filter(e=>keepIds.has(e.id)).slice(0,CARRY[np]).map(e=>Object.assign({},e,{unit:-1,absent:0,end:Math.max(e.end-pt0,3600),sh:null}));
  S=newState({res:{fsc:S.res.fsc||0,nat:S.res.nat||0,epd:S.res.epd||0},aktien:S.aktien+g,total:S.total,goals:S.goals,mute:S.mute,rep:S.rep,stats:S.stats,theme:S.theme,world:S.nw!=null?S.nw:(S.world||0),layouts:[],pl:np,sp:(S.sp||0)+spGain(np),sk:S.sk,staff:carried});
  S.pt=0;sanitizeState();closeModal();FX.clear();dirty();render(true);toast('Stufe '+np+': '+PNAME[np]+' · +'+g+' Aktien');}
-function resetAll(){try{localStorage.removeItem(KEY);}catch(e){}S=newState();closeModal();FX.clear();dirty();render(true);}
+function resetAll(){try{saveSlotBackup('vor-löschen');localStorage.removeItem(KEY);}catch(e){}S=newState();closeModal();FX.clear();dirty();render(true);}

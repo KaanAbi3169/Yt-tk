@@ -1,8 +1,8 @@
 /* Headless-Logiktests (ohne Browser): node tests/logic.js */
 const fs=require('fs'),path=require('path');
-const src=['game.js','staff.js','lab.js','extra.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8')).join('\n');
+const src=['game.js','staff.js','lab.js','extra.js','save.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8')).join('\n');
 const body=`
- window={};var $=()=>({innerHTML:'',classList:{add(){},remove(){},toggle(){}},appendChild(){},children:[]});
+ window={};var UI={};var localStorage=(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{if(localStorage.full)throw new Error('Quota');m[k]=String(v);},removeItem:k=>{delete m[k];},_m:m};})();var $=()=>({innerHTML:'',classList:{add(){},remove(){},toggle(){}},appendChild(){},children:[]});
  var FX={pop(){},at(){},clear(){}},render=()=>{},performance={now:()=>(window.__p=(window.__p||0)+1000)};
  ${src.replace("'use strict';","").replace("const $=id=>document.getElementById(id),","const ")}
  SFX.up=SFX.build=SFX.err=SFX.fix=SFX.coin=()=>{};toast=()=>{};
@@ -41,5 +41,13 @@ const body=`
  for(const n of [1,2,3,4,6]){S=newState();CLOCK=1e12;S.u=[...Array(n).keys()].map(k=>mkUnit(k,TYPES[k].slot,Math.max(1,30-k*3),0));sanitizeState();dirty();const q=lineQ().q;let c=0;for(const k of KINDS)if(consumes(k))c+=demand(k,q)*unitCost(k);const rev=q*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;t('Materialanteil Kette '+n+' <= 60 % ('+Math.round(c/rev*100)+' %)',c<=rev*.6);}
  // 10b
  fresh();{const q=lineQ().q;let c=0;for(const k of KINDS)if(consumes(k))c+=demand(k,q)*unitCost(k);t('Materialkosten > 0',c>0);}
+ // 11 Speicherarchitektur
+ fresh();S.money=1234;save();t('Speichern/Laden Rundreise',load()&&load().money===1234&&load().sv===SAVE_SV);
+ for(let i=0;i<3;i++)localStorage.removeItem(SK.bak(i));localStorage.setItem(KEY,'{kaputt');const lr=loadMain();t('defekter Stand wird gesichert, nicht gelöscht',lr.corrupt===true&&localStorage.getItem(SK.corrupt)==='{kaputt'&&localStorage.getItem(KEY)==='{kaputt');
+ fresh();S.money=777;saveSlotBackup('t');localStorage.setItem(KEY,'x');const rec=loadMain();t('Wiederherstellung aus Backup',rec.s&&rec.s.money===777&&!!rec.recovered);
+ t('Import verwirft ungültiges JSON',!!parseSave('{"v":3}').err&&!!parseSave('nein').err&&!!parseSave('{"v":4,"money":"x","u":[]}').err);
+ fresh();const ex=exportSave();const pi=parseSave(ex);t('Export → Import identisch',pi.s&&pi.s.money===S.money&&pi.s.u.length===S.u.length);
+ fresh();localStorage.full=true;const th=[];toast=x=>th.push(x);save();localStorage.full=false;t('Speicherfehler wird gemeldet',th.length===1&&!!SAVEI.err);
+ for(let i=0;i<5;i++){fresh();S.money=100+i;saveSlotBackup('r'+i);}t('Backup-Rotation max. '+NBAK,[0,1,2].every(i=>localStorage.getItem(SK.bak(i)))&&!localStorage.getItem(SK.bak(3))&&parseSave(localStorage.getItem(SK.bak(0))).s.money===104);
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}
