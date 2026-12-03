@@ -891,12 +891,24 @@
    "fit": "gut"
   },
   {
-   "topic": "Mythos Goldfisch hat ein Drei-Sekunden-Gedächtnis",
-   "group": "kin-mythos",
+   "title": "Mythos Goldfisch hat ein Drei-Sekunden-Gedächtnis",
+   "signal": "eigene Analyse (Mythos-Check, Gruppe kin-mythos)",
+   "kind": "eigene",
+   "added": "2026-12-01",
+   "status": "produced",
    "source": "eigene-analyse",
    "fit": "gut",
+   "video": "N033"
+  },
+  {
+   "title": "Was wäre, wenn der Mond verschwindet",
+   "signal": "eigene Analyse (Was-wäre-wenn, Musteranalyse 30.11.)",
+   "kind": "eigene",
+   "added": "2026-12-02",
    "status": "produced",
-   "produced": "N033"
+   "source": "eigene-analyse",
+   "fit": "gut",
+   "video": "N034"
   }
  ]
 }
