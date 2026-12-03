@@ -78,43 +78,57 @@ const ROLE={
  lead:{vest:'#f2c12a',helmet:'#c8372d',shirt:'#f4ebd0',pants:'#2f3544',glove:'#2a2d34'},
  seller:{vest:'#e04040',helmet:'#fbf0cc',shirt:'#5a86c0',pants:'#46506a',glove:'#2a2d34'}};
 const SK=['#e0b890','#c99a72','#f0cfae','#a8774f'];
-function bodyGeo(role,P,skin){const mb=new W3.MB();const B=(...a)=>mb.B(...a),C=(...a)=>mb.C(...a);
- B(0,.86,0,.38,.1,.22,'#3a3026');B(0,.87,.112,.07,.07,.02,'#b9a24a');
- if(P.coat){B(0,.62,0,.44,.9,.25,P.shirt);B(0,.62,.126,.02,.9,.01,'#d3d9de');B(.12,1.2,.127,.08,.07,.01,'#6aa2d0');}
- else{B(0,.95,0,.40,.52,.22,P.shirt);B(0,1.4,0,.5,.1,.2,P.shirt);}
- if(!P.coat&&!P.noVest){B(0,.96,0,.43,.46,.245,P.vest);for(const y of [1.08,1.26])B(0,y,0,.435,.05,.25,'#f4f4f0');for(const sx of [-.11,.11]){B(sx,.97,.124,.05,.45,.01,'#f4f4f0');B(sx,.97,-.124,.05,.45,.01,'#f4f4f0');}}
- if(P.noVest){for(const y of [.8,1.2])B(0,y,0,.405,.045,.225,'#e6e6dc');B(0,.96,.112,.42,.03,.02,'#2a2d34');}
- mb.Ch(-.25,1.43,0,.045,.5,'x',P.coat?P.shirt:P.shirt,8);mb.Ch(.17,1.43,0,.07,.1,'x',P.shirt,8);mb.Ch(-.27,1.43,0,.07,.1,'x',P.shirt,8);B(0,1.45,.02,.14,.04,.12,'#e8e8e0');
- for(const sx of [-1,1]){B(sx*.042,1.62,.092,.03,.022,.012,'#2a2420');}B(0,1.54,.093,.06,.012,.01,'#8a5a4a');
- for(const sx of [-1,1])B(sx*.045,1.655,.09,.05,.012,.012,'#3a2a20');
- if(P.helmet){C(0,1.66,0,.118,.06,P.helmet,12);C(0,1.71,0,.103,.07,P.helmet,12);B(0,1.66,.1,.23,.022,.1,P.helmet);B(0,1.78,-.01,.03,.02,.2,'#d9d9d2');B(0,1.62,-.115,.2,.05,.03,'#2a2d34');}
- else{C(0,1.66,0,.104,.08,'#4a3524',10);B(0,1.6,.1,.17,.035,.02,'#9fd0e0');}
- if(role==='operator'){B(.2,1.3,.12,.05,.1,.04,'#1c1f26');B(.2,1.4,.12,.012,.08,.012,'#1c1f26');}
- if(role==='electrician'){B(.22,.74,0,.09,.16,.13,'#5a4a34');B(.24,.88,0,.03,.14,.03,'#c23030');B(-.22,.78,0,.05,.12,.1,'#3a3026');}
- if(role==='mechanic'){B(-.23,.62,-.02,.04,.34,.04,'#9aa0aa');B(-.24,.92,-.02,.07,.07,.05,'#9aa0aa');B(.22,.74,0,.1,.14,.13,'#3a3026');}
- if(role==='technologist'){B(0,1.1,.123,.2,.14,.02,'#2a2f3a');B(0,1.115,.135,.17,.11,.01,'#6fb0d8');}
- if(role==='seller'){B(.04,.98,.125,.17,.22,.02,'#8a6a3a');B(.04,1.0,.138,.14,.17,.01,'#f0ede0');}
- if(role==='lab'){B(0,1.18,.127,.05,.1,.012,'#cfe0ea');}
- B(0,.6,-.14,.001,.001,.001,'#000');
- return mb.mesh().children[0].geometry;}
-function legGeo(P,role){const mb=new W3.MB();const C=(x,y,z,r,h,c,n)=>mb.C(x,y,z,r,h,c,n||10);
- C(0,-.5,0,.088,.5,P.pants);C(0,-.9,0,.072,.42,P.pants);
- mb.B(0,-.92,.045,.15,.1,.27,'#1f1f24');mb.B(0,-.86,.1,.14,.05,.12,'#2f2f36');mb.B(0,-.93,.045,.16,.025,.28,'#3a3a42');
- if(role==='mechanic'){C(0,-.6,.0,.098,.12,'#2a2d34');for(const y of [-.8,-.4])C(0,y,0,.096,.04,'#e6e6dc');}
- if(role==='electrician'){C(0,-.8,0,.08,.04,'#e6e6dc');}
- return mb.mesh().children[0].geometry;}
-function armGeo(P,role,skin){const mb=new W3.MB();const C=(x,y,z,r,h,c,n)=>mb.C(x,y,z,r,h,c,n||9);const sl=P.shirt;
- C(0,-.06,0,.075,.1,P.coat?P.shirt:(P.noVest?P.shirt:P.vest));C(0,-.34,0,.058,.3,sl);C(0,-.6,.01,.05,.28,sl);
- C(0,-.62,.01,.056,.03,'#e6e6dc');mb.B(0,-.7,.015,.09,.11,.1,P.glove);mb.B(0,-.67,.07,.04,.03,.04,P.glove);return mb.mesh().children[0].geometry;}
 const HAIR=['#2a1f18','#4a3524','#8a6a3a','#b8a070','#1c1c20','#6a3a24','#9a9a9a'];
-function headGeo(w){const mb=new W3.MB();mb.B(0,1.46,0,.1,.08,.1,w);mb.B(0,1.52,0,.17,.2,.18,w);mb.C(0,1.52,0,.098,.2,w,10);mb.B(0,1.52,.0,.15,.19,.2,w);
- for(const sx of [-1,1])mb.B(sx*.098,1.58,0,.02,.06,.04,w);mb.B(0,1.57,.098,.03,.05,.03,w);mb.B(0,1.5,.09,.1,.04,.03,w);return mb.mesh().children[0].geometry;}
-function hairGeo(w){const mb=new W3.MB();mb.C(0,1.6,-.03,.104,.12,w,10);mb.B(0,1.6,-.1,.19,.1,.05,w);return mb.mesh().children[0].geometry;}
+/* --- Körper (Torso, Weste, Helm, Gesichtsdetails, Requisiten); Haut/Haar in eigenen Meshes, Arme/Beine getrennt animiert --- */
+function bodyGeo(role,P){const o=new W3.OB();const dk='#2a2d34',wh='#f4f1e4';
+ o.ell(0,.92,0,.185,.12,.115,P.pants);                                   // Becken
+ o.tcyl(0,.86,0,.186,.2,.07,'#3a3026',{ex:1,ez:.62,s:10});o.box(0,.875,.118,.06,.04,.015,'#b9a24a');   // Gürtel + Schnalle
+ if(P.coat){o.tcyl(0,.62,0,.215,.19,.5,P.shirt,{ex:1,ez:.62,s:10});o.tcyl(0,1.1,0,.19,.205,.22,P.shirt,{ex:1,ez:.64,s:10});o.ell(0,1.3,0,.215,.17,.125,P.shirt);
+  o.box(0,.64,.131,.014,.7,.008,'#cfd6dc');o.box(.1,1.2,.133,.07,.06,.006,'#5a98c8');o.ell(.17,.84,.12,.07,.045,.015,P.shirt);}
+ else{o.tcyl(0,.9,0,.19,.205,.3,P.shirt,{ex:1,ez:.62,s:10});o.ell(0,1.3,0,.215,.165,.125,P.shirt);}
+ o.ell(-.24,1.4,0,.072,.062,.075,P.shirt);o.ell(.24,1.4,0,.072,.062,.075,P.shirt);o.tcyl(0,1.38,0,.1,.085,.07,P.shirt,{ex:1.2,ez:.9});   // Schultern, Kragen
+ if(!P.coat&&!P.noVest){o.tcyl(0,.9,0,.198,.212,.3,P.vest,{ex:1,ez:.65,s:10});o.ell(0,1.3,0,.224,.148,.133,P.vest,{shade:1});
+  for(const y of [1.07,1.25])o.tcyl(0,y,0,.2,.205,.045,wh,{ex:1,ez:.67,s:10});                                  // Reflexstreifen
+  for(const sx of [-.095,.095]){o.box(sx,.98,.134,.045,.4,.01,wh);o.box(sx,.98,-.134,.045,.4,.01,wh);}}
+ if(P.noVest){for(const y of [.78,1.2])o.tcyl(0,y,0,.204,.208,.04,'#e6e6dc',{ex:1,ez:.64,s:10});o.box(0,.96,.126,.05,.03,.008,dk);}
+ // Gesicht (dunkle Details; Hautflächen im Kopf-Mesh)
+ for(const sx of [-1,1]){o.ell(sx*.04,1.605,.092,.012,.009,.008,'#241d1a',{s:6,t:4});o.box(sx*.043,1.636,.088,.038,.007,.01,'#3a2a20');}
+ o.box(0,1.54,.094,.05,.008,.006,'#8a5a4a');
+ if(P.helmet){o.hemi(0,1.665,0,.127,.115,.14,P.helmet,{s:12,t:6});o.tcyl(0,1.645,0,.13,.128,.03,P.helmet,{ex:1,ez:1.08});o.ell(0,1.675,.115,.13,.01,.075,P.helmet,{s:10,t:3});   // Schale, Rand, Schirm
+   o.ell(0,1.765,-.005,.02,.012,.1,P.helmet,{s:6,t:4,shade:.92});o.box(0,1.625,-.125,.2,.04,.025,dk);}                    // Kamm, Nackenband
+ else{o.box(0,1.6,.098,.17,.03,.012,'#9fd0e0');}                                                                  // Schutzbrille (Labor)
+ if(role==='operator'){o.box(.19,1.32,.125,.045,.09,.035,'#1c1f26');o.box(.2,1.4,.125,.01,.07,.01,'#1c1f26');}
+ if(role==='electrician'){o.box(.22,.72,0,.09,.16,.12,'#5a4a34');o.box(.245,.86,0,.025,.12,.025,'#c23030');o.box(-.22,.77,0,.05,.12,.1,'#3a3026');}
+ if(role==='mechanic'){o.tcyl(-.235,.6,-.02,.022,.022,.34,'#9aa0aa',{s:6});o.ell(-.235,.95,-.02,.04,.04,.025,'#9aa0aa',{s:6,t:4});o.box(.22,.72,0,.1,.14,.12,'#3a3026');}
+ if(role==='technologist'){o.box(0,1.08,.13,.19,.14,.018,'#2a2f3a');o.box(0,1.095,.141,.165,.11,.008,'#6fb0d8');}
+ if(role==='seller'){o.box(.04,.96,.133,.16,.22,.016,'#8a6a3a');o.box(.04,.98,.143,.135,.17,.008,'#f0ede0');}
+ if(role==='lab'){o.box(0,1.16,.134,.05,.1,.008,'#cfe0ea');}
+ return o.geometry();}
+function legGeo(P,role){const o=new W3.OB();
+ o.tcyl(0,-.46,0,.068,.088,.46,P.pants,{s:9});o.ell(0,-.47,.012,.07,.062,.074,P.pants,{s:8,t:6});o.tcyl(0,-.89,0,.052,.068,.43,P.pants,{s:9});
+ o.tcyl(0,-.9,0,.056,.054,.05,P.pants,{s:9,shade:.85});                                                              // Hosensaum
+ o.ell(0,-.885,.052,.066,.05,.118,'#1f1f24',{s:9,t:6});o.box(0,-.93,.04,.14,.04,.27,'#3a3a42');o.ell(0,-.83,.07,.052,.025,.05,'#2f2f36',{s:7,t:4});   // Stiefel, Sohle, Kappe
+ if(role==='mechanic'){o.ell(0,-.57,.07,.07,.07,.03,'#2a2d34',{s:8,t:5});for(const y of [-.8,-.42])o.tcyl(0,y,0,.07,.071,.035,'#e6e6dc',{s:9});}
+ if(role==='electrician')o.tcyl(0,-.8,0,.06,.06,.035,'#e6e6dc',{s:9});
+ return o.geometry();}
+function armGeo(P,role){const o=new W3.OB();const sl=P.shirt;
+ o.ell(0,-.04,0,.07,.075,.07,P.coat?P.shirt:(P.noVest?P.shirt:P.vest),{s:9,t:6});
+ o.tcyl(0,-.33,0,.046,.064,.3,sl,{s:8});o.ell(0,-.325,0,.052,.05,.052,sl,{s:8,t:6});o.tcyl(0,-.6,.008,.036,.05,.27,sl,{s:8});
+ o.tcyl(0,-.62,.008,.04,.04,.04,'#e6e6dc',{s:8,shade:.9});                                                          // Manschette
+ o.ell(0,-.675,.012,.05,.062,.044,P.glove,{s:8,t:6});o.ell(0,-.665,.06,.017,.03,.022,P.glove,{s:6,t:4});          // Hand + Daumen
+ return o.geometry();}
+function headGeo(w){const o=new W3.OB();
+ o.tcyl(0,1.43,0,.05,.046,.09,w,{s:8});                                                                              // Hals
+ o.ell(0,1.585,0,.092,.108,.1,w,{s:12,t:8});o.ell(0,1.54,.026,.07,.062,.066,w,{s:10,t:6});                           // Schädel + Kiefer
+ for(const sx of [-1,1])o.ell(sx*.095,1.585,0,.014,.028,.02,w,{s:6,t:5});                                           // Ohren
+ o.ell(0,1.572,.098,.016,.022,.022,w,{s:6,t:5});                                                                     // Nase
+ return o.geometry();}
+function hairGeo(w){const o=new W3.OB();o.hemi(0,1.6,-.012,.1,.105,.108,w,{s:10,t:5});o.ell(0,1.585,-.055,.095,.075,.06,w,{s:9,t:6});return o.geometry();}
 let HEADS=[],HAIRS=[],BOXM=null;const NPCM={};let built=false,blob=null;
 const CAP=14;
 function buildMeshes(){if(built)return;built=true;const sc=W3.scene;
  for(const role in ROLE){const P=ROLE[role];const mk=(g,n)=>{const im=new THREE.InstancedMesh(g,W3.MAT,n);im.frustumCulled=false;im.count=0;im.castShadow=false;sc.add(im);return im;};
-  NPCM[role]={body:mk(bodyGeo(role,P,SK[0]),CAP),leg:mk(legGeo(P,role),CAP*2),arm:mk(armGeo(P,role,SK[0]),CAP*2)};}
+  NPCM[role]={body:mk(bodyGeo(role,P),CAP),leg:mk(legGeo(P,role),CAP*2),arm:mk(armGeo(P,role),CAP*2)};}
  {const mk2=g=>{const im=new THREE.InstancedMesh(g,W3.MAT,24);im.frustumCulled=false;im.castShadow=false;im.count=0;sc.add(im);return im;};HEADS=SK.map(c=>mk2(headGeo(c)));HAIRS=HAIR.map(c=>mk2(hairGeo(c)));}
  {const mb=new W3.MB();mb.B(-.16,0,-.13,.32,.22,.26,'#b58a55');mb.B(-.165,.1,-.0,.33,.02,.03,'#e8dcc0');BOXM=new THREE.InstancedMesh(mb.mesh().children[0].geometry,W3.MAT,24);BOXM.frustumCulled=false;BOXM.count=0;BOXM.castShadow=false;sc.add(BOXM);}
  W3.buildWalkways&&W3.buildWalkways();
