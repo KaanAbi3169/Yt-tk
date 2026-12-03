@@ -2853,7 +2853,7 @@
     {
       "id": "N021",
       "format": "wissen",
-      "status": "ready",
+      "status": "scheduled",
       "created": "2026-11-28T07:27:54.325744+01:00",
       "source": "kinetic",
       "topic": "Geminiden 13./14.12.2026: Mond, Rate, Unsicherheit",
@@ -2867,14 +2867,18 @@
       "text_tiktok": "Schaust du hin? Schreib es in die Kommentare 👇 #geminiden #sternschnuppen #weltraum #astronomie #fürdich",
       "text_youtube": "Die Geminiden erreichen ihr Maximum in der Nacht vom 13. auf den 14. Dezember 2026. Der Mond ist eine schmale Sichel (etwa 20 Prozent) und geht gegen 21 Uhr unter. Die Raten schwanken je nach Quelle: bis zu 150 pro Stunde (Starwalk), 60 bis 100 unter dunklem Landhimmel (Sterngucker), alles Schätzungen. Die genaue Uhrzeit des Maximums ist nicht gesichert. Schaust du hin? 👇\n\nQuellen: Starwalk, Sterngucker, International Meteor Organization (über pixidia). Stimme und Grafiken mit KI erstellt.\n\n#shorts #geminiden #sternschnuppen #weltraum #wusstestdu",
       "scenes": 7,
-      "buffer": {},
+      "buffer": {
+        "tiktok": "6b10fee0f0f85dd52c5b2d7b",
+        "youtube": "6b10fee029c7a3183cd21c90"
+      },
       "group": "kin-weltraum",
       "sources": [
         "https://starwalk.space/de/news/geminid-meteor-shower",
         "https://www.sterngucker.de/?p=3893",
         "https://pixidia.com/?p=84514",
         "https://www.rmg.co.uk/discover/explore/geminid-meteor-shower-when-and-where-see-it-uk"
-      ]
+      ],
+      "due": "2026-12-04T10:00:00+01:00"
     },
     {
       "id": "N023",
