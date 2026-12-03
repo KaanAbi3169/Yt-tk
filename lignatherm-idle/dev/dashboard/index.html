@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LIGNATHERM – AI DEVELOPMENT COMMAND CENTER</title>
+<style>
+:root{--bg:#070b12;--p:#0e1522;--p2:#131c2d;--ln:#1f2c44;--tx:#d6e0f0;--mu:#7c8aa5;--ac:#5cc8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 50% 30%,#0d1830,#070b12);color:var(--tx);font:13px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+h1{font-size:13px;letter-spacing:.14em;margin:0;color:var(--ac)}h1 small{color:var(--mu);letter-spacing:0;font-weight:400}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button,.chip{background:var(--p);border:1px solid var(--ln);color:var(--tx);border-radius:7px;padding:5px 10px;font:inherit;cursor:pointer}
+nav button.on{background:#17325a;border-color:var(--ac)}input{background:var(--p);border:1px solid var(--ln);color:var(--tx);border-radius:7px;padding:5px 9px;font:inherit;min-width:140px}
+main{flex:1;min-height:0;position:relative}.view{position:absolute;inset:0;display:none;overflow:auto;padding:12px}.view.on{display:block}#v_map{padding:0;overflow:hidden}
+#g{position:absolute;inset:0}#detail{position:absolute;right:10px;top:10px;width:min(340px,92vw);max-height:calc(100% - 20px);overflow:auto;background:#0b1220ee;border:1px solid var(--ln);border-radius:10px;padding:12px;display:none;backdrop-filter:blur(6px)}
+#legend{position:absolute;left:10px;bottom:10px;background:#0b1220cc;border:1px solid var(--ln);border-radius:8px;padding:8px;font-size:11px;display:flex;flex-wrap:wrap;gap:4px 10px;max-width:60%}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:10px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.big{font-size:26px;font-weight:700}.mu{color:var(--mu)}table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{color:var(--mu);font-weight:500}
+.bar{height:7px;background:#1b2740;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#37d67a}
+.ev{border-left:2px solid var(--ln);padding:3px 0 3px 9px;margin-left:4px}.ev.ok{border-color:#37d67a}.ev.fail{border-color:#ff5252}.ev.run{border-color:#5aa0ff}
+.cmp{position:relative;max-width:900px;margin:8px 0;overflow:hidden;border-radius:8px;border:1px solid var(--ln);user-select:none}.cmp img{display:block;width:100%}.cmp .top{position:absolute;inset:0;overflow:hidden}.cmp .top img{width:900px;max-width:none}.cmp input{position:absolute;left:0;right:0;bottom:6px;width:100%}
+.na{color:#ffb454}@media(max-width:700px){#legend{max-width:96%;font-size:10px}header{padding:6px}}
+</style></head><body>
+<header><h1>LIGNATHERM – AI DEVELOPMENT COMMAND CENTER <small id="gen"></small></h1>
+<nav id="nav"></nav><input id="q" placeholder="Suche…"><select id="flt" class="chip"><option value="">alle Status</option></select></header>
+<main>
+<div class="view on" id="v_map"><div id="g"></div><div id="detail"></div><div id="legend"></div></div>
+<div class="view" id="v_stats"></div><div class="view" id="v_feed"></div><div class="view" id="v_bugs"></div><div class="view" id="v_tools"></div><div class="view" id="v_gal"></div><div class="view" id="v_res"></div>
+</main>
+<script>/*FG*/</script>
+<script>/*STATE*/
+const COL={todo:'#7b8494',run:'#3d8bff',analyse:'#a56bff',test:'#22d3c5',done:'#37d67a',opt:'#ffd84a',blocked:'#ff9a3c',fail:'#ff4d4d'};
+const LAB={todo:'Nicht begonnen',run:'In Bearbeitung',analyse:'Analyse läuft',test:'Automatischer Test läuft',done:'Erfolgreich abgeschlossen & getestet',opt:'Optimierung erforderlich',blocked:'Blockiert / wartet',fail:'Fehler erkannt'};
+const $=id=>document.getElementById(id),N=ST.tasks.nodes,AG=ST.tasks.agents;
+$('gen').textContent=' · Stand '+ST.gen.replace('T',' ').slice(0,16)+' UTC · Branch '+ST.branch;
+const views=[['map','Mindmap'],['stats','Statistik'],['feed','Aktivität'],['bugs','Bugs'],['tools','Werkzeuge'],['gal','Grafikarchiv'],['res','Ressourcen']];
+$('nav').innerHTML=views.map(v=>`<button data-v="${v[0]}" class="${v[0]=='map'?'on':''}">${v[1]}</button>`).join('');
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id=='v_'+v));if(v=='map')setTimeout(()=>G.width(g.clientWidth).height(g.clientHeight),50)};
+$('flt').innerHTML+=Object.keys(LAB).map(k=>`<option value="${k}">${LAB[k]}</option>`).join('');
+$('legend').innerHTML=Object.keys(LAB).map(k=>`<span><i class="dot" style="background:${COL[k]}"></i>${LAB[k]}</span>`).join('');
+// Fortschritt/Status: Bereiche aus Unterknoten abgeleitet (nichts erfunden)
+const kids=id=>N.filter(n=>n.parent===id);
+function agg(n){const k=kids(n.id);if(!k.length)return n;k.forEach(agg);const st=k.map(x=>x.status);n.progress=Math.round(k.reduce((a,x)=>a+(x.progress||0),0)/k.length);
+ n.status=st.includes('fail')?'fail':st.every(s=>s==='done')?'done':st.includes('blocked')&&!st.some(s=>['run','test','analyse'].includes(s))?'blocked':st.some(s=>['run','analyse'].includes(s))?'run':st.includes('test')?'test':st.includes('opt')?'opt':st.some(s=>s==='done')?'run':n.status;return n}
+agg(N.find(n=>n.id==='core'));
+const bugBy={};ST.bugs.forEach(b=>{(bugBy[b.task]=bugBy[b.task]||[]).push(b)});
+// Knoten, die offene Bugs haben, werden rot bis 'behoben'
+N.forEach(n=>{if((bugBy[n.id]||[]).some(b=>!['behoben'].includes(b.status)))n.status='fail'});
+const g=$('g');const nodes=N.map(n=>({...n,r:n.id==='core'?16:n.parent==='core'?9:5})),links=N.filter(n=>n.parent).map(n=>({source:n.parent,target:n.id}));
+N.forEach(n=>(n.deps||[]).forEach(d=>links.push({source:d,target:n.id,dep:1})));
+let sel=null,hidden=new Set(),q='',fl='';const t0=Date.now();
+const G=ForceGraph()(g).graphData({nodes,links}).backgroundColor('rgba(0,0,0,0)').nodeRelSize(1).linkColor(l=>l.dep?'#ffb45466':'#2b4670').linkWidth(l=>l.dep?1.4:.8).linkDirectionalParticles(l=>(l.target.status==='run'?2:0)).linkDirectionalParticleWidth(2.2)
+ .nodeVisibility(n=>!hid(n)).linkVisibility(l=>!hid(l.source)&&!hid(l.target)).d3VelocityDecay(.25).autoPauseRedraw(false)
+ .nodeCanvasObject((n,c,s)=>{if(!isFinite(n.x)||!isFinite(n.y))return;const pul=(n.status==='run'||n.status==='analyse'||n.status==='test')?1+.25*Math.sin((Date.now()-t0)/260):1,r=n.r*pul,col=COL[n.status]||COL.todo;
+  const gl=c.createRadialGradient(n.x,n.y,0,n.x,n.y,r*3);gl.addColorStop(0,col+'88');gl.addColorStop(1,col+'00');c.fillStyle=gl;c.beginPath();c.arc(n.x,n.y,r*3,0,7);c.fill();
+  c.fillStyle=col;c.beginPath();c.arc(n.x,n.y,r,0,7);c.fill();if(n===sel||(q&&match(n))){c.strokeStyle='#fff';c.lineWidth=1.6/s;c.stroke()}
+  if(n.r>=9||s>1.6||(q&&match(n))){c.font=(n.id==='core'?9:6.5)+'px sans-serif';c.fillStyle='#dbe7ff';c.textAlign='center';c.fillText(n.title.length>34?n.title.slice(0,33)+'…':n.title,n.x,n.y+r+7)}})
+ .nodePointerAreaPaint((n,col,c)=>{c.fillStyle=col;c.beginPath();c.arc(n.x,n.y,n.r+4,0,7);c.fill()}).onNodeClick(n=>{sel=n;show(n)}).onNodeRightClick(n=>{hidden.has(n.id)?hidden.delete(n.id):hidden.add(n.id);G.nodeVisibility(n=>!hid(n))});
+G.onEngineStop(()=>{if(!window._z){window._z=1;G.zoomToFit(500,70)}});setTimeout(()=>{if(!window._z){window._z=1;G.zoomToFit(400,70)}},3500);G.d3Force('charge').strength(n=>n.id==='core'?-900:n.parent==='core'?-260:-60);G.d3Force('link').distance(l=>l.source.id==='core'?95:34);
+function hid(n){let p=n;while(p&&p.parent){const par=nodes.find(x=>x.id===p.parent);if(hidden.has(par&&par.id))return true;p=par}if(fl&&n.id!=='core'&&n.status!==fl&&!kids(n.id).some(k=>k.status===fl))return true;return false}
+function match(n){return n.title.toLowerCase().includes(q)||(n.agent&&n.agent.includes(q))}
+G.width(g.clientWidth).height(g.clientHeight);addEventListener('resize',()=>G.width(g.clientWidth).height(g.clientHeight));
+$('q').oninput=e=>{q=e.target.value.toLowerCase();const m=nodes.find(match);if(q&&m)G.centerAt(m.x,m.y,500).zoom(2.5,500)};$('flt').onchange=e=>{fl=e.target.value;G.nodeVisibility(n=>!hid(n))};
+function show(n){const a=AG[n.agent]||{},evs=ST.events.filter(e=>e.area===n.id||e.area===n.parent).slice(-5).reverse(),k=kids(n.id),b=bugBy[n.id]||[];
+ $('detail').style.display='block';$('detail').innerHTML=`<div style="float:right;cursor:pointer" onclick="this.parentNode.style.display='none'">✕</div><b>${n.title}</b><br><i class="dot" style="background:${COL[n.status]}"></i>${LAB[n.status]} · ${n.progress||0}%<div class="bar"><i style="width:${n.progress||0}%"></i></div>
+ <p class="mu">Agent: <b style="color:var(--tx)">${a.name||n.agent}</b> – ${a.scope||''}<br>Modell: ${a.model||'nicht verfügbar'}</p>${n.note?`<p>${n.note}</p>`:''}
+ ${k.length?'<b>Unteraufgaben</b><br>'+k.map(x=>`<i class="dot" style="background:${COL[x.status]}"></i>${x.title} (${x.progress||0}%)`).join('<br>')+'<br>':''}
+ ${n.files&&n.files.length?'<p><b>Dateien</b><br>'+n.files.join('<br>')+'</p>':''}${(n.deps||[]).length?'<p><b>Abhängig von</b> '+n.deps.join(', ')+'</p>':''}
+ ${b.length?'<p><b>Bugs</b><br>'+b.map(x=>`${x.id} [${x.status}] ${x.text}`).join('<br>')+'</p>':''}
+ <p><b>Letzte Aktivität</b><br>${evs.map(e=>e.ts.slice(5,16).replace('T',' ')+' '+e.action).join('<br>')||'–'}</p><p class="mu">Aktualisiert: ${n.updated||'–'}</p>`}
+// Statistik
+const leaf=N.filter(n=>n.parent&&n.parent!=='core'),cnt=s=>leaf.filter(n=>n.status===s).length;
+const bugs=ST.bugs,area=N.filter(n=>n.parent==='core');
+$('v_stats').innerHTML=`<div class="grid"><div class="card"><div class="mu">Gesamtfortschritt</div><div class="big">${N[0].progress}%</div><div class="bar"><i style="width:${N[0].progress}%"></i></div><div class="mu">Mittel aller Unteraufgaben (Bereiche ohne Aufgaben zählen 0 %)</div></div>
+<div class="card"><div class="mu">Aufgaben (Blätter)</div><div class="big">${leaf.length}</div>✔ ${cnt('done')} · ▶ ${cnt('run')+cnt('test')+cnt('opt')} · ⛔ ${cnt('blocked')} · ○ ${cnt('todo')}</div>
+<div class="card"><div class="mu">Bugs</div><div class="big">${bugs.length}</div>behoben ${bugs.filter(b=>b.status==='behoben').length} · offen ${bugs.filter(b=>b.status!=='behoben').length}</div>
+<div class="card"><div class="mu">Git</div><div class="big">${ST.commits}</div>Commits · Branch ${ST.branch}</div>
+<div class="card"><div class="mu">Build</div><div class="big">${ST.build.htmlKB??'–'} KB</div>index.html</div>
+<div class="card"><div class="mu">Assets</div><div class="big">${(ST.tasks.nodes.find(n=>n.id==='a_ph')?'26+7':'–')}</div>geladen (Poly Haven + Sketchfab)</div>
+<div class="card"><div class="mu">Performance (gemessen)</div>${ST.perf?`<div>${ST.perf.note||''}</div>`:'<div class="na">noch keine Messdatei (dev/perf.json); Desktop-Headless-Wert siehe Aufgabe p_meas</div>'}</div></div>
+<div class="card"><b>Fortschritt pro Bereich</b><table>${area.map(a=>`<tr><td><i class="dot" style="background:${COL[a.status]}"></i>${a.title}</td><td style="width:50%"><div class="bar"><i style="width:${a.progress||0}%"></i></div></td><td>${a.progress||0}%</td><td class="mu">${kids(a.id).length} Aufg.</td></tr>`).join('')}</table></div>
+<div class="card"><b>Commits</b><table>${ST.git.map(c=>`<tr><td>${c[0]}</td><td class="mu">${(c[1]||'').slice(0,16)}</td><td>${c[2]}</td></tr>`).join('')}</table></div>`;
+$('v_feed').innerHTML=ST.events.length?ST.events.slice().reverse().map(e=>`<div class="ev ${e.status}"><span class="mu">${e.ts.replace('T',' ').slice(0,16)}</span> <b>${(AG[e.agent]||{name:e.agent}).name}</b> · ${e.area} – ${e.action} <span class="mu">${(e.files||[]).join(', ')}</span></div>`).join(''):'<p class="mu">Keine Ereignisse.</p>';
+$('v_bugs').innerHTML=['neu','analyse','fix','test','behoben','wieder','blockiert'].map(s=>{const l=bugs.filter(b=>b.status===s);return l.length?`<div class="card"><b>${s}</b> (${l.length})<table>${l.map(b=>`<tr><td>${b.id}</td><td>${b.severity}</td><td>${b.text}<br><span class="mu">Ursache: ${b.cause||'–'} · Lösung: ${b.fix||'–'} · Knoten: ${b.task||'–'}</span></td></tr>`).join('')}</table></div>`:''}).join('')||'<p class="mu">Keine Bugs.</p>';
+$('v_tools').innerHTML=`<div class="card"><table><tr><th>Werkzeug</th><th>Status</th><th>Version/Info</th><th>Agent</th><th>Geprüft</th></tr>${ST.tools.map(t=>`<tr><td>${t.name}</td><td>${t.installed?(t.connected===false?'<span class="na">Verbindungsfehler</span>':'✔'):'<span style="color:#ff6b6b">fehlt</span>'}</td><td>${t.version||t.error||''}${t.note?'<br><span class="mu">'+t.note+'</span>':''}</td><td>${t.agent}</td><td class="mu">${(t.checked||'').slice(5,16)}</td></tr>`).join('')}</table></div><p class="mu">Quelle: dev/probe.js (führt die Befehle wirklich aus).</p>`;
+$('v_gal').innerHTML=ST.gallery.length?ST.gallery.map((x,i)=>`<div class="card"><b>${x.title}</b><div class="mu">${x.info||''}</div>${x.b?`<div class="cmp" id="c${i}"><img src="${x.ad||x.a}"><div class="top" style="width:50%"><img src="${x.bd||x.b}"></div><input type="range" min="0" max="100" value="50" oninput="this.previousSibling.style.width=this.value+'%'"></div><div class="mu">links/unten: ${x.a} · oben: ${x.b}</div>`:`<img style="max-width:100%" src="${x.ad||x.a}">`}</div>`).join(''):'<p class="mu">Keine Bilder.</p>';
+$('v_res').innerHTML=`<div class="card"><b>Claude-Ressourcen</b><p class="na">${ST.resources.note}</p><p>Verwendetes Modell: Hauptsession <b>claude-sonnet-5-5</b>. Subagenten/Modellwechsel: <b>nicht genutzt</b> (alle Agentenrollen wurden nacheinander in der Hauptsession übernommen).</p><p class="mu">Token, Kontext, Limits: nicht verfügbar.</p></div>`;
+</script></body></html>

@@ -6,3 +6,6 @@
 - Vor jedem Commit: `sh tests/run_logic.sh`, `NODE_PATH=$(npm root -g) node tests/smoke.js`, `node tests/fuzz.js`.
 - Kleine Commits; Branch `claude/upbeat-gates-hnkvz7`; keine PRs ohne Auftrag. Veröffentlichung: Artifact `449fea5a-2e02-4763-8b4e-3d268f0bfb68` (aktuelle Version vorher per get_artifact holen).
 - Dokumentation: nur `PROJEKT.md` (Status), `NEXT_STEPS.md`.
+
+## Command Center / Wiederaufnahme
+Siehe `dev/RESUME.md` (Aufgaben, Bugs, Ereignisse, Dashboard). `index.html` nie von Hand ändern; `models/test_*.glb` sind git-ignoriert.
