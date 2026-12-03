@@ -70,12 +70,12 @@ let _pa=null;const pick=(a,k)=>{if(!a||!a.length)return null;for(let j=0;j<a.len
 
 /* ---- Modelle ---- */
 const ROLE={
- operator:{vest:'#ff8a1f',helmet:'#ffffff',shirt:'#56627a',pants:'#3d4f7a',glove:'#e6bd2a'},
+ operator:{vest:'#ff8a1f',helmet:'#fbf0cc',shirt:'#56627a',pants:'#3d4f7a',glove:'#e6bd2a'},
  electrician:{vest:'#2f6fe0',helmet:'#2f6fe0',shirt:'#2a4f8a',pants:'#35508a',glove:'#c23030',noVest:1},
  mechanic:{vest:'#e8872a',helmet:'#f2c12a',shirt:'#c76a1c',pants:'#d0701c',glove:'#2a2d34',noVest:1},
- technologist:{vest:'#3fb85a',helmet:'#f4f4f0',shirt:'#f0f0ec',pants:'#56627a',glove:'#d8d8d0'},
- lab:{vest:'#f4f6f8',helmet:null,shirt:'#f4f6f8',pants:'#4a5160',glove:'#4fa6d8',coat:1},
- seller:{vest:'#e04040',helmet:'#f4f4f0',shirt:'#5a86c0',pants:'#46506a',glove:'#2a2d34'}};
+ technologist:{vest:'#3fb85a',helmet:'#fbf0cc',shirt:'#f4ebd0',pants:'#56627a',glove:'#d8d8d0'},
+ lab:{vest:'#f6edd0',helmet:null,shirt:'#f6edd0',pants:'#4a5160',glove:'#4fa6d8',coat:1},
+ seller:{vest:'#e04040',helmet:'#fbf0cc',shirt:'#5a86c0',pants:'#46506a',glove:'#2a2d34'}};
 const SK=['#e0b890','#c99a72','#f0cfae','#a8774f'];
 function bodyGeo(role,P,skin){const mb=new W3.MB();const B=(...a)=>mb.B(...a),C=(...a)=>mb.C(...a);
  B(0,.86,0,.38,.1,.22,'#3a3026');B(0,.87,.112,.07,.07,.02,'#b9a24a');
@@ -83,8 +83,8 @@ function bodyGeo(role,P,skin){const mb=new W3.MB();const B=(...a)=>mb.B(...a),C=
  else{B(0,.95,0,.40,.52,.22,P.shirt);B(0,1.4,0,.5,.1,.2,P.shirt);}
  if(!P.coat&&!P.noVest){B(0,.96,0,.43,.46,.245,P.vest);for(const y of [1.08,1.26])B(0,y,0,.435,.05,.25,'#f4f4f0');for(const sx of [-.11,.11]){B(sx,.97,.124,.05,.45,.01,'#f4f4f0');B(sx,.97,-.124,.05,.45,.01,'#f4f4f0');}}
  if(P.noVest){for(const y of [.8,1.2])B(0,y,0,.405,.045,.225,'#e6e6dc');B(0,.96,.112,.42,.03,.02,'#2a2d34');}
- mb.Ch(0,1.43,0,.045,.5,'x',P.coat?P.shirt:P.shirt,8);mb.Ch(.2,1.43,0,.07,.08,'x',P.shirt,8);mb.Ch(-.2,1.43,0,.07,.08,'x',P.shirt,8);B(0,1.45,.02,.14,.04,.12,'#e8e8e0');B(0,1.46,0,.1,.08,.1,skin);B(0,1.52,0,.17,.2,.18,skin);C(0,1.52,0,.098,.2,skin,10);
- for(const sx of [-1,1]){B(sx*.042,1.62,.092,.03,.022,.012,'#2a2420');B(sx*.098,1.58,0,.02,.06,.04,skin);}B(0,1.57,.098,.03,.05,.03,skin);B(0,1.54,.093,.06,.012,.01,'#8a5a4a');
+ mb.Ch(-.25,1.43,0,.045,.5,'x',P.coat?P.shirt:P.shirt,8);mb.Ch(.17,1.43,0,.07,.1,'x',P.shirt,8);mb.Ch(-.27,1.43,0,.07,.1,'x',P.shirt,8);B(0,1.45,.02,.14,.04,.12,'#e8e8e0');
+ for(const sx of [-1,1]){B(sx*.042,1.62,.092,.03,.022,.012,'#2a2420');}B(0,1.54,.093,.06,.012,.01,'#8a5a4a');
  for(const sx of [-1,1])B(sx*.045,1.655,.09,.05,.012,.012,'#3a2a20');
  if(P.helmet){C(0,1.66,0,.118,.06,P.helmet,12);C(0,1.71,0,.103,.07,P.helmet,12);B(0,1.66,.1,.23,.022,.1,P.helmet);B(0,1.78,-.01,.03,.02,.2,'#d9d9d2');B(0,1.62,-.115,.2,.05,.03,'#2a2d34');}
  else{C(0,1.66,0,.104,.08,'#4a3524',10);B(0,1.6,.1,.17,.035,.02,'#9fd0e0');}
@@ -105,11 +105,16 @@ function legGeo(P,role){const mb=new W3.MB();const C=(x,y,z,r,h,c,n)=>mb.C(x,y,z
 function armGeo(P,role,skin){const mb=new W3.MB();const C=(x,y,z,r,h,c,n)=>mb.C(x,y,z,r,h,c,n||9);const sl=P.shirt;
  C(0,-.06,0,.075,.1,P.coat?P.shirt:(P.noVest?P.shirt:P.vest));C(0,-.34,0,.058,.3,sl);C(0,-.6,.01,.05,.28,sl);
  C(0,-.62,.01,.056,.03,'#e6e6dc');mb.B(0,-.7,.015,.09,.11,.1,P.glove);mb.B(0,-.67,.07,.04,.03,.04,P.glove);return mb.mesh().children[0].geometry;}
-const NPCM={};let built=false,blob=null;
+const HAIR=['#2a1f18','#4a3524','#8a6a3a','#b8a070','#1c1c20','#6a3a24','#9a9a9a'];
+function headGeo(w){const mb=new W3.MB();mb.B(0,1.46,0,.1,.08,.1,w);mb.B(0,1.52,0,.17,.2,.18,w);mb.C(0,1.52,0,.098,.2,w,10);mb.B(0,1.52,.0,.15,.19,.2,w);
+ for(const sx of [-1,1])mb.B(sx*.098,1.58,0,.02,.06,.04,w);mb.B(0,1.57,.098,.03,.05,.03,w);mb.B(0,1.5,.09,.1,.04,.03,w);return mb.mesh().children[0].geometry;}
+function hairGeo(w){const mb=new W3.MB();mb.C(0,1.6,-.03,.104,.12,w,10);mb.B(0,1.6,-.1,.19,.1,.05,w);return mb.mesh().children[0].geometry;}
+let HEADS=[],HAIRS=[];const NPCM={};let built=false,blob=null;
 const CAP=14;
 function buildMeshes(){if(built)return;built=true;const sc=W3.scene;
  for(const role in ROLE){const P=ROLE[role];const mk=(g,n)=>{const im=new THREE.InstancedMesh(g,W3.MAT,n);im.frustumCulled=false;im.count=0;im.castShadow=false;sc.add(im);return im;};
   NPCM[role]={body:mk(bodyGeo(role,P,SK[0]),CAP),leg:mk(legGeo(P,role),CAP*2),arm:mk(armGeo(P,role,SK[0]),CAP*2)};}
+ {const mk2=g=>{const im=new THREE.InstancedMesh(g,W3.MAT,24);im.frustumCulled=false;im.castShadow=false;im.count=0;sc.add(im);return im;};HEADS=SK.map(c=>mk2(headGeo(c)));HAIRS=HAIR.map(c=>mk2(hairGeo(c)));}
  const bg=new THREE.CircleGeometry(.42,14);bg.rotateX(-Math.PI/2);
  blob=new THREE.InstancedMesh(bg,new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.26,depthWrite:false}),64);blob.frustumCulled=false;blob.count=0;blob.renderOrder=2;sc.add(blob);}
 /* ---- Agenten ---- */
@@ -118,7 +123,7 @@ const _M=new THREE.Matrix4(),_B=new THREE.Matrix4(),_U=new THREE.Matrix4(),_T=ne
 const _S=new THREE.Vector3(),_Z=new THREE.Quaternion(),_V=new THREE.Vector3(),_E=new THREE.Euler();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function onDuty(e){return e&&!e.absent&&e.unit!==-2&&shiftOf(e)===curShift();}
-function mkAgent(role,unit,key,staffRef){const a={key,role,unit,x:0,z:0,yaw:0,mode:'idle',ph:Math.random()*6,path:null,pi:0,timer:rnd(.5,3),step:0,sc:rnd(.96,1.05),spd:rnd(1.25,1.5),carry:false,tmp:false,leave:false,place:null,e:staffRef};return a;}
+function mkAgent(role,unit,key,staffRef){const a={key,role,unit,x:0,z:0,yaw:0,mode:'idle',ph:Math.random()*6,path:null,pi:0,timer:rnd(.5,3),step:0,sc:rnd(.95,1.06),wd:rnd(.92,1.1),si:(Math.random()*SK.length)|0,hi:(Math.random()*HAIR.length)|0,spd:rnd(1.25,1.5),carry:false,tmp:false,leave:false,place:null,e:staffRef};return a;}
 function spawnAt(a,pt){const f=pt&&nearestFree(pt.x!==undefined?pt.x:pt[0],pt.z!==undefined?pt.z:pt[1],2,30);if(f){a.x=f[0];a.z=f[1];}else{a.x=0;a.z=0;}}
 function rebuildRoster(){
  const want=[];S.staff.forEach((e,idx)=>{if(!onDuty(e))return;want.push([e.role,e.unit,e.id||('s'+idx),e]);});
@@ -176,13 +181,13 @@ function pose(a,dt){const ph=a.ph,m=a.mode,w=Math.sin(ph),c=Math.sin(ph*.5);P_.y
 const _ax=new THREE.Vector3(1,0,0),_ay=new THREE.Vector3(0,1,0);
 const rx=(m,a)=>{_Z.setFromAxisAngle(_ax,a);m.makeRotationFromQuaternion(_Z);return m;};
 function setInst(im,j,M){im.setMatrixAt(j,M);}
-function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0;
+function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0;const hc=HEADS.map(()=>0),hr=HAIRS.map(()=>0);
  const vis=W3.CS.zoom>.95;
  agents.forEach(a=>{const N=NPCM[a.role];if(!N)return;const j=cnt[a.role];if(j>=CAP)return;cnt[a.role]++;const p=pose(a);
-  _Z.setFromAxisAngle(_ay,a.yaw+P_.yaw);_V.set(a.x,P_.y,a.z);_S.set(a.sc,a.sc,a.sc);_B.compose(_V,_Z,_S);
+  _Z.setFromAxisAngle(_ay,a.yaw+P_.yaw);_V.set(a.x,P_.y,a.z);_S.set(a.sc*a.wd,a.sc,a.sc*a.wd);_B.compose(_V,_Z,_S);
   // Oberkörper: Neigung um die Hüfte
   _T.makeTranslation(0,.9,0);_U.copy(_B).multiply(_T).multiply(rx(_R,p.pit));_T.makeTranslation(0,-.9,0);_U.multiply(_T);
-  N.body.setMatrixAt(j,_U);
+  N.body.setMatrixAt(j,_U);if(hc[a.si]<24){HEADS[a.si].setMatrixAt(hc[a.si]++,_U);}if(hr[a.hi]<24){HAIRS[a.hi].setMatrixAt(hr[a.hi]++,_U);}
   _Z.setFromAxisAngle(_ay,a.yaw);_V.set(a.x,0,a.z);const B0=_Q.compose(_V,_Z,_S);
   for(let s=0;s<2;s++){const sx=s?1:-1;
    _T.makeTranslation(sx*.1,.92+P_.y*0,0);_M.copy(B0).multiply(_T).multiply(rx(_R,s?p.r:p.l));N.leg.setMatrixAt(j*2+s,_M);
@@ -190,6 +195,7 @@ function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0;
   if(nb<64){_V.set(a.x,.03,a.z);_Z.identity();_S.set(a.sc,1,a.sc);_P.compose(_V,_Z,_S);blob.setMatrixAt(nb++,_P);}});
  for(const r in NPCM){const N=NPCM[r];N.body.count=cnt[r];N.leg.count=cnt[r]*2;N.arm.count=cnt[r]*2;
   for(const k of ['body','leg','arm']){N[k].visible=vis;N[k].instanceMatrix.needsUpdate=true;}}
+ HEADS.forEach((m,k)=>{m.count=hc[k];m.visible=vis;m.instanceMatrix.needsUpdate=true;});HAIRS.forEach((m,k)=>{m.count=hr[k];m.visible=vis;m.instanceMatrix.needsUpdate=true;});
  blob.count=nb;blob.visible=vis;blob.instanceMatrix.needsUpdate=true;}
 /* ---- Update ---- */
 let mechCount=0;
@@ -208,6 +214,7 @@ W3.npcUpdate=function(dt){
   if(a.tmp&&a.mode==='repair'){mechCount++;const u=S.u[a.unit],sv=SERVICE[a.unit];
    if(sv&&W3.steamAt&&((clock*8)|0)%3===0&&((clock*8)|0)!==a._st){a._st=(clock*8)|0;W3.steamAt(a.x+Math.sin(a.yaw)*.7,1.3,a.z+Math.cos(a.yaw)*.7);}
    if(u&&((clock*.6+a.unit)|0)!==((clock*.6+a.unit-dt*.6)|0)&&typeof FX!=='undefined')FX.pop(a.unit,'Reparatur '+nf0(Math.min(1,u.rp||0)*100)+' %','#ffe45c');}}
+ for(let i=0;i<agents.length;i++)for(let j=i+1;j<agents.length;j++){const A=agents[i],B=agents[j],dx=B.x-A.x,dz=B.z-A.z,d=Math.hypot(dx,dz);if(d>0&&d<.55){const push=(.55-d)/2,ux=dx/d,uz=dz/d;const wa=A.mode==='walk'?1.6:.4,wb=B.mode==='walk'?1.6:.4,sum=wa+wb;const ax=A.x-ux*push*2*wa/sum,az=A.z-uz*push*2*wa/sum,bx=B.x+ux*push*2*wb/sum,bz=B.z+uz*push*2*wb/sum;if(free(ax,az,1)){A.x=ax;A.z=az;}if(free(bx,bz,1)){B.x=bx;B.z=bz;}}}
  W3.mechN=mechCount;draw();};
 /* ---- QA / Debug ---- */
 W3.nav={free,findPath,nearestFree,blk,dst,NX,NZ,CELL,OX,OZ,rebuild:()=>{navSig='';},agents};
