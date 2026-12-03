@@ -133,4 +133,21 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #title .tb.p{width:100%;margin-bottom:8px;padding:13px;font:700 16px system-ui;background:#2f7be0;border-color:#5b9cf0;color:#fff}
 #title .trow{display:flex;gap:8px;margin-top:8px}
 #title .ver{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 11px system-ui;color:#ffffff88;letter-spacing:1px}
-body:has(#title.on) #hud,body:has(#title.on) #side,body:has(#title.on) #nav,body:has(#title.on) #labels,body:has(#title.on) #coinbtn,body:has(#title.on) #bmbar,body:has(#title.on) #pot{visibility:hidden}
+body:has(#title.on:not(.out)) #hud,body:has(#title.on:not(.out)) #side,body:has(#title.on:not(.out)) #nav,body:has(#title.on:not(.out)) #labels,body:has(#title.on:not(.out)) #coinbtn,body:has(#title.on:not(.out)) #bmbar,body:has(#title.on:not(.out)) #pot{visibility:hidden}
+
+/* ===== Design-System v3: Anthrazit / Stahl, Blau als Akzent, flache Flächen ===== */
+:root{--bg:#1a2029;--bg2:#232b37;--line:#ffffff1f;--acc:#3b82e0;--ok:#3fb36b;--warn:#e8a02e;--bad:#e5534b}
+.pill,.hbtn{background:#1a2029d9;border:1px solid var(--line);box-shadow:0 6px 18px #0006;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hbtn:active{transform:scale(.94)}
+#boostChip{background:#e8a02e;border-color:#f3c46b;color:#2a1b00;box-shadow:0 6px 18px #0006}
+#boostChip.on{background:#e5534b;border-color:#f08a84;color:#fff;box-shadow:0 6px 18px #0006}
+#boostChip.cd{background:#3a4352;border-color:var(--line);color:#c9d1dc;box-shadow:0 6px 18px #0006}
+#help{background:#2a6fd0!important;border-color:#5b9cf0}
+.lv{background:#1a2029e6;border:1px solid #ffffff33;box-shadow:0 2px 8px #0007;border-radius:10px;padding:2px 8px 2px 6px;font:700 11.5px system-ui}
+.lv.bott{background:#9a6a14e6;border-color:#f3c46b88}.lv.brk{background:#a8322ce6;border-color:#f08a8488}
+.buy{background:#2f8f58;border:1px solid #6fd09a99;box-shadow:0 4px 12px #0007;border-radius:12px;font:700 12.5px system-ui}
+.buy.no{background:#3a4352;border-color:var(--line)}.buy.lk{background:#2a313d;border-color:var(--line)}
+nav{background:#1a2029e6!important;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#side{transition:opacity .2s}
+#side.min>:not(#sideT){display:none}
+#sideT{font-size:18px}

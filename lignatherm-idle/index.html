@@ -138,14 +138,31 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #title .tb.p{width:100%;margin-bottom:8px;padding:13px;font:700 16px system-ui;background:#2f7be0;border-color:#5b9cf0;color:#fff}
 #title .trow{display:flex;gap:8px;margin-top:8px}
 #title .ver{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 11px system-ui;color:#ffffff88;letter-spacing:1px}
-body:has(#title.on) #hud,body:has(#title.on) #side,body:has(#title.on) #nav,body:has(#title.on) #labels,body:has(#title.on) #coinbtn,body:has(#title.on) #bmbar,body:has(#title.on) #pot{visibility:hidden}
+body:has(#title.on:not(.out)) #hud,body:has(#title.on:not(.out)) #side,body:has(#title.on:not(.out)) #nav,body:has(#title.on:not(.out)) #labels,body:has(#title.on:not(.out)) #coinbtn,body:has(#title.on:not(.out)) #bmbar,body:has(#title.on:not(.out)) #pot{visibility:hidden}
+
+/* ===== Design-System v3: Anthrazit / Stahl, Blau als Akzent, flache Flächen ===== */
+:root{--bg:#1a2029;--bg2:#232b37;--line:#ffffff1f;--acc:#3b82e0;--ok:#3fb36b;--warn:#e8a02e;--bad:#e5534b}
+.pill,.hbtn{background:#1a2029d9;border:1px solid var(--line);box-shadow:0 6px 18px #0006;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hbtn:active{transform:scale(.94)}
+#boostChip{background:#e8a02e;border-color:#f3c46b;color:#2a1b00;box-shadow:0 6px 18px #0006}
+#boostChip.on{background:#e5534b;border-color:#f08a84;color:#fff;box-shadow:0 6px 18px #0006}
+#boostChip.cd{background:#3a4352;border-color:var(--line);color:#c9d1dc;box-shadow:0 6px 18px #0006}
+#help{background:#2a6fd0!important;border-color:#5b9cf0}
+.lv{background:#1a2029e6;border:1px solid #ffffff33;box-shadow:0 2px 8px #0007;border-radius:10px;padding:2px 8px 2px 6px;font:700 11.5px system-ui}
+.lv.bott{background:#9a6a14e6;border-color:#f3c46b88}.lv.brk{background:#a8322ce6;border-color:#f08a8488}
+.buy{background:#2f8f58;border:1px solid #6fd09a99;box-shadow:0 4px 12px #0007;border-radius:12px;font:700 12.5px system-ui}
+.buy.no{background:#3a4352;border-color:var(--line)}.buy.lk{background:#2a313d;border-color:var(--line)}
+nav{background:#1a2029e6!important;border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#side{transition:opacity .2s}
+#side.min>:not(#sideT){display:none}
+#sideT{font-size:18px}
 </style></head>
 <body>
 <canvas id="gl"></canvas>
 <div id="labels"></div><div id="fx"></div>
 <div id="hud"><div class="pill"><span class="cn" id="hudmoney"></span><div><div id="money">0 €</div><div id="inc"></div></div></div>
  <div style="display:flex;gap:8px"><button class="hbtn" id="boostChip" onclick="boost()"></button><button class="hbtn" id="mute" onclick="S.mute=!S.mute;render(true)"></button><button class="hbtn" id="cfg" onclick="settings()"></button></div></div>
-<div id="side"><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button><button class="hbtn" id="spd" onclick="cycleSpeed()">1×</button><button class="hbtn" id="bmb" onclick="toggleBM()"></button></div>
+<div id="side"><button class="hbtn" id="sideT" aria-label="Menü ein-/ausklappen"></button><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button><button class="hbtn" id="spd" onclick="cycleSpeed()">1×</button><button class="hbtn" id="bmb" onclick="toggleBM()"></button></div>
 <button id="coinbtn"></button>
 <div id="sheet"><div id="grab"></div><button id="ssz" aria-label="Größe">⇕</button><button id="sx" aria-label="Schließen">✕</button><div id="sbody"></div></div>
 <nav id="nav"></nav><div id="toast"></div><div id="ctxmsg">Grafik wird wiederhergestellt …</div><div id="modal"></div>
@@ -1578,7 +1595,7 @@ function buildVeg(){
  // Sträucher im Umfeld des Werks
  for(let i=0;i<260;i++){const a=r()*6.28,rr=70+r()*60;const x=Math.cos(a)*rr*1.2,z=Math.sin(a)*rr;if(!okTree(x,z)||Math.abs(x)<66&&Math.abs(z)<62)continue;bush.push([x,hgt(x,z),z,.6+r()*.7,r()*6]);}
  const dummy=new THREE.Object3D();const col=new THREE.Color();const made=[];
- const inst=(geo,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.receiveShadow=false;
+ const inst=(geo,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.userData.n=arr.length;im.userData.sh=!!shadow;im.receiveShadow=false;
   arr.forEach((a,i)=>{dummy.position.set(a[0],a[1]-.15,a[2]);dummy.rotation.set(0,a[4],0);const s=a[3];dummy.scale.set(s,s*(.9+((i*7)%10)/50),s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
    const t=.82+((i*13)%17)/17*.34;col.setRGB(t*(.95+((i*5)%9)/90),t,t*(.92+((i*11)%7)/70));im.setColorAt(i,col);});
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;scene.add(im);made.push(im);return im;};
@@ -2174,6 +2191,7 @@ renderer.domElement.addEventListener('webglcontextlost',ev=>{ev.preventDefault()
 renderer.domElement.addEventListener('webglcontextrestored',()=>{W3.ctxLost=false;W3.shadowDirty=true;lastU=null;try{W3.resize();W3.setQuality(Math.min(Q,2));}catch(e){console.warn(e);}const m=document.getElementById('ctxmsg');if(m)m.classList.remove('on');},false);
 W3.setQuality=function(q){q=Math.max(0,Math.min(4,q));Q=q;const dpr=window.devicePixelRatio||1;
  renderer.setPixelRatio(Math.min(dpr,DPRQ[q]));
+ {const f=[.3,.55,.8,1,1][q];(W3.vegMeshes||[]).forEach(m=>{m.count=Math.max(1,Math.floor((m.userData.n||m.count)*f));m.castShadow=q>=2&&!!m.userData.sh;});const ms=[512,1024,1024,2048,2048][q];if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
  W3.shadowEvery=SHQ[q];W3.shadowOn=q>=1;sun.castShadow=q>=1;W3.shadowDirty=true;
  renderer.setSize(window.innerWidth,window.innerHeight,false);W3.redrawNow();};
 /* ---------- Vorschaubilder (Spielicons aus den echten 3D-Modellen) ---------- */
@@ -2833,6 +2851,7 @@ function start(){
  $('help').textContent='?';$('bmb').innerHTML=IC.hammer;$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
  W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[CFG.q]||3);}
  window.addEventListener('resize',()=>{W3.resize();});
+ {const sd=$('side'),sb=$('sideT');const ap=()=>{sb.innerHTML=sd.classList.contains('min')?'☰':'✕';};try{if(localStorage.getItem('lt_side')==='1')sd.classList.add('min');}catch(e){}ap();sb.onclick=()=>{sd.classList.toggle('min');try{localStorage.setItem('lt_side',sd.classList.contains('min')?'1':'0');}catch(e){}ap();};}
  $('pot').onclick=collect;$('pbcancel').onclick=stopPlacing;
  render(true);$('load').style.display='none';
  const T=$('title');T.classList.add('on');titleMenu();$('t_cont').onclick=enterGame;$('t_new').onclick=newGameFromTitle;$('t_set').onclick=settings;$('t_sav').onclick=()=>savesSheet();$('t_stat').onclick=()=>S&&statsSheet();$('t_help').onclick=helpSheet;if(SAVEI.notice){const nn=SAVEI.notice;setTimeout(()=>savesSheet(nn),500);}

@@ -386,6 +386,7 @@ function start(){
  $('help').textContent='?';$('bmb').innerHTML=IC.hammer;$('hudmoney').innerHTML=IC.coin;$('cfg').innerHTML=IC.gear;$('rl').innerHTML=IC.rotL;$('rr').innerHTML=IC.rotR;$('rc').innerHTML=IC.center;$('coinbtn').innerHTML=IC.coin;
  W3.init();if(CFG.q!=='auto'){W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[CFG.q]||3);}
  window.addEventListener('resize',()=>{W3.resize();});
+ {const sd=$('side'),sb=$('sideT');const ap=()=>{sb.innerHTML=sd.classList.contains('min')?'☰':'✕';};try{if(localStorage.getItem('lt_side')==='1')sd.classList.add('min');}catch(e){}ap();sb.onclick=()=>{sd.classList.toggle('min');try{localStorage.setItem('lt_side',sd.classList.contains('min')?'1':'0');}catch(e){}ap();};}
  $('pot').onclick=collect;$('pbcancel').onclick=stopPlacing;
  render(true);$('load').style.display='none';
  const T=$('title');T.classList.add('on');titleMenu();$('t_cont').onclick=enterGame;$('t_new').onclick=newGameFromTitle;$('t_set').onclick=settings;$('t_sav').onclick=()=>savesSheet();$('t_stat').onclick=()=>S&&statsSheet();$('t_help').onclick=helpSheet;if(SAVEI.notice){const nn=SAVEI.notice;setTimeout(()=>savesSheet(nn),500);}

@@ -236,7 +236,7 @@ function buildVeg(){
  // Sträucher im Umfeld des Werks
  for(let i=0;i<260;i++){const a=r()*6.28,rr=70+r()*60;const x=Math.cos(a)*rr*1.2,z=Math.sin(a)*rr;if(!okTree(x,z)||Math.abs(x)<66&&Math.abs(z)<62)continue;bush.push([x,hgt(x,z),z,.6+r()*.7,r()*6]);}
  const dummy=new THREE.Object3D();const col=new THREE.Color();const made=[];
- const inst=(geo,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.receiveShadow=false;
+ const inst=(geo,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.userData.n=arr.length;im.userData.sh=!!shadow;im.receiveShadow=false;
   arr.forEach((a,i)=>{dummy.position.set(a[0],a[1]-.15,a[2]);dummy.rotation.set(0,a[4],0);const s=a[3];dummy.scale.set(s,s*(.9+((i*7)%10)/50),s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
    const t=.82+((i*13)%17)/17*.34;col.setRGB(t*(.95+((i*5)%9)/90),t,t*(.92+((i*11)%7)/70));im.setColorAt(i,col);});
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;scene.add(im);made.push(im);return im;};
