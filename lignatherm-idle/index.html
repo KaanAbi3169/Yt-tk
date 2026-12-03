@@ -137,6 +137,10 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #bmbar button:disabled{background:#59606d;box-shadow:0 3px 0 #333;opacity:.7}#bmbar button.g{background:linear-gradient(#58d06f,#2f9c48);box-shadow:0 3px 0 #1d6f31}#bmbar button.o{background:linear-gradient(#ffa13a,#ee7a10);box-shadow:0 3px 0 #a2500a}
 
 #ctxmsg{display:none;position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:60;background:#1f2430ee;color:#fff;padding:14px 18px;border-radius:12px;font-size:14px}#ctxmsg.on{display:block}
+
+#sheet{position:fixed}#ssz,#sx{position:absolute;top:4px;width:30px;height:26px;border:0;border-radius:8px;background:#d5dbe8;color:#445;font-size:14px;z-index:2}#ssz{right:44px}#sx{right:8px}
+#sheet.sz0{max-height:26vh}#sheet.sz2{max-height:calc(100vh - 150px - env(safe-area-inset-top))}
+#inc.neg{color:#ff8a80}
 </style></head>
 <body>
 <canvas id="gl"></canvas>
@@ -145,7 +149,7 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
  <div style="display:flex;gap:8px"><button class="hbtn" id="boostChip" onclick="boost()"></button><button class="hbtn" id="mute" onclick="S.mute=!S.mute;render(true)"></button><button class="hbtn" id="cfg" onclick="settings()"></button></div></div>
 <div id="side"><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button><button class="hbtn" id="spd" onclick="cycleSpeed()">1×</button><button class="hbtn" id="bmb" onclick="toggleBM()"></button></div>
 <button id="coinbtn"></button>
-<div id="sheet"><div id="grab"></div><div id="sbody"></div></div>
+<div id="sheet"><div id="grab"></div><button id="ssz" aria-label="Größe">⇕</button><button id="sx" aria-label="Schließen">✕</button><div id="sbody"></div></div>
 <nav id="nav"></nav><div id="toast"></div><div id="ctxmsg">Grafik wird wiederhergestellt …</div><div id="modal"></div>
 <div id="tut"></div>
 <div id="pot"><svg viewBox="0 0 72 72" width="74" height="74"><circle cx="36" cy="36" r="30" fill="#1d2438ee" stroke="#ffffff22" stroke-width="7"/><circle class="ring" cx="36" cy="36" r="30" fill="none" stroke="#5fe27a" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 36 36)"/></svg><div class="mid"><div class="amt">0 %</div><div class="val">0 €</div></div></div>
@@ -983,12 +987,12 @@ const MATG=new THREE.MeshBasicMaterial({vertexColors:true});W3.glowMat=MATG;
 
 /* Detail-Shader: Wandfugen, Verschmutzung, Dachpatina (ohne UVs, im Weltraum) */
 const NOISE='float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}';
-W3.themeU={value:new THREE.Color(1,1,1)};W3.cutU={value:0};
+W3.themeU={value:new THREE.Color(1,1,1)};W3.cutU={value:0};W3.modU={value:1};
 MAT.onBeforeCompile=sh=>{
- sh.uniforms.uTheme=W3.themeU;sh.uniforms.uCut=W3.cutU;
+ sh.uniforms.uTheme=W3.themeU;sh.uniforms.uCut=W3.cutU;sh.uniforms.uMod=W3.modU;
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;')
   .replace('#include <begin_vertex>','#include <begin_vertex>\n vec4 _wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n _wp=instanceMatrix*_wp;\n#endif\n _wp=modelMatrix*_wp; vWP=_wp.xyz; vWN=normalize(mat3(modelMatrix)*normal);');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform vec3 uTheme;uniform float uCut;\n'+NOISE)
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform vec3 uTheme;uniform float uCut;uniform float uMod;\n'+NOISE)
   .replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 nn=normalize(vWN);float up=smoothstep(.55,.9,nn.y);float side=1.-up;
   float sy=fract(vWP.y/1.5);float seam=side*smoothstep(.05,.0,min(sy,1.-sy))*.11;
@@ -996,6 +1000,7 @@ MAT.onBeforeCompile=sh=>{
   float grime=vn(vec2(vWP.x+vWP.z,vWP.y)*vec2(.8,.22));float streak=side*grime*.15;
   float roof=up*(vn(vWP.xz*.22)*.55+vn(vWP.xz*1.1)*.45)*.20;
   float tex=1.-seam-low-streak-roof;diffuseColor.rgb*=tex*mix(vec3(1.),uTheme,.55*side+.3*up);
+  {float rib=side*(.5+.5*sin((vWP.x+vWP.z)*13.))*.07*uMod;float ao=side*smoothstep(1.5,0.,vWP.y)*.2*uMod;float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lm),.2*uMod)*(1.-rib-ao);}
   if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`);};
 W3.renderer=renderer;W3.scene=scene;W3.cam=cam;W3.sun=sun;W3.MAT=MAT;
 /* ---------- Geometrie-Baukasten ---------- */
@@ -2414,9 +2419,11 @@ let CFG={q:'auto',eco:false};
 function cfgLoad(){try{Object.assign(CFG,JSON.parse(localStorage.getItem('lig_cfg')||'{}'));}catch(e){}}
 function cfgSave(){try{localStorage.setItem('lig_cfg',JSON.stringify(CFG));}catch(e){}}
 function settings(){showModal(`<h1>Einstellungen</h1><div class="kv">Grafikqualität</div><div class="seg">${['auto','ultra','hoch','mittel','niedrig'].map(q=>`<button class="${CFG.q===q?'on':''}" onclick="setQ('${q}')">${q}</button>`).join('')}</div>
+ <div class="kv">Grafikstil</div><div class="seg"><button class="${CFG.mod===0?'':'on'}" onclick="setStyle(1)">Modern</button><button class="${CFG.mod===0?'on':''}" onclick="setStyle(0)">Klassisch</button></div>
  <div class="kv">Energiesparen (30 FPS)</div><div class="seg"><button class="${CFG.eco?'on':''}" onclick="CFG.eco=true;cfgSave();settings()">An</button><button class="${CFG.eco?'':'on'}" onclick="CFG.eco=false;cfgSave();settings()">Aus</button></div>
  <div class="kv">Ton</div><div class="seg"><button class="${S.mute?'':'on'}" onclick="S.mute=false;settings();render(true)">An</button><button class="${S.mute?'on':''}" onclick="S.mute=true;settings();render(true)">Aus</button></div>
  <div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button><button class="btn" onclick="savesSheet()">Spielstände</button><button class="btn red" onclick="askReset()">Spielstand löschen</button></div>`);}
+function setStyle(v){CFG.mod=v;W3.modU.value=v;cfgSave();try{W3.redrawNow();}catch(e){}settings();}
 function setQ(q){CFG.q=q;cfgSave();if(q==='auto'){W3.lockQ=false;}else{W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[q]);}settings();}
 function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird gelöscht. Ein Backup bleibt unter Einstellungen → Spielstände erhalten.</p><div class="btnrow"><button class="btn red" onclick="resetAll()">Ja, löschen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 /* ---------- Speichern / Laden ---------- */
@@ -2435,7 +2442,7 @@ function loop(t){
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
  updateLabels();
- if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
+ if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);{const nt=income()-opexRate();$('inc').textContent=(nt>=0?'+':'−')+eur(Math.abs(nt))+'/s netto';$('inc').classList.toggle('neg',nt<0);}}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
 function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();render(true);}
@@ -2467,7 +2474,7 @@ function importBox(){showModal(`<h1>Import</h1><p>JSON-Text einfügen. Der Stand
 function statsSheet(){const st=S.stats||{};showModal(`<h1>Statistiken</h1><div class="card"><div class="kv">Gesamtverdienst<b>${eur(S.total||0)}</b></div><div class="kv">Kasse<b>${eur(S.money)}</b></div><div class="kv">Prestige-Stufe<b>${S.pl||0}</b></div><div class="kv">Maschinen<b>${S.u.length}</b></div><div class="kv">Spielzeit<b>${Math.round((S.gt||0)/60)} min</b></div></div><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
 function helpSheet(){showModal(`<h1>Hilfe</h1><p>Baue Maschinen in der Reihenfolge Hackschnitzel → Trocknung → Formung → Presse → Aushärtung. Lade Rohstoffe, halte Mitarbeiter und Wartung im Blick, erfülle Aufträge. Im Spiel zeigt das ?-Symbol den nächsten sinnvollen Schritt.</p><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
 function start(){
- cfgLoad();let old=false;try{old=!load()&&!!(localStorage.getItem('lignatherm_idle_v3')||localStorage.getItem('lignatherm_idle_v2'));}catch(e){}
+ cfgLoad();W3.modU.value=CFG.mod===0?0:1;UI.sz=CFG.sz!=null?CFG.sz:1;applySheetSize();let old=false;try{old=!load()&&!!(localStorage.getItem('lignatherm_idle_v3')||localStorage.getItem('lignatherm_idle_v2'));}catch(e){}
  S=load()||newState();OFFS=Number.isFinite(S.off)?S.off:0;if(!S.goals)S.goals={};if(SAVEI.notice&&stoGet(KEY)&&!parseSave(stoGet(KEY)).s)SAVEI.hold=true;
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  sanitizeState();
@@ -2483,7 +2490,9 @@ function start(){
  setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  last=performance.now();requestAnimationFrame(loop);
 }
-$('grab').onclick=closeSheet;
+function sheetSize(d){UI.sz=((UI.sz==null?1:UI.sz)+(d||1))%3;applySheetSize();try{CFG.sz=UI.sz;cfgSave();}catch(e){}}
+function applySheetSize(){const s=$('sheet');s.classList.remove('sz0','sz1','sz2');s.classList.add('sz'+(UI.sz==null?1:UI.sz));}
+$('grab').onclick=()=>sheetSize(1);$('ssz').onclick=()=>sheetSize(1);$('sx').onclick=closeSheet;
 window.addEventListener('DOMContentLoaded',()=>setTimeout(start,30));
 window.G={get S(){return S},W3,render,selectStation,openSheet,UI,tick:gameTick,enterGame};
 

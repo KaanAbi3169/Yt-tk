@@ -318,9 +318,11 @@ let CFG={q:'auto',eco:false};
 function cfgLoad(){try{Object.assign(CFG,JSON.parse(localStorage.getItem('lig_cfg')||'{}'));}catch(e){}}
 function cfgSave(){try{localStorage.setItem('lig_cfg',JSON.stringify(CFG));}catch(e){}}
 function settings(){showModal(`<h1>Einstellungen</h1><div class="kv">Grafikqualität</div><div class="seg">${['auto','ultra','hoch','mittel','niedrig'].map(q=>`<button class="${CFG.q===q?'on':''}" onclick="setQ('${q}')">${q}</button>`).join('')}</div>
+ <div class="kv">Grafikstil</div><div class="seg"><button class="${CFG.mod===0?'':'on'}" onclick="setStyle(1)">Modern</button><button class="${CFG.mod===0?'on':''}" onclick="setStyle(0)">Klassisch</button></div>
  <div class="kv">Energiesparen (30 FPS)</div><div class="seg"><button class="${CFG.eco?'on':''}" onclick="CFG.eco=true;cfgSave();settings()">An</button><button class="${CFG.eco?'':'on'}" onclick="CFG.eco=false;cfgSave();settings()">Aus</button></div>
  <div class="kv">Ton</div><div class="seg"><button class="${S.mute?'':'on'}" onclick="S.mute=false;settings();render(true)">An</button><button class="${S.mute?'on':''}" onclick="S.mute=true;settings();render(true)">Aus</button></div>
  <div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button><button class="btn" onclick="savesSheet()">Spielstände</button><button class="btn red" onclick="askReset()">Spielstand löschen</button></div>`);}
+function setStyle(v){CFG.mod=v;W3.modU.value=v;cfgSave();try{W3.redrawNow();}catch(e){}settings();}
 function setQ(q){CFG.q=q;cfgSave();if(q==='auto'){W3.lockQ=false;}else{W3.lockQ=true;W3.setQuality({ultra:4,hoch:3,mittel:2,niedrig:1}[q]);}settings();}
 function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird gelöscht. Ein Backup bleibt unter Einstellungen → Spielstände erhalten.</p><div class="btnrow"><button class="btn red" onclick="resetAll()">Ja, löschen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 /* ---------- Speichern / Laden ---------- */
@@ -339,7 +341,7 @@ function loop(t){
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
  updateLabels();
- if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);$('inc').textContent='+'+eur(income())+'/s';}
+ if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);{const nt=income()-opexRate();$('inc').textContent=(nt>=0?'+':'−')+eur(Math.abs(nt))+'/s netto';$('inc').classList.toggle('neg',nt<0);}}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
 function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();render(true);}
@@ -371,7 +373,7 @@ function importBox(){showModal(`<h1>Import</h1><p>JSON-Text einfügen. Der Stand
 function statsSheet(){const st=S.stats||{};showModal(`<h1>Statistiken</h1><div class="card"><div class="kv">Gesamtverdienst<b>${eur(S.total||0)}</b></div><div class="kv">Kasse<b>${eur(S.money)}</b></div><div class="kv">Prestige-Stufe<b>${S.pl||0}</b></div><div class="kv">Maschinen<b>${S.u.length}</b></div><div class="kv">Spielzeit<b>${Math.round((S.gt||0)/60)} min</b></div></div><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
 function helpSheet(){showModal(`<h1>Hilfe</h1><p>Baue Maschinen in der Reihenfolge Hackschnitzel → Trocknung → Formung → Presse → Aushärtung. Lade Rohstoffe, halte Mitarbeiter und Wartung im Blick, erfülle Aufträge. Im Spiel zeigt das ?-Symbol den nächsten sinnvollen Schritt.</p><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
 function start(){
- cfgLoad();let old=false;try{old=!load()&&!!(localStorage.getItem('lignatherm_idle_v3')||localStorage.getItem('lignatherm_idle_v2'));}catch(e){}
+ cfgLoad();W3.modU.value=CFG.mod===0?0:1;UI.sz=CFG.sz!=null?CFG.sz:1;applySheetSize();let old=false;try{old=!load()&&!!(localStorage.getItem('lignatherm_idle_v3')||localStorage.getItem('lignatherm_idle_v2'));}catch(e){}
  S=load()||newState();OFFS=Number.isFinite(S.off)?S.off:0;if(!S.goals)S.goals={};if(SAVEI.notice&&stoGet(KEY)&&!parseSave(stoGet(KEY)).s)SAVEI.hold=true;
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  sanitizeState();
@@ -387,6 +389,8 @@ function start(){
  setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
  last=performance.now();requestAnimationFrame(loop);
 }
-$('grab').onclick=closeSheet;
+function sheetSize(d){UI.sz=((UI.sz==null?1:UI.sz)+(d||1))%3;applySheetSize();try{CFG.sz=UI.sz;cfgSave();}catch(e){}}
+function applySheetSize(){const s=$('sheet');s.classList.remove('sz0','sz1','sz2');s.classList.add('sz'+(UI.sz==null?1:UI.sz));}
+$('grab').onclick=()=>sheetSize(1);$('ssz').onclick=()=>sheetSize(1);$('sx').onclick=closeSheet;
 window.addEventListener('DOMContentLoaded',()=>setTimeout(start,30));
 window.G={get S(){return S},W3,render,selectStation,openSheet,UI,tick:gameTick,enterGame};
