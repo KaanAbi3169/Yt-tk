@@ -130,3 +130,5 @@ details ol{padding-left:18px;margin:6px 0}details ol li{margin:4px 0}
 #bmbar.on{display:block}#bmbar .t{color:#fff;font:800 12px system-ui;margin:0 4px 6px;display:flex;justify-content:space-between;align-items:center}
 #bmbar .r{display:flex;gap:6px;flex-wrap:wrap}#bmbar button{flex:1 1 30%;border:0;border-radius:10px;padding:8px 4px;font:900 11.5px system-ui;color:#fff;background:linear-gradient(#4a58ee,#2f3cc4);box-shadow:0 3px 0 #1b2390}
 #bmbar button:disabled{background:#59606d;box-shadow:0 3px 0 #333;opacity:.7}#bmbar button.g{background:linear-gradient(#58d06f,#2f9c48);box-shadow:0 3px 0 #1d6f31}#bmbar button.o{background:linear-gradient(#ffa13a,#ee7a10);box-shadow:0 3px 0 #a2500a}
+
+#ctxmsg{display:none;position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:60;background:#1f2430ee;color:#fff;padding:14px 18px;border-radius:12px;font-size:14px}#ctxmsg.on{display:block}

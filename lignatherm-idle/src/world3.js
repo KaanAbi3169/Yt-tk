@@ -197,7 +197,9 @@ function applyCam(){
  cam.zoom=CS.zoom;cam.left=-CS.hw;cam.right=CS.hw;cam.top=CS.hh+CS.shift;cam.bottom=-CS.hh+CS.shift;cam.updateProjectionMatrix();cam.updateMatrixWorld();
  // Sonne folgt Kamera-Ziel, damit der Schattenbereich scharf bleibt
  }
-W3.resize=function(){const W=window.innerWidth,H=window.innerHeight;renderer.setSize(W,H,false);CS.hw=50;CS.hh=50*H/W;W3.W=W;W3.H=H;applyCam();};
+W3.resize=function(){const W=window.innerWidth,H=window.innerHeight;renderer.setSize(W,H,false);CS.hw=50;CS.hh=50*H/W;W3.W=W;W3.H=H;applyCam();W3.redrawNow();};
+/* Sofort neu zeichnen: setSize/setPixelRatio leeren den Puffer – ohne direktes Zeichnen kann ein schwarzes Bild sichtbar werden */
+W3.redrawNow=function(){try{if(!W3.ctxLost)renderer.render(scene,cam);}catch(e){console.warn('redraw',e);}};
 W3.focus=function(i,z){const p=posOf(i);CS.gtx=p[0];CS.gtz=p[1];CS.gzoom=z||2.1;};
 W3.focusSlot=function(k,z){CS.gtx=SL[k][0];CS.gtz=SL[k][1];CS.gzoom=z||2.1;};
 W3.setShift=function(frac){CS.sfrac=frac*.5;};
@@ -219,10 +221,14 @@ let Q=2;W3.quality=()=>Q;
 const MOBILE=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)||('ontouchstart' in window&&screen.width<900);
 W3.mobile=MOBILE;
 const DPRQ=[0.9,1.15,1.5,2.0,3.0],SHQ=[0,24,8,3,1];
+/* WebGL Context Loss: Spielstand liegt im Speicher (S) und wird gespeichert; nach Wiederherstellung neu aufbauen */
+W3.ctxLost=false;
+renderer.domElement.addEventListener('webglcontextlost',ev=>{ev.preventDefault();W3.ctxLost=true;try{save&&save();}catch(e){}const m=document.getElementById('ctxmsg');if(m)m.classList.add('on');},false);
+renderer.domElement.addEventListener('webglcontextrestored',()=>{W3.ctxLost=false;W3.shadowDirty=true;lastU=null;try{W3.resize();W3.setQuality(Math.min(Q,2));}catch(e){console.warn(e);}const m=document.getElementById('ctxmsg');if(m)m.classList.remove('on');},false);
 W3.setQuality=function(q){q=Math.max(0,Math.min(4,q));Q=q;const dpr=window.devicePixelRatio||1;
  renderer.setPixelRatio(Math.min(dpr,DPRQ[q]));
  W3.shadowEvery=SHQ[q];W3.shadowOn=q>=1;sun.castShadow=q>=1;W3.shadowDirty=true;
- renderer.setSize(window.innerWidth,window.innerHeight,false);};
+ renderer.setSize(window.innerWidth,window.innerHeight,false);W3.redrawNow();};
 /* ---------- Vorschaubilder (Spielicons aus den echten 3D-Modellen) ---------- */
 const thumbCache={};let thumbRT=null;
 const thumbQ=[];W3.thumb=function(i,t){const key=i+'_'+t;if(thumbCache[key])return thumbCache[key];if(!thumbQ.some(x=>x[2]===key))thumbQ.push([i,t,key]);return 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';};
