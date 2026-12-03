@@ -1972,8 +1972,17 @@ function grow(c,t,w){if(t<3)return c;const mb=new MB(),K=W3.kit;
  if(t>=5){mb.B(0,6.2,-4.7,9.2,.12,.5,'#6c7a8f');for(let i=0;i<9;i++)mb.B(-4.1+i*1.0,6.0,-4.7,.1,.2,.3,'#ffcf33',0,true);}
  if(t>=6){mb.B(-4.9,0,0,.3,.3,9.6,'#ffcf33');mb.B(4.9,0,0,.3,.3,9.6,'#ffcf33');}
  c.grp.add(mb.mesh());return c;}
-const wrap=f=>(t,L)=>{const c=f(t,L);const s=1+0.02*Math.min(t,6);c.grp.scale.set(s,s,s);return grow(c,t);};
-const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager};W3.MODELS={plot};for(const k in MD)W3.MODELS[k]=wrap(MD[k]);
+const ANX={refiner:'#c8553d',trockner:'#d9a02a',evojet:'#2f6fb5',form:'#3a8aa0',presse:'#8a5fb0',wasser:'#3fa0a8',saege:'#d96a2a',profil:'#5a7d4a',verpack:'#2f6fb5',lager:'#8d939d',brennstoff:'#7a6a4a'};
+function annex(c,t,k){ // Ausbaustufen-Anbauten am Anlagenrand (Schaltschrank-Container, Rohrtrasse, Tank, Abluftkamin)
+ if(t<1||!ANX[k])return;const mb=new MB(),ac=ANX[k];
+ if(t>=1){for(let z=-5;z<=5;z+=2.5)mb.B(-6.0,0,z,.16,2.4,.16,'#59606d');mb.Beam(-6.0,2.3,-5,-6.0,2.3,5,.12,'#8d939d');mb.Beam(-6.0,1.7,-5,-6.0,1.7,5,.16,ac);mb.Beam(-6.0,1.2,-5,-6.0,1.2,5,.12,'#c9ced8');}
+ if(t>=2){mb.B(5.8,0,-5.4,2.6,2.7,2.4,'#dfe3e8');mb.B(5.8,2.7,-5.4,2.8,.18,2.6,ac);mb.B(5.8,0,-4.18,1.0,2.0,.05,'#59606d');for(let i=0;i<3;i++)mb.B(4.5,.8+i*.55,-5.4,.04,.3,1.8,'#8d939d');}
+ if(t>=3){mb.C(-5.2,0,5.4,1.05,3.4,'#eef1f5',14);mb.K(-5.2,3.4,5.4,1.1,.5,'#aeb7c4',14);mb.B(-4.1,0,5.4,.1,3.3,.35,'#59606d');mb.B(-5.2,1.0,5.4,2.1,.1,.1,ac);}
+ if(t>=4){mb.C(5.8,0,5.6,.4,7.5,'#d9dde3',10);for(const y of [3.2,5.4])mb.C(5.8,y,5.6,.41,.7,'#d83a2a',10);mb.B(5.8,7.5,5.6,.9,.14,.9,'#59606d');}
+ if(t>=5){mb.B(2.2,0,-6.0,2.4,2.4,1.8,'#e7eaee');mb.B(2.2,2.4,-6.0,2.6,.18,2.0,'#2f6fb5');K.hazard(mb,0,.04,5.2,3.0,.1);for(let i=0;i<4;i++)mb.B(-1.5+i*1.0,3.0,-6.2,.7,.05,.5,'#3a6fc4');}
+ c.grp.add(mb.mesh());}
+const wrap=(f,k)=>(t,L)=>{const c=f(t,L);annex(c,t,k);const s=1+0.02*Math.min(t,6);c.grp.scale.set(s,s,s);return grow(c,t);};
+const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager};W3.MODELS={plot};for(const k in MD)W3.MODELS[k]=wrap(MD[k],k);
 })();
 
 /* Teil 3: Szene (Einheiten, Netze, Fahrzeuge), Arbeiter, Partikel, Kamera, Qualität, Vorschaubilder */

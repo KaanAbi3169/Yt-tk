@@ -6,10 +6,10 @@ Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `doc
 ## Umgesetzt
 - **Landschaft** (`src/env.js`): Gelände mit Splat-Shader (Gras, Erde, Fels, Schotter, Asphalt als PBR-Texturen mit Normal-Maps), Fluss als animiertes Band, Laub- und Nadelbäume mit unregelmäßigen, glatt schattierten Kronen (Instancing, Nah/Fern-LOD, Windbewegung), Sträucher, Wohnhäuser, Strommasten mit Leitungen, Berge im Hintergrund. Wald-/Feldverteilung über Dichtefunktionen statt Raster.
 - **Werkhof:** Asphalt mit Rinnen, Gullys, Ölflecken, Bordstein; unbebaute Plots als verdichteter Schotter; **Baugitter und Rahmen nur im Baumodus**. Paletten, Poller, Schilder, Rohrbrücke, Hecke, Pförtnerhaus/Schranke/Waage (schon vorhanden).
-- **Rendering:** Standard-PBR-Material mit Rippen-Bump, Verwitterung, analytischer Himmelsspiegelung (IBL über PMREM funktionierte im Test-Renderer nicht und wurde verworfen). Farbkette bewusst display-referiert, kein Tone-Mapping. Nacht: Lichtpfützen unter Lampen.
+- **Rendering:** Standard-PBR-Material mit Rippen-Bump, Verwitterung, analytischer Himmelsspiegelung (IBL über PMREM funktionierte im Test-Renderer nicht und wurde verworfen). Farbkette bewusst display-referiert, kein Tone-Mapping. Nacht: Lichtpfützen unter Lampen, warm beleuchtete Fenster (eigenes Fenstermaterial mit Tag/Nacht-Tönung, je Scheibe unterschiedlich hell). Wetter: Regen/Schnee/Sturm dämpfen Sonne, Himmel und Nebel.
 - **Hauptmenü:** echte 3D-Welt als Hintergrund mit langsamer Kamerafahrt, anthrazites Panel, neues Logo.
 - **UI:** Design-System (Anthrazit, Blau als Akzent, flache Flächen), einklappbares Seitenmenü.
-- **Ausbaustufen:** Hackschnitzel-Annahme (2→4 Silos, Entstaubung, Steuerhaus, Überdachung, Rotlichter/Wiegebrücke) und Energiezentrale (Economiser, Turbinenhalle, Elektrofilter, Rückkühler, zweiter Kamin) wachsen jetzt sichtbar mit der Stufe. Die übrigen Anlagen sind noch nicht in diesem Maß überarbeitet.
+- **Ausbaustufen:** Hackschnitzel-Annahme (2→4 Silos, Entstaubung, Steuerhaus, Überdachung, Rotlichter/Wiegebrücke) und Energiezentrale (Economiser, Turbinenhalle, Elektrofilter, Rückkühler, zweiter Kamin) wachsen jetzt sichtbar mit der Stufe. Alle übrigen Anlagen bekommen stufenweise Anbauten (Rohrtrasse, Schaltschrank-Container, Tank, Abluftkamin, zweiter Container mit Warnmarkierung); die Grundmodelle selbst blieben unverändert.
 - **Qualitätsstufen** Niedrig/Mittel/Hoch/Ultra: Auflösung, Schattenfrequenz und -größe, Baum-Schatten, Vegetationsmenge.
 
 ## Behobene Grafikfehler
@@ -21,6 +21,6 @@ Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `doc
 ## Nicht umgesetzt / ehrliche Grenzen
 - Keine GLB-Modelle, keine echten Referenzbilder erhalten (nur Textbeschreibung).
 - Bäume und Felder wirken noch stilisiert, nicht fotorealistisch; Felder sind Streifenmuster.
-- Ausbaustufen nur bei Annahme und Energiezentrale überarbeitet; Elektrofilter/Kamin 2 der Energiezentrale und einige Annahme-Details liegen in der Ansicht teils verdeckt. Keine neuen Lkw/Arbeiter-Modelle, keine Regen-/Winter-Stimmungsüberarbeitung, kein SSAO/Postprocessing, keine beleuchteten Fenster.
+- Grundmodelle von Refiner, Trockner, Presse usw. unverändert; Elektrofilter/Kamin 2 der Energiezentrale und einige Annahme-Details liegen in der Ansicht teils verdeckt. Keine neuen Lkw/Arbeiter-Modelle, kein SSAO/Postprocessing; die Wetterstimmung ist nur eine Farb-/Lichtdämpfung.
 - Menühintergrund bei neuem Spiel: nur leerer Werkhof, keine Fahrzeuge/Arbeiter/Dampf.
 - **Leistung nicht auf iPhone gemessen.** Im Software-Renderer 360–440 ms/Bild über alle Stufen (nicht aussagekräftig).
