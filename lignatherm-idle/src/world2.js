@@ -29,7 +29,12 @@ function annahme(t){const c=newCtx(),mb=new MB();const hs=11+Math.min(t,4)*2,r=1
  // Aufgabetrichter (Abkippstelle) mit Rost und Mauern
  mb.B(1.5,0,3.7,3.6,.5,2.2,'#a2a7b0');mb.B(.0,.5,3.7,.4,1.3,2.2,'#8d939d');mb.B(3.0,.5,3.7,.4,1.3,2.2,'#8d939d');mb.B(1.5,.5,4.7,3.6,.8,.3,'#8d939d');K.hazard(mb,1.5,1.3,4.7,3.6,.12);
  mb.B(1.5,.5,3.6,2.9,.08,1.6,'#2a2d36');for(let i=0;i<9;i++)mb.B(.2+i*.3,.55,3.6,.05,.1,1.6,'#8d96a6');
- if(t>=1){for(const dx of [-1.7,1.7]){mb.B(1.5+dx,0,2.8,.2,4.6,.2,'#59606d');mb.B(1.5+dx,0,4.7,.2,4.6,.2,'#59606d');}mb.B(1.5,4.6,3.7,4.0,.2,2.6,'#6a7384');mb.B(1.5,4.8,3.7,3.6,.08,2.3,'#7a828d');}
+ if(t>=1){for(const dx of [-1.7,1.7]){mb.B(1.5+dx,0,2.8,.2,4.6,.2,'#59606d');mb.B(1.5+dx,0,4.7,.2,4.6,.2,'#59606d');}mb.B(1.5,4.6,3.7,4.0,.2,2.6,'#6a7384');mb.B(1.5,4.8,3.7,3.6,.08,2.3,'#7a828d');
+  // Annahmehalle: dreiseitig geschlossen (Seitenwände, Sockel, Farbband), Oberlichter, Absaugung mit Gewebefilter auf dem Dach
+  for(const dx of [-1.75,1.75]){mb.B(1.5+dx,.5,3.75,.1,4.0,1.9,'#d9dee6');mb.B(1.5+dx,.5,3.75,.12,.9,1.95,'#7d838e');mb.B(1.5+dx,3.2,3.75,.13,.45,1.95,'#3d63b8');}
+  for(let i=0;i<3;i++)mb.B(.6+i*.9,4.95,3.7,.7,.22,1.6,'#8fc3e0');
+  mb.B(2.6,5.0,3.7,1.5,1.3,1.3,'#b9c2cf');mb.B(2.6,6.3,3.7,1.6,.12,1.4,'#7d838e');for(let i=0;i<3;i++)mb.Kd(2.2+i*.4,5.0,3.7,.38,.5,'#8896a8',6);
+  mb.C(2.6,6.4,3.7,.22,.7,'#aeb7c4',10);K.pipe(mb,1.1,5.5,3.7,2.0,5.5,3.7,.16,ALU);K.pipe(mb,1.1,5.5,3.7,1.1,4.9,3.7,.16,ALU);}
  // Haufen (animiert) + Bedienkabine
  c.piles.push(part(c,(()=>{const p=new MB();chips(p,0,0,2.2,2.4);return p;})(),-3.7,0,3.5,{k:'pile',i:0}));
  K.hall(mb,3.7,0.9,2.3,2.2,2.5,'#e1e5ea',{trim:'#3d63b8',win:[1.0,2.0],winx:[1.0,2.0],ribs:false});
