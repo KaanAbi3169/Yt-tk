@@ -518,12 +518,13 @@
    "id": "f_lkw",
    "title": "LKW (Zugmaschine+Auflieger)",
    "agent": "asset",
-   "status": "opt",
-   "progress": 50,
+   "status": "test",
+   "progress": 75,
    "parent": "fahrzeuge",
-   "note": "Zugmaschine untexturiert/rot getönt; Auflieger ok",
+   "note": "MAN TGX 2010 (CC BY, texturiert, 18k Dreiecke) ersetzt untexturierten Day Cab",
    "deps": [],
-   "files": []
+   "files": [],
+   "updated": "2026-12-03T22:08:15.719Z"
   },
   {
    "id": "f_stap",

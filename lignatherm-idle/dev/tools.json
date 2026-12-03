@@ -5,7 +5,7 @@
   "installed": true,
   "version": "v22.23.5",
   "error": null,
-  "checked": "2026-12-03T22:03:14.719Z"
+  "checked": "2026-12-03T22:08:15.794Z"
  },
  {
   "name": "npm",
@@ -13,7 +13,7 @@
   "installed": true,
   "version": "10.9.9",
   "error": null,
-  "checked": "2026-12-03T22:03:14.773Z"
+  "checked": "2026-12-03T22:08:15.857Z"
  },
  {
   "name": "Python",
@@ -21,7 +21,7 @@
   "installed": true,
   "version": "Python 3.13.18",
   "error": null,
-  "checked": "2026-12-03T22:03:14.777Z"
+  "checked": "2026-12-03T22:08:15.862Z"
  },
  {
   "name": "uv",
@@ -29,7 +29,7 @@
   "installed": true,
   "version": "uv 0.11.32 (x86_64-unknown-linux-gnu)",
   "error": null,
-  "checked": "2026-12-03T22:03:14.786Z"
+  "checked": "2026-12-03T22:08:15.871Z"
  },
  {
   "name": "Git",
@@ -37,7 +37,7 @@
   "installed": true,
   "version": "git version 2.43.0",
   "error": null,
-  "checked": "2026-12-03T22:03:14.790Z"
+  "checked": "2026-12-03T22:08:15.874Z"
  },
  {
   "name": "Blender (CLI)",
@@ -45,7 +45,7 @@
   "installed": false,
   "version": null,
   "error": "/bin/sh: 1: blender: not found",
-  "checked": "2026-12-03T22:03:14.791Z"
+  "checked": "2026-12-03T22:08:15.877Z"
  },
  {
   "name": "Claude Code",
@@ -53,7 +53,7 @@
   "installed": true,
   "version": "2.1.336 (Claude Code)",
   "error": null,
-  "checked": "2026-12-03T22:03:14.801Z"
+  "checked": "2026-12-03T22:08:15.890Z"
  },
  {
   "name": "glTF Transform",
@@ -61,7 +61,7 @@
   "installed": true,
   "version": "4.5.1",
   "error": null,
-  "checked": "2026-12-03T22:03:15.231Z"
+  "checked": "2026-12-03T22:08:16.161Z"
  },
  {
   "name": "Playwright",
@@ -69,7 +69,7 @@
   "installed": true,
   "version": "Version 1.63.0",
   "error": null,
-  "checked": "2026-12-03T22:03:15.781Z"
+  "checked": "2026-12-03T22:08:16.778Z"
  },
  {
   "name": "bpy (Python-Blender)",
@@ -77,7 +77,7 @@
   "installed": true,
   "version": "5.3.0",
   "error": null,
-  "checked": "2026-12-03T22:03:16.209Z"
+  "checked": "2026-12-03T22:08:17.268Z"
  },
  {
   "name": "MCP playwright",
@@ -86,7 +86,7 @@
   "version": "npx @playwright/mcp@latest",
   "connected": true,
   "error": null,
-  "checked": "2026-12-03T22:03:17.926Z",
+  "checked": "2026-12-03T22:08:19.211Z",
   "note": "Verbindung = Server-Prozess startet; für Blender zusätzlich Blender+Add-on nötig"
  },
  {
@@ -96,7 +96,7 @@
   "version": "npx chrome-devtools-mcp@latest",
   "connected": true,
   "error": null,
-  "checked": "2026-12-03T22:03:17.926Z",
+  "checked": "2026-12-03T22:08:19.211Z",
   "note": "Verbindung = Server-Prozess startet; für Blender zusätzlich Blender+Add-on nötig"
  },
  {
@@ -106,7 +106,7 @@
   "version": "uvx blender-mcp",
   "connected": true,
   "error": null,
-  "checked": "2026-12-03T22:03:17.926Z",
+  "checked": "2026-12-03T22:08:19.211Z",
   "note": "Verbindung = Server-Prozess startet; für Blender zusätzlich Blender+Add-on nötig"
  }
 ]
