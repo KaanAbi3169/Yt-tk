@@ -9,6 +9,7 @@ Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `doc
 - **Rendering:** Standard-PBR-Material mit Rippen-Bump, Verwitterung, analytischer Himmelsspiegelung (IBL über PMREM funktionierte im Test-Renderer nicht und wurde verworfen). Farbkette bewusst display-referiert, kein Tone-Mapping. Nacht: Lichtpfützen unter Lampen.
 - **Hauptmenü:** echte 3D-Welt als Hintergrund mit langsamer Kamerafahrt, anthrazites Panel, neues Logo.
 - **UI:** Design-System (Anthrazit, Blau als Akzent, flache Flächen), einklappbares Seitenmenü.
+- **Ausbaustufen:** Hackschnitzel-Annahme (2→4 Silos, Entstaubung, Steuerhaus, Überdachung, Rotlichter/Wiegebrücke) und Energiezentrale (Economiser, Turbinenhalle, Elektrofilter, Rückkühler, zweiter Kamin) wachsen jetzt sichtbar mit der Stufe. Die übrigen Anlagen sind noch nicht in diesem Maß überarbeitet.
 - **Qualitätsstufen** Niedrig/Mittel/Hoch/Ultra: Auflösung, Schattenfrequenz und -größe, Baum-Schatten, Vegetationsmenge.
 
 ## Behobene Grafikfehler
@@ -20,6 +21,6 @@ Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `doc
 ## Nicht umgesetzt / ehrliche Grenzen
 - Keine GLB-Modelle, keine echten Referenzbilder erhalten (nur Textbeschreibung).
 - Bäume und Felder wirken noch stilisiert, nicht fotorealistisch; Felder sind Streifenmuster.
-- Keine klar unterscheidbaren neuen Ausbaustufen-Modelle (z. B. Hackschnitzelsilo), keine neuen Lkw/Arbeiter-Modelle, keine Regen-/Winter-Stimmungsüberarbeitung, kein SSAO/Postprocessing, keine beleuchteten Fenster.
+- Ausbaustufen nur bei Annahme und Energiezentrale überarbeitet; Elektrofilter/Kamin 2 der Energiezentrale und einige Annahme-Details liegen in der Ansicht teils verdeckt. Keine neuen Lkw/Arbeiter-Modelle, keine Regen-/Winter-Stimmungsüberarbeitung, kein SSAO/Postprocessing, keine beleuchteten Fenster.
 - Menühintergrund bei neuem Spiel: nur leerer Werkhof, keine Fahrzeuge/Arbeiter/Dampf.
 - **Leistung nicht auf iPhone gemessen.** Im Software-Renderer 360–440 ms/Bild über alle Stufen (nicht aussagekräftig).
