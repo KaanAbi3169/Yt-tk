@@ -41,7 +41,7 @@ Einnahmen = Durchsatz × (1−Auftragsanteil) × Wert × Preisfaktor × Welt × 
 | §15 | Buchhaltung | ✅ (GuV/Bilanz-Karte); Journal je Buchung ⬜ |
 | §16 | Kasse/Auszahlung | ✅ |
 | §17–18 | Abhol-LKW, Fertigwarenlager, Auftragsreservierung/Teillieferung | 🟡 Lager (Stufe 0–5, Kapazität blockiert Auftragsproduktion), reservierte Ware je Auftrag, Teillieferung bei 50 %, Zahlung bei Abholung, Abholzeit nach Spedition/Verkäufern, Restware-Notverkauf. ⬜ 3D-Abholfahrzeuge, Verschmelzung mit Verkäufer-Handel, freie Lagerware außerhalb von Aufträgen |
-| §19 | Chargenqualität, Labor als Gebäude | 🟡 (Qualität aus Faktoren, keine Chargen) |
+| §19 | Chargenqualität, Labor als Gebäude | 🟡 Charge je Auftrag (Nr. C-n, Qualitätsschnitt über die Produktionszeit, Ursache der schwächsten Phase), Reklamation bezieht sich auf die Charge, Chargenprotokoll im Labor-Tab. ⬜ Labor als eigenes 3D-Gebäude, Chargen für freie Produktion |
 | §20–24 | Mitarbeiterzustände/Bewerberkarten/Urlaub/Sozialgebäude | 🟡 (Schichten, Aufgaben, Reparatur ja; Urlaub/Sozial ⬜) |
 | §25–27 | Leitwarten-Schema mit Live-Charts, Analysekarten, grafischer Forschungsbaum | ⬜ (Leitwarte als Karte/Liste vorhanden) |
 | §28 | Prestige-Korrekturen | ✅ |

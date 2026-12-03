@@ -59,5 +59,10 @@ const body=`
  const m0=S.money;let partial=false,done=false,maxStock=0;for(let i=0;i<4000&&!done;i++){tick(1);maxStock=Math.max(maxStock,fgStock());const o=S.orders[0];if(o&&o.ship>0&&o.ship<o.target*.99&&S.money>m0+1e6)partial=true;if(!S.orders.length)done=true;}
  t('Auftrag wird per Abhol-LKW vollständig geliefert und bezahlt',done&&S.money>m0+9e7);t('Teillieferung vor Fertigstellung bezahlt',partial);t('Lagerbestand überschreitet Kapazität nicht',maxStock<=fgCap()+1e-6);
  fresh();S.fgLv=0;const q2=lineQ().q;S.orders=[{prog:0,ship:0,target:q2*1e4,end:CLOCK+1e12,reward:1,cust:'y',cls:'Standard',minq:0}];S.orders[0].truck={eta:CLOCK+1e15,amt:0,fin:false};dirty();tick(600);t('volles Lager blockiert Auftragsproduktion',S.orders[0].prog<=fgCap()+1e-6&&(S.stats.fgBlocked||0)>0);}
+ // 14 Chargenqualität: Lieferqualität = Produktionsdurchschnitt, nicht Momentwert
+ {fresh();if(!typeBuilt(TI.presse))S.u.push(mkUnit(TI.presse,defSlot(TI.presse),30,0));dirty();labInit();const q0=quality();S.orders=[{prog:0,ship:0,qs:0,bn:7,target:100,end:CLOCK+1e12,reward:1e6,cust:'z',cls:'Premium',minq:q0*0.99}];
+ S.orders[0].prog=100;S.orders[0].qs=100*q0*0.8;const cl0=S.compl.length;const o=S.orders[0];const pay=shipPay(o,100);
+ t('Charge unter Klasse → Rückerstattung auf Chargenschnitt',pay<1e6&&S.compl.length>cl0&&S.blog[0].bn===7&&S.blog[0].bad);
+ fresh();if(!typeBuilt(TI.presse))S.u.push(mkUnit(TI.presse,defSlot(TI.presse),30,0));dirty();labInit();const qq=quality();const o2={prog:100,ship:0,qs:100*qq*1.2,bn:8,target:100,reward:1e6,cust:'y',cls:'Standard',minq:qq*1.1};const p2=shipPay(o2,100);t('gute Charge zahlt voll trotz schwachem Momentwert',p2===1e6&&!S.blog[0].bad);}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}

@@ -374,7 +374,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
  const cl=CLASSES[Math.min(CLASSES.length-1,Math.floor(Math.random()*Math.random()*3*(1+rl('ord')/10)))],th=THICK[Math.floor(Math.random()*THICK.length)];
  const sh0=ORD_SH,tg=lq*dur*sh0*(.55+hard*.4),uRev=TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;
  S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:tg,variant:vr.n+' '+th.mm+' mm',cls:cl.n,minq:cl.minq,reward:tg*uRev*(1.35+hard*.45)*vr.m*cl.m*th.m*(1+.08*rl('ord')),f:.9+hard*.9,exp:now()+150000});}
-function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;S.orders.push(o);SFX.up();render(true);}
+function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;o.ship=0;o.qs=0;S.bn=(S.bn||0)+1;o.bn=S.bn;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 /* ---------- Fertigwarenlager, Reservierung, Abhol-LKW (V3 §17–18) ----------
    Auftragsproduktion landet im Lager (o.prog = reservierte Ware je Auftrag, o.ship = abgeholt). Ist das Lager voll, stoppt die Auftragsproduktion.
@@ -384,13 +384,14 @@ const fgStock=()=>S.orders.reduce((a,o)=>a+(o.prog-(o.ship||0)),0);
 const fgUpCost=()=>Math.max(500,income()*600)*Math.pow(2.2,S.fgLv||0);
 function fgUpgrade(){const c=fgUpCost();if((S.fgLv||0)>=5||S.money<c)return SFX.err();S.money-=c;S.fgLv=(S.fgLv||0)+1;dirty();SFX.up();render(true);}
 const pickupDelay=()=>90/((1+.15*rl('trk'))*(1+(typeof SELL==='number'?SELL:0)));
-function shipPay(o,amt){const sh=amt/o.target;let pay=o.reward*sh;
- if(o.minq&&labActive()&&quality()<o.minq){const f=Math.min(.6,(o.minq-quality())*3);complain(o.cust+': Qualitätsklasse '+o.cls+' nicht erreicht (Q '+nf0(quality()*100)+' % < '+nf0(o.minq*100)+' %)',0,weakest());S.stats.refunds+=pay*f;if(S.compl[0])S.compl[0].amt=pay*f;toast('Rückerstattung '+eur(pay*f));pay*=1-f;}
+function shipPay(o,amt){const sh=amt/o.target;let pay=o.reward*sh;const qa=o.prog>0&&o.qs?o.qs/o.prog:quality();let bad=false;
+ if(o.minq&&labActive()&&qa<o.minq){bad=true;const f=Math.min(.6,(o.minq-qa)*3);complain('Charge C-'+(o.bn||0)+' · '+o.cust+': Qualitätsklasse '+o.cls+' nicht erreicht (Ø Q '+nf0(qa*100)+' % < '+nf0(o.minq*100)+' %)',0,o.why||weakest());S.stats.refunds+=pay*f;if(S.compl[0])S.compl[0].amt=pay*f;toast('Rückerstattung '+eur(pay*f));pay*=1-f;}
+ (S.blog=S.blog||[]).unshift({bn:o.bn||0,cust:o.cust,q:qa,minq:o.minq||0,amt,bad,why:bad?(o.why||''):''});if(S.blog.length>12)S.blog.pop();
  S.money+=pay;S.run+=pay;S.total+=pay;S.stats.shipped=(S.stats.shipped||0)+1;dirty();return pay;}
 function ordersTick(dt,q,osh,t){
  const cap=fgCap();let stock=fgStock();
  for(let k=S.orders.length-1;k>=0;k--){const o=S.orders[k];o.ship=o.ship||0;
-  if(o.prog<o.target){const add=Math.min(q*osh*dt,o.target-o.prog,Math.max(0,cap-stock));if(q*osh*dt>add+1e-9)S.stats.fgBlocked=(S.stats.fgBlocked||0)+(q*osh*dt-add);o.prog+=add;stock+=add;}
+  if(o.prog<o.target){const add=Math.min(q*osh*dt,o.target-o.prog,Math.max(0,cap-stock));if(q*osh*dt>add+1e-9)S.stats.fgBlocked=(S.stats.fgBlocked||0)+(q*osh*dt-add);o.prog+=add;stock+=add;if(add>0){const qq=quality();o.qs=(o.qs||0)+add*qq;if(qq<(o.minq||0)&&!o.why)o.why=weakest();}}
   const pend=Math.min(o.prog,o.target)-o.ship;
   if(!o.truck&&pend>1e-9&&(o.prog>=o.target||pend>=o.target*.5)){o.truck={eta:t+pickupDelay()*1000,amt:pend,fin:o.prog>=o.target};}
   if(o.truck&&t>=o.truck.eta){const amt=o.truck.amt,fin=o.truck.fin;o.truck=null;o.ship+=amt;const pay=shipPay(o,amt);toast((fin?'Abholung komplett: ':'Teillieferung: ')+o.cust+' +'+eur(pay));SFX.coin();
