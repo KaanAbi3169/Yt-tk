@@ -35,7 +35,14 @@ K.cabin=(mb,x,z,w,d,h,o)=>{o=o||{};const col=o.col||'#dfe3e8',trim=o.trim||'#2f6
  for(const wi of (o.win||[])){const f=wi.face||'x+',t=wi.at||0,ww=wi.w||1.1,wh=wi.h||1.0,y0=wi.y||1.0;
   FB(f,t,y0-.07,.02,ww+.16,wh+.14,.07,sh(col,.5));FB(f,t,y0,.06,ww,wh,.04,WV(o.glass||'#5d93b8',x*7+z*3+t*11),2);
   FB(f,t,y0+wh/2-.02,.09,ww,.04,.03,'#e8edf3');FB(f,t,y0,.09,.04,wh,.03,'#e8edf3');FB(f,t,y0-.1,.14,ww+.24,.06,.14,'#b4b9c2');}
- if(o.ac){const f=o.acFace||'x-';FB(f,0,1.5,.3,.9,.5,.5,'#e7eaee');FB(f,0,1.62,.57,.3,.3,.04,'#59606d');FB(f,0,2.05,.1,.07,.1,.07,'#2a2d34');}
+ if(o.ac){const f=o.acFace||'x-',at=-((f[0]==='x'?d:w)/2-.75);FB(f,at,1.5,.3,.9,.5,.5,'#e7eaee');FB(f,at,1.62,.57,.3,.3,.04,'#59606d');FB(f,at,2.05,.1,.07,.1,.07,'#2a2d34');}
+ // Zusatzdetails: Schmutzsockel, Lüftungsgitter, Schaltkasten mit Leerrohr, Fallrohre, Dachluke, Blitzfänger, Geländer an der Treppe
+ Bl(0,base,0,w+.01,.32,d+.01,sh(col,-.12));
+ {const lf=o.louvFace||'z-',lt=o.louvAt!=null?o.louvAt:w/4;if(!(o.door&&o.door.face===lf)||true){FB(lf,lt,.9,.02,.8,.6,.05,'#59606d');for(let k=0;k<4;k++)FB(lf,lt,1.0+k*.12,.05,.7,.05,.05,'#9aa3b0');}}
+ {const ef=(o.door&&o.door.face==='x+')?'x-':'x+',et=-d/2+.7;FB(ef,et,1.15,.02,.42,.55,.14,'#aeb7c4');FB(ef,et,1.2,.1,.3,.4,.03,'#8d96a6');FB(ef,et,1.7,.03,.05,Math.max(.3,h-1.8),.05,'#3a4150');FB(ef,et,.28,.03,.05,.9,.05,'#3a4150');}
+ if(o.roof!=='gable'){for(const [sx,sz] of [[-1,1],[1,-1]])Bl(sx*(w/2+.02),base,sz*(d/2+.02),.1,h-base+.05,.1,'#6c7a8f');
+  Bl(w/4,h+.19,d/4,.7,.14,.7,'#8d96a6');Bl(w/4,h+.33,d/4,.6,.04,.6,'#59606d');Bl(w/3,h+.19,-d/3,.04,1.3,.04,'#8d96a6');Bl(w/3,h+1.45,-d/3,.14,.04,.14,'#c9ced8');}
+ if(o.door){const f=o.door.face||'z+',t=o.door.at||0;FB(f,t+.78,.05,.55,.05,.95,.05,'#f2c12a');FB(f,t+.78,1.0,.3,.05,.05,.5,'#f2c12a');FB(f,t+.78,.5,.3,.04,.04,.5,'#f2c12a');}
  return mb;};
 
 W3.kit=K;
