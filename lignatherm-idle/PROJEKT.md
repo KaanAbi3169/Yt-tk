@@ -49,6 +49,6 @@ Einnahmen = Durchsatz × (1−Auftragsanteil) × Wert × Preisfaktor × Welt × 
 | §30 | Zeitsystem | ✅ |
 | §31 | Speicherarchitektur | ✅ |
 | §32–34 | Wetter-Feinschliff, Modelle/Animationen, Sound-Kanäle | ⬜ |
-| §35 | Langzeit-Balance | 🟡 (Bot-Zeitachse: Brennstoff 6 min … Presse 1058 min, Wasser 2187 min; keine Meilensteine/Awards) |
+| §35 | Langzeit-Balance | 🟡 (Bot-Zeitachse: Brennstoff 6 min … Presse 1058 min, Wasser 2187 min; 13 Meilensteine im Ziele-Tab, einmalig, +1 Ruf, bleiben nach Prestige). ⬜ Seeded-Strategie-Simulationen, weitere Belohnungen |
 | §36 | iPhone-Performance | ⚠ ungemessen; nur Software-Rendering-Smoketests |
 | §37–38 | Regressionstests | 🟡 (Logik 30+, Smoke 25+, Fuzz, Routen; keine visuellen Vergleichstests) |

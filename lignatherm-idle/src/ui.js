@@ -142,7 +142,7 @@ function ordSheet(){
  return h;}
 function goalSheet(){const a=activeGoals();let h=`<h3>Ziele</h3>`;if(!a.length)h+='<div class="card">Alle Ziele erledigt!</div>';
  a.forEach(g=>{const ok=g.chk();const p=ok?1:g.pr();h+=`<div class="card goal"><div class="nm" style="font-size:14px">${g.t}</div><div class="pb y" style="margin:6px 0"><i style="width:${p*100}%"></i></div><div class="kv">Belohnung <b>${eur(Math.max(100,income()*300))}</b></div><div class="btnrow"><button class="btn gr" ${ok?'':'disabled'} onclick="claimGoal('${g.k}')">${ok?'Abholen':nf0(p*100)+' %'}</button></div></div>`;});
- return h;}
+ return h+awardCard();}
 function warteSheet(){
  const lq=lineQ(),m=modeM(),inc=income(),ox=opexRate(),an=analyze();
  let h=`<h3>Leitwarte</h3><div class="sum"><div>Durchsatz<b>${fmt(lq.q)}/s</b></div><div>Einnahmen<b>${eur(inc)}/s</b></div><div>Betriebskosten<b>${eur(ox)}/s</b></div></div>

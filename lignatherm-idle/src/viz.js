@@ -1,6 +1,6 @@
 /* ---------- Visualisierung: Live-Verläufe (Leitwarte) und grafischer Forschungsbaum (V3 §25, §27) ---------- */
 const TREND={a:[],acc:0,N:120};   // 120 Proben à 5 Sim-Sekunden = 10 min Verlauf (nicht gespeichert)
-function trendTick(dt){TREND.acc+=dt;if(TREND.acc<5)return;TREND.acc=0;
+function trendTick(dt){TREND.acc+=dt;if(TREND.acc<5)return;TREND.acc=0;awardTick();
  const inc=income(),ox=opexRate();let sc=0,sf=0;try{sc=siloFrac('chips');sf=siloFrac('fuel');}catch(e){}
  TREND.a.push({inc,net:inc-ox,q:labActive()?quality()*100:null,sc:sc*100,sf:sf*100,fg:fgCap()>0?fgStock()/fgCap()*100:0});
  if(TREND.a.length>TREND.N)TREND.a.shift();}
@@ -26,3 +26,21 @@ function resTree(){const {cols,pos}=resLayout();const CW=128,RH=54,NW=112,NH=42,
  let det='';if(RTSEL){const r=RES.find(x=>x.id===RTSEL);if(r){const l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),lk=resLocked(r),c=done?0:r.c(l),free=S.rq.length<resSlots();
   det=`<div class="card"><div class="nm">${r.n}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':' · Dauer <b>'+fmtT(r.t(l))+'</b>'}</div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}}
  return `<div class="card"><div class="nm" style="font-size:14px">Forschungsbaum</div><div class="ds">Grün = abgeschlossen, gelb = in Arbeit, grau = gesperrt. Knoten antippen für Details.</div><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${e}${n}</svg></div></div>${det}`;}
+/* ---------- Meilensteine / Awards (V3 §35): einmalig, Belohnung = +1 Ruf, kein Geld ---------- */
+const AWARDS=[
+ {id:'a_cash',n:'Erste Auszahlung',d:'Kasse einmal auszahlen',ok:()=>S.stats.collects>=1},
+ {id:'a_ord10',n:'Zuverlässiger Lieferant',d:'10 Aufträge erfüllen',ok:()=>S.stats.orders>=10,pr:()=>S.stats.orders/10},
+ {id:'a_ship25',n:'Spedition läuft',d:'25 Abholungen durchführen',ok:()=>(S.stats.shipped||0)>=25,pr:()=>(S.stats.shipped||0)/25},
+ {id:'a_t6',n:'Erste Million',d:'1 Mio. € Gesamtverdienst',ok:()=>S.total>=1e6,pr:()=>Math.log10(Math.max(1,S.total))/6},
+ {id:'a_t9',n:'Milliardär',d:'1 Mrd. € Gesamtverdienst',ok:()=>S.total>=1e9,pr:()=>Math.log10(Math.max(1,S.total))/9},
+ {id:'a_t12',n:'Industriekonzern',d:'1 Bio. € Gesamtverdienst',ok:()=>S.total>=1e12,pr:()=>Math.log10(Math.max(1,S.total))/12},
+ {id:'a_all',n:'Vollausbau',d:'Alle Anlagentypen gebaut',ok:()=>TYPES.every((x,i)=>typeBuilt(i)),pr:()=>TYPES.filter((x,i)=>typeBuilt(i)).length/TYPES.length},
+ {id:'a_rep25',n:'Guter Ruf',d:'25 Ruf erreichen',ok:()=>S.rep>=25,pr:()=>S.rep/25},
+ {id:'a_q',n:'Qualitätsführer',d:'Qualität ≥ 100 % bei aktivem Labor',ok:()=>labActive()&&quality()>=1},
+ {id:'a_staff',n:'Starkes Team',d:'10 Mitarbeiter beschäftigen',ok:()=>S.staff.length>=10,pr:()=>S.staff.length/10},
+ {id:'a_res',n:'Forscherdrang',d:'20 Forschungsstufen insgesamt',ok:()=>Object.values(S.res||{}).reduce((a,b)=>a+b,0)>=20,pr:()=>Object.values(S.res||{}).reduce((a,b)=>a+b,0)/20},
+ {id:'a_p1',n:'Neuanfang',d:'Erste Prestigestufe erreichen',ok:()=>(S.pl||0)>=1},
+ {id:'a_p3',n:'Werkbetreiber',d:'Prestigestufe 3 erreichen',ok:()=>(S.pl||0)>=3,pr:()=>(S.pl||0)/3}];
+function awardTick(){S.aw=S.aw||{};for(const a of AWARDS){if(S.aw[a.id])continue;let ok=false;try{ok=a.ok();}catch(e){}if(ok){S.aw[a.id]=Math.floor(now()/1000);S.rep++;try{toast('🏆 Meilenstein: '+a.n+' (+1 Ruf)');SFX.up();}catch(e){}}}}
+function awardCard(){S.aw=S.aw||{};const n=AWARDS.filter(a=>S.aw[a.id]).length;
+ return `<h3>Meilensteine (${n}/${AWARDS.length})</h3><div class="card">${AWARDS.map(a=>{const got=S.aw[a.id];const p=got?1:Math.max(0,Math.min(1,a.pr?a.pr():0));return `<div class="kv" style="margin-top:6px">${got?'🏆':'○'} ${a.n}<b>${got?'erreicht':nf0(p*100)+' %'}</b></div><div class="ds">${a.d}</div>${got?'':`<div class="pb y"><i style="width:${p*100}%"></i></div>`}`;}).join('')}<div class="ds">Belohnung je Meilenstein: +1 Ruf (kein Geld).</div></div>`;}

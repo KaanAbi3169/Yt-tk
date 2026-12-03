@@ -62,7 +62,7 @@ function newState(keep){
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
   land:0,parts:3,loan:0,hist:[],histT:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
- if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];}
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};s.aw=keep.aw||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];}
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
 function sanitizeState(){if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
@@ -444,6 +444,6 @@ function doPrestige(){if(!pReady())return closeModal();const g=aktienGain(),np=(
  try{saveSlotBackup&&saveSlotBackup('vor-prestige');}catch(e){}
  const keepIds=new Set(carryList());const pt0=S.pt||0;
  const carried=S.staff.filter(e=>keepIds.has(e.id)).slice(0,CARRY[np]).map(e=>Object.assign({},e,{unit:-1,absent:0,end:Math.max(e.end-pt0,3600),sh:null}));
- S=newState({res:{fsc:S.res.fsc||0,nat:S.res.nat||0,epd:S.res.epd||0},aktien:S.aktien+g,total:S.total,goals:S.goals,mute:S.mute,rep:S.rep,stats:S.stats,theme:S.theme,world:S.nw!=null?S.nw:(S.world||0),layouts:[],pl:np,sp:(S.sp||0)+spGain(np),sk:S.sk,staff:carried});
+ S=newState({aw:S.aw,res:{fsc:S.res.fsc||0,nat:S.res.nat||0,epd:S.res.epd||0},aktien:S.aktien+g,total:S.total,goals:S.goals,mute:S.mute,rep:S.rep,stats:S.stats,theme:S.theme,world:S.nw!=null?S.nw:(S.world||0),layouts:[],pl:np,sp:(S.sp||0)+spGain(np),sk:S.sk,staff:carried});
  S.pt=0;sanitizeState();closeModal();FX.clear();dirty();render(true);toast('Stufe '+np+': '+PNAME[np]+' · +'+g+' Aktien');}
 function resetAll(){try{saveSlotBackup('vor-löschen');localStorage.removeItem(KEY);}catch(e){}S=newState();closeModal();FX.clear();dirty();render(true);}
