@@ -61,7 +61,7 @@ t('tempo/pause',b[0]>a[0]*3&&c[0]===0&&c[1]<200&&b[1]>3000);}
 // Forschungsbaum + Live-Verläufe
 t('baum/verläufe',await p.evaluate(()=>{for(let i=0;i<60;i++)trendTick(5);const tr=resTree();RTSEL=RES[0].id;const tr2=resTree();const ch=chartsCard();return tr.includes('<svg')&&tr.includes('Forschungsbaum')&&tr2.includes('Erforschen')&&ch.includes('polyline')&&warteSheet().includes('Live-Verläufe')&&resSheet().includes('svg');}));
 // Kamera speichern/laden, Innenansicht
-t('kamera/innenansicht',await p.evaluate(()=>{W3.focus(1,2);const c=W3.camGet();G.S.cam=c;W3.CS.gaz+=1;const ok=W3.camSet(G.S.cam)&&Math.abs(W3.CS.gaz-c.az)<1e-9&&!W3.camSet({tx:NaN});W3.setCut(true);const o2=W3.cutU.value===1;W3.setCut(false);return ok&&o2&&W3.cutU.value===0;}));
+t('kamera/innenansicht',await p.evaluate(()=>{W3.focusSlot(3,2);const c=W3.camGet();G.S.cam=c;W3.CS.gaz+=1;const ok=W3.camSet(G.S.cam)&&Math.abs(W3.CS.gaz-c.az)<1e-9&&!W3.camSet({tx:NaN});W3.setCut(true);const o2=W3.cutU.value===1;W3.setCut(false);return ok&&o2&&W3.cutU.value===0;}));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);
 await b.close();process.exit(ok.every(x=>x[1])?0:1);})();
