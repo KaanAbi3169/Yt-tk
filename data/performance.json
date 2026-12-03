@@ -878,6 +878,14 @@
         "shares": 0,
         "watch_ms": 5290,
         "at": "2026-11-28T03:56:46.475612+01:00"
+      },
+      "7d": {
+        "views": 284,
+        "likes": 4,
+        "comments": 2,
+        "shares": 0,
+        "watch_ms": 5290,
+        "at": "2026-12-03T21:43:48.944483+01:00"
       }
     },
     {
@@ -894,6 +902,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-11-28T03:56:46.477580+01:00"
+      },
+      "7d": {
+        "views": 14,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-03T21:43:48.947057+01:00"
       }
     },
     {
@@ -912,6 +926,14 @@
         "shares": 0,
         "watch_ms": 6690,
         "at": "2026-11-28T03:56:46.479563+01:00"
+      },
+      "7d": {
+        "views": 385,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 6650,
+        "at": "2026-12-03T21:43:48.950176+01:00"
       }
     },
     {
@@ -928,6 +950,12 @@
         "likes": 5,
         "comments": 0,
         "at": "2026-11-28T03:56:46.481521+01:00"
+      },
+      "7d": {
+        "views": 292,
+        "likes": 5,
+        "comments": 0,
+        "at": "2026-12-03T21:43:48.952960+01:00"
       }
     },
     {
@@ -1132,6 +1160,40 @@
         "likes": 1,
         "comments": 0,
         "at": "2026-12-02T17:24:43.836030+01:00"
+      }
+    },
+    {
+      "id": "N018",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Nikolaus (6.12.): Schokolade in Deutschland, Destatis",
+      "hook_type": "Zahl-Schock",
+      "due": "2026-12-02T10:00:00+01:00",
+      "duration": 46.8,
+      "group": "kin-saison",
+      "24h": {
+        "views": 214,
+        "likes": 8,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 5170,
+        "at": "2026-12-03T21:43:48.955687+01:00"
+      }
+    },
+    {
+      "id": "N018",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Nikolaus (6.12.): Schokolade in Deutschland, Destatis",
+      "hook_type": "Zahl-Schock",
+      "due": "2026-12-02T10:00:00+01:00",
+      "duration": 46.8,
+      "group": "kin-saison",
+      "24h": {
+        "views": 7,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-03T21:43:48.958436+01:00"
       }
     }
   ]

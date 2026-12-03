@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T17:24:43.837033+01:00",
+  "updated": "2026-12-03T21:43:48.959717+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -61,7 +61,7 @@
       "slot:tiktok:Thu 16",
       {
         "n": 3,
-        "avg": 630
+        "avg": 631
       }
     ],
     [
@@ -154,7 +154,7 @@
       "slot:youtube:Thu 10",
       {
         "n": 1,
-        "avg": 12
+        "avg": 14
       }
     ],
     [
@@ -201,8 +201,8 @@
       "avg": 1
     },
     "format:wissen": {
-      "n": 45,
-      "avg": 327
+      "n": 47,
+      "avg": 319
     },
     "hook:Du machst einen Fehler": {
       "n": 6,
@@ -293,16 +293,16 @@
       "avg": 462
     },
     "slot:tiktok:Wed 10": {
-      "n": 2,
-      "avg": 488
+      "n": 3,
+      "avg": 410
     },
     "topic:Warum Flugzeugfenster abgerundet sind (Druckkabine, Spannungsspitzen, Comet 1954)": {
       "n": 2,
       "avg": 462
     },
     "slot:youtube:Wed 10": {
-      "n": 2,
-      "avg": 116
+      "n": 3,
+      "avg": 79
     },
     "hook:Mythos-Frage": {
       "n": 2,
@@ -310,7 +310,7 @@
     },
     "slot:tiktok:Thu 16": {
       "n": 3,
-      "avg": 630
+      "avg": 631
     },
     "topic:Mythos: Wir nutzen nur 10 Prozent des Gehirns": {
       "n": 2,
@@ -318,7 +318,7 @@
     },
     "slot:youtube:Thu 16": {
       "n": 3,
-      "avg": 314
+      "avg": 318
     },
     "hook:Nachricht": {
       "n": 4,
@@ -409,8 +409,8 @@
       "avg": 238
     },
     "hook:Zahl-Schock": {
-      "n": 12,
-      "avg": 232
+      "n": 14,
+      "avg": 218
     },
     "slot:tiktok:Tue 16": {
       "n": 2,
@@ -442,15 +442,15 @@
     },
     "topic:Weihnachtsbäume: 23 bis 25 Millionen pro Jahr in Deutschland (Advent 29.11.)": {
       "n": 2,
-      "avg": 178
+      "avg": 179
     },
     "slot:youtube:Thu 10": {
       "n": 1,
-      "avg": 12
+      "avg": 14
     },
     "topic:ChatGPT: über eine Milliarde Nutzer laut OpenAI": {
       "n": 2,
-      "avg": 348
+      "avg": 356
     },
     "topic:Glühwein: Zucker und Kalorien pro Tasse": {
       "n": 2,
@@ -487,6 +487,10 @@
     "topic:Spotify Wrapped 2026: Termin unbestätigt, Zahlen": {
       "n": 2,
       "avg": 167
+    },
+    "topic:Nikolaus (6.12.): Schokolade in Deutschland, Destatis": {
+      "n": 2,
+      "avg": 130
     }
   }
 }
