@@ -63,7 +63,6 @@ function hgt(x,z){const r=Math.hypot(x,z);if(r<125)return 0;let f=Math.min(1,(r-
  const rd=Math.min(1,Math.abs(x-44)/28),rv=Math.min(1,Math.max(0,(Math.abs(z+150)-55)/30));
  const n=Math.sin(x*.021+1.3)*Math.cos(z*.017)+.6*Math.sin(x*.047+z*.039)+.35*Math.sin(z*.083-x*.05);
  return Math.max(0,(n+1.1))*5.2*f*rd*rv;}
-W3.hgt=hgt;
 function buildHills(){
  const mb=new MB();
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2+R()*.2,r=240+R()*40,h=26+R()*38,w=48+R()*44;const x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -141,11 +140,8 @@ function buildSite(){
  const sgn=new THREE.Mesh(new THREE.PlaneGeometry(7.2,2.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(lb)}));sgn.rotation.y=Math.PI/2;sgn.position.set(50.72,4.6,-3.8);scene.add(sgn);
 }
 W3.buildStatic=function(){
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshLambertMaterial({map:groundTex()}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);W3.ground=ground;
- const tg=new THREE.PlaneGeometry(600,600,150,150);{const pa=tg.attributes.position;for(let i=0;i<pa.count;i++)pa.setZ(i,hgt(pa.getX(i),-pa.getY(i)));tg.computeVertexNormals();}
- const ter=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({map:terrainTex()}));ter.rotation.x=-Math.PI/2;ter.position.y=-.1;scene.add(ter);W3.ter=ter;
- const far=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshLambertMaterial({color:'#6a9a4e'}));far.rotation.x=-Math.PI/2;far.position.y=-.3;scene.add(far);
- buildHills();buildForest();buildSite();
+ const far=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshLambertMaterial({color:'#7d9a6a'}));far.rotation.x=-Math.PI/2;far.position.y=-.6;scene.add(far);
+ W3.buildEnv();buildSite();
  // Straßenlampen (gemergt, wächst mit Fortschritt)
  W3.lampSpots=[];for(let x=-32.5;x<=32.5;x+=13){for(const z of [-19.5,-6.5,6.5,19.5]){W3.lampSpots.push([x+6.5,z,0]);}}for(let z=-60;z<=60;z+=15)W3.lampSpots.push([39.2,z,Math.PI*.5]);
  W3.lampGroup=new THREE.Group();scene.add(W3.lampGroup);W3.lampN=-1;

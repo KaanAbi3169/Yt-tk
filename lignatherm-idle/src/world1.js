@@ -13,28 +13,40 @@ const hemi=new THREE.HemisphereLight('#dbeaff','#5e8a58',0.62);scene.add(hemi);W
 const sun=new THREE.DirectionalLight('#fff1d6',0.9);sun.position.set(-40,70,35);sun.castShadow=true;
 sun.shadow.camera.left=-54;sun.shadow.camera.right=54;sun.shadow.camera.top=54;sun.shadow.camera.bottom=-54;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
 scene.add(sun);scene.add(sun.target);
-const MAT=new THREE.MeshLambertMaterial({vertexColors:true});
+const MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,envMapIntensity:.55});
 const MATG=new THREE.MeshBasicMaterial({vertexColors:true});W3.glowMat=MATG;
 
 /* Detail-Shader: Wandfugen, Verschmutzung, Dachpatina (ohne UVs, im Weltraum) */
 const NOISE='float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}';
 W3.themeU={value:new THREE.Color(1,1,1)};W3.cutU={value:0};W3.modU={value:1};
 MAT.onBeforeCompile=sh=>{
- sh.uniforms.uTheme=W3.themeU;sh.uniforms.uCut=W3.cutU;sh.uniforms.uMod=W3.modU;
+ sh.uniforms.uTheme=W3.themeU;sh.uniforms.uCut=W3.cutU;sh.uniforms.uMod=W3.modU;sh.uniforms.uSkyT=W3.skyU.top;sh.uniforms.uSkyH=W3.skyU.hor;sh.uniforms.uSkyG=W3.skyU.gnd;sh.uniforms.uSunD=W3.skyU.sun;sh.uniforms.uSkyK=W3.skyU.k;
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;')
   .replace('#include <begin_vertex>','#include <begin_vertex>\n vec4 _wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n _wp=instanceMatrix*_wp;\n#endif\n _wp=modelMatrix*_wp; vWP=_wp.xyz; vWN=normalize(mat3(modelMatrix)*normal);');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform vec3 uTheme;uniform float uCut;uniform float uMod;\n'+NOISE)
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform vec3 uTheme;uniform float uCut;uniform float uMod;float vMetal;uniform vec3 uSkyT,uSkyH,uSkyG,uSunD;uniform float uSkyK;\n'+NOISE)
   .replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 nn=normalize(vWN);float up=smoothstep(.55,.9,nn.y);float side=1.-up;
   float sy=fract(vWP.y/1.5);float seam=side*smoothstep(.05,.0,min(sy,1.-sy))*.11;
   float low=side*smoothstep(2.6,0.,vWP.y)*.24;
   float grime=vn(vec2(vWP.x+vWP.z,vWP.y)*vec2(.8,.22));float streak=side*grime*.15;
   float roof=up*(vn(vWP.xz*.22)*.55+vn(vWP.xz*1.1)*.45)*.20;
+  float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));vMetal=smoothstep(.16,.03,sat)*smoothstep(.25,.6,dot(diffuseColor.rgb,vec3(.33)))*.5;
   float tex=1.-seam-low-streak-roof;diffuseColor.rgb*=tex*mix(vec3(1.),uTheme,.55*side+.3*up);
   {float rib=side*(.5+.5*sin((vWP.x+vWP.z)*13.))*.07*uMod;float ao=side*smoothstep(1.5,0.,vWP.y)*.2*uMod;float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lm),.2*uMod)*(1.-rib-ao);}
   if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {vec3 wn=normalize(vWN);if(uMod>.5&&abs(wn.y)<.4){float ph=(vWP.x+vWP.z)*13.;vec3 tg=normalize(vec3(-wn.z,0.,wn.x));normal=normalize(normal+ (viewMatrix*vec4(tg,0.)).xyz*cos(ph)*.18*uMod);}}`);};
+ {vec3 wn=normalize(vWN);if(uMod>.5&&abs(wn.y)<.4){float ph=(vWP.x+vWP.z)*13.;vec3 tg=normalize(vec3(-wn.z,0.,wn.x));normal=normalize(normal+ (viewMatrix*vec4(tg,0.)).xyz*cos(ph)*.18*uMod);}}`)
+  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.4,vMetal*1.8);')
+  .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor=vMetal;')
+  .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`{vec3 Vv=normalize(vViewPosition);vec3 Rw=inverseTransformDirection(reflect(-Vv,normal),viewMatrix);float yy=Rw.y;
+   vec3 skc=yy>0.?mix(uSkyH,uSkyT,pow(yy,.55)):mix(uSkyH,uSkyG,pow(-yy,.45));skc+=vec3(1.,.93,.8)*pow(max(dot(Rw,uSunD),0.),90.)*1.5;
+   float fr=pow(1.-clamp(dot(normal,Vv),0.,1.),4.);float sm=1.-roughnessFactor;
+   outgoingLight+=skc*uSkyK*(fr*(.08+.5*sm*sm)+metalnessFactor*sm*.55*(.3+fr))*(.5+.5*clamp(normal.y*.5+.6,0.,1.))+diffuseColor.rgb*metalnessFactor*skc*uSkyK*.25;}
+   gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);};
+/* Umgebungsbeleuchtung (IBL-Ersatz): PMREM/Half-Float-Targets laufen nicht auf allen Geräten (im Test-Renderer fehlerhaft),
+   daher analytische Himmelsreflexion im Shader (Fresnel, Rauheit, Metallanteil, Sonnenglanz). */
+W3.skyU={top:{value:new THREE.Color('#78a8e0')},hor:{value:new THREE.Color('#e3ebf4')},gnd:{value:new THREE.Color('#6f7a62')},sun:{value:new THREE.Vector3(-.5,.75,.45).normalize()},k:{value:1}};
+W3.initEnv=function(){};
 W3.renderer=renderer;W3.scene=scene;W3.cam=cam;W3.sun=sun;W3.MAT=MAT;
 /* ---------- Geometrie-Baukasten ---------- */
 const GC={};

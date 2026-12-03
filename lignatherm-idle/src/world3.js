@@ -44,7 +44,7 @@ const markers=[];let placing=null;
 function initMarkers(){const geo=new THREE.BoxGeometry(9.2,.25,9.2);for(let k=0;k<SL.length;k++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#3ddc6a',transparent:true,opacity:.5,depthWrite:false}));m.position.set(SL[k][0],.2,SL[k][1]);m.visible=false;m.userData={slot:k};scene.add(m);markers.push(m);}}
 let lockMeshes=[],lockRows=-1;
 function updLand(){const lr=landRows();if(lr===lockRows)return;lockRows=lr;lockMeshes.forEach(m=>scene.remove(m));lockMeshes=[];
- for(let k=0;k<SL.length;k++)if(slotLocked(k)){const m=new THREE.Mesh(new THREE.BoxGeometry(11.4,.18,11.4),new THREE.MeshBasicMaterial({color:'#6b5a44',transparent:true,opacity:.82}));m.position.set(SL[k][0],.16,SL[k][1]);scene.add(m);lockMeshes.push(m);}}
+ {const st=[];for(let k=0;k<SL.length;k++)st[k]=slotLocked(k)?0:1;W3._st=st;}}
 W3.updLand=updLand;
 W3.setTheme=function(k){const c=new THREE.Color(THEMES[k||0][1]);W3.themeU.value.copy(c);};
 W3.setCut=function(on){W3.cutU.value=on?1:0;W3.cutOn=!!on;};
@@ -190,7 +190,7 @@ function ensureBeacon(i){while(beacons.length<=i){const m=new THREE.Mesh(new THR
 /* ---------- Initialisierung ---------- */
 W3.init=function(){sun.target.position.set(0,0,-2);sun.position.set(-40,70,33);sun.target.updateMatrixWorld();
  W3.buildStatic();buildWorkers();steam=mkParticles('#ffffff',.7,70);smoke=mkParticles('#5d636e',.65,32);initMarkers();
- lastU=S.u;S.u.forEach((u,i)=>buildStation(i));syncNextPlot();rebuildNet();W3.resize();W3.setQuality(3);W3.autoFrame();CS.tx=CS.gtx;CS.tz=CS.gtz;CS.zoom=CS.gzoom;applyCam();
+ lastU=S.u;S.u.forEach((u,i)=>buildStation(i));syncNextPlot();rebuildNet();W3.resize();W3.setQuality(3);W3.initEnv();W3.autoFrame();CS.tx=CS.gtx;CS.tz=CS.gtz;CS.zoom=CS.gzoom;applyCam();
 };
 
 const CS={tx:0,tz:-2,zoom:1.15,az:Math.PI/4,el:0.62,gtx:0,gtz:-2,gzoom:1.15,gaz:Math.PI/4,shift:0,gshift:0,hw:50,hh:100};W3.CS=CS;
@@ -272,6 +272,7 @@ function updWeather(dt){const w=weather().n;if(!wPts)initWeather();const on=w!==
  wGeo.attributes.position.needsUpdate=true;}
 const SEASC=['#f4ffe8','#fffbe0','#ffe9cc','#d8e8ff'];
 W3.update=function(dt){updLand();updWeather(dt);
+ {const st=(W3._st||[]).slice();for(let i=0;i<S.u.length;i++)if(!S.u[i].stored&&S.u[i].slot>=0)st[S.u[i].slot]=2;W3.setSlotStates(st);W3.buildU.value=(typeof UI!=='undefined'&&(UI.bm||UI.pmode))?1:0;W3.windU.value=tAll;if(W3.snowU)W3.snowU.value=season()===3?.75:0;}
  if(W3.ground&&W3._sc!==season()+'|'+S.theme){W3._sc=season()+'|'+S.theme;const c=new THREE.Color(SEASC[season()]).multiply(new THREE.Color(THEMES[S.theme||0][1]).lerp(new THREE.Color(1,1,1),.6));if(season()===3)c.multiplyScalar(1.55);W3.ground.material.color.copy(c);if(W3.ter){const tc=new THREE.Color(SEASC[season()]).multiply(new THREE.Color(THEMES[S.theme||0][1]).lerp(new THREE.Color(1,1,1),.8));if(season()===3){tc.multiplyScalar(1.12);tc.b*=1.25;}W3.ter.material.color.copy(tc);}}if(W3._th!==S.theme){W3._th=S.theme;W3.setTheme(S.theme);}
  tAll+=dt;frameN++;if(frameN%6===0)dayNight();
  const lq=lineQ(),q=lq.q;const sp=q>0?clampf(.35+Math.log10(1+q)*.55,.35,3):.2;
