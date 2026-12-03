@@ -257,7 +257,7 @@ const DAYC=[new THREE.Color('#9fd6f5'),new THREE.Color('#34487a')],HS=[new THREE
 W3.setTime=t=>{tAll=t;};
 function dayNight(){const ph=(typeof UI!=='undefined'&&UI.title)?.02:(tAll/300)%1;const k=clampf(.5-.5*Math.cos(ph*Math.PI*2)*1.4,0,1);
  scene.background.copy(DAYC[0]).lerp(DAYC[1],k);scene.fog.color.copy(scene.background);W3.hemi.color.copy(HS[0]).lerp(HS[1],k);W3.hemi.intensity=.62-.1*k;sun.intensity=.9-.5*k;
- sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;}
+ sun.color.set(k>.3?'#a9b8ff':'#fff1d6');W3.night=k;if(W3.poolMat)W3.poolMat.opacity=clampf((k-.25)*1.3,0,.85);}
 let nextAcc=0,tcap=[];
 /* Wetter-Partikel (Regen/Schnee/Sturm) um den Kamerafokus */
 const WN=700;let wGeo=null,wPts=null,wPos=null;

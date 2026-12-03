@@ -1,0 +1,25 @@
+# Grafik-Überarbeitung (Stand dieser Session)
+
+Screenshots stammen aus dem laufenden Spiel (Chromium, Software-Rendering), `docs/grafik/`:
+`vorher_gesamt/nah.png` (Stand vor der Überarbeitung), `nachher_gesamt/nah.png`, `menue_neu.png`, `nacht.png`, `ui_eingeklappt.png`.
+
+## Umgesetzt
+- **Landschaft** (`src/env.js`): Gelände mit Splat-Shader (Gras, Erde, Fels, Schotter, Asphalt als PBR-Texturen mit Normal-Maps), Fluss als animiertes Band, Laub- und Nadelbäume mit unregelmäßigen, glatt schattierten Kronen (Instancing, Nah/Fern-LOD, Windbewegung), Sträucher, Wohnhäuser, Strommasten mit Leitungen, Berge im Hintergrund. Wald-/Feldverteilung über Dichtefunktionen statt Raster.
+- **Werkhof:** Asphalt mit Rinnen, Gullys, Ölflecken, Bordstein; unbebaute Plots als verdichteter Schotter; **Baugitter und Rahmen nur im Baumodus**. Paletten, Poller, Schilder, Rohrbrücke, Hecke, Pförtnerhaus/Schranke/Waage (schon vorhanden).
+- **Rendering:** Standard-PBR-Material mit Rippen-Bump, Verwitterung, analytischer Himmelsspiegelung (IBL über PMREM funktionierte im Test-Renderer nicht und wurde verworfen). Farbkette bewusst display-referiert, kein Tone-Mapping. Nacht: Lichtpfützen unter Lampen.
+- **Hauptmenü:** echte 3D-Welt als Hintergrund mit langsamer Kamerafahrt, anthrazites Panel, neues Logo.
+- **UI:** Design-System (Anthrazit, Blau als Akzent, flache Flächen), einklappbares Seitenmenü.
+- **Qualitätsstufen** Niedrig/Mittel/Hoch/Ultra: Auflösung, Schattenfrequenz und -größe, Baum-Schatten, Vegetationsmenge.
+
+## Behobene Grafikfehler
+- Titelbild wurde nie neu gezeichnet (eingefroren, bei neuem Spiel schwarz).
+- Bodenshader-Kompilierfehler (`p.z` auf vec2) – Boden blieb leer.
+- Geometrie-Warnungen (`toNonIndexed` auf nicht indizierter Geometrie).
+- Name-Clash `W3.glowMat` (Lichtpfützen-Material überschrieb das Leuchtmaterial).
+
+## Nicht umgesetzt / ehrliche Grenzen
+- Keine GLB-Modelle, keine echten Referenzbilder erhalten (nur Textbeschreibung).
+- Bäume und Felder wirken noch stilisiert, nicht fotorealistisch; Felder sind Streifenmuster.
+- Keine klar unterscheidbaren neuen Ausbaustufen-Modelle (z. B. Hackschnitzelsilo), keine neuen Lkw/Arbeiter-Modelle, keine Regen-/Winter-Stimmungsüberarbeitung, kein SSAO/Postprocessing, keine beleuchteten Fenster.
+- Menühintergrund bei neuem Spiel: nur leerer Werkhof, keine Fahrzeuge/Arbeiter/Dampf.
+- **Leistung nicht auf iPhone gemessen.** Im Software-Renderer 360–440 ms/Bild über alle Stufen (nicht aussagekräftig).
