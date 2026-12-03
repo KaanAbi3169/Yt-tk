@@ -2760,7 +2760,7 @@
     {
       "id": "E004",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-11-27T07:43:58.916961+01:00",
       "source": "kinetic",
       "topic": "KI-Chatbots in Zahlen: Nutzer, Marktanteile und wie gezählt wird (Stand 27.11.2026)",
@@ -2795,7 +2795,8 @@
         "https://www.bitkom.org/Presse/Presseinformation/Ein-Drittel-nutzt-KI-mindestens-einmal-pro-Woche",
         "https://thenextweb.com/news/claude-chatgpt-revenue-per-user-sensor-tower"
       ],
-      "due": "2026-12-02T16:00:00+01:00"
+      "due": "2026-12-02T16:00:00+01:00",
+      "public_url": "https://www.youtube.com/watch?v=Xs6T7Z0GDcQ"
     },
     {
       "id": "N020",
