@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "videos": [
     {
       "yt_id": "BibnA5CKqjE",
@@ -112,6 +112,16 @@
       "avg_pct": 30.8
     },
     {
+      "yt_id": "-1wCb-jTiQk",
+      "id": "N014",
+      "format": "wissen",
+      "hook": "Du-Hook",
+      "title": "Spotify Wrapped 2026: Wann kommt dein Rückblick? #shorts",
+      "views": 111,
+      "avg_s": 21.0,
+      "avg_pct": 45.8
+    },
+    {
       "yt_id": "Xq0z4czxIjI",
       "id": "T003",
       "format": "wissen",
@@ -140,6 +150,16 @@
       "views": 72,
       "avg_s": 28.0,
       "avg_pct": 45.8
+    },
+    {
+      "yt_id": "hep8tc0begs",
+      "id": "N015",
+      "format": "wissen",
+      "hook": "Zahl-Schock",
+      "title": "Gemini gegen ChatGPT: 1 Milliarde Nutzer, aber nicht dasselbe #shorts",
+      "views": 65,
+      "avg_s": 19.0,
+      "avg_pct": 47.0
     },
     {
       "yt_id": "ZwJD9H1ahO8",
@@ -177,9 +197,9 @@
       "format": "wissen",
       "hook": "Zahl-Schock",
       "title": "Switch 2: 26,35 Millionen, aber die Hardware schwächelt #shorts",
-      "views": 44,
-      "avg_s": 18.0,
-      "avg_pct": 37.1
+      "views": 46,
+      "avg_s": 17.0,
+      "avg_pct": 36.5
     },
     {
       "yt_id": "uX5CWBsnF20",
@@ -232,6 +252,36 @@
       "avg_pct": 41.2
     },
     {
+      "yt_id": "8QFcEvyX8BM",
+      "id": "N012",
+      "format": "wissen",
+      "hook": "Nachricht",
+      "title": "Artemis III landet nicht auf dem Mond: Das ändert die NASA #shorts",
+      "views": 26,
+      "avg_s": 16.0,
+      "avg_pct": 38.5
+    },
+    {
+      "yt_id": "WwV00e-HCbc",
+      "id": "N011",
+      "format": "wissen",
+      "hook": "Du machst einen Fehler",
+      "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
+      "views": 26,
+      "avg_s": 53.0,
+      "avg_pct": 144.0
+    },
+    {
+      "yt_id": "Zzqo7oItN4s",
+      "id": "N013",
+      "format": "wissen",
+      "hook": "Zahl-Schock",
+      "title": "Black Friday und Cyber Monday 2026: Das erwartet der Handel #shorts",
+      "views": 23,
+      "avg_s": 14.0,
+      "avg_pct": 37.3
+    },
+    {
       "yt_id": "6vsrPS2q0z4",
       "id": "–",
       "format": "–",
@@ -242,26 +292,6 @@
       "avg_pct": 41.6
     },
     {
-      "yt_id": "Zzqo7oItN4s",
-      "id": "N013",
-      "format": "wissen",
-      "hook": "Zahl-Schock",
-      "title": "Black Friday und Cyber Monday 2026: Das erwartet der Handel #shorts",
-      "views": 21,
-      "avg_s": 10.0,
-      "avg_pct": 26.9
-    },
-    {
-      "yt_id": "WwV00e-HCbc",
-      "id": "N011",
-      "format": "wissen",
-      "hook": "Du machst einen Fehler",
-      "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
-      "views": 18,
-      "avg_s": 18.0,
-      "avg_pct": 51.3
-    },
-    {
       "yt_id": "sIG9byeJjCc",
       "id": "L001",
       "format": "lang",
@@ -270,6 +300,16 @@
       "views": 18,
       "avg_s": 175.0,
       "avg_pct": 28.2
+    },
+    {
+      "yt_id": "szP_rCoJBGE",
+      "id": "N004",
+      "format": "wissen",
+      "hook": "Zahl-Schock",
+      "title": "Wie viele Weihnachtsbäume kauft Deutschland? Die Zahlen überraschen #shorts",
+      "views": 14,
+      "avg_s": 28.0,
+      "avg_pct": 70.8
     },
     {
       "yt_id": "dxoQebLi_lM",
@@ -292,14 +332,14 @@
       "avg_pct": 62.0
     },
     {
-      "yt_id": "szP_rCoJBGE",
-      "id": "N004",
-      "format": "wissen",
-      "hook": "Zahl-Schock",
-      "title": "Wie viele Weihnachtsbäume kauft Deutschland? Die Zahlen überraschen #shorts",
-      "views": 12,
-      "avg_s": 25.0,
-      "avg_pct": 62.7
+      "yt_id": "qg-GSqSv6Zo",
+      "id": "E003",
+      "format": "lang",
+      "hook": "Kinetic-Doku Saison",
+      "title": "Weihnachten in Zahlen: Baum, Markt, Glühwein, Geschenke und Adventskranz",
+      "views": 8,
+      "avg_s": 100.0,
+      "avg_pct": 14.2
     },
     {
       "yt_id": "31KmU-6CMqs",
@@ -310,16 +350,6 @@
       "views": 5,
       "avg_s": 34.0,
       "avg_pct": 55.4
-    },
-    {
-      "yt_id": "qg-GSqSv6Zo",
-      "id": "E003",
-      "format": "lang",
-      "hook": "Kinetic-Doku Saison",
-      "title": "Weihnachten in Zahlen: Baum, Markt, Glühwein, Geschenke und Adventskranz",
-      "views": 4,
-      "avg_s": 129.0,
-      "avg_pct": 18.3
     },
     {
       "yt_id": "6t884vuFjR8",
