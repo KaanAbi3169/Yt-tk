@@ -49,10 +49,11 @@ K.gallery=(mb,ax,ay,az,bx,by,bz,w)=>{w=w||.9;const L=Math.hypot(bx-ax,by-ay,bz-a
  for(const s of [-1,1])mb.Beam(ax+px*s,ay+.1,az+pz*s,bx+px*s,by+.1,bz+pz*s,.12,'#59606d');
  const n=Math.round(L/2.6);for(let i=0;i<=n;i++){const t=i/n;const x=ax+(bx-ax)*t,y=ay+(by-ay)*t,z=az+(bz-az)*t;mb.B(x+px*1.05,y-Math.min(y,2.4),z+pz*1.05,.14,Math.min(y,2.4),.14,'#6c7a8f');}};
 /* Fensterband auf +z (face='z') bzw. +x-Seite */
+const wv=(c,s)=>{const f=.55+.45*((Math.sin(s*12.9898)*43758.5453)%1+1)%1;const o=new THREE.Color(c);return '#'+new THREE.Color(o.r*f,o.g*f,o.b*f).getHexString();};
 K.windows=(mb,face,x,z,w,d,y0,y1,n,glass)=>{glass=glass||'#5d93b8';const fr='#3a4150';
  for(let i=0;i<n;i++){const t=(i+.5)/n;
-  if(face==='z'){const cx=x-w/2+w*t,cz=z+d/2;const pw=w/n*.72;mb.B(cx,y0-.06,cz+.01,pw+.12,y1-y0+.12,.06,fr);mb.B(cx,y0,cz+.04,pw,y1-y0,.04,glass);mb.B(cx,(y0+y1)/2,cz+.07,.05,y1-y0,.03,fr);}
-  else{const cz=z-d/2+d*t,cx=x+w/2;const pw=d/n*.72;mb.B(cx+.01,y0-.06,cz,.06,y1-y0+.12,pw+.12,fr);mb.B(cx+.04,y0,cz,.04,y1-y0,pw,glass);mb.B(cx+.07,(y0+y1)/2,cz,.03,y1-y0,.05,fr);}}};
+  if(face==='z'){const cx=x-w/2+w*t,cz=z+d/2;const pw=w/n*.72;mb.B(cx,y0-.06,cz+.01,pw+.12,y1-y0+.12,.06,fr);mb.B(cx,y0,cz+.04,pw,y1-y0,.04,wv(glass,i+x*7+z*3),0,2);mb.B(cx,(y0+y1)/2,cz+.07,.05,y1-y0,.03,fr);}
+  else{const cz=z-d/2+d*t,cx=x+w/2;const pw=d/n*.72;mb.B(cx+.01,y0-.06,cz,.06,y1-y0+.12,pw+.12,fr);mb.B(cx+.04,y0,cz,.04,y1-y0,pw,wv(glass,i+x*5+z*11),0,2);mb.B(cx+.07,(y0+y1)/2,cz,.03,y1-y0,.05,fr);}}};
 /* Rolltor auf +z */
 K.door=(mb,x,z,d,wd,ht,col,face,at)=>{col=col||'#cfd5de';
  if(face==='x'){const cx=x+d/2;mb.B(cx+.01,0,at,.06,ht+.25,wd+.3,'#2f3542');mb.B(cx+.05,0,at,.06,ht,wd,col);for(let y=.5;y<ht;y+=.5)mb.B(cx+.09,y,at,.03,.05,wd,'#8d96a6');mb.B(cx+.12,0,at-wd/2-.18,.2,1.1,.12,'#f2c12a');mb.B(cx+.12,0,at+wd/2+.18,.2,1.1,.12,'#f2c12a');}

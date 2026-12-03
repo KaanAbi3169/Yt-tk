@@ -14,7 +14,7 @@ const sun=new THREE.DirectionalLight('#fff1d6',0.9);sun.position.set(-40,70,35);
 sun.shadow.camera.left=-54;sun.shadow.camera.right=54;sun.shadow.camera.top=54;sun.shadow.camera.bottom=-54;sun.shadow.camera.near=10;sun.shadow.camera.far=220;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.05;
 scene.add(sun);scene.add(sun.target);
 const MAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,envMapIntensity:.55});
-const MATG=new THREE.MeshBasicMaterial({vertexColors:true});W3.glowMat=MATG;
+const MATG=new THREE.MeshBasicMaterial({vertexColors:true});W3.glowMat=MATG;const MATW=new THREE.MeshBasicMaterial({vertexColors:true,color:'#8a98a6'});W3.winMat=MATW;
 
 /* Detail-Shader: Wandfugen, Verschmutzung, Dachpatina (ohne UVs, im Weltraum) */
 const NOISE='float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}';
@@ -56,11 +56,11 @@ function base(kind,seg,rt){const k=kind+seg+rt;if(GC[k])return GC[k];let g;if(ki
  g.translate(0,0.5,0);g=g.toNonIndexed();return GC[k]=g;}
 const _m=new M4(),_p=new V3(),_s=new V3(),_q=new Q4(),_a=new V3(),_b=new V3(),_c=new V3(),_n=new V3(),UP=new V3(0,1,0);
 class MB{
- constructor(){this.vp=[];this.vn=[];this.vc=[];this.gp=[];this.gn=[];this.gc=[];}
+ constructor(){this.vp=[];this.vn=[];this.vc=[];this.gp=[];this.gn=[];this.gc=[];this.wp=[];this.wn=[];this.wc=[];}
  _add(kind,seg,rt,x,y,z,sx,sy,sz,q,color,glow){
   const g=base(kind,seg,rt);const pos=g.attributes.position.array;
   _p.set(x,y+(this.oy||0),z);_s.set(sx,sy,sz);_m.compose(_p,q,_s);const e=_m.elements;
-  const col=new THREE.Color(color);const P=glow?this.gp:this.vp,N=glow?this.gn:this.vn,C=glow?this.gc:this.vc;
+  const col=new THREE.Color(color);const win=glow===2,P=win?this.wp:glow?this.gp:this.vp,N=win?this.wn:glow?this.gn:this.vn,C=win?this.wc:glow?this.gc:this.vc;
   for(let i=0;i<pos.length;i+=9){
    const v=[];for(let k=0;k<3;k++){const px=pos[i+k*3],py=pos[i+k*3+1],pz=pos[i+k*3+2];v.push(e[0]*px+e[4]*py+e[8]*pz+e[12],e[1]*px+e[5]*py+e[9]*pz+e[13],e[2]*px+e[6]*py+e[10]*pz+e[14]);}
    _a.set(v[3]-v[0],v[4]-v[1],v[5]-v[2]);_b.set(v[6]-v[0],v[7]-v[1],v[8]-v[2]);_n.crossVectors(_a,_b);const l=_n.length();if(l<1e-9)continue;_n.divideScalar(l);
@@ -82,6 +82,7 @@ class MB{
  mesh(){const grp=new THREE.Group();
   if(this.vp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.vp,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.vn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.vc,3));g.computeBoundingSphere();const m=new THREE.Mesh(g,MAT);m.castShadow=true;m.receiveShadow=true;grp.add(m);}
   if(this.gp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.gp,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.gn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.gc,3));g.computeBoundingSphere();grp.add(new THREE.Mesh(g,MATG));}
+  if(this.wp.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.wp,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.wn,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.wc,3));g.computeBoundingSphere();grp.add(new THREE.Mesh(g,MATW));}
   return grp;}
 }
 W3.MB=MB;
