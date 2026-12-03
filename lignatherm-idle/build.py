@@ -3,7 +3,7 @@
 import pathlib,base64
 r=pathlib.Path(__file__).parent
 t=(r/'src/template.html').read_text()
-app=''.join((r/'src'/f).read_text()+'\n' for f in ['game.js','staff.js','lab.js','extra.js','assets.js','world1.js','kit.js','models.js','world1b.js','env.js','world2.js','world3.js','site.js','organic.js','npc.js','save.js','viz.js','ui.js'])
+app=''.join((r/'src'/f).read_text()+'\n' for f in ['game.js','staff.js','lab.js','extra.js','assets.js','world1.js','kit.js','models.js','world1b.js','env.js','world2.js','world3.js','site.js','organic.js','npc.js','testscene.js','save.js','viz.js','ui.js'])
 md=sorted((r/'models').glob('*.glb')) if (r/'models').exists() else []
 modeldata='const MODELDATA={'+','.join('"%s":"%s"'%(f.stem,base64.b64encode(f.read_bytes()).decode()) for f in md)+'};\n'
 app=modeldata+app

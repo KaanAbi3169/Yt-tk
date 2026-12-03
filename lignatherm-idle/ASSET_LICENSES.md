@@ -1,0 +1,17 @@
+# Asset-Lizenzen (Testscene `models/test_*.glb`)
+Alle Modelle lokal gespeichert (kein Laufzeit-Download). Änderungen durch uns: Texturen verkleinert (512–1024 px) und nach WebP, Duplikate entfernt, teils Dreiecke reduziert (gltf-transform), Skalierung/Tönung im Spiel.
+
+| Datei | Name | Urheber | Quelle | Lizenz | Namensnennung nötig |
+|---|---|---|---|---|---|
+| test_factory | Old Industrial Building (Dreiecke 67k→~13k) | Hrvoje Wächter | https://sketchfab.com/3d-models/old-industrial-building-0dafa7aaadfd4666bb4a32776c84b14e | CC BY 4.0 | ja |
+| test_forklift | Forklift Truck | louis-muir | https://sketchfab.com/3d-models/forklift-truck-060f3f8bc7de4e6ca2f348d414702e9d | CC BY 4.0 | ja |
+| test_trailer | Truck Trailer | cmitche1 | https://sketchfab.com/3d-models/truck-trailer-cd9a5677626f4b648a4a3b1e0d9ca5b9 | CC BY 4.0 | ja |
+| test_worker | Low-Poly Construction workers (animated) | Jungle Jim | https://sketchfab.com/3d-models/low-poly-construction-workers-animated-7b62e6e1b58c476f8b421dd007a4ff90 | CC BY 4.0 | ja |
+| test_truck | Day Cab Semi Truck (Dreiecke halbiert, im Spiel rot getönt) | colodo | https://sketchfab.com/3d-models/day-cab-semi-truck-823ebc1cfab94eb0b4e25068635622bd | CC BY 4.0 | ja |
+| test_loader | Wheel Loader | doty_aecom | https://sketchfab.com/3d-models/wheel-loader-a294549f416149ad823dddf804f69610 | CC BY 4.0 | ja |
+| test_silo | Low Poly Silo | CevoCreative | https://sketchfab.com/3d-models/low-poly-silo-a7814afddf2b4736a65e551a4e8ff1ed | CC BY 4.0 | ja |
+| test_street_lamp_01, _utility_box_02, _portable_generator, _Barrel_01, _plastic_crate_03, _concrete_road_barrier_02, _modular_chainlink_fence, _shrub_03, _shrub_04, _fern_02 | Poly-Haven-Modelle (Autoren u. a. Josh Dean) | siehe assets/catalog.json | https://polyhaven.com/a/<id> | CC0 | nein |
+
+Geprüft, aber **nicht** verwendet: Kenney City Kit Industrial / Factory Kit (CC0, aber Spielzeug-Stil, nicht semi-realistisch), OpenGameArt-Fahrzeugpakete (FBX, einfache Low-Poly), 2021 Volvo FH (Sketchfab, CC BY; Textur wirkt verpixelt → abgelehnt).
+Sketchfab-Downloads liefen über die offizielle API mit dem vom Nutzer hinterlegten Token. Mixamo/Fab/CGTrader/TurboSquid benötigen Login/Freigabe und wurden nicht verwendet.
+Tools: `tools/procure.py` (Poly Haven, Katalog `assets/catalog.json`), `tools/optimize.sh` (gltf-transform).
