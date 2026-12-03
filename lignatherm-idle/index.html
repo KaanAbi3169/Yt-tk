@@ -2065,6 +2065,35 @@ function exportSave(){return JSON.stringify({app:'lignatherm',sv:SAVE_SV,t:Date.
 /* ausgewählten Stand als Hauptspeicher setzen (nach Validierung); aktuellen vorher als Backup sichern */
 function installSave(o,label){const e=validateSave(o);if(e)return e;if(S)saveSlotBackup('vor-'+(label||'laden'));SAVEI.hold=true;if(!stoSet(KEY,JSON.stringify(migrateSave(o)))){SAVEI.hold=false;return 'Speichern nicht möglich';}return null;}
 
+/* ---------- Visualisierung: Live-Verläufe (Leitwarte) und grafischer Forschungsbaum (V3 §25, §27) ---------- */
+const TREND={a:[],acc:0,N:120};   // 120 Proben à 5 Sim-Sekunden = 10 min Verlauf (nicht gespeichert)
+function trendTick(dt){TREND.acc+=dt;if(TREND.acc<5)return;TREND.acc=0;
+ const inc=income(),ox=opexRate();let sc=0,sf=0;try{sc=siloFrac('chips');sf=siloFrac('fuel');}catch(e){}
+ TREND.a.push({inc,net:inc-ox,q:labActive()?quality()*100:null,sc:sc*100,sf:sf*100,fg:fgCap()>0?fgStock()/fgCap()*100:0});
+ if(TREND.a.length>TREND.N)TREND.a.shift();}
+function spark(key,label,fmtv,col){
+ const a=TREND.a.map(x=>x[key]).filter(v=>v!=null&&isFinite(v));
+ if(a.length<2)return `<div class="kv">${label}<b>sammelt Daten …</b></div>`;
+ const mn=Math.min(...a),mx=Math.max(...a),rg=(mx-mn)||1,W=300,H=44;
+ const pts=a.map((v,i)=>(i/(a.length-1)*W).toFixed(1)+','+(H-3-(v-mn)/rg*(H-6)).toFixed(1)).join(' ');
+ return `<div class="kv" style="margin-top:6px">${label}<b>${fmtv(a[a.length-1])}</b></div><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="background:#f2f5fa;border-radius:6px"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts}"/></svg><div class="ds" style="display:flex;justify-content:space-between"><span>min ${fmtv(mn)}</span><span>max ${fmtv(mx)}</span></div>`;}
+function chartsCard(){const p=v=>nf0(v)+' %';
+ return `<div class="card"><div class="nm" style="font-size:14px">Live-Verläufe (letzte ${Math.round(TREND.a.length*5/60)} min)</div>${spark('inc','Einnahmen/s',v=>eur(v),'#2f8a46')}${spark('net','Netto/s',v=>eur(v),'#2a64d0')}${spark('q','Qualität',p,'#b86b00')}${spark('sc','Hackschnitzel-Silo',p,'#8a5a2b')}${spark('sf','Brennstoff-Silo',p,'#c1281d')}${spark('fg','Fertigwarenlager',p,'#6c3fb5')}</div>`;}
+/* Forschungsbaum: Spalten nach Abhängigkeitstiefe */
+function resDepth(r,m){if(m[r.id]!=null)return m[r.id];const par=r.req?RES.find(x=>x.id===r.req[0]):null;return m[r.id]=par?resDepth(par,m)+1:0;}
+function resLayout(){const m={};RES.forEach(r=>resDepth(r,m));const cols=[];RES.forEach(r=>{(cols[m[r.id]]=cols[m[r.id]]||[]).push(r);});
+ const pos={};cols.forEach((c,ci)=>c.forEach((r,ri)=>pos[r.id]={x:ci,y:ri}));return{cols,pos};}
+let RTSEL=null;
+function resTree(){const {cols,pos}=resLayout();const CW=128,RH=54,NW=112,NH=42,W=cols.length*CW,H=Math.max(...cols.map(c=>c.length))*RH+6;
+ let e='',n='';
+ RES.forEach(r=>{if(!r.req)return;const a=pos[r.req[0]],b=pos[r.id];e+=`<path d="M${a.x*CW+NW},${a.y*RH+NH/2+3} C${a.x*CW+NW+14},${a.y*RH+NH/2+3} ${b.x*CW-14},${b.y*RH+NH/2+3} ${b.x*CW},${b.y*RH+NH/2+3}" fill="none" stroke="${resLocked(r)?'#b9c0cf':'#2f8a46'}" stroke-width="2"/>`;});
+ RES.forEach(r=>{const p=pos[r.id],l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),lk=resLocked(r);
+  const fill=done?'#cfeed8':busy?'#ffe9a8':lk?'#e4e7ee':'#ffffff',st=done?'#2f8a46':busy?'#b86b00':lk?'#aab1c2':'#2a64d0';
+  n+=`<g onclick="RTSEL='${r.id}';render(true)" style="cursor:pointer"><rect x="${p.x*CW}" y="${p.y*RH+3}" width="${NW}" height="${NH}" rx="8" fill="${fill}" stroke="${RTSEL===r.id?'#000':st}" stroke-width="${RTSEL===r.id?3:2}"/><text x="${p.x*CW+6}" y="${p.y*RH+20}" font-size="10.5" font-weight="700" fill="#222">${r.n.length>17?r.n.slice(0,16)+'…':r.n}</text><text x="${p.x*CW+6}" y="${p.y*RH+36}" font-size="10" fill="#555">${lk?'🔒 gesperrt':busy?'läuft …':'Stufe '+l+'/'+r.max}</text></g>`;});
+ let det='';if(RTSEL){const r=RES.find(x=>x.id===RTSEL);if(r){const l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),lk=resLocked(r),c=done?0:r.c(l),free=S.rq.length<resSlots();
+  det=`<div class="card"><div class="nm">${r.n}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':' · Dauer <b>'+fmtT(r.t(l))+'</b>'}</div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}}
+ return `<div class="card"><div class="nm" style="font-size:14px">Forschungsbaum</div><div class="ds">Grün = abgeschlossen, gelb = in Arbeit, grau = gesperrt. Knoten antippen für Details.</div><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${e}${n}</svg></div></div>${det}`;}
+
 /* =====================  UI / Steuerung / Hauptschleife  ===================== */
 const IC={
  coin:'<svg class="ic" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ffcb2e" stroke="#b88a00" stroke-width="2.5"/><circle cx="16" cy="16" r="9.5" fill="none" stroke="#e8a800" stroke-width="2"/><path d="M19.5 11.2a5 5 0 100 9.6M10 14h8M10 18h8" fill="none" stroke="#9a6d00" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -2192,10 +2221,10 @@ function listSheet(){
    ${built(i)?(u.lv>=lvCap(i)?`<button class="btn gr" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=modCost(i)&&!modernizing(i)?'':'disabled'} onclick="event.stopPropagation();modernize(${i})">${IC.hammer}<small>${eur(modCost(i))}</small></button>`:`<button class="btn" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=upCost(i,1)?'':'disabled'} onclick="event.stopPropagation();buy(${i},1)">${IC.up}<small>${eur(upCost(i,1))}</small></button>`):''}</div>`;});});
  return h;}
 function resSheet(){
- let h=`<h3>Forschung (${S.rq.length}/${resSlots()} Labore belegt)</h3>`;
+ let h=`<h3>Forschung (${S.rq.length}/${resSlots()} Labore belegt)</h3>`;h+=`<div class="seg"><button class="${UI.resV!=='liste'?'on':''}" onclick="UI.resV='baum';render(true)">Baum</button><button class="${UI.resV==='liste'?'on':''}" onclick="UI.resV='liste';render(true)">Liste</button></div>`;
  S.rq.forEach(q=>{const r=RES.find(x=>x.id===q.id),sec=(q.end-now())/1000;h+=`<div class="card goal"><div class="nm" style="font-size:14px">${r.n} → Stufe ${rl(q.id)+1}</div><div class="kv" style="margin-top:6px">Fertig in <b>${fmtT(sec)}</b></div><div class="pb y"><i style="width:${(1-(q.end-now())/q.dur)*100}%"></i></div><div class="btnrow"><button class="btn or" ${S.money>=speedCost(sec)*1.5?'':'disabled'} onclick="speedRes('${q.id}')">${IC.bolt} Beschleunigen<small>${eur(speedCost(sec)*1.5)}</small></button></div></div>`;});
- h+=RES.map(r=>{const lk=resLocked(r),l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),c=done?0:r.c(l),free=S.rq.length<resSlots();
- return `<div class="card"><div class="nm">${r.n}${lk?' 🔒':''}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':` · Dauer <b>${fmtT(r.t(l))}</b>`}</div><div class="pb"><i style="width:${l/r.max*100}%"></i></div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}).join('');
+ h+=UI.resV==='liste'?RES.map(r=>{const lk=resLocked(r),l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),c=done?0:r.c(l),free=S.rq.length<resSlots();
+ return `<div class="card"><div class="nm">${r.n}${lk?' 🔒':''}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':` · Dauer <b>${fmtT(r.t(l))}</b>`}</div><div class="pb"><i style="width:${l/r.max*100}%"></i></div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}).join(''):resTree();
  return h;}
 function ordSheet(){
  let h=`<h3>Aktive Aufträge (${S.orders.length}/${ORD_MAX()})</h3>`;
@@ -2219,7 +2248,7 @@ function warteSheet(){
  const en=typeCap(TI.energie),use=['refiner','trockner','presse'].reduce((a,id)=>a+(typeBuilt(TI[id])?typeCap(TI[id]):0),0)*.6;
  const ratio=en>0?Math.min(1.2,en/Math.max(use,1e-9)):0;
  if(typeBuilt(TI.energie))h+=`<div class="card"><div class="nm" style="font-size:14px">Energie & Dampf <span class="tag" style="background:#8d96a6">abgeleitet</span></div><div class="kv">Kesselauslastung <b>${nf0(Math.min(100,100/Math.max(ratio,.01)*.8))} %</b></div>${bar(Math.min(1,.8/Math.max(ratio,.01)),'g')}<div class="kv">Dampfdruck <b>${nf0(14+6*Math.min(1,ratio))} bar</b></div><div class="kv">Feuerleistung <b>${nf0(23.1*Math.min(1,.4+.6*Math.min(1,.8/Math.max(ratio,.01))))} MW</b></div></div>`;
- h+=opsCard();
+ h+=chartsCard();h+=opsCard();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Silos & Logistik</div>`+KINDS.filter(logActive).map(k=>`<div class="kv">${KN[k]}-Silo <b>${nf0(siloFrac(k)*100)} % · ${S.fleet[k].d.length} LKW</b></div>${bar(siloFrac(k),siloFrac(k)<.1?'r':siloFrac(k)<.3?'y':'g')}`).join('')+`</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Anlagen</div>`+S.u.map((u,i)=>{const st=constructing(i)?'Bau':u.br?'Störung':modernizing(i)?'Umbau':S.halt.chips||S.halt.fuel?'steht':lq.who===u.t&&chainTypes().length>2?'Engpass':'läuft';const col=st==='läuft'?'#2f8a46':st==='Engpass'?'#b86b00':'#c1281d';
   return `<div class="row" style="margin:4px 0;padding:6px" onclick="selectStation(${i})"><div class="mid"><div class="nm" style="font-size:12px">${TY(i).n}</div><div class="sub">Lv ${u.lv} · ${fmt(cap(i))}/s · <b style="color:${col}">${st}</b></div>${built(i)?bar(W3.vis.util[i]||0,'g'):''}</div></div>`;}).join('')+`</div>`;
@@ -2355,7 +2384,7 @@ function updateLabels(){
 let popAcc=0;
 function gameTick(dt){
  const inc=income();const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+inc*dt);else S.stats.lost=(S.stats.lost||0)+inc*dt;if(S.autoCollect&&rl('cash')&&potFrac()>=.999)collect();
- coreTick(dt);
+ coreTick(dt);trendTick(dt);
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
  if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);

@@ -5,7 +5,7 @@ Tests: `tests/run_logic.sh` (Logik, headless), `tests/smoke.js` (Playwright, Sof
 Es wurde **keine** Messung auf einem echten iPhone durchgeführt; FPS-Aussagen gelten nur für Software-Rendering im Test.
 
 ## Architektur
-- Einzeldatei `index.html` (3D mit Three.js r128), gebaut mit `python3 build.py` aus `src/` in fester Reihenfolge: `game.js` (Zustand, Wirtschaft, Prestige, Aufträge), `staff.js`, `lab.js`, `extra.js` (Jahreszeiten, Wartung, Teile, Störungen, Prozess, Buchhaltung, **Zeitsystem**), `world1.js`/`kit.js`/`world1b.js`/`world2.js`/`world3.js` (Renderer, Baukasten, Wetter), `save.js` (**Speicherarchitektur**), `ui.js`. Alle Module teilen einen globalen Gültigkeitsbereich.
+- Einzeldatei `index.html` (3D mit Three.js r128), gebaut mit `python3 build.py` aus `src/` in fester Reihenfolge: `game.js` (Zustand, Wirtschaft, Prestige, Aufträge), `staff.js`, `lab.js`, `extra.js` (Jahreszeiten, Wartung, Teile, Störungen, Prozess, Buchhaltung, **Zeitsystem**), `world1.js`/`kit.js`/`world1b.js`/`world2.js`/`world3.js` (Renderer, Baukasten, Wetter), `save.js` (**Speicherarchitektur**), `viz.js` (Verläufe, Forschungsbaum), `ui.js`. Alle Module teilen einen globalen Gültigkeitsbereich.
 - Interne Typ-IDs (`TYPES[].id`, z. B. `evojet` = „Beleimungsaggregat“) sind stabil und dürfen nie umnummeriert werden.
 
 ## Speicherarchitektur ✅ (V3 §31)
@@ -43,7 +43,7 @@ Einnahmen = Durchsatz × (1−Auftragsanteil) × Wert × Preisfaktor × Welt × 
 | §17–18 | Abhol-LKW, Fertigwarenlager, Auftragsreservierung/Teillieferung | 🟡 Lager (Stufe 0–5, Kapazität blockiert Auftragsproduktion), reservierte Ware je Auftrag, Teillieferung bei 50 %, Zahlung bei Abholung, Abholzeit nach Spedition/Verkäufern, Restware-Notverkauf. ⬜ 3D-Abholfahrzeuge, Verschmelzung mit Verkäufer-Handel, freie Lagerware außerhalb von Aufträgen |
 | §19 | Chargenqualität, Labor als Gebäude | 🟡 Charge je Auftrag (Nr. C-n, Qualitätsschnitt über die Produktionszeit, Ursache der schwächsten Phase), Reklamation bezieht sich auf die Charge, Chargenprotokoll im Labor-Tab. ⬜ Labor als eigenes 3D-Gebäude, Chargen für freie Produktion |
 | §20–24 | Mitarbeiterzustände/Bewerberkarten/Urlaub/Sozialgebäude | 🟡 (Schichten, Aufgaben, Reparatur ja; Urlaub/Sozial ⬜) |
-| §25–27 | Leitwarten-Schema mit Live-Charts, Analysekarten, grafischer Forschungsbaum | ⬜ (Leitwarte als Karte/Liste vorhanden) |
+| §25–27 | Leitwarten-Schema mit Live-Charts, Analysekarten, grafischer Forschungsbaum | 🟡 Live-Verläufe (Einnahmen, Netto, Qualität, Silos, Lager; 10 min, nicht gespeichert) in der Leitwarte, grafischer Forschungsbaum (SVG, Spalten nach Abhängigkeit, Detailkarte) mit Listenansicht. ⬜ Anlagen-Schaltbild, Analyse-Kartenansichten auf der 3D-Karte |
 | §28 | Prestige-Korrekturen | ✅ |
 | §29 | Getrennte Branchenwelten | ⬜ (nur Wirtschaftsvarianten) |
 | §30 | Zeitsystem | ✅ |

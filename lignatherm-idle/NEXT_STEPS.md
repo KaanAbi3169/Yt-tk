@@ -1,7 +1,7 @@
 # Nächste Schritte (empfohlene Reihenfolge)
 1. (Kern erledigt) Lager/Abholung; offen: 3D-Abhol-LKW, Verkäufer-Verschmelzung (§17–18).
 2. Chargenqualität + Labor als Gebäude; Reklamationen an Chargen koppeln (§19).
-3. Leitwarten-Schema mit Live-Verläufen, grafischer Forschungsbaum, Analysekarten (§25–27).
+3. (Kern erledigt) Live-Verläufe + Forschungsbaum; offen: Anlagen-Schaltbild, Analysekarten auf der 3D-Karte (§25–27).
 4. Gebäudegrundflächen/Vorschau, UI-Designsystem, Netto-HUD (§6–10).
 5. Grafikprototyp (Hackschnitzelannahme, Energiezentrale, Refiner) mit Vorher/Nachher-Screenshots (§3–5).
 6. Materialfluss-Simulation + Absauganlage (neue stabile Typ-ID anhängen) (§11–14).

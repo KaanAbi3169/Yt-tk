@@ -125,10 +125,10 @@ function listSheet(){
    ${built(i)?(u.lv>=lvCap(i)?`<button class="btn gr" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=modCost(i)&&!modernizing(i)?'':'disabled'} onclick="event.stopPropagation();modernize(${i})">${IC.hammer}<small>${eur(modCost(i))}</small></button>`:`<button class="btn" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=upCost(i,1)?'':'disabled'} onclick="event.stopPropagation();buy(${i},1)">${IC.up}<small>${eur(upCost(i,1))}</small></button>`):''}</div>`;});});
  return h;}
 function resSheet(){
- let h=`<h3>Forschung (${S.rq.length}/${resSlots()} Labore belegt)</h3>`;
+ let h=`<h3>Forschung (${S.rq.length}/${resSlots()} Labore belegt)</h3>`;h+=`<div class="seg"><button class="${UI.resV!=='liste'?'on':''}" onclick="UI.resV='baum';render(true)">Baum</button><button class="${UI.resV==='liste'?'on':''}" onclick="UI.resV='liste';render(true)">Liste</button></div>`;
  S.rq.forEach(q=>{const r=RES.find(x=>x.id===q.id),sec=(q.end-now())/1000;h+=`<div class="card goal"><div class="nm" style="font-size:14px">${r.n} → Stufe ${rl(q.id)+1}</div><div class="kv" style="margin-top:6px">Fertig in <b>${fmtT(sec)}</b></div><div class="pb y"><i style="width:${(1-(q.end-now())/q.dur)*100}%"></i></div><div class="btnrow"><button class="btn or" ${S.money>=speedCost(sec)*1.5?'':'disabled'} onclick="speedRes('${q.id}')">${IC.bolt} Beschleunigen<small>${eur(speedCost(sec)*1.5)}</small></button></div></div>`;});
- h+=RES.map(r=>{const lk=resLocked(r),l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),c=done?0:r.c(l),free=S.rq.length<resSlots();
- return `<div class="card"><div class="nm">${r.n}${lk?' 🔒':''}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':` · Dauer <b>${fmtT(r.t(l))}</b>`}</div><div class="pb"><i style="width:${l/r.max*100}%"></i></div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}).join('');
+ h+=UI.resV==='liste'?RES.map(r=>{const lk=resLocked(r),l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),c=done?0:r.c(l),free=S.rq.length<resSlots();
+ return `<div class="card"><div class="nm">${r.n}${lk?' 🔒':''}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':` · Dauer <b>${fmtT(r.t(l))}</b>`}</div><div class="pb"><i style="width:${l/r.max*100}%"></i></div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}).join(''):resTree();
  return h;}
 function ordSheet(){
  let h=`<h3>Aktive Aufträge (${S.orders.length}/${ORD_MAX()})</h3>`;
@@ -152,7 +152,7 @@ function warteSheet(){
  const en=typeCap(TI.energie),use=['refiner','trockner','presse'].reduce((a,id)=>a+(typeBuilt(TI[id])?typeCap(TI[id]):0),0)*.6;
  const ratio=en>0?Math.min(1.2,en/Math.max(use,1e-9)):0;
  if(typeBuilt(TI.energie))h+=`<div class="card"><div class="nm" style="font-size:14px">Energie & Dampf <span class="tag" style="background:#8d96a6">abgeleitet</span></div><div class="kv">Kesselauslastung <b>${nf0(Math.min(100,100/Math.max(ratio,.01)*.8))} %</b></div>${bar(Math.min(1,.8/Math.max(ratio,.01)),'g')}<div class="kv">Dampfdruck <b>${nf0(14+6*Math.min(1,ratio))} bar</b></div><div class="kv">Feuerleistung <b>${nf0(23.1*Math.min(1,.4+.6*Math.min(1,.8/Math.max(ratio,.01))))} MW</b></div></div>`;
- h+=opsCard();
+ h+=chartsCard();h+=opsCard();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Silos & Logistik</div>`+KINDS.filter(logActive).map(k=>`<div class="kv">${KN[k]}-Silo <b>${nf0(siloFrac(k)*100)} % · ${S.fleet[k].d.length} LKW</b></div>${bar(siloFrac(k),siloFrac(k)<.1?'r':siloFrac(k)<.3?'y':'g')}`).join('')+`</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Anlagen</div>`+S.u.map((u,i)=>{const st=constructing(i)?'Bau':u.br?'Störung':modernizing(i)?'Umbau':S.halt.chips||S.halt.fuel?'steht':lq.who===u.t&&chainTypes().length>2?'Engpass':'läuft';const col=st==='läuft'?'#2f8a46':st==='Engpass'?'#b86b00':'#c1281d';
   return `<div class="row" style="margin:4px 0;padding:6px" onclick="selectStation(${i})"><div class="mid"><div class="nm" style="font-size:12px">${TY(i).n}</div><div class="sub">Lv ${u.lv} · ${fmt(cap(i))}/s · <b style="color:${col}">${st}</b></div>${built(i)?bar(W3.vis.util[i]||0,'g'):''}</div></div>`;}).join('')+`</div>`;
@@ -288,7 +288,7 @@ function updateLabels(){
 let popAcc=0;
 function gameTick(dt){
  const inc=income();const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+inc*dt);else S.stats.lost=(S.stats.lost||0)+inc*dt;if(S.autoCollect&&rl('cash')&&potFrac()>=.999)collect();
- coreTick(dt);
+ coreTick(dt);trendTick(dt);
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
  if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);

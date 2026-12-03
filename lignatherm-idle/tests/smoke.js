@@ -58,6 +58,8 @@ t('spielstände',await p.evaluate(()=>{savesSheet();const ok1=document.getElemen
 {await p.evaluate(()=>{G.UI.title=false;G.S.autoCollect=0;});const m=async(i)=>{await p.evaluate((i)=>{spdI=i;G.S.pot=0;G.S.stats.lost=0;},i);const t0=await p.evaluate(()=>now());await p.waitForTimeout(1200);return p.evaluate((t0)=>[G.S.pot,now()-t0],t0);};
 const a=await m(0),b=await m(2),c=await m(3);await p.evaluate(()=>{spdI=0;});
 t('tempo/pause',b[0]>a[0]*3&&c[0]===0&&c[1]<200&&b[1]>3000);}
+// Forschungsbaum + Live-Verläufe
+t('baum/verläufe',await p.evaluate(()=>{for(let i=0;i<60;i++)trendTick(5);const tr=resTree();RTSEL=RES[0].id;const tr2=resTree();const ch=chartsCard();return tr.includes('<svg')&&tr.includes('Forschungsbaum')&&tr2.includes('Erforschen')&&ch.includes('polyline')&&warteSheet().includes('Live-Verläufe')&&resSheet().includes('svg');}));
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);
 await b.close();process.exit(ok.every(x=>x[1])?0:1);})();
