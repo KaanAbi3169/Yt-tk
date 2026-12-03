@@ -566,12 +566,13 @@
    "id": "m_pro",
    "title": "Professionelle animierte Figur",
    "agent": "npc",
-   "status": "opt",
+   "status": "blocked",
    "progress": 30,
    "parent": "mitarbeiter",
-   "note": "Testscene: Bauarbeiter (CC BY), nur ein Clip; Einbindung in npc.js offen",
+   "note": "Kein CC-BY/CC0-Charakter mit Idle+Walk+Arbeit+Textur ohne Login gefunden; Mixamo/Quaternius brauchen Login (itch)",
    "deps": [],
-   "files": []
+   "files": [],
+   "updated": "2026-12-03T22:21:13.714Z"
   },
   {
    "id": "t_logic",
