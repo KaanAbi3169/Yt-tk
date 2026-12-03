@@ -188,7 +188,7 @@ const rx=(m,a)=>{_Z.setFromAxisAngle(_ax,a);m.makeRotationFromQuaternion(_Z);ret
 function setInst(im,j,M){im.setMatrixAt(j,M);}
 function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0,bc=0;const hc=HEADS.map(()=>0),hr=HAIRS.map(()=>0);
  const vis=W3.CS.zoom>.95;
- agents.forEach(a=>{const N=NPCM[a.role];if(!N)return;const j=cnt[a.role];if(j>=CAP)return;cnt[a.role]++;const p=pose(a);
+ agents.forEach(a=>{const N=NPCM[a.role];if(!N)return;const G3=modelFor(a);if(G3){drawModel(a,G3,vis);if(nb<64){_V.set(a.x,.03,a.z);_Z.identity();_S.set(a.sc,1,a.sc);_P.compose(_V,_Z,_S);blob.setMatrixAt(nb++,_P);}return;}const j=cnt[a.role];if(j>=CAP)return;cnt[a.role]++;const p=pose(a);
   _Z.setFromAxisAngle(_ay,a.yaw+P_.yaw);_V.set(a.x,P_.y,a.z);_S.set(a.sc*a.wd,a.sc,a.sc*a.wd);_B.compose(_V,_Z,_S);
   // Oberkörper: Neigung um die Hüfte
   _T.makeTranslation(0,.9,0);_U.copy(_B).multiply(_T).multiply(rx(_R,p.pit));_T.makeTranslation(0,-.9,0);_U.multiply(_T);
@@ -203,11 +203,32 @@ function draw(){const cnt={};for(const r in NPCM){cnt[r]=0;}let nb=0,bc=0;const 
   for(const k of ['body','leg','arm']){N[k].visible=vis;N[k].instanceMatrix.needsUpdate=true;}}
  HEADS.forEach((m,k)=>{m.count=hc[k];m.visible=vis;m.instanceMatrix.needsUpdate=true;});HAIRS.forEach((m,k)=>{m.count=hr[k];m.visible=vis;m.instanceMatrix.needsUpdate=true;});
  BOXM.count=bc;BOXM.visible=vis;BOXM.instanceMatrix.needsUpdate=true;
+ cleanModels();
  blob.count=nb;blob.visible=vis;blob.instanceMatrix.needsUpdate=true;}
+/* ---- optionale GLB-Figuren (models/worker*.glb) ---- */
+const _mset=new Set();let lastDt=.016;
+const CLIPRX={walk:/walk|run/i,idle:/idle|stand/i,control:/work|use|interact|idle/i,inspect:/inspect|look|check|idle/i,clean:/clean|sweep|work|idle/i,repair:/repair|hammer|work|attack|idle/i};
+function modelFor(a){return W3.glb&&(W3.glb['worker_'+a.role]||W3.glb.worker)||null;}
+const _mv=new THREE.Vector3();
+function measureModel(root){root.updateMatrixWorld(true);let y0=1e9,y1=-1e9;root.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position)return;const pa=o.geometry.attributes.position,st=Math.max(1,Math.floor(pa.count/800));
+  if(o.isSkinnedMesh){o.skeleton.update();for(let i=0;i<pa.count;i+=st){o.boneTransform(i,_mv.fromBufferAttribute(pa,i));_mv.applyMatrix4(o.matrixWorld);y0=Math.min(y0,_mv.y);y1=Math.max(y1,_mv.y);}}
+  else for(let i=0;i<pa.count;i+=st){_mv.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);y0=Math.min(y0,_mv.y);y1=Math.max(y1,_mv.y);}});
+ const h=y1-y0;return {s:h>.01?1.8/h:1,y0:isFinite(y0)?y0:0};}
+function ensureModel(a,g){if(a.mdl&&a.mdlSrc===g)return a.mdl;if(a.mdl)W3.scene.remove(a.mdl.grp);
+ const root=THREE.SkeletonUtils.clone(g.scene),grp=new THREE.Group();grp.add(root);
+ if(!g.userData.fit){g.userData.fit=measureModel(root);}const ft=g.userData.fit;root.scale.multiplyScalar(ft.s);root.position.y=-ft.y0*ft.s;
+ const mixer=new THREE.AnimationMixer(root),acts={};(g.animations||[]).forEach(c=>{acts[c.name]=mixer.clipAction(c);});
+ a.mdl={grp,mixer,acts,cur:null};a.mdlSrc=g;W3.scene.add(grp);_mset.add(a);return a.mdl;}
+function pickClip(m,mode,carry){const names=Object.keys(m.acts);if(mode==='walk'&&carry){const c=names.find(n=>/carry/i.test(n));if(c)return c;}
+ const rx=CLIPRX[mode]||CLIPRX.idle;for(const n of names)if(rx.test(n))return n;return names[0]||null;}
+function drawModel(a,g,vis){const m=ensureModel(a,g);m.grp.visible=vis;m.grp.position.set(a.x,0,a.z);m.grp.rotation.y=a.yaw;m.grp.scale.set(a.wd*a.sc,a.sc,a.wd*a.sc);
+ const want=pickClip(m,a.mode,a.carry);if(want&&want!==m.cur){const nx=m.acts[want];nx.reset().play();if(m.cur&&m.acts[m.cur])m.acts[m.cur].crossFadeTo(nx,.25,false);m.cur=want;}
+ m.mixer.update(lastDt);}
+function cleanModels(){for(const a of _mset){if(!agents.includes(a)||!modelFor(a)){if(a.mdl){W3.scene.remove(a.mdl.grp);a.mdl=null;}_mset.delete(a);}}}
 /* ---- Update ---- */
 let mechCount=0;
 W3.npcUpdate=function(dt){
- dt=Math.min(dt,.1);clock+=dt;buildMeshes();
+ dt=Math.min(dt,.1);clock+=dt;lastDt=dt;buildMeshes();
  const sg=navSignature();if(sg!==navSig){navSig=sg;rebuildNav();agents.forEach(a=>{a.path=null;a.mode='idle';a.timer=.2;if(!free(a.x,a.z,1)){const f=nearestFree(a.x,a.z,1,30);if(f){a.x=f[0];a.z=f[1];}}});}
  rosterT+=dt;if(rosterT>1){rosterT=0;rebuildRoster();tempMechanics();}
  mechCount=0;

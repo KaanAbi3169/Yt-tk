@@ -209,7 +209,7 @@ const beacons=[];
 function ensureBeacon(i){while(beacons.length<=i){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.9,0),new THREE.MeshBasicMaterial({color:'#ff3b30'}));m.visible=false;scene.add(m);beacons.push(m);}}
 /* ---------- Initialisierung ---------- */
 W3.init=function(){sun.target.position.set(0,0,-2);sun.position.set(-40,70,33);sun.target.updateMatrixWorld();
- W3.buildStatic();buildWorkers();steam=mkParticles('#ffffff',.7,70);smoke=mkParticles('#5d636e',.65,32);initMarkers();
+ W3.buildStatic();if(W3.loadModels)W3.loadModels();buildWorkers();steam=mkParticles('#ffffff',.7,70);smoke=mkParticles('#5d636e',.65,32);initMarkers();
  lastU=S.u;S.u.forEach((u,i)=>buildStation(i));syncNextPlot();rebuildNet();W3.resize();W3.setQuality(3);W3.initEnv();W3.autoFrame();CS.tx=CS.gtx;CS.tz=CS.gtz;CS.zoom=CS.gzoom;applyCam();
 };
 
