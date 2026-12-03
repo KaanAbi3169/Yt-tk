@@ -52,7 +52,7 @@ function chTick(){if(!S.ch)S.ch=[];while(S.ch.length<3)S.ch.push(chGen());
  for(let i=0;i<S.ch.length;i++){const c=S.ch[i],t=CHT.find(x=>x.k===c.k);if(t.cur()-c.base>=c.n){S.money+=c.rw;toast('Aufgabe erledigt: +'+eur(c.rw));SFX.up();S.ch[i]=chGen();}}}
 function chText(c){const t=CHT.find(x=>x.k===c.k);return t.d(c.k==='earn'?c.n:Math.round(c.n));}
 function exTick(dt){
- partsTick(dt);
+ partsTick(dt);vacTick(dt);
  procTick(dt);if(exTick.lwd!==(S.world||0)){exTick.lwd=S.world||0;applyWorld();}
  if(dt>0)S.gt=(S.gt||0)+dt;
  const sk=season();if(exTick.ls!==sk){if(exTick.ls!=null)toast('Jahreszeit: '+SEASONS[sk]);exTick.ls=sk;}
@@ -93,7 +93,8 @@ function opsCard(){ppInit();
  <div class="kv">Rohstoffcharge <b>${nf0(chipQ()*100)} % Qualität</b></div>
  <div class="kv" style="margin-top:6px">Holz-Lieferant <b>${nf0(supC()*100)} % Preis · Qualität ${supQ()>=0?'+':''}${nf0(supQ()*100)} %</b></div>${sel(SUP,S.sup==null?1:S.sup,'setSup')}
  <div class="kv" style="margin-top:6px">Ersatzteillager <b>${partTotal()} Teile · Lieferzeit ${PDELIV} s</b></div>${PARTC.map(([c,n])=>`<div class="kv">${n}<b>${S.pp[c]||0}/${PCAP}${S.pq.some(o=>o.c===c)?' (+'+S.pq.filter(o=>o.c===c).reduce((a,o)=>a+o.n,0)+' unterwegs)':''}</b></div><div class="btnrow" style="margin:2px 0"><button class="btn" style="font-size:11px" onclick="buyPart('${c}',3)">+3<small>${eur(partCost(c)*3)}</small></button></div>`).join('')}<div class="btnrow"><button class="btn ${S.pauto?'gr':''}" onclick="S.pauto=S.pauto?0:1;render(true)">Auto-Nachbestellung: ${S.pauto?'AN (unter 2 Stück)':'AUS'}</button></div>
- <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div></div>`;
+ <div class="kv" style="margin-top:6px">Pausenraum <b>Stufe ${S.brk||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.brk||0)>=3||S.money<brkCost(S.brk||0)?'disabled':''} onclick="buyBrk()">${(S.brk||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.brk||0)>=3?'':eur(brkCost(S.brk||0))}</small></button></div>
+ <div class="kv" style="margin-top:6px">Kantine <b>Stufe ${S.cant||0}/3</b></div><div class="btnrow"><button class="btn" ${(S.cant||0)>=3||S.money<kantCost(S.cant||0)?'disabled':''} onclick="buyKant()">${(S.cant||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.cant||0)>=3?'':eur(kantCost(S.cant||0))}</small></button></div><div class="kv" style="margin-top:6px">Betriebsarzt <b>Stufe ${S.med||0}/3 · −${25*(S.med||0)} % Krankmeldungen</b></div><div class="btnrow"><button class="btn" ${(S.med||0)>=3||S.money<medCost(S.med||0)?'disabled':''} onclick="buyMed()">${(S.med||0)>=3?'Voll ausgebaut':'Ausbauen'}<small>${(S.med||0)>=3?'':eur(medCost(S.med||0))}</small></button></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Umwelt</div><div class="kv">Jahreszeit <b>${SEASONS[season()]}</b></div><div class="kv">Wetter <b>${weather().n}</b></div><div class="kv">Branche <b>${wd().n}</b></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster</div><div class="seg">${SPN.map((n,k)=>`<button class="${spI()===k?'on':''}" onclick="setSpt(${k})">${n}</button>`).join('')}</div><div class="ds">Sollwert-Fahrweise: ×${SPF[spI()]} Leistung. Zu hohe Werte senken die Qualität und erhöhen den Verschleiß, zu niedrige (Dampfmangel) kosten Leistung.</div>`+procWindow().map(([n,v,u,hi,lo])=>`<div class="kv">${n}<b style="color:${v>hi||v<lo?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u} <small>(${lo}–${hi})</small></b></div>`).join('')+`</div>`;
  return h;}
@@ -172,3 +173,21 @@ function simAdvance(realSec,speed,fn){
  while(SIMT.acc>=SIMT.step&&n<SIMT.maxSteps){fn(SIMT.step);SIMT.acc-=SIMT.step;SIMT.t+=SIMT.step;n++;}
  if(SIMT.acc>=SIMT.step){SIMT.dropped+=SIMT.acc;SIMT.acc=0;}   // Rückstau verwerfen statt Spiral der Verlangsamung
  SIMT.steps+=n;return n;}
+
+/* ---------- Urlaub, Erholung, Sozialeinrichtungen (V3 §22–23) ----------
+   Erholungsbedarf e.rest (0–100) steigt im Dienst (≈15 Min bis voll), senkt ab 70 die Moral. Urlaub (VAC_LEN s) setzt ihn zurück,
+   die Schicht wird von Reserve/Vertretung abgedeckt (subFor). Auto-Planung genehmigt nur, wenn je Rolle höchstens ein Drittel fehlt. */
+const VAC_LEN=180,REST_FULL=900;
+const kantCost=l=>income()*2500*Math.pow(3,l)+800,medCost=l=>income()*3000*Math.pow(3,l)+1000;
+function buyKant(){const l=S.cant||0;if(l>=3||S.money<kantCost(l))return SFX.err();S.money-=kantCost(l);S.cant=l+1;SFX.build();render(true);}
+function buyMed(){const l=S.med||0;if(l>=3||S.money<medCost(l))return SFX.err();S.money-=medCost(l);S.med=l+1;SFX.build();render(true);}
+const restOf=e=>e.rest||0;
+function vacOk(e){if(e.absent>0||e.unit===-2)return false;const same=S.staff.filter(x=>x.role===e.role&&x.unit!==-2);return S.staff.filter(x=>x.role===e.role&&x.absent>0).length<Math.max(1,Math.floor(same.length/3));}
+function vacation(id,auto){const e=S.staff.find(x=>x.id===id);if(!e||e.absent>0)return SFX.err();if(!vacOk(e)){if(!auto)toast('Zu viele Kollegen dieser Rolle fehlen bereits – Urlaub abgelehnt');return;}
+ e.absent=VAC_LEN;e.vac=1;if(!auto)toast(e.name+' geht in den Urlaub ('+VAC_LEN+' s).');dirty();}
+function vacTick(dt){for(const e of S.staff){
+  if(e.absent>0&&e.vac){e.rest=Math.max(0,restOf(e)-dt*100/VAC_LEN);e.morale=Math.min(100,e.morale+dt*18/VAC_LEN);if(e.absent<=dt+.01)e.vac=0;}
+  else if(!(e.absent>0)){e.rest=Math.min(100,restOf(e)+dt*100/REST_FULL);
+   if(S.vacAuto&&e.rest>=85&&vacOk(e))vacation(e.id,true);}
+  const r=restOf(e);if(r>70&&!(e.absent>0))e.morale=Math.max(0,e.morale-dt*(r-70)/30*.35);}
+ if((S.cant||0)>0)for(const e of S.staff)if(e.morale<100)e.morale=Math.min(100,e.morale+.006*S.cant*dt);}

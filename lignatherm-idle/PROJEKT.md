@@ -42,7 +42,7 @@ Einnahmen = Durchsatz × (1−Auftragsanteil) × Wert × Preisfaktor × Welt × 
 | §16 | Kasse/Auszahlung | ✅ |
 | §17–18 | Abhol-LKW, Fertigwarenlager, Auftragsreservierung/Teillieferung | 🟡 Lager (Stufe 0–5, Kapazität blockiert Auftragsproduktion), reservierte Ware je Auftrag, Teillieferung bei 50 %, Zahlung bei Abholung, Abholzeit nach Spedition/Verkäufern, Restware-Notverkauf. ⬜ 3D-Abholfahrzeuge, Verschmelzung mit Verkäufer-Handel, freie Lagerware außerhalb von Aufträgen |
 | §19 | Chargenqualität, Labor als Gebäude | 🟡 Charge je Auftrag (Nr. C-n, Qualitätsschnitt über die Produktionszeit, Ursache der schwächsten Phase), Reklamation bezieht sich auf die Charge, Chargenprotokoll im Labor-Tab. ⬜ Labor als eigenes 3D-Gebäude, Chargen für freie Produktion |
-| §20–24 | Mitarbeiterzustände/Bewerberkarten/Urlaub/Sozialgebäude | 🟡 (Schichten, Aufgaben, Reparatur ja; Urlaub/Sozial ⬜) |
+| §20–24 | Mitarbeiterzustände/Bewerberkarten/Urlaub/Sozialgebäude | 🟡 Schichten, Aufgaben, Reparatur, Urlaub (manuell/Auto, Erholungsbedarf senkt Moral, Vertretung durch Reserve, max. 1/3 je Rolle), Pausenraum/Kantine/Betriebsarzt als Menü-Ausbauten. ⬜ Sozialgebäude als 3D-Bauten, Bewerber-Vergleich, sichtbare Aufgabenzustände am Mitarbeiter |
 | §25–27 | Leitwarten-Schema mit Live-Charts, Analysekarten, grafischer Forschungsbaum | 🟡 Live-Verläufe (Einnahmen, Netto, Qualität, Silos, Lager; 10 min, nicht gespeichert) in der Leitwarte, grafischer Forschungsbaum (SVG, Spalten nach Abhängigkeit, Detailkarte) mit Listenansicht. ⬜ Anlagen-Schaltbild, Analyse-Kartenansichten auf der 3D-Karte |
 | §28 | Prestige-Korrekturen | ✅ |
 | §29 | Getrennte Branchenwelten | ⬜ (nur Wirtschaftsvarianten) |

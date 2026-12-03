@@ -77,7 +77,7 @@ function staffTick(dt){
  for(const e of S.staff){if(e.absent>0){e.absent-=step;}
   const target=Math.max(18,Math.min(100,72-Math.min(24,broken*5)-under*8+(e.bonusAt>S.pt?10:0)+(e.lvl>=5?3:0)));
   e.morale+= (target-e.morale)*0.02*step;sum+=e.morale;
-  if(_sick>=60&&!e.absent&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab){e.absent=120;}
+  if(_sick>=60&&!e.absent&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab*(1-.25*(S.med||0))){e.absent=120;e.vac=0;}
   if(e.morale<25){e.low+=step;if(e.low>240&&Math.random()<.01){toast(e.name+' hat wegen niedriger Moral gekündigt.');S.staff.splice(S.staff.indexOf(e),1);continue;}}else e.low=0;
   if(e.end-S.pt<-0){// Vertrag abgelaufen
    if(S.autoRenew){const raise=.08;if(wageOf(e)*(1+raise)<=wageNow(e)*(S.autoCap||2.5)*.6){renew(e.id,raise);continue;}}

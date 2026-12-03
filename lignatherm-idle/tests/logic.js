@@ -67,5 +67,13 @@ const body=`
  // 15 Meilensteine
  {fresh();S.aw={};const r0=S.rep;S.stats.collects=1;awardTick();const r1=S.rep;awardTick();t('Meilenstein einmalig, +1 Ruf',S.aw.a_cash&&r1===r0+1&&S.rep===r1);
  S.total=2e9;awardTick();t('Gesamtverdienst-Meilensteine',!!S.aw.a_t6&&!!S.aw.a_t9&&!S.aw.a_t12);t('Meilensteine geben kein Geld',(()=>{const m=S.money;S.total=1e13;awardTick();return S.money===m;})());}
+ // 16 Urlaub / Erholung / Sozial
+ {fresh();S.shift=0;const a=hireR('operator'),b=hireR('operator'),c3=hireR('operator');
+ for(let i=0;i<1000;i++){CLOCK+=1000;vacTick(1);}t('Erholungsbedarf steigt im Dienst',a.rest>=99);
+ const m0=a.morale;vacation(a.id);t('Urlaub setzt Abwesenheit',a.absent>0&&a.vac===1);
+ vacation(b.id);t('Urlaub je Rolle begrenzt (max. 1/3)',!(b.absent>0));
+ for(let i=0;i<200;i++)vacTick(1);t('Urlaub senkt Erholungsbedarf',a.rest<5);
+ fresh();const d=hireR('operator');d.rest=100;S.vacAuto=1;const e1=hireR('operator');e1.rest=0;vacTick(1);t('Auto-Planung schickt Erschöpfte in Urlaub',d.absent>0||e1.absent>0);
+ fresh();S.money=1e12;const ms=S.med||0;buyMed();buyKant();t('Kantine/Betriebsarzt ausbaubar',S.med===ms+1&&S.cant===1);}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}
