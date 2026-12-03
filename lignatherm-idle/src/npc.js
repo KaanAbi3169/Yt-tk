@@ -13,11 +13,12 @@ function circBlock(x,z,rad){for(let r=cz_(z-rad);r<=cz_(z+rad);r++)for(let c=cx_
 function unitRect(i){const u=S.u[i],f=W3.fits&&W3.fits[i];if(!u||u.stored||u.slot==null)return null;const p=W3.posOf(i);
  if(f&&f.slot===u.slot){const pd=W3.FP.padHalf+.3;return {x0:Math.min(p[0]+f.x0,p[0]-pd),x1:Math.max(p[0]+f.x1,p[0]+pd),z0:Math.min(p[1]+f.z0,p[1]-pd),z1:Math.max(p[1]+f.z1,p[1]+pd),p};}
  return null;}
-function navSignature(){let s=(W3.lampSpots?W3.lampSpots.length:0)+'|';for(let i=0;i<S.u.length;i++){const r=unitRect(i);if(r)s+=i+':'+r.x0.toFixed(1)+','+r.x1.toFixed(1)+','+r.z0.toFixed(1)+','+r.z1.toFixed(1)+';';}return s;}
+function navSignature(){let s=(W3.lampSpots?W3.lampSpots.length:0)+'|';for(let i=0;i<S.u.length;i++){const r=unitRect(i);if(r)s+=i+':'+r.x0.toFixed(1)+','+r.x1.toFixed(1)+','+r.z0.toFixed(1)+','+r.z1.toFixed(1)+';';}s+=(W3.beltPolys||[]).map(pl=>pl.map(q=>q[0].toFixed(0)+','+q[1].toFixed(0)).join('>')).join('|');return s;}
 function rebuildNav(){
  blk.fill(0);const fx=W3.SCALE.fenceX-W3.FP.fenceClear,fz=W3.SCALE.fenceZ-W3.FP.fenceClear;
  for(let r=0;r<NZ;r++)for(let c=0;c<NX;c++){const x=wx_(c),z=wz_(r);if(Math.abs(x)>fx||Math.abs(z)>fz)blk[r*NX+c]=1;}
  for(let i=0;i<S.u.length;i++){const R=unitRect(i);if(R)rectBlock(R.x0,R.x1,R.z0,R.z1,.3);}
+ (W3.beltPolys||[]).forEach(pl=>{for(let k=1;k<pl.length;k++){const a=pl[k-1],b=pl[k];rectBlock(Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),.85);}});
  // Werkhof-Details: Paletten, Schilder, Laternen
  rectBlock(-30.7,-14.4,-31.4,-28.4,.2);circBlock(36,-30,.5);circBlock(-37,-30,.5);
  (W3.lampSpots||[]).forEach(l=>{if(Math.abs(l[0])<40&&Math.abs(l[1])<33)circBlock(l[0],l[1],.45);});
@@ -197,7 +198,7 @@ W3.npcUpdate=function(dt){
  for(let i=agents.length-1;i>=0;i--){const a=agents[i];if(a.dead){agents.splice(i,1);continue;}
   a.ph+=dt*(a.mode==='walk'?5.9:1);
   if(a.mode==='walk'&&a.path){const t=a.path[a.pi];if(!t){arrive(a);}else{const dx=t[0]-a.x,dz=t[1]-a.z,d=Math.hypot(dx,dz),st=a.spd*dt;
-    if(d<=st+.02){a.x=t[0];a.z=t[1];a.pi++;}else{a.x+=dx/d*st;a.z+=dz/d*st;const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*9);}}}
+    if(d<=st+.02){a.x=t[0];a.z=t[1];a.pi++;}else{let ux=dx/d,uz=dz/d;for(const q of agents){if(q===a)continue;const ex=a.x-q.x,ez=a.z-q.z,ed=Math.hypot(ex,ez);if(ed>0&&ed<.7){const w=(.7-ed)/.7;ux+=ex/ed*w*1.2;uz+=ez/ed*w*1.2;}}const ul=Math.hypot(ux,uz)||1;const nx=a.x+ux/ul*st,nz=a.z+uz/ul*st;if(free(nx,nz,1)){a.x=nx;a.z=nz;}else{a.x+=dx/d*st;a.z+=dz/d*st;}const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*9);}}}
   else{
    if(a.place&&(a.mode!=='idle')&&a.mode!=='walk'){let dy=a.place.yaw-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*5);}
    a.timer-=dt;if(a.timer<=0&&!(a.tmp&&a.mode==='repair'&&a.timer>-1e8&&false))think(a);}

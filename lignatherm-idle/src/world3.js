@@ -82,10 +82,10 @@ function pipe3(mb,pts,r,col){for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pt
  const f=W3.kit.sh(col,-.25);for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);for(let t=1.5;t<L-.4;t+=3){const u=t/L;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=a[2]+(b[2]-a[2])*u;const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,dz=(b[2]-a[2])/L;mb.P_(x-dx*.06,y-dy*.06,z-dz*.06,x+dx*.06,y+dy*.06,z+dz*.06,r*1.4,f,10);}}}
 function posts(mb,pts2,y,every){for(let k=1;k<pts2.length;k++){const a=pts2[k-1],b=pts2[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(L/every));for(let i=0;i<=n;i++){const t=i/n;mb.B(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t,.22,y-.1,.22,'#6c7a8f');}}}
 function rebuildNet(){
- if(netGrp){scene.remove(netGrp);disposeGroup(netGrp);}netGrp=new THREE.Group();travB.length=0;travP.length=0;const mb=new MB();const K=W3.kit;
+ if(netGrp){scene.remove(netGrp);disposeGroup(netGrp);}netGrp=new THREE.Group();travB.length=0;travP.length=0;W3.beltPolys=[];const mb=new MB();const K=W3.kit;
  const A=id=>firstBuilt(TI[id]);
  // Förderbänder (Boden) mit Seitenschienen
- NET.belts.forEach(([ia,ib,col])=>{const a=A(ia),b=A(ib);if(a<0||b<0)return;const pts=route(a,b,0);
+ NET.belts.forEach(([ia,ib,col])=>{const a=A(ia),b=A(ib);if(a<0||b<0)return;const pts=route(a,b,0);W3.beltPolys.push(pts.map(q=>[q[0],q[1]]));
   for(let k=1;k<pts.length;k++){const p0=pts[k-1],p1=pts[k];const horiz=Math.abs(p1[0]-p0[0])>Math.abs(p1[1]-p0[1]);const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);if(L<.2)continue;const cx=(p0[0]+p1[0])/2,cz=(p0[1]+p1[1])/2;
    mb.B(cx,.95,cz,horiz?L:1.0,.2,horiz?1.0:L,'#59606d');for(const s of [-1,1])mb.B(cx+(horiz?0:s*.5),1.1,cz+(horiz?s*.5:0),horiz?L:.1,.34,horiz?.1:L,'#f2c12a');
    const geo=new THREE.PlaneGeometry(horiz?L:.8,horiz?.8:L);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv;for(let q=0;q<uv.count;q++){if(horiz)uv.setX(q,uv.getX(q)*L);else uv.setY(q,uv.getY(q)*L);}

@@ -1776,8 +1776,8 @@ function refiner(t){const c=newCtx(),mb=new MB();const kh=11+t;
  mb.Ch(1.1,.95,-.6,.5,2.4,'x','#5a6879',10);mb.B(2.2,.35,-.6,.9,1.3,1.0,'#5a6879');
  // Einscheibenrefiner (Gehäuse), Kupplungsschutz, Hauptmotor auf Fundament
  mb.B(3.5,0,1.2,3.0,.35,2.8,'#8d939d');mb.Ch(2.4,1.8,1.2,1.35,1.7,'x','#7d8aa0',18);mb.B(2.4,.5,1.2,1.6,.9,2.2,'#52627a');for(let i=0;i<8;i++){const a=i/8*6.283;mb.B(2.4+.8*0,1.8+Math.sin(a)*1.38,1.2+Math.cos(a)*1.38,1.5,.14,.14,'#52627a');}
- mb.B(4.0,.35,1.2,1.0,1.4,1.8,YEL);mb.Ch(5.3,1.45,1.2,1.15,2.6,'x',BLU,18);for(let i=0;i<5;i++)mb.Ch(5.3,1.45,1.2,1.2,.12,'x','#1f4684',18);mb.B(5.3,.35,1.2,2.4,.25,2.4,'#59606d');
- mb.B(5.5,.4,1.2,2.5,2.6,2.5,'#c3cad6');mb.B(5.5,3.0,1.2,2.6,.14,2.6,'#8d96a6');mb.B(5.5,1.2,2.47,2.0,1.3,.05,'#2b3f5c');for(let i=0;i<5;i++)mb.B(5.5,.7+i*.13,2.48,1.9,.05,.04,'#7d8aa0');mb.B(5.5,2.6,2.47,2.5,.2,.05,'#e0702a');   // Schalldämmhaube mit Sichtfenster
+ mb.B(4.0,.35,1.2,1.0,1.4,1.8,YEL);mb.Ch(4.6,1.45,1.2,1.15,2.6,'x',BLU,18);for(let i=0;i<5;i++)mb.Ch(4.6,1.45,1.2,1.2,.12,'x','#1f4684',18);mb.B(4.6,.35,1.2,2.4,.25,2.4,'#59606d');
+ mb.B(4.8,.4,1.2,2.5,2.6,2.5,'#c3cad6');mb.B(4.8,3.0,1.2,2.6,.14,2.6,'#8d96a6');mb.B(4.8,1.2,2.47,2.0,1.3,.05,'#2b3f5c');for(let i=0;i<5;i++)mb.B(4.8,.7+i*.13,2.48,1.9,.05,.04,'#7d8aa0');mb.B(4.8,2.6,2.47,2.5,.2,.05,'#e0702a');   // Schalldämmhaube mit Sichtfenster
  const fw=new MB();fw.Ch(0,0,0,.95,.25,'x','#d0d5de',16);fw.B(0,-.8,0,.12,1.6,.12,'#4a5566');fw.B(0,-.06,-.8,.12,.12,1.6,'#4a5566');part(c,fw,1.5,1.7,1.2,rot('x',6,{util:true}));
  // Blasleitung → Startzyklon
  K.pipe(mb,1.2,1.6,2.8,-3.6,1.6,2.8,.36,'#c9d0da');K.pipe(mb,-3.6,1.6,2.8,-3.6,6.0,2.8,.36,'#c9d0da');K.cyclone(mb,-3.6,6.2,2.8,.95,2.5);K.pipe(mb,-3.6,8.9,2.8,-3.6,10.4,2.8,.26,'#c9d0da');
@@ -2117,10 +2117,10 @@ function pipe3(mb,pts,r,col){for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pt
  const f=W3.kit.sh(col,-.25);for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);for(let t=1.5;t<L-.4;t+=3){const u=t/L;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=a[2]+(b[2]-a[2])*u;const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,dz=(b[2]-a[2])/L;mb.P_(x-dx*.06,y-dy*.06,z-dz*.06,x+dx*.06,y+dy*.06,z+dz*.06,r*1.4,f,10);}}}
 function posts(mb,pts2,y,every){for(let k=1;k<pts2.length;k++){const a=pts2[k-1],b=pts2[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(L/every));for(let i=0;i<=n;i++){const t=i/n;mb.B(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t,.22,y-.1,.22,'#6c7a8f');}}}
 function rebuildNet(){
- if(netGrp){scene.remove(netGrp);disposeGroup(netGrp);}netGrp=new THREE.Group();travB.length=0;travP.length=0;const mb=new MB();const K=W3.kit;
+ if(netGrp){scene.remove(netGrp);disposeGroup(netGrp);}netGrp=new THREE.Group();travB.length=0;travP.length=0;W3.beltPolys=[];const mb=new MB();const K=W3.kit;
  const A=id=>firstBuilt(TI[id]);
  // Förderbänder (Boden) mit Seitenschienen
- NET.belts.forEach(([ia,ib,col])=>{const a=A(ia),b=A(ib);if(a<0||b<0)return;const pts=route(a,b,0);
+ NET.belts.forEach(([ia,ib,col])=>{const a=A(ia),b=A(ib);if(a<0||b<0)return;const pts=route(a,b,0);W3.beltPolys.push(pts.map(q=>[q[0],q[1]]));
   for(let k=1;k<pts.length;k++){const p0=pts[k-1],p1=pts[k];const horiz=Math.abs(p1[0]-p0[0])>Math.abs(p1[1]-p0[1]);const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);if(L<.2)continue;const cx=(p0[0]+p1[0])/2,cz=(p0[1]+p1[1])/2;
    mb.B(cx,.95,cz,horiz?L:1.0,.2,horiz?1.0:L,'#59606d');for(const s of [-1,1])mb.B(cx+(horiz?0:s*.5),1.1,cz+(horiz?s*.5:0),horiz?L:.1,.34,horiz?.1:L,'#f2c12a');
    const geo=new THREE.PlaneGeometry(horiz?L:.8,horiz?.8:L);geo.rotateX(-Math.PI/2);const uv=geo.attributes.uv;for(let q=0;q<uv.count;q++){if(horiz)uv.setX(q,uv.getX(q)*L);else uv.setY(q,uv.getY(q)*L);}
@@ -2505,11 +2505,12 @@ function circBlock(x,z,rad){for(let r=cz_(z-rad);r<=cz_(z+rad);r++)for(let c=cx_
 function unitRect(i){const u=S.u[i],f=W3.fits&&W3.fits[i];if(!u||u.stored||u.slot==null)return null;const p=W3.posOf(i);
  if(f&&f.slot===u.slot){const pd=W3.FP.padHalf+.3;return {x0:Math.min(p[0]+f.x0,p[0]-pd),x1:Math.max(p[0]+f.x1,p[0]+pd),z0:Math.min(p[1]+f.z0,p[1]-pd),z1:Math.max(p[1]+f.z1,p[1]+pd),p};}
  return null;}
-function navSignature(){let s=(W3.lampSpots?W3.lampSpots.length:0)+'|';for(let i=0;i<S.u.length;i++){const r=unitRect(i);if(r)s+=i+':'+r.x0.toFixed(1)+','+r.x1.toFixed(1)+','+r.z0.toFixed(1)+','+r.z1.toFixed(1)+';';}return s;}
+function navSignature(){let s=(W3.lampSpots?W3.lampSpots.length:0)+'|';for(let i=0;i<S.u.length;i++){const r=unitRect(i);if(r)s+=i+':'+r.x0.toFixed(1)+','+r.x1.toFixed(1)+','+r.z0.toFixed(1)+','+r.z1.toFixed(1)+';';}s+=(W3.beltPolys||[]).map(pl=>pl.map(q=>q[0].toFixed(0)+','+q[1].toFixed(0)).join('>')).join('|');return s;}
 function rebuildNav(){
  blk.fill(0);const fx=W3.SCALE.fenceX-W3.FP.fenceClear,fz=W3.SCALE.fenceZ-W3.FP.fenceClear;
  for(let r=0;r<NZ;r++)for(let c=0;c<NX;c++){const x=wx_(c),z=wz_(r);if(Math.abs(x)>fx||Math.abs(z)>fz)blk[r*NX+c]=1;}
  for(let i=0;i<S.u.length;i++){const R=unitRect(i);if(R)rectBlock(R.x0,R.x1,R.z0,R.z1,.3);}
+ (W3.beltPolys||[]).forEach(pl=>{for(let k=1;k<pl.length;k++){const a=pl[k-1],b=pl[k];rectBlock(Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),.85);}});
  // Werkhof-Details: Paletten, Schilder, Laternen
  rectBlock(-30.7,-14.4,-31.4,-28.4,.2);circBlock(36,-30,.5);circBlock(-37,-30,.5);
  (W3.lampSpots||[]).forEach(l=>{if(Math.abs(l[0])<40&&Math.abs(l[1])<33)circBlock(l[0],l[1],.45);});
@@ -2689,7 +2690,7 @@ W3.npcUpdate=function(dt){
  for(let i=agents.length-1;i>=0;i--){const a=agents[i];if(a.dead){agents.splice(i,1);continue;}
   a.ph+=dt*(a.mode==='walk'?5.9:1);
   if(a.mode==='walk'&&a.path){const t=a.path[a.pi];if(!t){arrive(a);}else{const dx=t[0]-a.x,dz=t[1]-a.z,d=Math.hypot(dx,dz),st=a.spd*dt;
-    if(d<=st+.02){a.x=t[0];a.z=t[1];a.pi++;}else{a.x+=dx/d*st;a.z+=dz/d*st;const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*9);}}}
+    if(d<=st+.02){a.x=t[0];a.z=t[1];a.pi++;}else{let ux=dx/d,uz=dz/d;for(const q of agents){if(q===a)continue;const ex=a.x-q.x,ez=a.z-q.z,ed=Math.hypot(ex,ez);if(ed>0&&ed<.7){const w=(.7-ed)/.7;ux+=ex/ed*w*1.2;uz+=ez/ed*w*1.2;}}const ul=Math.hypot(ux,uz)||1;const nx=a.x+ux/ul*st,nz=a.z+uz/ul*st;if(free(nx,nz,1)){a.x=nx;a.z=nz;}else{a.x+=dx/d*st;a.z+=dz/d*st;}const ty=Math.atan2(dx,dz);let dy=ty-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*9);}}}
   else{
    if(a.place&&(a.mode!=='idle')&&a.mode!=='walk'){let dy=a.place.yaw-a.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;a.yaw+=dy*Math.min(1,dt*5);}
    a.timer-=dt;if(a.timer<=0&&!(a.tmp&&a.mode==='repair'&&a.timer>-1e8&&false))think(a);}
