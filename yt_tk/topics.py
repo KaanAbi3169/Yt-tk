@@ -96,7 +96,7 @@ def build(today: datetime) -> dict:
     for it in old.get("items", []):
         if it.get("status") in ("chosen", "produced", "rejected") or it.get("added", day) >= cutoff:
             keep.append(it)
-    known = {it["title"].lower() for it in keep}
+    known = {str(it.get("title") or it.get("topic") or "").lower() for it in keep}
     for w in winners():
         if w["title"].lower() not in known:
             keep.append({**w, "added": day, "status": "candidate", "source": "eigene-zahlen", "fit": "gut"})
@@ -110,7 +110,7 @@ def build(today: datetime) -> dict:
             known.add(c["title"].lower())
     for it in keep:  # alte Eintraege neu bewerten (Filter wurde nachgeschaerft)
         if it.get("status") == "candidate" and it.get("source") != "eigene-zahlen":
-            it["fit"] = eignung(it["title"])
+            it["fit"] = eignung(it.get("title") or it.get("topic") or "")
     keep = [it for it in keep if not (it.get("status") == "candidate" and it["fit"] == "gesperrt")]
     rank = {"gut": 0, "pruefen": 1, "zu breit": 2}
     keep.sort(key=lambda it: (it.get("status") != "candidate", rank.get(it.get("fit"), 3)))
