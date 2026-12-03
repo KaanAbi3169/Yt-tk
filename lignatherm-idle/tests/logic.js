@@ -54,5 +54,10 @@ const body=`
  t('Simulationszeit unabhängig von der Bildrate (30 vs 60 FPS)',Math.abs(run(60,1,10)-run(30,1,10))<0.25&&Math.abs(run(60,1,10)-10)<0.25);
  t('4× läuft viermal so schnell, Pause stoppt',Math.abs(run(60,4,10)-40)<0.5&&run(60,0,10)===0&&Math.abs(run(60,2,10)-20)<0.3);
  SIMT.acc=0;const big=simAdvance(60,1,()=>{});t('große Lücke erzeugt keinen Nachlauf (Cap)',big<=SIMT.maxSteps&&SIMT.acc<SIMT.step);}
+ // 13 Fertigwarenlager / Abhol-LKW / Teillieferung
+ {fresh();const q=lineQ().q;const tg=q*ORD_SH*250;S.orders=[{prog:0,ship:0,target:tg,end:CLOCK+1e10,reward:1e8,cust:'x',cls:'Standard',minq:0}];dirty();
+ const m0=S.money;let partial=false,done=false,maxStock=0;for(let i=0;i<4000&&!done;i++){tick(1);maxStock=Math.max(maxStock,fgStock());const o=S.orders[0];if(o&&o.ship>0&&o.ship<o.target*.99&&S.money>m0+1e6)partial=true;if(!S.orders.length)done=true;}
+ t('Auftrag wird per Abhol-LKW vollständig geliefert und bezahlt',done&&S.money>m0+9e7);t('Teillieferung vor Fertigstellung bezahlt',partial);t('Lagerbestand überschreitet Kapazität nicht',maxStock<=fgCap()+1e-6);
+ fresh();S.fgLv=0;const q2=lineQ().q;S.orders=[{prog:0,ship:0,target:q2*1e4,end:CLOCK+1e12,reward:1,cust:'y',cls:'Standard',minq:0}];S.orders[0].truck={eta:CLOCK+1e15,amt:0,fin:false};dirty();tick(600);t('volles Lager blockiert Auftragsproduktion',S.orders[0].prog<=fgCap()+1e-6&&(S.stats.fgBlocked||0)>0);}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}

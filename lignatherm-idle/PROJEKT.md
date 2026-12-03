@@ -40,7 +40,7 @@ Einnahmen = Durchsatz × (1−Auftragsanteil) × Wert × Preisfaktor × Welt × 
 | §11–14 | Echte Materialfluss-Simulation, Absauganlage, Rohr-Verluste/Analyse | ⬜ (Rohrrouting & Verlust je Länge vorhanden) |
 | §15 | Buchhaltung | ✅ (GuV/Bilanz-Karte); Journal je Buchung ⬜ |
 | §16 | Kasse/Auszahlung | ✅ |
-| §17–18 | Abhol-LKW, Fertigwarenlager, Auftragsreservierung/Teillieferung | ⬜ |
+| §17–18 | Abhol-LKW, Fertigwarenlager, Auftragsreservierung/Teillieferung | 🟡 Lager (Stufe 0–5, Kapazität blockiert Auftragsproduktion), reservierte Ware je Auftrag, Teillieferung bei 50 %, Zahlung bei Abholung, Abholzeit nach Spedition/Verkäufern, Restware-Notverkauf. ⬜ 3D-Abholfahrzeuge, Verschmelzung mit Verkäufer-Handel, freie Lagerware außerhalb von Aufträgen |
 | §19 | Chargenqualität, Labor als Gebäude | 🟡 (Qualität aus Faktoren, keine Chargen) |
 | §20–24 | Mitarbeiterzustände/Bewerberkarten/Urlaub/Sozialgebäude | 🟡 (Schichten, Aufgaben, Reparatur ja; Urlaub/Sozial ⬜) |
 | §25–27 | Leitwarten-Schema mit Live-Charts, Analysekarten, grafischer Forschungsbaum | ⬜ (Leitwarte als Karte/Liste vorhanden) |
