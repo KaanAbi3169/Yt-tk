@@ -160,3 +160,15 @@ function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv"
  ${r('= Deckungsbeitrag',b.rev-b.varC)}${r('− Löhne',st.wages||0)}${r('− Ersatzteile',st.parts||0)}${r('− Reparatur / Wartung',st.maint||0)}
  ${r('= Betriebsergebnis',b.op,b.op<0?'#c1281d':'#2f8a46')}${r('− Zinsen',st.interest||0)}${r('= Nettogewinn',b.net,b.net<0?'#c1281d':'#2f8a46')}</div>
  <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
+
+/* ---------- Zentrales Zeitsystem (V3 §30) ----------
+   Echtzeit (now/CLOCK) · Simulationszeit (fester Schritt SIMT.step, unabhängig von Bildrate/Energiesparmodus)
+   · Animationszeit (W3.update, nur Optik). Tempo 1×/2×/4×/Pause skaliert nur die Simulationszeit.
+   Kein Offline-Verdienst: lange Lücken (Hintergrund) werden verworfen und nur Bau-/Vertragsuhren per shiftClocks angepasst. */
+const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0};
+function simAdvance(realSec,speed,fn){
+ if(!(speed>0)||!(realSec>0))return 0;
+ SIMT.acc+=Math.min(realSec,0.25)*speed;let n=0;
+ while(SIMT.acc>=SIMT.step&&n<SIMT.maxSteps){fn(SIMT.step);SIMT.acc-=SIMT.step;SIMT.t+=SIMT.step;n++;}
+ if(SIMT.acc>=SIMT.step){SIMT.dropped+=SIMT.acc;SIMT.acc=0;}   // Rückstau verwerfen statt Spiral der Verlangsamung
+ SIMT.steps+=n;return n;}

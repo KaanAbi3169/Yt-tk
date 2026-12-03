@@ -224,8 +224,8 @@ const RES=[
 const resLocked=r=>r.req&&rl(r.req[0])<r.req[1];
 /* ---------- Zustand ---------- */
 const KEY='lignatherm_idle_v4';
-let S=null,CLOCK=null;
-const now=()=>CLOCK!==null?CLOCK:Date.now();
+let S=null,CLOCK=null,OFFS=0;   // OFFS: Spielzeit-Versatz (Pause/2×/4×), siehe Zeitsystem in extra.js
+const now=()=>CLOCK!==null?CLOCK:Date.now()+OFFS;
 function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
 function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
 function newState(keep){
@@ -929,6 +929,18 @@ function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv"
  ${r('= Deckungsbeitrag',b.rev-b.varC)}${r('− Löhne',st.wages||0)}${r('− Ersatzteile',st.parts||0)}${r('− Reparatur / Wartung',st.maint||0)}
  ${r('= Betriebsergebnis',b.op,b.op<0?'#c1281d':'#2f8a46')}${r('− Zinsen',st.interest||0)}${r('= Nettogewinn',b.net,b.net<0?'#c1281d':'#2f8a46')}</div>
  <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
+
+/* ---------- Zentrales Zeitsystem (V3 §30) ----------
+   Echtzeit (now/CLOCK) · Simulationszeit (fester Schritt SIMT.step, unabhängig von Bildrate/Energiesparmodus)
+   · Animationszeit (W3.update, nur Optik). Tempo 1×/2×/4×/Pause skaliert nur die Simulationszeit.
+   Kein Offline-Verdienst: lange Lücken (Hintergrund) werden verworfen und nur Bau-/Vertragsuhren per shiftClocks angepasst. */
+const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0};
+function simAdvance(realSec,speed,fn){
+ if(!(speed>0)||!(realSec>0))return 0;
+ SIMT.acc+=Math.min(realSec,0.25)*speed;let n=0;
+ while(SIMT.acc>=SIMT.step&&n<SIMT.maxSteps){fn(SIMT.step);SIMT.acc-=SIMT.step;SIMT.t+=SIMT.step;n++;}
+ if(SIMT.acc>=SIMT.step){SIMT.dropped+=SIMT.acc;SIMT.acc=0;}   // Rückstau verwerfen statt Spiral der Verlangsamung
+ SIMT.steps+=n;return n;}
 
 /* =====================  3D-WELT  (Three.js, orthografische Iso-Kamera)  =====================
    Teil 1: Renderer, Geometrie-Baukasten (gemergte Low-Poly-Modelle), Bodentextur, statische Deko */
@@ -2015,7 +2027,7 @@ function loadMain(){
 function load(){const r=loadMain();if(r.s){SAVEI.notice=r.recovered?'Spielstand war beschädigt ('+r.mainErr+'). Automatisch aus '+r.recovered+' wiederhergestellt; das Original liegt gesichert vor.':null;return r.s;}
  if(r.corrupt)SAVEI.notice='Spielstand beschädigt ('+r.err+') und kein Backup brauchbar. Das Original wurde gesichert; es wird NICHT überschrieben.';
  return null;}
-function save(){if(!S||UI.title)return;if(SAVEI.hold)return;S.saved=now();S.sv=SAVE_SV;
+function save(){if(!S||UI.title)return;if(SAVEI.hold)return;S.saved=now();S.off=OFFS;S.sv=SAVE_SV;
  let j;try{j=JSON.stringify(S);}catch(e){saveFail(e);return;}
  if(stoSet(KEY,j)){SAVEI.err=null;autoBackup(j);}}
 function rotateBak(j,label){
@@ -2358,14 +2370,15 @@ function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird ge
 /* ---------- Speichern / Laden ---------- */
 /* ---------- Start ---------- */
 function shiftClocks(ms){if(!S)return;S.orders.forEach(o=>o.end+=ms);S.offers.forEach(o=>o.exp+=ms);if(S.ev)S.ev.end+=ms;S.nextOffer+=ms;S.nextEv+=ms;S.nextBreak+=ms;S.nextBonus+=ms;if(S.boostUntil>now())S.boostUntil+=ms;if(S.boostCd>now())S.boostCd+=ms;}
-let last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
+let anim=0,last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
 function loop(t){
  requestAnimationFrame(loop);if(!S)return;
  const gap=t-last;const raw=Math.min(gap,100);const dt=raw/1000;last=t;
  if(gap>1500)shiftClocks(gap-100);
  if(UI.title)return;
- if(CFG.eco&&(frame++&1))return;
- const sp=SPEEDS[spdI];if(sp>0){const n=sp;for(let i=0;i<n;i++)gameTick(dt);}W3.update(dt*(sp||0),t/1000);W3.render(raw);
+ const sp=SPEEDS[spdI];if(gap<=1500)OFFS+=(sp-1)*Math.min(gap,250);simAdvance(gap>1500?0:gap/1000,sp,gameTick);   // Simulation: fester Schritt, unabhängig von FPS/Energiesparen
+ anim+=dt*(sp||0);if(CFG.eco&&(frame++&1))return;           // Energiesparen überspringt nur die Darstellung
+ W3.update(anim,t/1000);anim=0;W3.render(raw);
  if(helpT>0){helpT-=dt;if(helpT<=0){helpOpen=false;$('tut').classList.remove('on');}}
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
@@ -2403,7 +2416,7 @@ function statsSheet(){const st=S.stats||{};showModal(`<h1>Statistiken</h1><div c
 function helpSheet(){showModal(`<h1>Hilfe</h1><p>Baue Maschinen in der Reihenfolge Hackschnitzel → Trocknung → Formung → Presse → Aushärtung. Lade Rohstoffe, halte Mitarbeiter und Wartung im Blick, erfülle Aufträge. Im Spiel zeigt das ?-Symbol den nächsten sinnvollen Schritt.</p><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
 function start(){
  cfgLoad();let old=false;try{old=!load()&&!!(localStorage.getItem('lignatherm_idle_v3')||localStorage.getItem('lignatherm_idle_v2'));}catch(e){}
- S=load()||newState();if(!S.goals)S.goals={};if(SAVEI.notice&&stoGet(KEY)&&!parseSave(stoGet(KEY)).s)SAVEI.hold=true;
+ S=load()||newState();OFFS=Number.isFinite(S.off)?S.off:0;if(!S.goals)S.goals={};if(SAVEI.notice&&stoGet(KEY)&&!parseSave(stoGet(KEY)).s)SAVEI.hold=true;
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  sanitizeState();
  migrateStaff();labInit();

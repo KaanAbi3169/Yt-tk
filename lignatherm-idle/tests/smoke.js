@@ -54,6 +54,10 @@ t('Lieferantenkredit/Buchhaltung',await p.evaluate(()=>{const S=G.S;S.money=0;S.
 await p.evaluate(()=>{const S=G.S;S.u=TYPES.map((t,k)=>mkUnit(k,t.slot,30,0));S.rep=40;labInit();for(const k in S.latex.stock)S.latex.stock[k]=1e6;dirty();S.run=9e12;S.aktien=5;S.pl=0;S.carry=[];doPrestige();});t('prestige',await p.evaluate(()=>G.S.aktien>=7&&G.S.pl===1&&G.S.u.length===1&&G.S.sp>=1));
 // Spielstände: Slots, Export/Import, defekter Stand
 t('spielstände',await p.evaluate(()=>{savesSheet();const ok1=document.getElementById('modal').innerHTML.includes('Slot 1');slotSave(0);const ok2=slotInfo(0)&&slotData(0).money===G.S.money;const r=parseSave(exportSave());const ok3=!!r.s&&r.s.u.length===G.S.u.length;const ok4=!!parseSave('{"v":4}').err;closeModal();return ok1&&ok2&&ok3&&ok4;}));
+// Zeitsystem: Tempo skaliert Simulation, Pause stoppt Kasse und Spieluhr
+{await p.evaluate(()=>{G.UI.title=false;G.S.autoCollect=0;});const m=async(i)=>{await p.evaluate((i)=>{spdI=i;G.S.pot=0;G.S.stats.lost=0;},i);const t0=await p.evaluate(()=>now());await p.waitForTimeout(1200);return p.evaluate((t0)=>[G.S.pot,now()-t0],t0);};
+const a=await m(0),b=await m(2),c=await m(3);await p.evaluate(()=>{spdI=0;});
+t('tempo/pause',b[0]>a[0]*3&&c[0]===0&&c[1]<200&&b[1]>3000);}
 t('keine fehler',errs.length===0);
 ok.forEach(([n,v])=>console.log((v?'OK   ':'FAIL ')+n));if(errs.length)console.log(errs);
 await b.close();process.exit(ok.every(x=>x[1])?0:1);})();

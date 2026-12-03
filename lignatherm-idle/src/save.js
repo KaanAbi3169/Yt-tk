@@ -41,7 +41,7 @@ function loadMain(){
 function load(){const r=loadMain();if(r.s){SAVEI.notice=r.recovered?'Spielstand war beschädigt ('+r.mainErr+'). Automatisch aus '+r.recovered+' wiederhergestellt; das Original liegt gesichert vor.':null;return r.s;}
  if(r.corrupt)SAVEI.notice='Spielstand beschädigt ('+r.err+') und kein Backup brauchbar. Das Original wurde gesichert; es wird NICHT überschrieben.';
  return null;}
-function save(){if(!S||UI.title)return;if(SAVEI.hold)return;S.saved=now();S.sv=SAVE_SV;
+function save(){if(!S||UI.title)return;if(SAVEI.hold)return;S.saved=now();S.off=OFFS;S.sv=SAVE_SV;
  let j;try{j=JSON.stringify(S);}catch(e){saveFail(e);return;}
  if(stoSet(KEY,j)){SAVEI.err=null;autoBackup(j);}}
 function rotateBak(j,label){

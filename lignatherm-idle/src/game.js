@@ -52,8 +52,8 @@ const RES=[
 const resLocked=r=>r.req&&rl(r.req[0])<r.req[1];
 /* ---------- Zustand ---------- */
 const KEY='lignatherm_idle_v4';
-let S=null,CLOCK=null;
-const now=()=>CLOCK!==null?CLOCK:Date.now();
+let S=null,CLOCK=null,OFFS=0;   // OFFS: Spielzeit-Versatz (Pause/2×/4×), siehe Zeitsystem in extra.js
+const now=()=>CLOCK!==null?CLOCK:Date.now()+OFFS;
 function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
 function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
 function newState(keep){

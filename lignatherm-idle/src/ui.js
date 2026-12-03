@@ -324,14 +324,15 @@ function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird ge
 /* ---------- Speichern / Laden ---------- */
 /* ---------- Start ---------- */
 function shiftClocks(ms){if(!S)return;S.orders.forEach(o=>o.end+=ms);S.offers.forEach(o=>o.exp+=ms);if(S.ev)S.ev.end+=ms;S.nextOffer+=ms;S.nextEv+=ms;S.nextBreak+=ms;S.nextBonus+=ms;if(S.boostUntil>now())S.boostUntil+=ms;if(S.boostCd>now())S.boostCd+=ms;}
-let last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
+let anim=0,last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
 function loop(t){
  requestAnimationFrame(loop);if(!S)return;
  const gap=t-last;const raw=Math.min(gap,100);const dt=raw/1000;last=t;
  if(gap>1500)shiftClocks(gap-100);
  if(UI.title)return;
- if(CFG.eco&&(frame++&1))return;
- const sp=SPEEDS[spdI];if(sp>0){const n=sp;for(let i=0;i<n;i++)gameTick(dt);}W3.update(dt*(sp||0),t/1000);W3.render(raw);
+ const sp=SPEEDS[spdI];if(gap<=1500)OFFS+=(sp-1)*Math.min(gap,250);simAdvance(gap>1500?0:gap/1000,sp,gameTick);   // Simulation: fester Schritt, unabhängig von FPS/Energiesparen
+ anim+=dt*(sp||0);if(CFG.eco&&(frame++&1))return;           // Energiesparen überspringt nur die Darstellung
+ W3.update(anim,t/1000);anim=0;W3.render(raw);
  if(helpT>0){helpT-=dt;if(helpT<=0){helpOpen=false;$('tut').classList.remove('on');}}
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
@@ -369,7 +370,7 @@ function statsSheet(){const st=S.stats||{};showModal(`<h1>Statistiken</h1><div c
 function helpSheet(){showModal(`<h1>Hilfe</h1><p>Baue Maschinen in der Reihenfolge Hackschnitzel → Trocknung → Formung → Presse → Aushärtung. Lade Rohstoffe, halte Mitarbeiter und Wartung im Blick, erfülle Aufträge. Im Spiel zeigt das ?-Symbol den nächsten sinnvollen Schritt.</p><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`);}
 function start(){
  cfgLoad();let old=false;try{old=!load()&&!!(localStorage.getItem('lignatherm_idle_v3')||localStorage.getItem('lignatherm_idle_v2'));}catch(e){}
- S=load()||newState();if(!S.goals)S.goals={};if(SAVEI.notice&&stoGet(KEY)&&!parseSave(stoGet(KEY)).s)SAVEI.hold=true;
+ S=load()||newState();OFFS=Number.isFinite(S.off)?S.off:0;if(!S.goals)S.goals={};if(SAVEI.notice&&stoGet(KEY)&&!parseSave(stoGet(KEY)).s)SAVEI.hold=true;
  // Kein Verdienst, solange das Spiel nicht läuft: Kasse wird nicht nachgerechnet. Bauzeiten laufen per Uhr weiter.
  sanitizeState();
  migrateStaff();labInit();

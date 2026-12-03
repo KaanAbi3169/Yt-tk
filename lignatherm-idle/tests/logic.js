@@ -49,5 +49,10 @@ const body=`
  fresh();const ex=exportSave();const pi=parseSave(ex);t('Export → Import identisch',pi.s&&pi.s.money===S.money&&pi.s.u.length===S.u.length);
  fresh();localStorage.full=true;const th=[];toast=x=>th.push(x);save();localStorage.full=false;t('Speicherfehler wird gemeldet',th.length===1&&!!SAVEI.err);
  for(let i=0;i<5;i++){fresh();S.money=100+i;saveSlotBackup('r'+i);}t('Backup-Rotation max. '+NBAK,[0,1,2].every(i=>localStorage.getItem(SK.bak(i)))&&!localStorage.getItem(SK.bak(3))&&parseSave(localStorage.getItem(SK.bak(0))).s.money===104);
+ // 12 Zeitsystem
+ {const run=(fps,sp,secs)=>{SIMT.acc=0;SIMT.t=0;let n=0;for(let i=0;i<fps*secs;i++)n+=simAdvance(1/fps,sp,()=>{});return SIMT.t;};
+ t('Simulationszeit unabhängig von der Bildrate (30 vs 60 FPS)',Math.abs(run(60,1,10)-run(30,1,10))<0.25&&Math.abs(run(60,1,10)-10)<0.25);
+ t('4× läuft viermal so schnell, Pause stoppt',Math.abs(run(60,4,10)-40)<0.5&&run(60,0,10)===0&&Math.abs(run(60,2,10)-20)<0.3);
+ SIMT.acc=0;const big=simAdvance(60,1,()=>{});t('große Lücke erzeugt keinen Nachlauf (Cap)',big<=SIMT.maxSteps&&SIMT.acc<SIMT.step);}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}
