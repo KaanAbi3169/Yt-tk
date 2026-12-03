@@ -1203,8 +1203,9 @@ K.gallery=(mb,ax,ay,az,bx,by,bz,w)=>{w=w||.9;const L=Math.hypot(bx-ax,by-ay,bz-a
  const n=Math.round(L/2.6);for(let i=0;i<=n;i++){const t=i/n;const x=ax+(bx-ax)*t,y=ay+(by-ay)*t,z=az+(bz-az)*t;mb.B(x+px*1.05,y-Math.min(y,2.4),z+pz*1.05,.14,Math.min(y,2.4),.14,'#6c7a8f');}};
 /* Fensterband auf +z (face='z') bzw. +x-Seite */
 const wv=(c,s)=>{const f=.55+.45*((Math.sin(s*12.9898)*43758.5453)%1+1)%1;const o=new THREE.Color(c);return '#'+new THREE.Color(o.r*f,o.g*f,o.b*f).getHexString();};
-K.windows=(mb,face,x,z,w,d,y0,y1,n,glass)=>{glass=glass||'#5d93b8';const fr='#3a4150';
+K.windows=(mb,face,x,z,w,d,y0,y1,n,glass,skip)=>{glass=glass||'#5d93b8';const fr='#3a4150';
  for(let i=0;i<n;i++){const t=(i+.5)/n;
+  {const pos=face==='z'?x-w/2+w*t:z-d/2+d*t,pw0=(face==='z'?w:d)/n*.72/2+.1;if(skip&&skip.some(q=>pos+pw0>q[0]&&pos-pw0<q[1]&&y0<q[2]))continue;}
   if(face==='z'){const cx=x-w/2+w*t,cz=z+d/2;const pw=w/n*.72;mb.B(cx,y0-.06,cz+.01,pw+.12,y1-y0+.12,.06,fr);mb.B(cx,y0,cz+.04,pw,y1-y0,.04,wv(glass,i+x*7+z*3),0,2);mb.B(cx,(y0+y1)/2,cz+.07,.05,y1-y0,.03,fr);}
   else{const cz=z-d/2+d*t,cx=x+w/2;const pw=d/n*.72;mb.B(cx+.01,y0-.06,cz,.06,y1-y0+.12,pw+.12,fr);mb.B(cx+.04,y0,cz,.04,y1-y0,pw,wv(glass,i+x*5+z*11),0,2);mb.B(cx+.07,(y0+y1)/2,cz,.03,y1-y0,.05,fr);}}};
 /* Rolltor auf +z */
@@ -1221,8 +1222,8 @@ K.hall=(mb,x,z,w,d,h,col,o)=>{o=o||{};const trim=o.trim||sh(col,-.3);
  for(const [vx,vz] of (o.vents||[])){mb.C(x+vx,h+.4,z+vz,.32,.55,'#aeb7c4',8);mb.C(x+vx,h+.95,z+vz,.45,.08,'#59606d',8);}
  if(o.hvac)for(const [vx,vz] of o.hvac){mb.B(x+vx,h+.4,z+vz,1.4,.8,1.0,'#cfd5de');mb.B(x+vx,h+1.2,z+vz,1.2,.1,.8,'#8d96a6');mb.C(x+vx+.3,h+1.2,z+vz,.3,.08,'#3a4150',8);}
  if(o.sky)for(let i=0;i<o.sky;i++){mb.B(x-w/2+(i+.5)*w/o.sky,h+.4,z,w/o.sky*.6,.25,d*.5,'#8fc3e0');}
- if(o.win)K.windows(mb,'z',x,z,w,d,o.win[0],o.win[1],Math.max(2,Math.round(w/1.6)));
- if(o.winx)K.windows(mb,'x',x,z,w,d,o.winx[0],o.winx[1],Math.max(2,Math.round(d/1.6)));
+ if(o.win)K.windows(mb,'z',x,z,w,d,o.win[0],o.win[1],Math.max(2,Math.round(w/1.6)),null,(o.doorsZ||[]).map(([at,wd,ht])=>[x+at-wd/2-.2,x+at+wd/2+.2,ht+.3]));
+ if(o.winx)K.windows(mb,'x',x,z,w,d,o.winx[0],o.winx[1],Math.max(2,Math.round(d/1.6)),null,(o.doorsX||[]).map(([at,wd,ht])=>[z+at-wd/2-.2,z+at+wd/2+.2,ht+.3]));
  if(o.doorsZ)o.doorsZ.forEach(([at,wd,ht])=>K.door(mb,x,z,d,wd,ht,'#cfd5de','z',x+at));
  if(o.doorsX)o.doorsX.forEach(([at,wd,ht])=>K.door(mb,x,z,w,wd,ht,'#cfd5de','x',z+at));};
 /* Flutlichtmast */
