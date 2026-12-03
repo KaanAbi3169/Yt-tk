@@ -40,3 +40,5 @@ Bewertung: Verhältnis zu Person (1,8) / Tür (2,1) / Zaun (2,4) stimmt (Hallen 
 Modelle: Gliedmaßen der Mitarbeiter jetzt rund (Zylinder statt Box), Hand mit Daumen.
 
 **Mitarbeiter (Nachtrag):** Individuelle Hautfarben (4) und Haarfarben (7) über getrennte Kopf-/Haar-Meshes, Körperbreite/-höhe je Person leicht variiert (±5–10 %), Schulterkappen; Hartes Auseinanderschieben von Mitarbeitern (Mindestabstand 0,55 m). Behobener Fehler: ein falsch verankerter Schulter-Zylinder ragte als waagerechter Arm seitlich heraus. Helme/Kittel sind leicht cremefarben, weil der Material-Shader sonst reines Weiß als Metall behandelt (grau). Bilder: `docs/grafik/mitarbeiter_rollen.png`, `mitarbeiter_reparatur.png`.
+
+**Messung Mitarbeiter-System (nur Desktop-Headless, Software-Rendering – KEINE iPhone-Aussage):** 36 Mitarbeiter, 13 Anlagen: NPC-Logik+Animation 0,6 ms/Frame CPU, gesamt 148 Draw-Calls (davon ≈30 Mitarbeiter-Meshes, Meshes ohne Instanzen werden nicht gezeichnet), 0,81 Mio. Dreiecke pro Frame in der Szene. Echte FPS auf dem iPhone sind noch zu messen.
