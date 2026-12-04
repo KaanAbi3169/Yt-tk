@@ -175,7 +175,7 @@ function proTrucks(){const G=W3.glb;if(!G.prop_truck||!G.prop_trailer)return;
   const tl=W3.fitLong(G.prop_trailer.scene,6.2,0,!TRUCK_FLIP);tl.position.y=-.95;tr.add(tl);});
  W3.shadowDirty=true;}
 function proYard(){const G=W3.glb;
- if(G.prop_loader)vehicles.loaders.forEach(v=>{if(v.pro)return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});v.arm.visible=false;g.add(W3.fitLong(G.prop_loader.scene,6.4,-2.6,LOADER_FLIP));});
+ if(G.prop_loader)vehicles.loaders.forEach(v=>{if(v.pro)return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});v.arm.visible=false;g.add(W3.fitLong(G.prop_loader.scene,4.6,-1.9,LOADER_FLIP));});
  if(G.prop_forklift)vehicles.forks.forEach(v=>{if(v.pro)return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});g.add(W3.fitLong(G.prop_forklift.scene,3.1,-1.4,FORK_FLIP));});
  W3.shadowDirty=true;}
 const LOADER_FLIP=0,FORK_FLIP=true;
@@ -383,7 +383,7 @@ function updateTrucks(dt,sp){
    const vis=!(mode==='leave'&&tk.z>88)&&!(mode==='arrive'&&tk.z<-88);tk.g.visible=vis;
    const s=1+.025*Math.min(f.vol,12);tk.g.scale.set(s,s,s);
    tk.g.position.set(tk.x,0,tk.z);tk.g.rotation.y=tk.rot;
-   const tip=d.st==='unload'?Math.sin(Math.min(1,d.p)*Math.PI)**.5:0;tk.tr.rotation.x=-.55*tip;
+   const tip=d.st==='unload'?Math.sin(Math.min(1,d.p)*Math.PI)**.5:0;if(tk.pro){tk.tr.rotation.x=0;tk.tr.rotation.z=.012*tip*Math.sin(tAll*38);tk.tr.position.y=.95+.025*tip*Math.abs(Math.sin(tAll*23));}else tk.tr.rotation.x=-.55*tip;
    W3.trucks[k][j]={d,x:tk.x,z:tk.z,vis,unl:d.st==='unload'};}
  }
 }
@@ -391,10 +391,10 @@ function updateVehicles(dt,sp,q){
  const T=vehicles.trucks;const ai=firstBuilt(TI.annahme),bi=firstBuilt(TI.brennstoff);
  updateTrucks(dt,sp);
  // Radlader zwischen Haufen und Aufgabetrichter (Gasse südlich der Annahme)
- const nl=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;
+ const nl0=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;const nl=vehicles.loaders[0]&&vehicles.loaders[0].pro?Math.min(1,nl0):nl0;   // Profi-Radlader ist groß: nur einer in der Gasse
  vehicles.loaders.forEach((L,k)=>{const on=k<nl&&q>0&&ai>=0;L.g.visible=on;if(!on)return;L.ph=(L.ph+dt*.12*(.4+sp*.6))%1;const pa=posOf(ai);
-  const u=L.ph,tri=u<.5?u*2:2-u*2;const e=tri*tri*(3-2*tri);const x=lerp(pa[0]-3.7,pa[0]+1.5,e),z=pa[1]+6.4+k*.9;
-  L.g.position.set(x,0,z);L.g.rotation.y=(u<.5?Math.PI/2:-Math.PI/2);L.arm.rotation.x=(u<.5?-.1:.7)*(0.6+.4*Math.sin(u*Math.PI*2));});
+  const u=L.ph,tri=u<.5?u*2:2-u*2;const e=tri*tri*(3-2*tri);const x=lerp(pa[0]-3.7,pa[0]+.6,e),z=pa[1]+6.6+k*.9;
+  L.g.position.set(x,0,z);L.g.rotation.y=Math.PI/2;L.arm.rotation.x=(u<.5?-.1:.7)*(0.6+.4*Math.sin(u*Math.PI*2));});
  // Gabelstapler zwischen Verpackung und Lager
  const li=firstBuilt(TI.lager);const nf=li>=0?1+(tierOf(S.u[li].lv)>=1?1:0)+(tierOf(S.u[li].lv)>=3?1:0):0;
  vehicles.forks.forEach((F,k)=>{const on=k<nf&&q>0&&li>=0;F.g.visible=on;if(!on)return;F.ph=(F.ph+dt*.1*(.4+sp*.6))%1;const pl=posOf(li);
