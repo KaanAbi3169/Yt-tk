@@ -100,7 +100,7 @@ def ov_info(query=None, oid=None, n=8) -> list:
 
 
 def credit_text(rec: dict) -> str:
-    who = rec["author"][:40] if rec.get("author") else "unbekannt"
+    who = re.sub(r"@\S+", "", rec["author"]).strip()[:40] if rec.get("author") else "unbekannt"  # Benutzername, der eine E-Mail-Adresse ist: ohne Adresse anzeigen
     return f"Bild: {who} / {rec['license']} / {rec.get('provider') or 'Wikimedia Commons'}"
 
 
