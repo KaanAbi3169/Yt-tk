@@ -88,7 +88,7 @@ def _ov_rec(r: dict) -> dict:
     label = f"{OV_LICENSES.get(lic, lic.upper() or '?')} {ver}".strip() if lic != "pdm" else OV_LICENSES["pdm"]
     return {"title": "ov:" + str(r.get("id")), "ok": ok, "why": "" if ok else f"Lizenz nicht erlaubt: {lic or '?'}",
             "license": label, "author": _meta(r.get("creator") or ""), "page": r.get("foreign_landing_url") or r.get("url"),
-            "thumb": r.get("url"), "w": r.get("width"), "h": r.get("height"), "provider": r.get("provider") or r.get("source") or "Openverse"}
+            "thumb": r.get("url"), "w": r.get("width"), "h": r.get("height"), "provider": r.get("provider") or r.get("source") or "Openverse", "name": (r.get("title") or "")[:80]}
 
 
 def ov_info(query=None, oid=None, n=8) -> list:
@@ -191,7 +191,7 @@ def main(argv: list) -> int:
                         except SystemExit as ex:
                             print(f"{iid} {r['title']}: {ex}")
                             continue
-                        print(f"{iid} <- '{q}': {e['credit']} | {e['page']}")
+                        print(f"{iid} <- '{q}': Titel '{r.get('name', '')}' | {e['credit']} | {e['page']}")
                         done = True
                         break
                 if done:
