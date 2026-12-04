@@ -216,7 +216,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
                     log(f"Bild {s['image']} fehlt - Abbruch")
                     return 1
                 sc["url"], sc["credit"] = fp.as_uri(), img["credit"]
-                bild_quellen.append(f"{img['credit']} ({img.get('page', '')})")
+                bild_quellen.append(f"{img['credit'].removeprefix('Bild: ')} ({img.get('page', '')})")
             scenes.append(sc)
         longest = max(s["len"] for s in scenes)
         if longest > 7.5:
