@@ -82,6 +82,8 @@ for o in (ho,so):
     for v in o.data.vertices:v.co.x+=cx;v.co.y+=cy
 for o in others:o.hide_render=False
 bpy.data.objects.remove(bpy.data.objects['Icosphere'],do_unlink=True) if 'Icosphere' in bpy.data.objects else None
+for n in ('Eyes','Eyebrows'):
+    [bpy.data.objects.remove(o,do_unlink=True) for o in list(bpy.data.objects) if o.name.startswith(n)]
 # Export
 for o in bpy.data.objects:o.select_set(o.type in('ARMATURE','MESH'))
 bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='ACTIONS',export_force_sampling=True,export_image_format='WEBP' if False else 'AUTO')

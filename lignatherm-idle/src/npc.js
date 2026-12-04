@@ -232,9 +232,9 @@ function ensureModel(a,g){if(a.mdl&&a.mdlSrc===g)return a.mdl;if(a.mdl)W3.scene.
  const root=THREE.SkeletonUtils.clone(g.scene),grp=new THREE.Group();grp.add(root);
  if(!g.userData.fit){g.userData.fit=measureModel(root);}const ft=g.userData.fit;root.scale.multiplyScalar(ft.s);root.position.y=-ft.y0*ft.s;
  {const P=ROLE[a.role]||ROLE.operator;const sk=SK[(a.id|0)%SK.length];   // Materialien je Rolle einfärben (nach Materialname)
- const C={MI_Superhero_Male:sk,M_jacket:P.shirt,M_pants:P.pants,M_boot:'#2b2b2b',M_glove:P.glove,M_vest:P.noVest?P.shirt:P.vest,M_stripe:P.noVest?P.shirt:'#e8ecef',M_helmet:P.helmet,MI_Hair_1:'#3a2a1e'};
+ const C={MI_Superhero_Male:sk,M_jacket:new THREE.Color(P.shirt).lerp(new THREE.Color('#4a4f55'),.45),M_pants:P.pants,M_boot:'#2b2b2b',M_glove:P.glove,M_vest:P.noVest?P.shirt:P.vest,M_stripe:P.noVest?P.shirt:'#e8ecef',M_helmet:P.helmet,MI_Hair_1:'#3a2a1e'};
  root.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.material=o.material.clone();const c=C[o.material.name];if(c){o.material.map=null;o.material.color.set(c);}
-  o.material.emissive=new THREE.Color(o.material.color);o.material.emissiveIntensity=.2;o.material.needsUpdate=true;});}
+  o.material.emissive=new THREE.Color(o.material.color);o.material.emissiveIntensity=/Superhero|Hair|Eyes/.test(o.material.name)?.08:.2;o.material.needsUpdate=true;});}
  const mixer=new THREE.AnimationMixer(root),acts={};(g.animations||[]).forEach(c=>{acts[c.name]=mixer.clipAction(c);});
  a.mdl={grp,mixer,acts,cur:null};a.mdlSrc=g;W3.scene.add(grp);_mset.add(a);return a.mdl;}
 function pickClip(m,mode,carry){const names=Object.keys(m.acts);if(mode==='walk'&&carry){const c=names.find(n=>/carry/i.test(n));if(c)return c;}
