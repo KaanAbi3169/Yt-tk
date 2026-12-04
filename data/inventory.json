@@ -3350,6 +3350,33 @@
         "https://www.livescience.com/55477-what-if-the-moon-disappeared.html",
         "https://physicsworld.com/a/whats-in-a-moon/"
       ]
+    },
+    {
+      "id": "N035",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-12-04T07:26:54.552348+01:00",
+      "source": "kinetic",
+      "topic": "Mythos Chamäleons passen die Farbe an jeden Hintergrund an (National Geographic, Spektrum, Universität Genf, Universität Exeter, SRF)",
+      "hook_type": "Mythos-Frage",
+      "series": null,
+      "episode": null,
+      "duration": 71.2,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N035.mp4",
+      "title_tiktok": "Chamäleons: Farbe nur zur Tarnung? Der Mythos im Check 🦎",
+      "title_youtube": "Chamäleon-Mythos im Check: Wofür wechseln sie wirklich die Farbe? #shorts",
+      "text_tiktok": "Was hast du bisher geglaubt? Schreib es in die Kommentare 👇 #mythos #chamäleon #tiere #wissen #fürdich",
+      "text_youtube": "Chamäleons passen ihre Farbe nicht an jeden Hintergrund an. Forscher nennen Videos, die das zeigen, gefälscht. Der Farbwechsel kommt von Nanokristallen in der Haut und dient laut Studien vor allem der Kommunikation und der Wärme, Tarnung spielt nur begrenzt mit. Was hast du bisher geglaubt? 👇\n\nQuellen: National Geographic, Spektrum, Universität Genf, Universität Exeter, SRF. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #chamäleon #tiere #wusstestdu\n\nBilder: Bild: barisione / CC BY 2.0 / flickr (https://www.flickr.com/photos/97912287@N00/1401707576); Bild: kuhnmi / CC BY 2.0 / flickr (https://www.flickr.com/photos/31176607@N05/17245993971)",
+      "scenes": 15,
+      "buffer": {},
+      "group": "kin-mythos",
+      "sources": [
+        "https://www.nationalgeographic.com/animals/article/chameleon-camouflage-color-change-myth-news",
+        "https://www.spektrum.de/news/tarnspezialisten-im-farbenrausch/940764",
+        "https://www.unige.ch/medias/en/2015/cdp150310-en",
+        "https://news.exeter.ac.uk/?p=21275",
+        "https://www.srf.ch/sendungen/einstein/fuenfmalklug-warum-wechseln-chamaeleons-ihre-farbe"
+      ]
     }
   ]
 }
