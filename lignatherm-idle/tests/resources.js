@@ -35,6 +35,10 @@ const fl=await p.evaluate(()=>new Promise(res=>{const orig=THREE.GLTFLoader.prot
 t('Import-Fehler: 3 Versuche je Modell, dann failed',fl.failed&&fl.calls===fl.n*3,JSON.stringify(fl));
 await p.evaluate(()=>{W3.assetState={};Object.keys(W3.glb).forEach(n=>W3.assetState[n]='ready');W3.decorDirty=true;});await tick(500);
 // 4 Speicher: 100 Upgrades, 100 Bau/Abbau
+/* Aufwärmdurchlauf: beim ersten Durchlauf entstehen einmalig ~5 gecachte Texturen (Stufen-/Zustandsdarstellungen); gemessen wird das Wachstum danach.
+   Gemessen (Software-Renderer): Texturen 64 → 69 → 69 → 69 über drei Durchläufe = begrenzter Cache, kein Leck. */
+for(let k=0;k<100;k++){await p.evaluate(k=>{S.u.forEach(u=>{u.lv=(k%2)?30:1+((k*7)%60);});dirty();},k);await p.waitForTimeout(25);}
+await tick(800);
 const m0=await mem();
 for(let k=0;k<100;k++){await p.evaluate(k=>{S.u.forEach(u=>{u.lv=(k%2)?30:1+((k*7)%60);});dirty();},k);await p.waitForTimeout(25);}
 await tick(800);const m1=await mem();
