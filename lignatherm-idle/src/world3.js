@@ -27,12 +27,19 @@ function buildStation(i){
  const ctx=isB?W3.MODELS[TYPES[u.t].id](t):W3.MODELS.plot(true);
  const p=posOf(i);ctx.grp.position.set(p[0],0,p[1]);ctx.grp.rotation.y=u.rot>0?(u.rot-1)*Math.PI/2:0;ctx.grp.visible=!u.stored;scene.add(ctx.grp);o.grp=ctx.grp;o.ctx=ctx;o.sig=sigOf(i);o.tier=t;o.type=u.t;
  if(W3.fitUnit)W3.fitUnit(ctx,u,i);
+ if(isB&&W3.aoMat){const ao=new THREE.Mesh(new THREE.PlaneGeometry(12.5,12.5),W3.aoMat());ao.rotation.x=-Math.PI/2;ao.position.y=.04;ao.renderOrder=1;ctx.grp.add(ao);}
+ if(isB&&W3.unitClutter&&W3.glb.prop_Barrel_01){ctx.grp.userData.cl=1;W3.unitClutter(ctx.grp,i,u);}
  ctx.anim.forEach(a=>{a.ph=Math.random()*6;});
  if(!o.hit){o.hit=new THREE.Mesh(hitGeo,hitMat);scene.add(o.hit);W3.hits.push(o.hit);}
  o.hit.userData={unit:i};o.hit.visible=!u.stored;
  const h=Math.max(6,Math.min(ctx.top,24));o.hit.scale.set(9.2,h,9.2);o.hit.position.set(p[0],h/2,p[1]);o.hit.updateMatrixWorld();
  if(ctx.palletSpots&&firstUnit(TI.lager)===i)buildPallets(i,ctx);
  W3.netDirty=true;W3.framePending=true;W3.shadowDirty=true;}
+W3.unitClutter=function(grp,i,u){if(!W3.glb||!W3.cloneFit)return;const r=k=>{const x=Math.sin(i*12.9898+k*78.233+u.t*3.1)*43758.5453;return x-Math.floor(x);};
+ const add=(nm,w,d,h,x,z,ry)=>{const m=W3.cloneFit(nm,w,d,h);if(!m)return;m.position.set(x,0,z);m.rotation.y=ry;grp.add(m);};
+ const a=r(1)<.5;add('prop_Barrel_01',.9,.9,1.3,5.1,a?3.6:-1.2,r(2)*6);if(r(3)<.6)add('prop_Barrel_01',.9,.9,1.3,5.3,a?4.7:-.1,r(4)*6);
+ if(r(5)<.7)add('prop_plastic_crate_03',1.1,.8,.7,3.4+r(6)*1.2,5.2,r(7)*3);if(r(8)<.5)add('prop_utility_box_02',1.2,.7,1.5,-1.5-r(9)*2,5.3,0);};
+W3.glbHooks.push(()=>{S.u.forEach((u,i)=>{const o=sObj[i];if(o&&o.grp&&built(i)&&!o.grp.userData.cl){o.grp.userData.cl=1;W3.unitClutter(o.grp,i,u);}});W3.shadowDirty=true;});
 W3.stationTop=i=>(sObj[i]&&sObj[i].ctx?sObj[i].ctx.top:8);
 /* Baustellen-Vorschau für den nächsten Anlagentyp + Platzier-Markierungen */
 let nextPlot=null,nextSig='';

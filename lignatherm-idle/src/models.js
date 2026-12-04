@@ -14,7 +14,10 @@ W3.fitLong=function(src,L,z0,flip){const m=src.clone(true),w=new THREE.Group();w
 function fitTo(obj,w,d,h){const bb=new THREE.Box3().setFromObject(obj),sz=bb.getSize(new THREE.Vector3());
  let s=Math.min(w?w/sz.x:1e9,d?d/sz.z:1e9,h?h/sz.y:1e9);if(!isFinite(s)||s>1e8)s=1;obj.scale.multiplyScalar(s);
  const b2=new THREE.Box3().setFromObject(obj),c=b2.getCenter(new THREE.Vector3());obj.position.set(obj.position.x-c.x,obj.position.y-b2.min.y,obj.position.z-c.z);}
-function inst(r){const g=W3.glb[r.name];if(!g||W3.glbPlaced[r.key])return;const wrap=new THREE.Group(),m=g.scene.clone(true);fitTo(m,r.w,r.d,r.h);wrap.add(m);wrap.position.set(r.x,0,r.z);wrap.rotation.y=r.ry||0;W3.scene.add(wrap);W3.glbPlaced[r.key]=wrap;W3.shadowDirty=true;}
+let _aoM=null;function aoMat(){if(_aoM)return _aoM;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,6,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.55,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);_aoM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:true});return _aoM;}
+W3.aoMat=aoMat;
+W3.cloneFit=function(name,w,d,h){const g=W3.glb[name];if(!g)return null;const m=g.scene.clone(true),wr=new THREE.Group();fitTo(m,w,d,h);wr.add(m);return wr;};
+function inst(r){const g=W3.glb[r.name];if(!g||W3.glbPlaced[r.key])return;const wrap=new THREE.Group(),m=g.scene.clone(true);fitTo(m,r.w,r.d,r.h);wrap.add(m);{const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());const ao=new THREE.Mesh(new THREE.PlaneGeometry(sz.x*1.5+.6,sz.z*1.5+.6),aoMat());ao.rotation.x=-Math.PI/2;ao.position.y=.045;ao.renderOrder=1;wrap.add(ao);}wrap.position.set(r.x,0,r.z);wrap.rotation.y=r.ry||0;W3.scene.add(wrap);W3.glbPlaced[r.key]=wrap;W3.shadowDirty=true;}
 /* statisches Gebäude platzieren (Fußabdruck w×d, max. Höhe h); Fallback macht der Aufrufer */
 W3.placeModel=function(name,x,z,w,d,h,ry){const key=name+'@'+x+','+z;if(W3.glbReq.some(q=>q.key===key))return;const r={key,name,x,z,w,d,h,ry};W3.glbReq.push(r);inst(r);};
 W3.loadModels=function(){if(typeof MODELDATA==='undefined'||W3._glbLoading)return;W3._glbLoading=true;const names=Object.keys(MODELDATA);let n=names.length;if(!n)return;
