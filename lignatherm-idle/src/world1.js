@@ -32,6 +32,10 @@ MAT.onBeforeCompile=sh=>{
   float roof=up*(vn(vWP.xz*.22)*.55+vn(vWP.xz*1.1)*.45)*.20;
   float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));vMetal=smoothstep(.16,.03,sat)*smoothstep(.25,.6,dot(diffuseColor.rgb,vec3(.33)))*.5;
   float tex=1.-seam-low-streak-roof;diffuseColor.rgb*=tex*mix(vec3(1.),uTheme,.55*side+.3*up);
+  {float rn=vn(vWP.xz*1.7+vWP.y*.9)*.6+vn(vWP.xz*6.+vWP.y*3.)*.4;float lowK=smoothstep(5.,0.,vWP.y);float rust=vMetal*2.*smoothstep(.56,.8,rn)*(.35+.65*lowK)*smoothstep(.25,.7,vWP.y)*uMod;
+   float lum0=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.26,.14)*(.5+lum0),clamp(rust*.6,0.,.55));
+   float oil=side*smoothstep(1.1,0.,vWP.y)*smoothstep(.45,.75,vn(vWP.xz*2.3))*.28*uMod;diffuseColor.rgb*=1.-oil;
+   float dust=side*smoothstep(.7,0.,vWP.y)*.16*uMod;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.38,.3),dust);}
   {float rib=side*(.5+.5*sin((vWP.x+vWP.z)*13.))*.07*uMod;float ao=side*smoothstep(1.5,0.,vWP.y)*.2*uMod;float lm=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lm),.2*uMod)*(1.-rib-ao);}
   if(uCut>.5&&up>.5&&vWP.y>5.5)discard;}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
