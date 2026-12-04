@@ -566,13 +566,13 @@
    "id": "m_pro",
    "title": "Professionelle animierte Figur",
    "agent": "npc",
-   "status": "blocked",
-   "progress": 30,
+   "status": "opt",
+   "progress": 50,
    "parent": "mitarbeiter",
-   "note": "Kein CC-BY/CC0-Charakter mit Idle+Walk+Arbeit+Textur ohne Login gefunden; Mixamo/Quaternius brauchen Login (itch)",
+   "note": "Animationen vorhanden (UAL, CC0); wartet auf Universal Base Characters (echte Kleidung) – gleiches Skelett",
    "deps": [],
    "files": [],
-   "updated": "2026-12-03T22:21:13.714Z"
+   "updated": "2026-12-04T07:57:51.805Z"
   },
   {
    "id": "t_logic",

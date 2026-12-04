@@ -15,3 +15,6 @@ Alle Modelle lokal gespeichert (kein Laufzeit-Download). Änderungen durch uns: 
 Geprüft, aber **nicht** verwendet: Kenney City Kit Industrial / Factory Kit (CC0, aber Spielzeug-Stil, nicht semi-realistisch), OpenGameArt-Fahrzeugpakete (FBX, einfache Low-Poly), 2021 Volvo FH (verpixelte Textur) und Day Cab Semi Truck (untexturiert) → abgelehnt.
 Sketchfab-Downloads liefen über die offizielle API mit dem vom Nutzer hinterlegten Token. Mixamo/Fab/CGTrader/TurboSquid benötigen Login/Freigabe und wurden nicht verwendet.
 Tools: `tools/procure.py` (Poly Haven, Katalog `assets/catalog.json`), `tools/optimize.sh` (gltf-transform).
+
+## Universal Animation Library [Standard] – Quaternius (CC0 1.0)
+Quelle: https://quaternius.itch.io/universal-animation-library · hochgeladen vom Nutzer · Datei `assets/animations/ual_subset_mannequin.glb` (Auswahl/Umbenennung der Clips per `tools/anim_subset.mjs`: idle, walk, work=Interact, inspect=Idle_Torch, repair=Fixing_Kneeling, clean=Push, carry=Walk_Formal). Keine Namensnennung nötig.
