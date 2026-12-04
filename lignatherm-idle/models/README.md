@@ -5,6 +5,7 @@ Lege `.glb`-Dateien in diesen Ordner und führe `python3 build.py` aus. Sie werd
 ## Namen
 | Datei | Wirkung |
 |---|---|
+| `prop_*.glb` | Profi-Props, platziert in world1b.js (Lagerecke am Tor) |
 | `worker.glb` | Figur für alle Mitarbeiter-Rollen |
 | `worker_operator.glb`, `worker_electrician.glb`, `worker_mechanic.glb`, `worker_technologist.glb`, `worker_lab.glb`, `worker_seller.glb`, `worker_lead.glb` | Figur nur für diese Rolle (hat Vorrang vor `worker.glb`) |
 | `building_gatehouse.glb`, `building_office.glb`, `building_substation.glb` | ersetzt Pförtnerhaus, Bürogebäude, Trafohäuser (Fußabdruck/Höhe wird automatisch angepasst, Ursprung egal) |

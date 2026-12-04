@@ -22,3 +22,6 @@ Quelle: https://quaternius.itch.io/universal-animation-library · hochgeladen vo
 ## Universal Base Characters [Standard] (Quaternius)
 - Quelle: https://quaternius.itch.io/universal-base-characters — Lizenz CC0 (License_Standard.txt im Paket).
 - Verwendet: Superhero_Male_FullBody (Körper, Augen, Brauen); Warnweste/Helm in `scripts/build_worker.py` selbst ergänzt; Animationen aus Universal Animation Library (CC0). Ergebnis: `models/worker.glb`.
+
+## Im Spiel verwendete Props (models/prop_*.glb)
+Gabelstapler (louis-muir, CC BY), Fass, Kiste, Stromgenerator, Schaltkasten (Poly Haven, CC0) — Lagerecke am Tor, siehe Abschnitte oben.

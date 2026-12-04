@@ -124,6 +124,9 @@ function buildSite(){
  fence(-39.5,-32.5,39.5,-32.5);fence(-39.5,32.5,39.5,32.5);fence(-39.5,-32.5,-39.5,32.5);fence(39.5,-32.5,39.5,32.5);
  // Pförtnerhaus, Schranke, Waage an der Zufahrt (Nord-Ost)
  K.cabinOrModel(mb,'gatehouse',52,-41,4.4,3.2,2.9,{col:'#e7eaee',trim:'#2f6fb5',roof:'flat',door:{face:'z+',at:1.4},win:[{face:'z+',at:-.6,w:1.8,h:1.1},{face:'x-',at:0,w:1.6,h:1.1},{face:'x+',at:0,w:1.6,h:1.1},{face:'z-',at:0,w:1.8,h:1.1}],ac:true,acFace:'z-'});
+ // Profi-Props (CC0/CC BY, ASSET_LICENSES.md): Lagerecke am Tor, nur wenn die Modelle eingebettet sind
+ if(W3.hasModel&&W3.hasModel('prop_forklift')){const P=W3.placeModel;P('prop_forklift',66,-32,0,3.1,0,.5);P('prop_portable_generator',61.5,-38,0,.9,.9,2.6);P('prop_utility_box_02',48,-46,0,1.1,1.8,0);
+  [[67.5,-37],[68.6,-36.5],[68,-38.2]].forEach(q=>P('prop_Barrel_01',q[0],q[1],.0,.0,.95,0));P('prop_plastic_crate_03',63,-35,.7,.7,.4,.3);}
  mb.B(49.6,0,-45.4,.3,1.2,.3,'#4a5160');mb.Beam(49.6,1.2,-45.4,49.8,4.2,-45.4,.14,'#d93a3a');for(let i=0;i<5;i++)mb.B(49.7,1.5+i*.55,-45.4,.16,.2,.16,'#f2f2f2');
  for(const [fz,fc] of [[-38.6,'#d93a3a'],[-40,'#f2f2f2'],[-41.4,'#2f6fb5']]){mb.C(50,0,fz,.07,7.5,'#aeb7c4',6);mb.B(50.1,6.2,fz+.5,.04,.6,1.0,fc);}
  // Bürogebäude (West, außerhalb) mit Parkplatz
