@@ -4383,7 +4383,20 @@ function newState(keep){
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};s.aw=keep.aw||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];}
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
-function sanitizeState(){if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
+function sanitizeState(){owedInit();
+ /* Grundstruktur reparieren (manipulierte/unvollständige Spielstände): Statistik, Fuhrpark, Silo */
+ if(!S.stats||typeof S.stats!=='object'||Array.isArray(S.stats))S.stats={};
+ for(const k of ['orders','fails','collects','spent']){if(!Number.isFinite(S.stats[k]))S.stats[k]=0;}
+ if(!S.fleet||typeof S.fleet!=='object'||Array.isArray(S.fleet))S.fleet={};
+ for(const k of ['chips','fuel']){let f=S.fleet[k];if(!f||typeof f!=='object'||Array.isArray(f))f=S.fleet[k]=mkFleet();
+  for(const q of ['vol','spd','park'])f[q]=Math.max(0,Math.min(60,Math.floor(Number.isFinite(f[q])?f[q]:0)));
+  f.drv=Math.max(1,Math.min(40,Math.floor(Number.isFinite(f.drv)?f.drv:1)));
+  f.d=Array.isArray(f.d)?f.d.filter(x=>x&&typeof x==='object').slice(0,60):[];}
+ if(!S.sil||typeof S.sil!=='object'||Array.isArray(S.sil))S.sil={};
+ for(const k of ['goals','res','sk','slotsX','trade']){if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={};}
+ for(const k of ['hist','layouts','apps','apq','orders','offers'])if(!Array.isArray(S[k]))S[k]=[];
+ S.rep=Number.isFinite(S.rep)?S.rep:0;
+if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
  ppInit();
  if(!S.ordV){S.offers=[];S.orders=[];S.ordV=2;}
  if(!S.mig5){S.sp=(S.sp||0)+Math.min(10,Math.floor(Math.sqrt(S.aktien||0)));S.mig5=1;}
@@ -4456,7 +4469,9 @@ const demand=(k,q)=>(k==='chips'?0.08:0.05)*Math.pow(Math.max(q,0),0.8);
 /* Lieferantenkredit */
 const apOpen=()=>(S.apq||[]).reduce((a,x)=>a+x.amt,0);
 const apLimit=()=>Math.max(200,income()*600*(1+(S.pl||0)*.5));
-function apTick(){if(!S.apq)S.apq=[];const t=now();for(let k=S.apq.length-1;k>=0;k--){const x=S.apq[k];if(t<x.due&&S.money<x.amt*3)continue;const p=Math.min(Math.max(0,S.money),x.amt);if(t>=x.due||S.money>x.amt*3){S.money-=p;S.stats.spent+=p;x.amt-=p;if(x.amt<=1e-9)S.apq.splice(k,1);else if(t>=x.due){x.amt*=1.0004;}}}}
+/* Lieferantenrechnungen: Zinssatz pro SPIELSEKUNDE (unabhängig von Tick-Frequenz/Tempo): überfällig wächst die Schuld mit AP_INT je Sekunde */
+const AP_INT=0.004;   // 0,4 % pro Spielsekunde auf überfällige Beträge (entspricht dem früheren Faktor 1,0004 je 0,1-s-Tick)
+function apTick(dt){if(!S.apq)S.apq=[];const t=now();dt=dt>0?dt:0.1;for(let k=S.apq.length-1;k>=0;k--){const x=S.apq[k];if(t<x.due&&S.money<x.amt*3)continue;const p=Math.min(Math.max(0,S.money),x.amt);if(t>=x.due||S.money>x.amt*3){S.money-=p;S.stats.spent+=p;x.amt-=p;if(x.amt<=1e-9)S.apq.splice(k,1);else if(t>=x.due){const add=x.amt*AP_INT*dt;x.amt+=add;S.apInt=(S.apInt||0)+add;}}}}
 function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;return;}
  while(f.d.length<f.drv)f.d.push({st:'away',t:awayT(k)*(.3+.7*Math.random()),ph:0});
  f.d.length=f.drv;
@@ -4504,9 +4519,11 @@ const PBONUS=[0,.1,.2,.3,.4,.5];
 const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10,l-1)*10:0):l;};
 function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv('inc'))*(1+.03*rl('qlab'))*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult()*mktIdx();}
-let _inc=0,_incT=0;
-function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*(1-orderDiv())*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;return _inc;}
-function dirty(){_incT=0;_layDirty=true;}
+let _inc=0,_incV=-1,ECO_V=0;   // Cache wird zustandsbasiert (ECO_V) statt per Echtzeit ungültig
+function ecoTouch(){ECO_V++;}
+const incomeBase=()=>halted()?0:lineQ().q*(1-orderDiv())*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;   // ohne Zahlungsrückstand
+function income(){if(_incV===ECO_V)return _inc;_incV=ECO_V;_inc=arrearsF()*incomeBase();return _inc;}
+function dirty(){ECO_V++;_layDirty=true;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'))*(1+0.1*skv('pot'));
 const potCap=()=>Math.max(income()*potT(),1);
@@ -4583,7 +4600,7 @@ function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||mod
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
 function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;S.stats.maint=(S.stats.maint||0)+c2;}S.money-=fee;S.stats.maint=(S.stats.maint||0)+fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
-function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
+function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+formatDuration(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
 function checkTimers(){const t=now();
  for(let i=0;i<S.u.length;i++){const u=S.u[i];if(u.ut&&u.ut<=t){u.ut=0;u.ct=Math.min(u.ct+1,LVCAP.length-1);dirty();toast('Modernisierung abgeschlossen: '+TY(i).n+' – Level-Grenze '+LVCAP[u.ct]);SFX.build();FX.pop(i,'Fertig!','#ffe45c');render(true);}
@@ -4603,11 +4620,12 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
    const pc=PRODCHAIN.map(id=>TI[id]).filter(t=>typeBuilt(t));for(let i=0;i<pc.length-1;i++){const a=typeCap(pc[i]),b=typeCap(pc[i+1]);if(a>b*2&&b>0){push(2,TYPES[pc[i]].n+' liefert mehr, als '+TYPES[pc[i+1]].n+' verarbeiten kann – Zwischenlager laufen voll.',firstUnit(pc[i+1]));break;}}}}
  const m=modeM(),inc=income();
  if(S.mode==='over'||S.mode==='full'){const base=inc/m.cap*(1-m.opex),cur=inc*(1-m.opex);const nrm=inc/m.cap*MODES.normal.cap*(1-MODES.normal.opex);if(cur<nrm)push(2,'Im Modus '+m.n+' sind Energiekosten und Störungen höher als der Mehrertrag – Normal ist rentabler.');}
- if(labActive()){if(latexLeft()<=0)push(3,'Kein Latex im Lager – Qualität −25 %. Im Labor nachbestellen!');else if(latexLeft()<300)push(2,'Latexvorrat nur noch '+fmtT(latexLeft())+'.');if(quality()<0.85)push(2,'Produktqualität niedrig ('+Math.round(quality()*100)+' %), Hauptursache: '+weakest()+'.');}
+ if(labActive()){if(latexLeft()<=0)push(3,'Kein Latex im Lager – Qualität −25 %. Im Labor nachbestellen!');else if(latexLeft()<300)push(2,'Latexvorrat nur noch '+formatDuration(latexLeft())+'.');if(quality()<0.85)push(2,'Produktqualität niedrig ('+Math.round(quality()*100)+' %), Hauptursache: '+weakest()+'.');}
  if(layoutExtra()>20)push(1,'Lange Rohr-/Bandwege (+'+Math.round(layoutExtra())+' m) kosten '+Math.round((1-layoutEff())*100)+' % Leistung. Im Baumodus Anlagen näher zusammenstellen.');
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
 const opexRate=()=>income()*modeM().opex*(1-.06*rl('eff'))*opexX();
+const opexRateRaw=()=>incomeBase()*modeM().opex*(1-.06*rl('eff'))*opexX();
 
 /* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
 const S4=[[0,-1],[1,0],[0,1],[-1,0]];                       // Anschlussseiten: Nord, Ost, Süd, West
@@ -4717,10 +4735,19 @@ function ordersTick(dt,q,osh,t){
   if(t>o.end&&o.prog<o.target){const left=o.prog-o.ship;if(left>0){const pay=o.reward*(left/o.target)*.4;S.money+=pay;S.run+=pay;S.total+=pay;toast('Restware zum Notpreis verkauft: +'+eur(pay));}
    S.orders.splice(k,1);S.stats.fails++;toast('Auftrag verfehlt: '+o.cust);SFX.err();render(true);}}
 }
+/* Zahlungen: Löhne 'w' und Betriebskosten 'o' werden gebucht; fehlt Geld, entsteht ein Rückstand (S.owed), der zuerst beglichen wird.
+   Folgen des Rückstands: Moral sinkt (Löhne), Produktion sinkt bis auf 25 % (Betriebskosten) – kein kostenloser Betrieb bei leerer Kasse. */
+function owedInit(){if(!S.owed||typeof S.owed!=='object')S.owed={w:0,o:0};if(!(S.owed.w>=0))S.owed.w=0;if(!(S.owed.o>=0))S.owed.o=0;return S.owed;}
+function payDue(kind,amount){const ow=owedInit();if(!(amount>=0))amount=0;const avail=Math.max(0,S.money);
+ const settle=Math.min(avail,ow[kind]);if(settle>0){S.money-=settle;ow[kind]-=settle;S.stats[kind==='w'?'wages':'energy']=(S.stats[kind==='w'?'wages':'energy']||0)+settle;}
+ const avail2=Math.max(0,S.money),paid=Math.min(avail2,amount);S.money-=paid;ow[kind]+=amount-paid;
+ S.stats[kind==='w'?'wages':'energy']=(S.stats[kind==='w'?'wages':'energy']||0)+paid;if(ow[kind]<1e-9)ow[kind]=0;}
+const owedMoraleHit=()=>(S.owed&&S.owed.w>0)?15:0;
+const arrearsF=()=>{const o=S.owed&&S.owed.o>0?S.owed.o:0;if(!(o>0))return 1;const r=Math.max(1e-9,opexRateRaw()*120);return Math.max(.25,Math.min(1,1-o/r));};
 function coreTick(dt){
- apTick();labTick(dt);finTick(dt);exTick(dt);
+ apTick(dt);labTick(dt);finTick(dt);exTick(dt);
  staffTick(dt);applicantTick(dt);
- { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
+ payDue('o',opexRate()*dt);
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  const osh=S.orders.length?orderDiv()/S.orders.length:0;
  ordersTick(dt,q,osh,t);
@@ -4730,7 +4757,9 @@ function coreTick(dt){
  if(!S.ev&&t>S.nextEv){S.nextEv=t+(480+Math.random()*480)*1000;const r=Math.random();
   S.ev=r<.4?{n:'Bauboom',m:1.5,end:t+150000}:r<.75?{n:'Holzpreis-Schock',m:.7,end:t+180000}:{n:'Energiepreis-Spitze',m:.8,end:t+120000};dirty();toast(S.ev.n+': Einnahmen ×'+String(S.ev.m).replace('.',',')+' für '+Math.round((S.ev.end-t)/60000*10)/10+' Min.');}
  checkTimers();}
-function fmtT(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+' h '+String(m).padStart(2,'0')+' m':m?m+' min '+String(s).padStart(2,'0')+' s':s+' s';}
+function formatDuration(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+' h '+String(m).padStart(2,'0')+' m':m?m+' min '+String(s).padStart(2,'0')+' s':s+' s';}
+/* HTML-Escaping für alle aus Spielstand/Eingabe stammenden Texte */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showModal(h){$('modal').innerHTML=`<div class="modal"><div class="box">${h}</div></div>`;}
 const closeModal=()=>{$('modal').innerHTML='';};
 /* Prestige: Aktien = Währung für Fähigkeitspunkte (kein Einnahmenmultiplikator). Dauerbonus nur über PBONUS (+10…+50 %). */
@@ -4756,7 +4785,7 @@ function carryList(){return (S.carry||[]).filter(id=>S.staff.some(e=>e.id===id))
 function toggleCarry(id){const np=(S.pl||0)+1;S.carry=S.carry||[];const k=S.carry.indexOf(id);if(k>=0)S.carry.splice(k,1);else if(S.carry.length<CARRY[np])S.carry.push(id);else return SFX.err();prestige(true);}
 function prestige(re){if(!re&&!pReady())return;const g=aktienGain(),np=(S.pl||0)+1;if(!re)S.carry=[];
  const nc=CARRY[np];
- const carryH=nc>0?`<div class="kv">Mitarbeiter übernehmen<b>${carryList().length} / ${nc}</b></div>${S.staff.map(e=>`<div class="btnrow" style="margin:3px 0"><button class="btn ${carryList().includes(e.id)?'gr':''}" style="flex:1" onclick="toggleCarry(${e.id})">${carryList().includes(e.id)?'✓ ':''}${e.name} · ${ROLES[e.role].n} Stufe ${e.lvl}</button></div>`).join('')}`:'<div class="kv">Mitarbeiter<b>werden entlassen (ab Stufe 2 übernehmbar)</b></div>';
+ const carryH=nc>0?`<div class="kv">Mitarbeiter übernehmen<b>${carryList().length} / ${nc}</b></div>${S.staff.map(e=>`<div class="btnrow" style="margin:3px 0"><button class="btn ${carryList().includes(e.id)?'gr':''}" style="flex:1" onclick="toggleCarry(${e.id})">${carryList().includes(e.id)?'✓ ':''}${esc(e.name)} · ${ROLES[e.role].n} Stufe ${e.lvl}</button></div>`).join('')}`:'<div class="kv">Mitarbeiter<b>werden entlassen (ab Stufe 2 übernehmbar)</b></div>';
  showModal(`<h1>Stufe ${np}: ${PNAME[np]}</h1><p>Vorschau:</p><div class="card"><div class="kv">Aktien<b>+${g}</b></div><div class="kv">Dauerbonus Stufe ${np}<b>+${PBONUS[np]*100} % Einnahmen</b></div><div class="kv">Fähigkeitspunkte<b>+${spGain(np)}</b></div>${carryH}</div><p>Branche für das neue Werk:</p><div class="seg">${WORLDS.map((w,k)=>`<button class="${(S.nw!=null?S.nw:(S.world||0))===k?'on':''}" ${w.pl>np?'disabled':''} onclick="pickWorld(${k})">${w.n}</button>`).join('')}</div><p>Zurückgesetzt: Anlagen, Geld, Forschung (außer Zertifikate), Grundstück, Kredit, Layouts (sie beziehen sich auf die alten Anlagen), Lager und Ersatzteile. Es bleiben: Ziele, Ruf, Aktien, Zertifikate, Fähigkeiten, Prestige-Stufe, Farbschema, Branche.</p><div class="btnrow"><button class="btn gr" onclick="doPrestige()">Ja, Stufe ${np} starten</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 function doPrestige(){if(!pReady())return closeModal();const g=aktienGain(),np=(S.pl||0)+1;
  try{saveSlotBackup&&saveSlotBackup('vor-prestige');}catch(e){}
@@ -4836,32 +4865,35 @@ let _st=0,_sick=0;
 function staffTick(dt){
  S.pt=(S.pt||0)+dt;_st+=dt;
  // Lohn laufend
- const pay=Math.min(Math.max(0,S.money),wagesPerS()*dt);S.money-=pay;S.stats.wages=(S.stats.wages||0)+pay;
+ payDue('w',wagesPerS()*dt);
  if(_st<1)return;const step=_st;_st=0;_sick+=step;
  // Abwesenheit & Moral
  const broken=S.u.filter(u=>u.br).length,nb=S.u.filter((u,i)=>built(i)).length,ops=staffOf('operator').filter(e=>e.unit>=0).length;
  const under=nb>0&&ops<nb?1:0;
  let sum=0;
- for(const e of S.staff){if(e.absent>0){e.absent-=step;}
-  const target=Math.max(18,Math.min(100,72-Math.min(24,broken*5)-under*8+(e.bonusAt>S.pt?10:0)+(e.lvl>=5?3:0)));
-  e.morale+= (target-e.morale)*0.02*step;sum+=e.morale;
-  if(_sick>=60&&!e.absent&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab*(1-.25*(S.med||0))){e.absent=120;e.vac=0;}
-  if(e.morale<25){e.low+=step;if(e.low>240&&Math.random()<.01){toast(e.name+' hat wegen niedriger Moral gekündigt.');S.staff.splice(S.staff.indexOf(e),1);continue;}}else e.low=0;
-  if(e.end-S.pt<-0){// Vertrag abgelaufen
-   if(S.autoRenew){const raise=.08;if(wageOf(e)*(1+raise)<=wageNow(e)*(S.autoCap||2.5)*.6){renew(e.id,raise);continue;}}
-   toast(e.name+' hat das Unternehmen verlassen (Vertrag abgelaufen).');S.staff.splice(S.staff.indexOf(e),1);continue;}}
+ const gone=[];   // Entlassene/Gekündigte erst NACH der Schleife entfernen (kein Überspringen durch splice)
+ for(const e of S.staff){if(e.absent>0)e.absent=Math.max(0,e.absent-step);else if(e.absent!==0)e.absent=0;   // nie negativ/NaN: Abwesenheit endet sicher bei 0
+  const target=Math.max(18,Math.min(100,72-Math.min(24,broken*5)-under*8-owedMoraleHit()+(e.bonusAt>S.pt?10:0)+(e.lvl>=5?3:0)));
+  e.morale+= (target-e.morale)*0.02*step;
+  if(_sick>=60&&!(e.absent>0)&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab*(1-.25*(S.med||0))){e.absent=120;e.vac=0;}
+  if(e.morale<25){e.low+=step;if(e.low>240&&Math.random()<.01){toast(e.name+' hat wegen niedriger Moral gekündigt.');gone.push(e);continue;}}else e.low=0;
+  if(e.end-S.pt<0){// Vertrag abgelaufen
+   if(S.autoRenew){const raise=.08;if(wageOf(e)*(1+raise)<=wageNow(e)*(S.autoCap||2.5)*.6){renew(e.id,raise);sum+=e.morale;continue;}}
+   toast(e.name+' hat das Unternehmen verlassen (Vertrag abgelaufen).');gone.push(e);continue;}
+  sum+=e.morale;}
+ if(gone.length)for(let k=S.staff.length-1;k>=0;k--)if(gone.includes(S.staff[k]))S.staff.splice(k,1);
  if(_sick>=60)_sick=0;
  MORALE_AVG=S.staff.length?sum/S.staff.length:70;
  // Wirkungen (Schichtkalender: nur die Mitarbeiter der aktuellen Schicht arbeiten)
- const cur=curShift();OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.unit===-2&&!e.absent);
+ const cur=curShift();OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.unit===-2&&!(e.absent>0));
  const subFor=role=>{const r=reserve.find(q=>q.role===role&&!used.has(q));if(r)used.add(r);return r;};
- S.u.forEach((u,i)=>{let b=0,c=0;const e=opCell(i,cur);if(e){let x=e;if(e.absent){x=subFor('operator');}if(x){b+=0.5*eff(x);c++;}}OPB[i]=b;u.wk=c;});
- const onDuty=r=>{const out=[];for(const e of S.staff){if(e.role!==r||e.unit===-2||shiftOf(e)!==cur)continue;if(e.absent){const q=subFor(r);if(q)out.push(q);}else out.push(e);}return out;};
+ S.u.forEach((u,i)=>{let b=0,c=0;const e=opCell(i,cur);if(e){let x=e;if(e.absent>0){x=subFor('operator');}if(x){b+=0.5*eff(x);c++;}}OPB[i]=b;u.wk=c;});
+ const onDuty=r=>{const out=[];for(const e of S.staff){if(e.role!==r||e.unit===-2||shiftOf(e)!==cur)continue;if(e.absent>0){const q=subFor(r);if(q)out.push(q);}else out.push(e);}return out;};
  const MEC=onDuty('mechanic'),ELE=onDuty('electrician'),TEC=onDuty('technologist'),LAB=onDuty('lab');
  MECH=MEC.reduce((a,e)=>a+eff(e),0);ELEC=ELE.reduce((a,e)=>a+eff(e),0);
- TECH=TEC.reduce((a,e)=>a+0.04*eff(e),0);SELL=S.staff.filter(e=>e.role==='seller'&&e.unit!==-2&&!e.absent).reduce((a,e)=>a+0.1*eff(e),0);
+ TECH=TEC.reduce((a,e)=>a+0.04*eff(e),0);SELL=S.staff.filter(e=>e.role==='seller'&&e.unit!==-2&&!(e.absent>0)).reduce((a,e)=>a+0.1*eff(e),0);
  // Aufgabenwarteschlange Reparatur: jeder Mitarbeiter bearbeitet nur eine Aufgabe, Ersatzteile werden beim Start verbraucht
- const free=[...MEC,...ELE,...TEC,...LAB,...S.staff.filter(e=>e.role==='operator'&&!e.absent&&shiftOf(e)===cur&&e.unit>=0)];
+ const free=[...MEC,...ELE,...TEC,...LAB,...S.staff.filter(e=>e.role==='operator'&&!(e.absent>0)&&shiftOf(e)===cur&&e.unit>=0)];
  const busy=new Set();
  for(const e of S.staff)e.task=null;
  const brk=S.u.map((u,i)=>i).filter(i=>S.u[i].br&&!S.u[i].stored).sort((a,b)=>(S.u[a].bt0||0)-(S.u[b].bt0||0));
@@ -4904,22 +4936,22 @@ function qualityParts(){labInit();const p=[];const add=(n,v)=>p.push({n,v});
  const nb=S.u.filter((u,i)=>built(i)).length||1,brk=S.u.filter(u=>u.br).length;add('Anlagenzustand',-.12*brk/nb);
  add('Betriebsmodus '+modeM().n,{eco:.03,normal:0,full:-.04,over:-.12}[S.mode]||0);
  add('Technologen',Math.min(.1,TECH*1.0));
- const labw=S.staff.filter(e=>e.role==='lab'&&e.unit!==-2&&!e.absent).reduce((a,e)=>a+.02*eff(e),0);if(labw)add('Labormitarbeiter',labw);
+ const labw=S.staff.filter(e=>e.role==='lab'&&e.unit!==-2&&!(e.absent>0)).reduce((a,e)=>a+.02*eff(e),0);if(labw)add('Labormitarbeiter',labw);
  const ops=S.staff.filter(e=>e.role==='operator'&&e.unit>=0);if(ops.length){const aq=ops.reduce((a,e)=>a+e.quality,0)/ops.length;add('Operator-Qualifikation',.06*(aq-1));}
  if(S.staff.length&&MORALE_AVG<40)add('Niedrige Moral',-.05);
  if(supQ())add('Holz-Lieferant',supQ());
  add('Rohstoffcharge',(chipQ()-1)*.5);
  if(procQ())add('Prozessfenster',procQ());
  return p;}
-let _q=1.0,_qT=0;
-function quality(){const n=performance.now();if(n-_qT<500)return _q;_qT=n;_q=Math.max(.3,Math.min(1.3,qualityParts().reduce((a,x)=>a+x.v,0)));return _q;}
+let _q=1.0,_qV=-1;
+function quality(){if(_qV===ECO_V)return _q;_qV=ECO_V;_q=Math.max(.3,Math.min(1.3,qualityParts().reduce((a,x)=>a+x.v,0)));return _q;}
 const qualityMult=()=>labActive()?Math.max(.7,Math.min(1.15,.75+.25*quality())):1;
 /* Shop */
 const latexUnit=(g)=>Math.max(1e-6,income())*0.04*GRADES[g].p*S.lp*SUPS[S.latex.sup].pm;
 const lotPrice=(g,li)=>latexUnit(g)*LOTS[li].s*(1-LOTS[li].disc);
-function latexBuy(g,li){labInit();if(!labActive())return SFX.err();const c=lotPrice(g,li);if(S.money<c)return SFX.err();S.money-=c;S.stats.latex+=c;S.latex.inb.push({g,qty:LOTS[li].s,t:LOTS[li].d*SUPS[S.latex.sup].dm});SFX.up();toast('Latex bestellt ('+GRADES[g].n+'), Lieferung in '+fmtT(LOTS[li].d*SUPS[S.latex.sup].dm));render(true);}
+function latexBuy(g,li){labInit();if(!labActive())return SFX.err();const c=lotPrice(g,li);if(S.money<c)return SFX.err();S.money-=c;S.stats.latex+=c;S.latex.inb.push({g,qty:LOTS[li].s,t:LOTS[li].d*SUPS[S.latex.sup].dm});SFX.up();toast('Latex bestellt ('+GRADES[g].n+'), Lieferung in '+formatDuration(LOTS[li].d*SUPS[S.latex.sup].dm));render(true);}
 function setGrade(g){S.latex.grade=g;dirty();render(true);}
-function setSup(i){S.latex.sup=i;render(true);}
+function setLatexSup(i){S.latex.sup=i;render(true);}
 /* Reklamationen */
 function complain(reason,amount,why){labInit();const a=Math.min(amount,Math.max(0,S.money));S.money-=a;S.stats.refunds+=a;S.rep=Math.max(0,S.rep-1);S.compl.unshift({t:S.pt||0,txt:reason,amt:a,why});if(S.compl.length>12)S.compl.length=12;toast('Reklamation: '+reason+' (−'+eur(a)+')');SFX.err();}
 function weakest(){const p=qualityParts().filter(x=>x.v<0).sort((a,b)=>a.v-b.v);return p.length?p[0].n:'Gesamtqualität zu niedrig';}
@@ -5035,8 +5067,8 @@ function opsCard(){ppInit();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster</div><div class="seg">${SPN.map((n,k)=>`<button class="${spI()===k?'on':''}" onclick="setSpt(${k})">${n}</button>`).join('')}</div><div class="ds">Sollwert-Fahrweise: ×${SPF[spI()]} Leistung. Zu hohe Werte senken die Qualität und erhöhen den Verschleiß, zu niedrige (Dampfmangel) kosten Leistung.</div>`+procWindow().map(([n,v,u,hi,lo])=>`<div class="kv">${n}<b style="color:${v>hi||v<lo?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u} <small>(${lo}–${hi})</small></b></div>`).join('')+`</div>`;
  return h;}
 function chCard(){return `<div class="card"><div class="nm" style="font-size:14px">Tagesaufgaben</div>`+(S.ch||[]).map(c=>{const t=CHT.find(x=>x.k===c.k),p=Math.min(1,(t.cur()-c.base)/c.n);return `<div class="kv">${chText(c)}<b>${eur(c.rw)}</b></div><div class="pb"><i style="width:${p*100}%"></i></div>`;}).join('')+`</div>`;}
-function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${n.x}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
-function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${fmtT((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+fmtT(cd):'Annehmen'}</button></div></div>`;}
+function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${esc(n.x)}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
+function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${formatDuration((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+formatDuration(cd):'Annehmen'}</button></div></div>`;}
 
 /* Geführtes Tutorial für die neueren Menüs */
 function tut2(){const s=S.seen||(S.seen={});if(S.tut2Done)return null;
@@ -5096,20 +5128,25 @@ function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv"
  ${r('Umsatz (abgeholt + Aufträge + Handel)',b.rev)}${r('− Rohstoffe (bezahlt)',st.spent||0)}${r('− Energie / Betrieb',st.energy||0)}${r('− Latex',st.latex||0)}${r('− Rückerstattungen',st.refunds||0)}
  ${r('= Deckungsbeitrag',b.rev-b.varC)}${r('− Löhne',st.wages||0)}${r('− Ersatzteile',st.parts||0)}${r('− Reparatur / Wartung',st.maint||0)}
  ${r('= Betriebsergebnis',b.op,b.op<0?'#c1281d':'#2f8a46')}${r('− Zinsen',st.interest||0)}${r('= Nettogewinn',b.net,b.net<0?'#c1281d':'#2f8a46')}</div>
- <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
+ <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('  davon aufgelaufene Zinsen (gesamt)',S.apInt||0)}${r('Offene Lohnforderungen',(S.owed&&S.owed.w)||0)}${r('Offene Betriebskosten',(S.owed&&S.owed.o)||0)}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
 
 /* ---------- Zentrales Zeitsystem (V3 §30) ----------
    Echtzeit (now/CLOCK) · Simulationszeit (fester Schritt SIMT.step, unabhängig von Bildrate/Energiesparmodus)
    · Animationszeit (W3.update, nur Optik). Tempo 1×/2×/4×/Pause skaliert nur die Simulationszeit.
    Kein Offline-Verdienst: lange Lücken (Hintergrund) werden verworfen und nur Bau-/Vertragsuhren per shiftClocks angepasst. */
-const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0};
+const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0,maxCatch:1.5};
+/* simAdvance: führt feste Schritte aus. realSec = verstrichene Echtzeit seit dem letzten Aufruf (Ruckler bis maxCatch s werden vollständig nachgeholt);
+   maxSteps begrenzt die Rechenzeit je Aufruf (Rest wird verworfen -> keine Spirale). Gibt die Anzahl ausgeführter Schritte zurück. */
 function simAdvance(realSec,speed,fn){
  if(!(speed>0)||!(realSec>0))return 0;
- SIMT.acc+=Math.min(realSec,0.25)*speed;let n=0;
- while(SIMT.acc>=SIMT.step&&n<SIMT.maxSteps){fn(SIMT.step);SIMT.acc-=SIMT.step;SIMT.t+=SIMT.step;n++;}
- if(SIMT.acc>=SIMT.step){SIMT.dropped+=SIMT.acc;SIMT.acc=0;}   // Rückstau verwerfen statt Spiral der Verlangsamung
+ SIMT.acc+=Math.min(realSec,SIMT.maxCatch)*speed;let n=0;
+ while(SIMT.acc>=SIMT.step-1e-9&&n<SIMT.maxSteps){fn(SIMT.step);SIMT.acc-=SIMT.step;SIMT.t+=SIMT.step;n++;}
+ if(SIMT.acc>=SIMT.step-1e-9){SIMT.dropped+=SIMT.acc;SIMT.acc=0;}
  SIMT.steps+=n;return n;}
-
+/* Zentrale Spielzeit: now() = Echtzeit + OFFS. advanceClock hält OFFS so, dass now() GENAU um die tatsächlich simulierte Zeit fortschreitet:
+   - Pause/Hintergrund: now() steht (keine Fristen laufen ab), - Tempo k×: now() läuft k× schneller, - Ruckler: nachgeholt, verworfene Zeit zählt nicht.
+   Damit laufen Aufträge, Bau, Forschung, Verträge, Kredit, Jahreszeit und Boost auf EINER Uhr (Spielzeit = Simulationszeit). */
+function advanceClock(dWallMs,realSec,speed,fn){const t0=SIMT.t;const n=simAdvance(realSec,speed,fn);const dSim=(SIMT.t-t0)*1000;OFFS+=dSim-dWallMs;return n;}
 /* ---------- Urlaub, Erholung, Sozialeinrichtungen (V3 §22–23) ----------
    Erholungsbedarf e.rest (0–100) steigt im Dienst (≈15 Min bis voll), senkt ab 70 die Moral. Urlaub (VAC_LEN s) setzt ihn zurück,
    die Schicht wird von Reserve/Vertretung abgedeckt (subFor). Auto-Planung genehmigt nur, wenn je Rolle höchstens ein Drittel fehlt. */
@@ -6916,7 +6953,7 @@ const agents=[];let rosterSig='',clock=0,rosterT=9;
 const _M=new THREE.Matrix4(),_B=new THREE.Matrix4(),_U=new THREE.Matrix4(),_T=new THREE.Matrix4(),_R=new THREE.Matrix4(),_P=new THREE.Matrix4(),_Q=new THREE.Matrix4();
 const _S=new THREE.Vector3(),_Z=new THREE.Quaternion(),_V=new THREE.Vector3(),_E=new THREE.Euler();
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function onDuty(e){return e&&!e.absent&&e.unit!==-2&&shiftOf(e)===curShift();}
+function onDuty(e){return e&&!(e.absent>0)&&e.unit!==-2&&shiftOf(e)===curShift();}
 function mkAgent(role,unit,key,staffRef){const a={key,role,unit,x:0,z:0,yaw:0,mode:'idle',ph:Math.random()*6,path:null,pi:0,timer:rnd(.5,3),step:0,sc:rnd(.95,1.06),wd:rnd(.92,1.1),si:(Math.random()*SK.length)|0,hi:(Math.random()*HAIR.length)|0,spd:rnd(1.25,1.5),carry:false,tmp:false,leave:false,place:null,e:staffRef};return a;}
 function spawnAt(a,pt){const f=pt&&nearestFree(pt.x!==undefined?pt.x:pt[0],pt.z!==undefined?pt.z:pt[1],2,30);if(f){a.x=f[0];a.z=f[1];}else{a.x=0;a.z=0;}}
 function rebuildRoster(){
@@ -7098,13 +7135,56 @@ function stoGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function stoSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){saveFail(e);return false;}}
 function saveFail(e){SAVEI.err=String((e&&e.name)||e);if(Date.now()-SAVEI.errT>30000){SAVEI.errT=Date.now();try{toast('⚠ Speichern fehlgeschlagen ('+SAVEI.err+'). Spielstand unter Einstellungen → Spielstände exportieren!');}catch(_){}}}
 /* Prüfung: gibt null (ok) oder Fehlertext zurück */
+/* ---- Eingabeschutz: Größen-/Tiefenlimits, verbotene Schlüssel, Zahlenbereiche (Import, Laden, Backups) ---- */
+const SAVE_LIM={bytes:8e6,depth:9,arr:5000,keys:600,str:400,num:1e30};
+const BAD_KEYS=new Set(['__proto__','constructor','prototype']);
+/* Tiefenkopie mit Limits: liefert {v} oder {err}. Entfernt verbotene Schlüssel; lehnt NaN/Infinity/zu große Zahlen, überlange Strings/Arrays ab. */
+function cleanSave(v,d){
+ if(d>SAVE_LIM.depth)return{err:'Struktur zu tief verschachtelt'};
+ if(v===null||typeof v==='boolean')return{v};
+ if(typeof v==='number'){if(!Number.isFinite(v)||Math.abs(v)>SAVE_LIM.num)return{err:'Zahl ungültig oder zu groß'};return{v};}
+ if(typeof v==='string'){if(v.length>SAVE_LIM.str)return{err:'Text zu lang'};return{v};}
+ if(Array.isArray(v)){if(v.length>SAVE_LIM.arr)return{err:'Liste zu lang'};const a=[];for(const x of v){const r=cleanSave(x,d+1);if(r.err)return r;a.push(r.v);}return{v:a};}
+ if(typeof v==='object'){const ks=Object.keys(v);if(ks.length>SAVE_LIM.keys)return{err:'Objekt hat zu viele Felder'};const o={};for(const k of ks){if(BAD_KEYS.has(k))continue;const r=cleanSave(v[k],d+1);if(r.err)return r;o[k]=r.v;}return{v:o};}
+ return{err:'unerwarteter Datentyp'};}
+const _isNum=(x,lo,hi)=>typeof x==='number'&&Number.isFinite(x)&&x>=lo&&x<=hi;
+const _isInt=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
+const _isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+/* Prüfung: gibt null (ok) oder Fehlertext zurück. Reparierbares (Dopplungen, Randwerte) bleibt Sache von sanitizeState(). */
 function validateSave(s){
- if(!s||typeof s!=='object'||Array.isArray(s))return 'kein Objekt';
+ if(!_isObj(s))return 'kein Objekt';
  if(s.v!==4)return 'unbekannte Version '+s.v;
- if(typeof s.money!=='number'||!isFinite(s.money))return 'Kasse ungültig';
- if(!Array.isArray(s.u))return 'Maschinenliste fehlt';
- for(const u of s.u){if(!u||typeof u.t!=='number'||typeof u.slot!=='number')return 'Maschine ungültig';}
- if(s.staff!==undefined&&!Array.isArray(s.staff))return 'Personal ungültig';
+ if(s.sv!==undefined&&!(_isNum(s.sv,0,1e6)))return 'Formatkennung ungültig';
+ if(s.sv>SAVE_SV)return 'Spielstand stammt aus einer neueren Spielversion ('+s.sv+')';
+ if(!_isNum(s.money,-SAVE_LIM.num,SAVE_LIM.num))return 'Kasse ungültig';
+ for(const k of ['pot','run','total','loan','aktien','parts','rep','sp','pl'])if(s[k]!==undefined&&!_isNum(s[k],-SAVE_LIM.num,SAVE_LIM.num))return 'Feld '+k+' ungültig';
+ if(s.pl!==undefined&&!_isInt(s.pl,0,5))return 'Prestige-Stufe ungültig';
+ if(!Array.isArray(s.u)||s.u.length>120)return 'Maschinenliste fehlt oder zu lang';
+ for(const u of s.u){if(!_isObj(u))return 'Maschine ungültig';
+  if(!_isInt(u.t,0,TYPES.length-1))return 'Anlagentyp ungültig';
+  if(!_isInt(u.slot,-1,999))return 'Platz ungültig';
+  if(u.lv!==undefined&&!_isNum(u.lv,0,1e7))return 'Anlagenlevel ungültig';
+  if(u.ct!==undefined&&!_isInt(u.ct,0,LVCAP.length-1))return 'Ausbaustufe ungültig';
+  for(const k of ['bt','ut','rot','wk','wr','rp'])if(u[k]!==undefined&&!_isNum(u[k],-SAVE_LIM.num,SAVE_LIM.num))return 'Maschinenfeld '+k+' ungültig';}
+ if(s.staff!==undefined){if(!Array.isArray(s.staff)||s.staff.length>1000)return 'Personal ungültig';
+  const ids=new Set();for(const e of s.staff){if(!_isObj(e))return 'Mitarbeiter ungültig';
+   if(!(typeof e.role==='string'&&Object.prototype.hasOwnProperty.call(ROLES,e.role)))return 'Mitarbeiterrolle ungültig';
+   if(!_isNum(e.id,-1e12,1e12))return 'Mitarbeiter-ID ungültig';   // nur Zahlen: IDs landen in onclick-Attributen
+   if(ids.has(e.id))return 'Mitarbeiter-ID doppelt';ids.add(e.id);
+   if(e.name!==undefined&&typeof e.name!=='string')return 'Mitarbeitername ungültig';
+   if(e.unit!==undefined&&!_isInt(e.unit,-2,s.u.length))return 'Mitarbeiterzuweisung ungültig';
+   for(const k of ['lvl','morale','end','absent','speed','quality','reliab','wm','learn','xp','rest'])if(e[k]!==undefined&&!_isNum(e[k],-SAVE_LIM.num,SAVE_LIM.num))return 'Mitarbeiterfeld '+k+' ungültig';}}
+ if(s.res!==undefined){if(!_isObj(s.res))return 'Forschung ungültig';for(const k in s.res){const r=RES.find(x=>x.id===k);if(!r)return 'Forschungs-ID unbekannt: '+String(k).slice(0,30);if(!_isInt(s.res[k],0,r.max))return 'Forschungsstufe ungültig';}}
+ if(s.rq!==undefined){if(!Array.isArray(s.rq)||s.rq.length>40)return 'Forschungsaufträge ungültig';for(const q of s.rq){if(!_isObj(q)||!RES.some(x=>x.id===q.id)||!_isNum(q.end,-SAVE_LIM.num,SAVE_LIM.num))return 'Forschungsauftrag ungültig';}}
+ for(const k of ['orders','offers']){if(s[k]!==undefined){if(!Array.isArray(s[k])||s[k].length>60)return 'Auftragsliste ungültig';
+  for(const o of s[k]){if(!_isObj(o))return 'Auftrag ungültig';for(const f of ['target','reward','prog','ship','end','exp','dur','minq'])if(o[f]!==undefined&&!_isNum(o[f],-SAVE_LIM.num,SAVE_LIM.num))return 'Auftragsfeld '+f+' ungültig';if(o.cust!==undefined&&typeof o.cust!=='string')return 'Auftragskunde ungültig';}}}
+ if(s.apq!==undefined){if(!Array.isArray(s.apq)||s.apq.length>500)return 'Rechnungen ungültig';for(const x of s.apq)if(!_isObj(x)||!_isNum(x.amt,0,SAVE_LIM.num)||!_isNum(x.due,-SAVE_LIM.num,SAVE_LIM.num))return 'Rechnung ungültig';}
+ if(s.owed!==undefined&&!(_isObj(s.owed)&&_isNum(s.owed.w||0,0,SAVE_LIM.num)&&_isNum(s.owed.o||0,0,SAVE_LIM.num)))return 'Zahlungsrückstand ungültig';
+ if(s.layouts!==undefined){if(!Array.isArray(s.layouts)||s.layouts.length>20)return 'Layouts ungültig';for(const l of s.layouts)if(!_isObj(l)||(l.n!==undefined&&typeof l.n!=='string'))return 'Layout ungültig';}
+ if(s.sil!==undefined){if(!_isObj(s.sil))return 'Lager ungültig';for(const k in s.sil)if(!_isNum(s.sil[k],-1,SAVE_LIM.num))return 'Lagerbestand ungültig';}
+ if(s.fleet!==undefined){if(!_isObj(s.fleet))return 'Fuhrpark ungültig';for(const k in s.fleet){const f=s.fleet[k];if(!_isObj(f))return 'Fuhrpark ungültig';for(const x of ['drv','park','vol'])if(f[x]!==undefined&&!_isNum(f[x],0,1e6))return 'Fahrzeuganzahl ungültig';if(f.d!==undefined&&(!Array.isArray(f.d)||f.d.length>200))return 'Fahrzeugliste ungültig';}}
+ if(s.latex!==undefined&&!_isObj(s.latex))return 'Latex-Lager ungültig';
+ if(s.theme!==undefined&&!_isNum(s.theme,0,1000))return 'Farbschema ungültig';
  return null;
 }
 /* Migrationen: alte Formate schrittweise anheben. Reihenfolge nie ändern, nur anhängen. */
@@ -7114,8 +7194,10 @@ function migrateSave(s){
  return s;
 }
 function parseSave(txt){
+ if(typeof txt!=='string')return{err:'kein Text'};if(txt.length>SAVE_LIM.bytes)return{err:'Datei zu groß'};
  let o;try{o=JSON.parse(txt);}catch(e){return{err:'kein gültiges JSON'};}
- if(o&&o.app==='lignatherm'&&o.state)o=o.state;   // Export-Hülle
+ if(_isObj(o)&&o.app==='lignatherm'&&o.state!==undefined)o=o.state;   // Export-Hülle
+ const c=cleanSave(o,0);if(c.err)return{err:c.err};o=c.v;
  const e=validateSave(o);if(e)return{err:e};
  return{s:migrateSave(Object.assign(newState(),o))};
 }
@@ -7133,6 +7215,7 @@ function load(){const r=loadMain();if(r.s){SAVEI.notice=r.recovered?'Spielstand 
  return null;}
 function save(){if(!S||UI.title)return;if(SAVEI.hold)return;S.saved=now();S.off=OFFS;S.sv=SAVE_SV;
  let j;try{j=JSON.stringify(S);}catch(e){saveFail(e);return;}
+ {const ve=validateSave(JSON.parse(j));if(ve){SAVEI.err='Zustand ungültig ('+ve+') – letzter gültiger Spielstand bleibt erhalten';return;}}   // beschädigten Zustand nie über den letzten guten schreiben
  if(stoSet(KEY,j)){SAVEI.err=null;autoBackup(j);}}
 function rotateBak(j,label){
  for(let i=NBAK-1;i>0;i--){const p=stoGet(SK.bak(i-1));if(p!=null)stoSet(SK.bak(i),p);}
@@ -7174,7 +7257,7 @@ function resTree(){const {cols,pos}=resLayout();const CW=128,RH=54,NW=112,NH=42,
   const fill=done?'#cfeed8':busy?'#ffe9a8':lk?'#e4e7ee':'#ffffff',st=done?'#2f8a46':busy?'#b86b00':lk?'#aab1c2':'#2a64d0';
   n+=`<g onclick="RTSEL='${r.id}';render(true)" style="cursor:pointer"><rect x="${p.x*CW}" y="${p.y*RH+3}" width="${NW}" height="${NH}" rx="8" fill="${fill}" stroke="${RTSEL===r.id?'#000':st}" stroke-width="${RTSEL===r.id?3:2}"/><text x="${p.x*CW+6}" y="${p.y*RH+20}" font-size="10.5" font-weight="700" fill="#222">${r.n.length>17?r.n.slice(0,16)+'…':r.n}</text><text x="${p.x*CW+6}" y="${p.y*RH+36}" font-size="10" fill="#555">${lk?'🔒 gesperrt':busy?'läuft …':'Stufe '+l+'/'+r.max}</text></g>`;});
  let det='';if(RTSEL){const r=RES.find(x=>x.id===RTSEL);if(r){const l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),lk=resLocked(r),c=done?0:r.c(l),free=S.rq.length<resSlots();
-  det=`<div class="card"><div class="nm">${r.n}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':' · Dauer <b>'+fmtT(r.t(l))+'</b>'}</div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}}
+  det=`<div class="card"><div class="nm">${r.n}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':' · Dauer <b>'+formatDuration(r.t(l))+'</b>'}</div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}}
  return `<div class="card"><div class="nm" style="font-size:14px">Forschungsbaum</div><div class="ds">Grün = abgeschlossen, gelb = in Arbeit, grau = gesperrt. Knoten antippen für Details.</div><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${e}${n}</svg></div></div>${det}`;}
 /* ---------- Meilensteine / Awards (V3 §35): einmalig, Belohnung = +1 Ruf, kein Geld ---------- */
 const AWARDS=[
@@ -7267,7 +7350,7 @@ function stSheet(i){
  const u=S.u[i],T=TYPES[u.t],b=built(i),L=u.lv;const lq=lineQ();
  let h=`<div class="nav2"><button onclick="stepSt(-1)">${IC.prev}</button><button onclick="stepSt(1)">${IC.next}</button></div>`;
  if(constructing(i)){const sec=(u.bt-now())/1000,tot=Math.max(1,(u.bt-(u.bt-BT[ORDER.indexOf(T.id)]*1000))/1000);return h+`<div class="card"><div class="hd"><img class="thumb" src="${unitThumb(i)}"><div style="flex:1"><div class="nm">${T.n}</div><div class="sub">Baustelle</div></div></div>
-  <div class="kv" style="margin-top:8px">Fertigstellung in <b>${fmtT(sec)}</b></div>${bar(1-sec/Math.max(sec,BT[ORDER.indexOf(T.id)]||sec),'y')}
+  <div class="kv" style="margin-top:8px">Fertigstellung in <b>${formatDuration(sec)}</b></div>${bar(1-sec/Math.max(sec,BT[ORDER.indexOf(T.id)]||sec),'y')}
   <div class="btnrow"><button class="btn or" ${S.money>=speedCost(sec)?'':'disabled'} onclick="speedBuild(${i})">${IC.bolt} Beschleunigen<small>${eur(speedCost(sec))}</small></button></div></div>`;}
  const c=cap(i),bott=lq.who===u.t,prodStage=T.val>0;
  const nm=MS.find(m=>m[0]>L),prev=MS.filter(m=>m[0]<=L).pop(),from=prev?prev[0]:0,to=nm?nm[0]:L,pr=nm?(L-from)/(to-from):1;
@@ -7278,12 +7361,12 @@ function stSheet(i){
  let act;
  if(u.br)act=`<button class="btn red" onclick="repair(${i})">${IC.wrench} Notreparatur<small>${eur(partCost((u.fault&&u.fault.part)||'v')*2)}</small></button>`;
  else if(mod){const sec=(u.ut-now())/1000;act=`<button class="btn or" ${S.money>=speedCost(sec)?'':'disabled'} onclick="speedMod(${i})">${IC.bolt} Umbau beschleunigen<small>${eur(speedCost(sec))}</small></button>`;}
- else if(atCap){act=u.ct>=LVCAP.length-1?`<button class="btn" disabled>Maximale Ausbaustufe</button>`:`<button class="btn gr" ${S.money>=modCost(i)?'':'disabled'} onclick="modernize(${i})">${IC.hammer} Modernisieren<small>${eur(modCost(i))} · ${fmtT(modTime(i))}</small></button>`;}
+ else if(atCap){act=u.ct>=LVCAP.length-1?`<button class="btn" disabled>Maximale Ausbaustufe</button>`:`<button class="btn gr" ${S.money>=modCost(i)?'':'disabled'} onclick="modernize(${i})">${IC.hammer} Modernisieren<small>${eur(modCost(i))} · ${formatDuration(modTime(i))}</small></button>`;}
  else act=`<button class="btn" ${S.money>=cost?'':'disabled'} onclick="buy(${i},'${mul}')">${IC.up} Verbessern${mul==='max'||mul>1?' ×'+n:''}<small>${eur(cost)}</small></button>`;
  const cnt=unitsOf(u.t).length,extraOk=cnt<T.max,ec=extraCost(u.t);
  h+=`<div class="card"><div class="hd"><img class="thumb" src="${unitThumb(i)}"><div style="flex:1"><div class="nm">${T.n}</div><div class="sub">Level ${L} / ${lc} · ${IC.user} ${u.wk}/5 ${u.br?'<span class="tag">STÖRUNG</span>':''}${bott?'<span class="tag o">ENGPASS</span>':''}${mod?'<span class="tag o">UMBAU</span>':''}</div></div></div>
  <div class="bar g"><span>Kapazität</span><span>${fmt(c)}/s</span></div>
- ${mod?`<div class="kv" style="margin-top:6px">Umbau fertig in <b>${fmtT((u.ut-now())/1000)}</b> (Leistung 40 %)</div>`:''}
+ ${mod?`<div class="kv" style="margin-top:6px">Umbau fertig in <b>${formatDuration((u.ut-now())/1000)}</b> (Leistung 40 %)</div>`:''}
  ${faultCard(i)}${wearCard(i)}${logCard(u.t)}${tradeCard(u.t)}
  <div class="mult">${[1,10,100,'max'].map(m=>`<button class="${S.buyMul===m?'on':''}" onclick="setBuy(${typeof m==='number'?m:"'max'"})">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div>
  <div class="btnrow">${act}
@@ -7316,25 +7399,25 @@ function listSheet(){
  const lq=lineQ();
  let h=`<div class="btnrow" style="margin:0 0 8px"><button class="btn" onclick="openSheet('warte')">Leitwarte öffnen</button></div><div class="sum"><div>Produkt<b>${TYPES[TI[lastProd()]].prod}</b></div><div>Durchsatz<b>${fmt(lq.q)}/s</b></div><div>Einnahmen<b>${eur(income())}/s</b></div></div>`;
  ORDER.forEach(id=>{const t=TI[id],T=TYPES[t],us=unitsOf(t),nb=nextType()===t;
-  if(!us.length){h+=`<div class="row ${nb?'':'lockd'}"><img class="thumb" src="${thumbOf(99,0)}"><div class="mid"><div class="nm" style="font-size:13px">${T.n}</div><div class="sub">${nb?'Bauzeit '+fmtT(BT[ORDER.indexOf(id)]):'Gesperrt'}</div></div>${nb?`<button class="btn gr" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=T.build&&!anyBuilding()?'':'disabled'} onclick="buildType(${t});render(true)">${IC.hammer}<small>${eur(T.build)}</small></button>`:IC.lock}</div>`;return;}
+  if(!us.length){h+=`<div class="row ${nb?'':'lockd'}"><img class="thumb" src="${thumbOf(99,0)}"><div class="mid"><div class="nm" style="font-size:13px">${T.n}</div><div class="sub">${nb?'Bauzeit '+formatDuration(BT[ORDER.indexOf(id)]):'Gesperrt'}</div></div>${nb?`<button class="btn gr" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=T.build&&!anyBuilding()?'':'disabled'} onclick="buildType(${t});render(true)">${IC.hammer}<small>${eur(T.build)}</small></button>`:IC.lock}</div>`;return;}
   us.forEach((i,k)=>{const u=S.u[i];h+=`<div class="row" onclick="selectStation(${i})"><img class="thumb" src="${unitThumb(i)}"><div class="mid"><div class="nm" style="font-size:13px">${T.n}${us.length>1?' #'+(k+1):''}</div>
-   <div class="sub">${constructing(i)?'Im Bau · '+fmtT((u.bt-now())/1000):`Level ${u.lv}/${lvCap(i)} · ${fmt(cap(i))}/s ${lq.who===t?'<span class="tag o">ENGPASS</span>':''}${u.br?'<span class="tag">STÖRUNG</span>':''}${modernizing(i)?'<span class="tag o">UMBAU</span>':''}`}</div>${built(i)?bar(W3.vis.util[i],'g'):''}</div>
+   <div class="sub">${constructing(i)?'Im Bau · '+formatDuration((u.bt-now())/1000):`Level ${u.lv}/${lvCap(i)} · ${fmt(cap(i))}/s ${lq.who===t?'<span class="tag o">ENGPASS</span>':''}${u.br?'<span class="tag">STÖRUNG</span>':''}${modernizing(i)?'<span class="tag o">UMBAU</span>':''}`}</div>${built(i)?bar(W3.vis.util[i],'g'):''}</div>
    ${built(i)?(u.lv>=lvCap(i)?`<button class="btn gr" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=modCost(i)&&!modernizing(i)?'':'disabled'} onclick="event.stopPropagation();modernize(${i})">${IC.hammer}<small>${eur(modCost(i))}</small></button>`:`<button class="btn" style="padding:7px 8px;font-size:11px;flex:none;width:92px" ${S.money>=upCost(i,1)?'':'disabled'} onclick="event.stopPropagation();buy(${i},1)">${IC.up}<small>${eur(upCost(i,1))}</small></button>`):''}</div>`;});});
  return h;}
 function resSheet(){
  let h=`<h3>Forschung (${S.rq.length}/${resSlots()} Labore belegt)</h3>`;h+=`<div class="seg"><button class="${UI.resV!=='liste'?'on':''}" onclick="UI.resV='baum';render(true)">Baum</button><button class="${UI.resV==='liste'?'on':''}" onclick="UI.resV='liste';render(true)">Liste</button></div>`;
- S.rq.forEach(q=>{const r=RES.find(x=>x.id===q.id),sec=(q.end-now())/1000;h+=`<div class="card goal"><div class="nm" style="font-size:14px">${r.n} → Stufe ${rl(q.id)+1}</div><div class="kv" style="margin-top:6px">Fertig in <b>${fmtT(sec)}</b></div><div class="pb y"><i style="width:${(1-(q.end-now())/q.dur)*100}%"></i></div><div class="btnrow"><button class="btn or" ${S.money>=speedCost(sec)*1.5?'':'disabled'} onclick="speedRes('${q.id}')">${IC.bolt} Beschleunigen<small>${eur(speedCost(sec)*1.5)}</small></button></div></div>`;});
+ S.rq.forEach(q=>{const r=RES.find(x=>x.id===q.id),sec=(q.end-now())/1000;h+=`<div class="card goal"><div class="nm" style="font-size:14px">${r.n} → Stufe ${rl(q.id)+1}</div><div class="kv" style="margin-top:6px">Fertig in <b>${formatDuration(sec)}</b></div><div class="pb y"><i style="width:${(1-(q.end-now())/q.dur)*100}%"></i></div><div class="btnrow"><button class="btn or" ${S.money>=speedCost(sec)*1.5?'':'disabled'} onclick="speedRes('${q.id}')">${IC.bolt} Beschleunigen<small>${eur(speedCost(sec)*1.5)}</small></button></div></div>`;});
  h+=UI.resV==='liste'?RES.map(r=>{const lk=resLocked(r),l=rl(r.id),done=l>=r.max,busy=S.rq.some(q=>q.id===r.id),c=done?0:r.c(l),free=S.rq.length<resSlots();
- return `<div class="card"><div class="nm">${r.n}${lk?' 🔒':''}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':` · Dauer <b>${fmtT(r.t(l))}</b>`}</div><div class="pb"><i style="width:${l/r.max*100}%"></i></div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}).join(''):resTree();
+ return `<div class="card"><div class="nm">${r.n}${lk?' 🔒':''}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':` · Dauer <b>${formatDuration(r.t(l))}</b>`}</div><div class="pb"><i style="width:${l/r.max*100}%"></i></div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}).join(''):resTree();
  return h;}
 function ordSheet(){
  let h=`<h3>Aktive Aufträge (${S.orders.length}/${ORD_MAX()})</h3>`;
  if(!S.orders.length)h+='<div class="card">Keine aktiven Aufträge. Nimm eine Anfrage an – Kunden zahlen gut, wenn du die Liefermenge in der Zeit schaffst.</div>';
- S.orders.forEach(o=>{const left=(o.end-now())/1000,p=o.prog/o.target;const tr=o.truck?`<div class="kv">Abhol-LKW <b>${o.truck.fin?'Endabholung':'Teillieferung'} in ${fmtT((o.truck.eta-now())/1000)}</b></div>`:'';h+=`<div class="card goal"><div class="nm" style="font-size:14px">${o.cust}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv" style="margin-top:6px">Produziert <b>${fmt(o.prog)} / ${fmt(o.target)}</b></div><div class="kv">Abgeholt <b>${fmt(o.ship||0)}</b></div><div class="kv">Charge <b>C-${o.bn||'–'}${o.qs&&o.prog?' · Ø Q '+nf0(o.qs/o.prog*100)+' %':''}</b></div>${tr}<div class="pb y"><i style="width:${Math.min(100,p*100)}%"></i></div><div class="kv" style="margin-top:6px">Restzeit <b>${fmtT(left)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)} + 1 Ruf</b></div></div>`;});
+ S.orders.forEach(o=>{const left=(o.end-now())/1000,p=o.prog/o.target;const tr=o.truck?`<div class="kv">Abhol-LKW <b>${o.truck.fin?'Endabholung':'Teillieferung'} in ${formatDuration((o.truck.eta-now())/1000)}</b></div>`:'';h+=`<div class="card goal"><div class="nm" style="font-size:14px">${esc(o.cust)}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv" style="margin-top:6px">Produziert <b>${fmt(o.prog)} / ${fmt(o.target)}</b></div><div class="kv">Abgeholt <b>${fmt(o.ship||0)}</b></div><div class="kv">Charge <b>C-${o.bn||'–'}${o.qs&&o.prog?' · Ø Q '+nf0(o.qs/o.prog*100)+' %':''}</b></div>${tr}<div class="pb y"><i style="width:${Math.min(100,p*100)}%"></i></div><div class="kv" style="margin-top:6px">Restzeit <b>${formatDuration(left)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)} + 1 Ruf</b></div></div>`;});
  {const st=fgStock(),cp=fgCap(),lv=S.fgLv||0;h+=`<div class="card"><div class="nm" style="font-size:14px">Fertigwarenlager (Stufe ${lv}/5)</div><div class="kv">Bestand <b>${fmt(st)} / ${fmt(cp)}</b></div><div class="pb ${st>cp*.9?'r':'y'}"><i style="width:${Math.min(100,st/cp*100)}%"></i></div><div class="ds">Ware ist Aufträgen reserviert. Ist das Lager voll, stoppt die Auftragsproduktion. Abhol-LKW kommen schneller mit Spedition-Forschung und Verkäufern.</div><div class="btnrow"><button class="btn" ${lv>=5||S.money<fgUpCost()?'disabled':''} onclick="fgUpgrade()">Lager erweitern<small>${lv>=5?'max':eur(fgUpCost())}</small></button></div></div>`;}
  h+=`<h3>Neue Anfragen</h3>`;
  if(!S.offers.length)h+='<div class="card">Aktuell keine Anfragen. Neue kommen alle paar Minuten.</div>';
- S.offers.forEach(o=>{h+=`<div class="card"><div class="nm" style="font-size:14px">${o.cust}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv">Klasse <b>${o.cls||'Standard'} (ab ${nf0((o.minq||.85)*100)} %)</b></div><div class="kv">Deine Qualität <b style="color:${(!labActive()||quality()>=(o.minq||.85))?'#2f8a46':'#c1281d'}">${labActive()?nf0(quality()*100)+' %':'–'}</b></div><div class="kv">Menge <b>${fmt(o.target)} in ${fmtT(o.dur)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)}</b></div><div class="kv">Bindet <b>${nf0(ORD_SH*100)} % des Durchsatzes (kein Normalverkauf dafür)</b></div><div class="kv">Normalverkauf dieser Menge <b>${eur(o.target*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE)}</b></div><div class="kv">Erwarteter Mehrgewinn <b style="color:#2f8a46">${eur(o.reward-o.target*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE)}</b></div><div class="kv">Schwierigkeit <b>${o.f<1.3?'machbar':o.f<1.6?'anspruchsvoll':'sehr anspruchsvoll'}</b></div><div class="kv">Verfällt in <b>${fmtT((o.exp-now())/1000)}</b></div><div class="btnrow"><button class="btn gr" ${S.orders.length>=ORD_MAX()?'disabled':''} onclick="acceptOffer(${o.id})">Annehmen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="declineOffer(${o.id})">Ablehnen</button></div></div>`;});
+ S.offers.forEach(o=>{h+=`<div class="card"><div class="nm" style="font-size:14px">${esc(o.cust)}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv">Klasse <b>${o.cls||'Standard'} (ab ${nf0((o.minq||.85)*100)} %)</b></div><div class="kv">Deine Qualität <b style="color:${(!labActive()||quality()>=(o.minq||.85))?'#2f8a46':'#c1281d'}">${labActive()?nf0(quality()*100)+' %':'–'}</b></div><div class="kv">Menge <b>${fmt(o.target)} in ${formatDuration(o.dur)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)}</b></div><div class="kv">Bindet <b>${nf0(ORD_SH*100)} % des Durchsatzes (kein Normalverkauf dafür)</b></div><div class="kv">Normalverkauf dieser Menge <b>${eur(o.target*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE)}</b></div><div class="kv">Erwarteter Mehrgewinn <b style="color:#2f8a46">${eur(o.reward-o.target*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE)}</b></div><div class="kv">Schwierigkeit <b>${o.f<1.3?'machbar':o.f<1.6?'anspruchsvoll':'sehr anspruchsvoll'}</b></div><div class="kv">Verfällt in <b>${formatDuration((o.exp-now())/1000)}</b></div><div class="btnrow"><button class="btn gr" ${S.orders.length>=ORD_MAX()?'disabled':''} onclick="acceptOffer(${o.id})">Annehmen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="declineOffer(${o.id})">Ablehnen</button></div></div>`;});
  h+=`<p class="small">Tipp: Du brauchst mehr Durchsatz als jetzt. Verbessere die Engpass-Anlage, während der Auftrag läuft. Erfüllte Aufträge steigern deinen Ruf (+2 % Einnahmen je Punkt).</p>`;
  return h;}
 function goalSheet(){const a=activeGoals();let h=`<h3>Ziele</h3>`;if(!a.length)h+='<div class="card">Alle Ziele erledigt!</div>';
@@ -7367,13 +7450,13 @@ function staffSheet(){
  <div class="ds">Ein Spieljahr = 2 h Spielzeit, Verträge laufen 2 Jahre. Fehlende Operatoren senken die Moral.</div></div>`;
  h+=`<h3>Bewerber (${S.apps.length})</h3>`;
  if(!S.apps.length)h+='<div class="card">Keine Bewerbungen. Neue kommen alle paar Minuten.</div>';
- S.apps.forEach(a=>{h+=`<div class="card"><div class="hd">${avatar(a)}<div style="flex:1"><div class="nm" style="font-size:14px">${a.name}</div><div class="sub">${ROLES[a.role].n} · Stufe ${a.lvl} · ${a.trait}</div></div></div>${statRows(a)}<div class="kv">Lohn <b>${eur(wageOf(Object.assign({},a,{prom:false})))}/s</b> · Antritt <b>${eur(hireCost(a))}</b></div><div class="btnrow"><button class="btn gr" ${S.money<hireCost(a)?'disabled':''} onclick="hireApp(${a.id})">Einstellen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.apps=S.apps.filter(x=>x.id!==${a.id});render(true)">Ablehnen</button></div></div>`;});
+ S.apps.forEach(a=>{h+=`<div class="card"><div class="hd">${avatar(a)}<div style="flex:1"><div class="nm" style="font-size:14px">${esc(a.name)}</div><div class="sub">${ROLES[a.role].n} · Stufe ${a.lvl} · ${a.trait}</div></div></div>${statRows(a)}<div class="kv">Lohn <b>${eur(wageOf(Object.assign({},a,{prom:false})))}/s</b> · Antritt <b>${eur(hireCost(a))}</b></div><div class="btnrow"><button class="btn gr" ${S.money<hireCost(a)?'disabled':''} onclick="hireApp(${a.id})">Einstellen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.apps=S.apps.filter(x=>x.id!==${a.id});render(true)">Ablehnen</button></div></div>`;});
  h+=`<h3>Belegschaft</h3>`;
  if(!S.staff.length)h+='<div class="card">Noch niemand eingestellt.</div>';
  S.staff.forEach(e=>{const left=e.end-S.pt,warn=left<600;const opts=e.role==='operator'?S.u.map((u,i)=>built(i)?`<option value="${i}" ${e.unit===i?'selected':''}>${TY(i).n}${opsAt(i).length?' ('+opsAt(i).length+'/3)':''}</option>`:'').join(''):'';
-  h+=`<div class="card"><div class="hd">${avatar(e)}<div style="flex:1"><div class="nm" style="font-size:14px">${e.name} ${e.prom?'⭐':''} <span class="tag" style="background:#5b6b8a;cursor:pointer" onclick="cycleShift(${S.staff.indexOf(e)})">${SHN[shiftOf(e)]}</span></div><div class="sub">${ROLES[e.role].n} · Stufe ${e.lvl} · ${e.trait}</div></div></div>
+  h+=`<div class="card"><div class="hd">${avatar(e)}<div style="flex:1"><div class="nm" style="font-size:14px">${esc(e.name)} ${e.prom?'⭐':''} <span class="tag" style="background:#5b6b8a;cursor:pointer" onclick="cycleShift(${S.staff.indexOf(e)})">${SHN[shiftOf(e)]}</span></div><div class="sub">${ROLES[e.role].n} · Stufe ${e.lvl} · ${e.trait}</div></div></div>
   <div class="kv">Moral <b style="color:${e.morale<40?'#c1281d':'#2f8a46'}">${nf0(e.morale)} %</b>${e.absent>0?' · <b style="color:#b86b00">'+(e.vac?'im Urlaub':'krank')+'</b>':''}</div>${bar5(e.morale,100)}<div class="kv">Erholungsbedarf <b style="color:${restOf(e)>70?'#c1281d':'inherit'}">${nf0(restOf(e))} %</b> <button class="btn s" style="flex:none;padding:3px 8px;font-size:11px" ${e.absent>0?'disabled':''} onclick="vacation(${e.id})">Urlaub</button></div>${statRows(e)}
-  <div class="kv">Lohn <b>${eur(wageOf(e))}/s</b> · Vertrag <b style="color:${warn?'#c1281d':'inherit'}">${fmtT(left)}</b></div>
+  <div class="kv">Lohn <b>${eur(wageOf(e))}/s</b> · Vertrag <b style="color:${warn?'#c1281d':'inherit'}">${formatDuration(left)}</b></div>
   <div class="btnrow" style="flex-wrap:wrap"><select style="flex:1 1 100%" onchange="assign(${e.id},this.value)"><option value="-1" ${e.unit===-1?'selected':''}>${e.role==='operator'?'Nicht zugewiesen':'Aktiver Dienst'}</option>${opts}<option value="-2" ${e.unit===-2?'selected':''}>Reserve</option></select>
   <button class="btn" style="flex:1 1 30%;font-size:11px" ${e.lvl>=10||S.money<trainCost(e)?'disabled':''} onclick="train(${e.id})">Weiterbilden<small>${eur(trainCost(e))}</small></button>
   <button class="btn gr" style="flex:1 1 30%;font-size:11px" ${e.prom||e.lvl<5||S.money<promoCost(e)?'disabled':''} onclick="promote(${e.id})">${e.prom?'Fachkraft':'Befördern'}<small>${e.prom?'':e.lvl<5?'ab Stufe 5':eur(promoCost(e))}</small></button>
@@ -7389,13 +7472,13 @@ function labSheet(){labInit();const q=quality(),parts=qualityParts();
  <div class="ds">Kundenklassen: Standard ab 85 %, Premium ab 100 %, Hochleistung ab 112 %. Zu niedrige Qualität führt zu Reklamationen.</div>
  <div class="btnrow"><button class="btn gr" ${S.lab.lv>=10||S.money<labCost()?'disabled':''} onclick="labBuy()">Labor ausbauen<small>${S.lab.lv>=10?'max':eur(labCost())}</small></button></div>
  <div class="ds">Je Stufe: +3 % Qualität, −3 % Latexverbrauch (max 30 %), ab Stufe 5 halb so viele zufällige Reklamationen.</div></div>`;
- h+=`<div class="card"><div class="nm" style="font-size:14px">Chargenprotokoll</div>${(S.blog||[]).length?S.blog.map(b=>`<div class="kv">C-${b.bn} ${b.cust} <b style="color:${b.bad?'#c1281d':'#2f8a46'}">Ø ${nf0(b.q*100)} % / ${nf0(b.minq*100)} %${b.bad?' ✗ '+b.why:' ✓'}</b></div>`).join(''):'<div class="ds">Noch keine ausgelieferte Charge. Die Qualität einer Lieferung ist der Durchschnitt über die Produktionszeit des Auftrags – nicht der Momentwert bei Abholung.</div>'}</div>`;
+ h+=`<div class="card"><div class="nm" style="font-size:14px">Chargenprotokoll</div>${(S.blog||[]).length?S.blog.map(b=>`<div class="kv">C-${b.bn} ${esc(b.cust)} <b style="color:${b.bad?'#c1281d':'#2f8a46'}">Ø ${nf0(b.q*100)} % / ${nf0(b.minq*100)} %${b.bad?' ✗ '+b.why:' ✓'}</b></div>`).join(''):'<div class="ds">Noch keine ausgelieferte Charge. Die Qualität einer Lieferung ist der Durchschnitt über die Produktionszeit des Auftrags – nicht der Momentwert bei Abholung.</div>'}</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Latex in Produktion</div><div class="seg" style="flex-wrap:wrap">${GK.map(k=>`<button class="${S.latex.grade===k?'on':''}" onclick="setGrade('${k}')">${GRADES[k].n.replace('-Latex','').replace('Günstiges','Günstig').replace('Hochwertiges','Hochwertig')}</button>`).join('')}</div><div class="ds">${GRADES[S.latex.grade].d} · Qualität ${GRADES[S.latex.grade].q>=0?'+':''}${nf0(GRADES[S.latex.grade].q*100)} %</div>
- <div class="kv">Vorrat (gewählt) <b>${fmtT(latexLeft())}</b></div>${bar(Math.min(1,latexLeft()/1800),latexLeft()<300?'r':'g')}
- ${GK.map(k=>`<div class="kv">${GRADES[k].n} <b>${fmtT(S.latex.stock[k])}</b></div>`).join('')}
- ${S.latex.inb.length?`<div class="ds">Unterwegs: ${S.latex.inb.map(x=>GRADES[x.g].n+' in '+fmtT(x.t)).join(', ')}</div>`:''}</div>`;
- h+=`<div class="card"><div class="nm" style="font-size:14px">Rohstoffshop</div><div class="seg">${SUPS.map((s,i)=>`<button class="${S.latex.sup===i?'on':''}" onclick="setSup(${i})">${s.n}</button>`).join('')}</div><div class="ds">Marktpreis ×${S.lp.toFixed(2)} · Großhändler: günstiger, Lieferung dauert länger. Mengenrabatt bei großen Lieferungen.</div>`+
-  GK.map(k=>`<div class="kv" style="margin-top:6px">${GRADES[k].n}</div><div class="btnrow" style="margin-top:3px">${LOTS.map((l,i)=>`<button class="btn" style="font-size:10.5px;padding:6px 2px" ${S.money<lotPrice(k,i)?'disabled':''} onclick="latexBuy('${k}',${i})">${fmtT(l.s)}${l.disc?' −'+nf0(l.disc*100)+'%':''}<small>${eur(lotPrice(k,i))}</small></button>`).join('')}</div>`).join('')+`</div>`;
+ <div class="kv">Vorrat (gewählt) <b>${formatDuration(latexLeft())}</b></div>${bar(Math.min(1,latexLeft()/1800),latexLeft()<300?'r':'g')}
+ ${GK.map(k=>`<div class="kv">${GRADES[k].n} <b>${formatDuration(S.latex.stock[k])}</b></div>`).join('')}
+ ${S.latex.inb.length?`<div class="ds">Unterwegs: ${S.latex.inb.map(x=>GRADES[x.g].n+' in '+formatDuration(x.t)).join(', ')}</div>`:''}</div>`;
+ h+=`<div class="card"><div class="nm" style="font-size:14px">Rohstoffshop</div><div class="seg">${SUPS.map((s,i)=>`<button class="${S.latex.sup===i?'on':''}" onclick="setLatexSup(${i})">${s.n}</button>`).join('')}</div><div class="ds">Marktpreis ×${S.lp.toFixed(2)} · Großhändler: günstiger, Lieferung dauert länger. Mengenrabatt bei großen Lieferungen.</div>`+
+  GK.map(k=>`<div class="kv" style="margin-top:6px">${GRADES[k].n}</div><div class="btnrow" style="margin-top:3px">${LOTS.map((l,i)=>`<button class="btn" style="font-size:10.5px;padding:6px 2px" ${S.money<lotPrice(k,i)?'disabled':''} onclick="latexBuy('${k}',${i})">${formatDuration(l.s)}${l.disc?' −'+nf0(l.disc*100)+'%':''}<small>${eur(lotPrice(k,i))}</small></button>`).join('')}</div>`).join('')+`</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Reklamationen</div>`+(S.compl.length?S.compl.map(c=>`<div class="ds" style="margin:6px 0"><b>${c.txt}</b><br>Ursache: ${c.why||'–'} · Kosten ${eur(c.amt||0)}</div>`).join(''):'<div class="ds">Keine Reklamationen.</div>')+`<div class="kv">Rückerstattungen gesamt <b>${eur(S.stats.refunds||0)}</b></div><div class="kv">Latexkosten gesamt <b>${eur(S.stats.latex||0)}</b></div></div>`;
  return h;}
 const PORTN=['Auto','Nord','Ost','Süd','West'];
@@ -7411,7 +7494,7 @@ function finSheet(){
 function planSheet(){const lr=S.land||0;let h='<h3>Werk anpassen</h3>';
  h+=`<div class="card"><div class="nm" style="font-size:14px">Grundstück (${landRows()*6} von 30 Feldern)</div><div class="sub">Zusätzliche Bauflächen für Zusatzmaschinen und freie Layouts.</div><div class="btnrow">${lr>=2?'<button class="btn" disabled>Komplett erworben</button>':`<button class="btn gr" ${S.money>=landCost()?'':'disabled'} onclick="buyLand()">Fläche kaufen<small>${eur(landCost())}</small></button>`}</div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Layouts (${(S.layouts||[]).length}/5)</div><div class="sub">Speichert Position und Ausrichtung aller Anlagen. Anwenden kostet die Umbaugebühr.</div>`;
- (S.layouts||[]).forEach((L,k)=>{const p=layoutPlan(k);h+=`<div class="btnrow" style="margin-top:6px"><span style="flex:1;align-self:center">${L.n}</span><button class="btn gr" ${p&&S.money>=p.fee?'':'disabled'} onclick="applyLayout(${k})">${p?(p.fee?'Anwenden<small>'+eur(p.fee)+'</small>':'Anwenden'):'Passt nicht'}</button><button class="btn" onclick="delLayout(${k})">✕</button></div>`;});
+ (S.layouts||[]).forEach((L,k)=>{const p=layoutPlan(k);h+=`<div class="btnrow" style="margin-top:6px"><span style="flex:1;align-self:center">${esc(L.n)}</span><button class="btn gr" ${p&&S.money>=p.fee?'':'disabled'} onclick="applyLayout(${k})">${p?(p.fee?'Anwenden<small>'+eur(p.fee)+'</small>':'Anwenden'):'Passt nicht'}</button><button class="btn" onclick="delLayout(${k})">✕</button></div>`;});
  h+=`<div class="btnrow" style="margin-top:8px"><button class="btn" ${(S.layouts||[]).length<5?'':'disabled'} onclick="saveLayout()">Aktuelles Layout speichern</button></div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Farbschema</div><div class="btnrow" style="flex-wrap:wrap">${THEMES.map((t,k)=>`<button class="btn ${S.theme===k?'gr':''}" style="flex:1 1 30%" onclick="setTheme(${k})"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${t[1]};border:1px solid #888;margin-right:4px"></span>${t[0]}</button>`).join('')}</div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Innenansicht</div><div class="sub">Blendet Dächer und hohe Aufbauten aus, um Anlagen und Wege zu sehen.</div><div class="btnrow"><button class="btn ${UI.cut?'gr':''}" onclick="UI.cut=!UI.cut;W3.setCut(UI.cut);render(true)">${UI.cut?'Dächer ausgeblendet':'Dächer ausblenden'}</button></div></div>`;
@@ -7422,7 +7505,7 @@ function wissenSheet(){return `<h3>So wird Holzfaserdämmstoff hergestellt</h3><
 <details><summary>Quellen aus der Recherche</summary><ul><li>Im Trockenverfahren werden die Fasern nach dem Aufschluss getrocknet und mit rund 4 % PUR-Harz gemischt: <a href="https://de.wikipedia.org/wiki/Holzfaserd%C3%A4mmplatte" target="_blank" rel="noopener">Wikipedia</a></li><li>Bindemittel wird nach der Trocknung in einem Sprühkanal aufgebracht, danach wird auf Dicke gepresst: <a href="https://www.holzfaser.org/holzfaserdaemmstoffe/herstellung/mn_3" target="_blank" rel="noopener">Verband Dämmstoffe aus nachwachsenden Rohstoffen</a></li><li>Platten werden auf Format gesägt, Beschnitt geht in die energetische Verwertung: <a href="https://oekobaudat.de/OEKOBAU.DAT/datasetdetail/process.xhtml?lang=de&uuid=51a420d8-6366-4e14-83db-ecfe0721774d" target="_blank" rel="noopener">OEKOBAU.DAT</a></li><li>Beleimungsaggregat: trockene Faserbeleimung mit Düsen und Schutzluft: <a href="https://dieffenbacher.com/wood-based-panels/products/gluing/evojet-m" target="_blank" rel="noopener">Dieffenbacher</a></li><li>Beispielwerk mit Trockner, EVOjet, Formstation und Dampfpresse: <a href="https://www.wbpionline.com/news/zieglers-new-wood-fibre-insulation-board-plant-completed-10098348" target="_blank" rel="noopener">WBPI</a></li></ul></details>
 <details><summary>Echte Anlagendaten (Betriebsunterlagen)</summary><ul><li>Refiner: 3–10 t Faser/h, bis 1.600 kW, ca. 4 min Kochzeit unter Druck</li><li>Kessel: 23,1 MW, 31,7 t/h Dampf, 20 bar / 217 °C</li><li>Trockner 10,3 MW · Prozessdampf 8,4 MW · Warmwasser 4,3 MW</li><li>Grenzwerte: Staub 10, CO 150, NOx 150, HCl 30 mg/Nm³</li><li>Eindampfanlage: Presswasser → Kondensat + ca. 350 kg/h Konzentrat</li></ul></details>`;}
 function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.max(0,Math.ceil((S.boostCd-tn)/1000));
- return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${fmtT((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Energiekosten (Betrieb)<b>${eur(S.stats.energy||0)}</b></div><div class="kv">Materialkosten (Einkauf)<b>${eur(S.stats.spent||0)}</b></div><div class="kv">Hackschnitzel-Verkauf<b>${eur(S.trade.rev||0)}</b></div><div class="kv">Nettogewinn (alle Kosten, siehe Finanzen)<b>${eur(books().net)}</b></div><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien (gesammelt)<b>${S.aktien}</b></div>${pReqs().map(r=>`<div class="kv" style="color:${r.ok?'#2a7a40':'#b86b00'}">${r.ok?'✓':'○'} ${r.t}</div>`).join('')}
+ return `<h3>Werk</h3>${S.ev&&S.ev.end>now()?`<div class="card goal"><div class="nm" style="font-size:14px">${S.ev.n}</div><div class="kv">Einnahmen <b>×${String(S.ev.m).replace('.',',')}</b></div><div class="kv">Noch <b>${formatDuration((S.ev.end-now())/1000)}</b></div></div>`:''}<div class="card"><div class="kv">Energiekosten (Betrieb)<b>${eur(S.stats.energy||0)}</b></div><div class="kv">Materialkosten (Einkauf)<b>${eur(S.stats.spent||0)}</b></div><div class="kv">Hackschnitzel-Verkauf<b>${eur(S.trade.rev||0)}</b></div><div class="kv">Nettogewinn (alle Kosten, siehe Finanzen)<b>${eur(books().net)}</b></div><div class="kv">Ruf (Aufträge)<b>${S.rep} (+${Math.min(S.rep,60)*2} %)</b></div><div class="kv">Verdient (dieses Werk)<b>${eur(S.run)}</b></div><div class="kv">Verdient (gesamt)<b>${eur(S.total)}</b></div><div class="kv">Aktien (gesammelt)<b>${S.aktien}</b></div>${pReqs().map(r=>`<div class="kv" style="color:${r.ok?'#2a7a40':'#b86b00'}">${r.ok?'✓':'○'} ${r.t}</div>`).join('')}
  <div class="btnrow"><button class="btn gr" ${pReady()?'':'disabled'} onclick="prestige()">${(S.pl||0)>=5?'Höchste Stufe erreicht':'Stufe '+((S.pl||0)+1)+' starten'}<small>${(S.pl||0)>=5?'':pReady()?'+'+g+' Aktien':'ab '+eur(PNEED(S.pl||0))+' verdient'}</small></button></div></div>
  <div class="card"><div class="nm" style="font-size:14px">${PNAME[S.pl||0]} · Stufe ${S.pl||0}/5 · +${PBONUS[S.pl||0]*100} % Einnahmen</div><div class="ds">Fähigkeitspunkte: <b>${S.sp||0}</b></div>${SKILLS.map(s=>{const l=S.sk[s.id]||0;return `<div class="btnrow" style="margin-top:6px"><span style="flex:1"><b>${s.n}</b> ${l}/${s.max}<br><small>${s.d}</small></span><button class="btn" ${l<s.max&&S.sp>=skCost(l)?'':'disabled'} onclick="buySkill('${s.id}')">${l>=s.max?'max':skCost(l)+' P.'}</button></div>`;}).join('')}</div>
  <div class="card"><div class="btnrow"><button class="btn" onclick="openSheet('fin')">Finanzen, Kredit &amp; Konkurrenz</button></div></div>
@@ -7431,7 +7514,7 @@ function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.ma
  <div class="btnrow"><button class="btn" onclick="openSheet('labor')">Labor & Qualität</button><button class="btn" onclick="openSheet('warte')">Leitwarte</button></div><div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
 function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'plan':return planSheet();case 'fin':return finSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();case 'lager':return lagerSheet();}return '';}
 /* ---------- Render ---------- */
-function render(force){
+function render(force){if(force)ecoTouch();
  if(!S)return;
  const nb=S.u.filter(u=>u.br).length,gc=GOALS.filter(g=>!S.goals[g.k]&&g.chk()).length;
  const navH=[['list','factory','Anlagen',nb],['ord','clip','Aufträge',S.offers.length],['staff','user','Personal',S.apps.length],['res','flask','Forschung',0],['goals','target','Ziele',gc],['werk','trophy','Werk',0]].map(([k,ic,n,b])=>`<button class="${UI.sheet===k||(k==='list'&&(UI.sheet==='st'||UI.sheet==='warte'))||(k==='werk'&&(UI.sheet==='wissen'||UI.sheet==='labor'))?'on':''}" onclick="navTo('${k}')">${IC[ic]}${n}${b?`<i>${b}</i>`:''}</button>`).join('');
@@ -7466,9 +7549,9 @@ function setLab(L,html,cls,x,y,sc){if(html!==L.html){L.d.innerHTML=html;L.html=h
 function updateLabels(){
  const lq=lineQ();const sc=Math.max(.6,Math.min(1,W3.CS.zoom*.85));
  for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>{if(UI.bm){UI.bsel=i;W3.selectRing(i);render(true);}else selectStation(i);});let html,cls='lb';if(u.stored){setLab(L,'','lb',null,0,1);continue;}
-  if(constructing(i))html=`<div class="buy no" style="background:linear-gradient(#ffa13a,#ee7a10)">${IC.hammer}${fmtT((u.bt-now())/1000)}</div>`;
+  if(constructing(i))html=`<div class="buy no" style="background:linear-gradient(#ffa13a,#ee7a10)">${IC.hammer}${formatDuration((u.bt-now())/1000)}</div>`;
   else{const brk=u.br,bott=lq.who===u.t&&chainTypes().length>2,md=modernizing(i),far=W3.CS.zoom<1.35&&!brk&&!bott&&!md&&!(UI.sheet==='st'&&UI.st===i);
-   const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+fmtT((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
+   const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+formatDuration((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';
   const p=W3.posOf(i),s=W3.screen(p[0],Math.min(W3.stationTop(i)+1.2,22),p[1]);setLab(L,html,cls,s.vis?s.x:null,s.y,sc);}
  for(const k in labels){if(k[0]==='u'&&+k.slice(1)>=S.u.length)setLab(labels[k],'','lb',null,0,1);}
@@ -7484,7 +7567,7 @@ function updateLabels(){
 /* ---------- Spiel-Tick: Kasse füllen, Störungen, Bonus ---------- */
 let popAcc=0;
 function gameTick(dt){
- const inc=income();const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+inc*dt);else S.stats.lost=(S.stats.lost||0)+inc*dt;if(S.autoCollect&&rl('cash')&&potFrac()>=.999)collect();
+ ecoTouch();const inc=income();const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+inc*dt);else S.stats.lost=(S.stats.lost||0)+inc*dt;if(S.autoCollect&&rl('cash')&&potFrac()>=.999)collect();
  coreTick(dt);trendTick(dt);
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
@@ -7529,13 +7612,12 @@ function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird ge
 /* ---------- Speichern / Laden ---------- */
 /* ---------- Start ---------- */
 function shiftClocks(ms){if(!S)return;S.orders.forEach(o=>{o.end+=ms;if(o.truck)o.truck.eta+=ms;});S.offers.forEach(o=>o.exp+=ms);if(S.ev)S.ev.end+=ms;S.nextOffer+=ms;S.nextEv+=ms;S.nextBreak+=ms;S.nextBonus+=ms;if(S.boostUntil>now())S.boostUntil+=ms;if(S.boostCd>now())S.boostCd+=ms;}
-let anim=0,last=0,lastThumb=0,lastLbl=0,lastRender=0,frame=0;
+let anim=0,last=0,lastWall=Date.now(),lastThumb=0,lastLbl=0,lastRender=0,frame=0;
 function loop(t){
  requestAnimationFrame(loop);if(!S)return;
  const gap=t-last;const raw=Math.min(gap,100);const dt=raw/1000;last=t;
- if(gap>1500)shiftClocks(gap-100);
  if(UI.title){if(!(CFG.eco&&(frame++&1))){W3.update(dt*.4,t/1000);W3.render(raw);}return;}   // Titel: Welt lebt (Kamerafahrt), Simulation steht
- const sp=SPEEDS[spdI];if(gap<=1500)OFFS+=(sp-1)*Math.min(gap,250);simAdvance(gap>1500?0:gap/1000,sp,gameTick);   // Simulation: fester Schritt, unabhängig von FPS/Energiesparen
+ const sp=SPEEDS[spdI];const wall=Date.now(),dWall=wall-lastWall;lastWall=wall;advanceClock(dWall,gap>1500?0:gap/1000,sp,gameTick);ecoTouch();   // Simulation: fester Schritt, unabhängig von FPS/Energiesparen
  anim+=dt*(sp||0);if(CFG.eco&&(frame++&1))return;           // Energiesparen überspringt nur die Darstellung
  W3.update(anim,t/1000);anim=0;W3.render(raw);
  if(helpT>0){helpT-=dt;if(helpT<=0){helpOpen=false;$('tut').classList.remove('on');}}
@@ -7545,18 +7627,18 @@ function loop(t){
  if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);{const nt=income()-opexRate();$('inc').textContent=(nt>=0?'+':'−')+eur(Math.abs(nt))+'/s netto';$('inc').classList.toggle('neg',nt<0);}}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
-function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();W3.reset();if(S.cam)W3.camSet(S.cam);render(true);}
+function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();lastWall=Date.now();W3.reset();if(S.cam)W3.camSet(S.cam);render(true);}
 function titleMenu(){const had=!!stoGet(KEY);$('t_cont').textContent=had?'Weiterspielen':'Spielen';}
 function newGameFromTitle(){showModal(`<h1>Neues Spiel?</h1><p>Der aktuelle Spielstand wird als Backup gesichert (Einstellungen → Spielstände) und danach ersetzt.</p><div class="btnrow"><button class="btn red" onclick="confirmNewGame()">Ja, neu beginnen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 function confirmNewGame(){try{if(stoGet(KEY)){const r=parseSave(stoGet(KEY));if(r.s){S=r.s;saveSlotBackup('vor-neues-spiel');}}localStorage.removeItem(KEY);}catch(e){}SAVEI.hold=true;location.reload();}
-function fmtT(t){try{return new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function formatTimestamp(t){try{return new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
 function savesSheet(msg){
- let h='<h1>Spielstände</h1>'+(msg?`<p style="color:#ffb74d">${msg}</p>`:'')+(SAVEI.err?`<p style="color:#ff6b6b">⚠ Letzter Speicherversuch fehlgeschlagen: ${SAVEI.err}</p>`:'');
+ let h='<h1>Spielstände</h1>'+(msg?`<p style="color:#ffb74d">${esc(msg)}</p>`:'')+(SAVEI.err?`<p style="color:#ff6b6b">⚠ Letzter Speicherversuch fehlgeschlagen: ${esc(SAVEI.err)}</p>`:'');
  h+='<div class="kv">Manuelle Slots</div>';
- for(let i=0;i<NSLOT;i++){const s=slotInfo(i);h+=`<div class="card"><div class="kv">Slot ${i+1}<b>${s?(s.bad?'defekt':fmtT(s.t)+' · '+s.name):'leer'}</b></div><div class="btnrow">${S&&!UI.title?`<button class="btn gr" onclick="doSlot(${i},'save')">Speichern</button>`:''}${s&&!s.bad?`<button class="btn" onclick="doSlot(${i},'load')">Laden</button>`:''}${s?`<button class="btn red" onclick="doSlot(${i},'del')">×</button>`:''}</div></div>`;}
+ for(let i=0;i<NSLOT;i++){const s=slotInfo(i);h+=`<div class="card"><div class="kv">Slot ${i+1}<b>${s?(s.bad?'defekt':formatTimestamp(s.t)+' · '+esc(s.name)):'leer'}</b></div><div class="btnrow">${S&&!UI.title?`<button class="btn gr" onclick="doSlot(${i},'save')">Speichern</button>`:''}${s&&!s.bad?`<button class="btn" onclick="doSlot(${i},'load')">Laden</button>`:''}${s?`<button class="btn red" onclick="doSlot(${i},'del')">×</button>`:''}</div></div>`;}
  let m=[];try{m=JSON.parse(stoGet(SK.bakT)||'[]');}catch(e){}
  h+='<div class="kv">Automatische Backups</div>';
- for(let i=0;i<NBAK;i++){const b=stoGet(SK.bak(i));if(!b)continue;const mi=m[i];h+=`<div class="card"><div class="kv">${mi?fmtT(mi.t)+' · '+mi.l:'Backup '+(i+1)}<b>${mi?eur(mi.m):''}</b></div><div class="btnrow"><button class="btn" onclick="doSlot(${i},'bak')">Wiederherstellen</button></div></div>`;}
+ for(let i=0;i<NBAK;i++){const b=stoGet(SK.bak(i));if(!b)continue;const mi=m[i];h+=`<div class="card"><div class="kv">${mi?formatTimestamp(mi.t)+' · '+esc(mi.l):'Backup '+(i+1)}<b>${mi?eur(mi.m):''}</b></div><div class="btnrow"><button class="btn" onclick="doSlot(${i},'bak')">Wiederherstellen</button></div></div>`;}
  if(stoGet(SK.corrupt))h+=`<div class="card"><div class="kv">Gesichertes defektes Original</div><div class="btnrow"><button class="btn" onclick="exportBox(stoGet(SK.corrupt))">Anzeigen</button></div></div>`;
  h+=`<div class="kv">Export / Import (JSON)</div><div class="btnrow">${S&&!UI.title?'<button class="btn" onclick="exportBox()">Exportieren</button>':''}<button class="btn" onclick="importBox()">Importieren</button></div><div class="btnrow"><button class="btn" onclick="closeModal()">Schließen</button></div>`;
  showModal(h);}
@@ -7589,7 +7671,7 @@ function start(){
  const T=$('title');T.classList.add('on');titleMenu();$('t_cont').onclick=enterGame;$('t_new').onclick=newGameFromTitle;$('t_set').onclick=settings;$('t_sav').onclick=()=>savesSheet();$('t_stat').onclick=()=>S&&statsSheet();$('t_help').onclick=helpSheet;if(SAVEI.notice){const nn=SAVEI.notice;setTimeout(()=>savesSheet(nn),500);}
  if(old)setTimeout(()=>showModal('<h1>Neues Werk-Layout</h1><p>Das Spiel wurde stark erweitert (neue Maschinen, Platzieren, Kasse). Dein alter Spielstand ist damit nicht mehr kompatibel, du startest neu.</p><button class="btn gr" onclick="closeModal()">OK</button>'),400);
  setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
- last=performance.now();requestAnimationFrame(loop);
+ last=performance.now();lastWall=Date.now();requestAnimationFrame(loop);
 }
 function sheetSize(d){UI.sz=((UI.sz==null?1:UI.sz)+(d||1))%3;applySheetSize();try{CFG.sz=UI.sz;cfgSave();}catch(e){}}
 function applySheetSize(){const s=$('sheet');s.classList.remove('sz0','sz1','sz2');s.classList.add('sz'+(UI.sz==null?1:UI.sz));}

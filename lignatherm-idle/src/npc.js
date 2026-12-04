@@ -139,7 +139,7 @@ const agents=[];let rosterSig='',clock=0,rosterT=9;
 const _M=new THREE.Matrix4(),_B=new THREE.Matrix4(),_U=new THREE.Matrix4(),_T=new THREE.Matrix4(),_R=new THREE.Matrix4(),_P=new THREE.Matrix4(),_Q=new THREE.Matrix4();
 const _S=new THREE.Vector3(),_Z=new THREE.Quaternion(),_V=new THREE.Vector3(),_E=new THREE.Euler();
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function onDuty(e){return e&&!e.absent&&e.unit!==-2&&shiftOf(e)===curShift();}
+function onDuty(e){return e&&!(e.absent>0)&&e.unit!==-2&&shiftOf(e)===curShift();}
 function mkAgent(role,unit,key,staffRef){const a={key,role,unit,x:0,z:0,yaw:0,mode:'idle',ph:Math.random()*6,path:null,pi:0,timer:rnd(.5,3),step:0,sc:rnd(.95,1.06),wd:rnd(.92,1.1),si:(Math.random()*SK.length)|0,hi:(Math.random()*HAIR.length)|0,spd:rnd(1.25,1.5),carry:false,tmp:false,leave:false,place:null,e:staffRef};return a;}
 function spawnAt(a,pt){const f=pt&&nearestFree(pt.x!==undefined?pt.x:pt[0],pt.z!==undefined?pt.z:pt[1],2,30);if(f){a.x=f[0];a.z=f[1];}else{a.x=0;a.z=0;}}
 function rebuildRoster(){

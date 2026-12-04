@@ -65,7 +65,20 @@ function newState(keep){
  if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};s.aw=keep.aw||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];}
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
-function sanitizeState(){if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
+function sanitizeState(){owedInit();
+ /* Grundstruktur reparieren (manipulierte/unvollständige Spielstände): Statistik, Fuhrpark, Silo */
+ if(!S.stats||typeof S.stats!=='object'||Array.isArray(S.stats))S.stats={};
+ for(const k of ['orders','fails','collects','spent']){if(!Number.isFinite(S.stats[k]))S.stats[k]=0;}
+ if(!S.fleet||typeof S.fleet!=='object'||Array.isArray(S.fleet))S.fleet={};
+ for(const k of ['chips','fuel']){let f=S.fleet[k];if(!f||typeof f!=='object'||Array.isArray(f))f=S.fleet[k]=mkFleet();
+  for(const q of ['vol','spd','park'])f[q]=Math.max(0,Math.min(60,Math.floor(Number.isFinite(f[q])?f[q]:0)));
+  f.drv=Math.max(1,Math.min(40,Math.floor(Number.isFinite(f.drv)?f.drv:1)));
+  f.d=Array.isArray(f.d)?f.d.filter(x=>x&&typeof x==='object').slice(0,60):[];}
+ if(!S.sil||typeof S.sil!=='object'||Array.isArray(S.sil))S.sil={};
+ for(const k of ['goals','res','sk','slotsX','trade']){if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={};}
+ for(const k of ['hist','layouts','apps','apq','orders','offers'])if(!Array.isArray(S[k]))S[k]=[];
+ S.rep=Number.isFinite(S.rep)?S.rep:0;
+if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
  ppInit();
  if(!S.ordV){S.offers=[];S.orders=[];S.ordV=2;}
  if(!S.mig5){S.sp=(S.sp||0)+Math.min(10,Math.floor(Math.sqrt(S.aktien||0)));S.mig5=1;}
@@ -138,7 +151,9 @@ const demand=(k,q)=>(k==='chips'?0.08:0.05)*Math.pow(Math.max(q,0),0.8);
 /* Lieferantenkredit */
 const apOpen=()=>(S.apq||[]).reduce((a,x)=>a+x.amt,0);
 const apLimit=()=>Math.max(200,income()*600*(1+(S.pl||0)*.5));
-function apTick(){if(!S.apq)S.apq=[];const t=now();for(let k=S.apq.length-1;k>=0;k--){const x=S.apq[k];if(t<x.due&&S.money<x.amt*3)continue;const p=Math.min(Math.max(0,S.money),x.amt);if(t>=x.due||S.money>x.amt*3){S.money-=p;S.stats.spent+=p;x.amt-=p;if(x.amt<=1e-9)S.apq.splice(k,1);else if(t>=x.due){x.amt*=1.0004;}}}}
+/* Lieferantenrechnungen: Zinssatz pro SPIELSEKUNDE (unabhängig von Tick-Frequenz/Tempo): überfällig wächst die Schuld mit AP_INT je Sekunde */
+const AP_INT=0.004;   // 0,4 % pro Spielsekunde auf überfällige Beträge (entspricht dem früheren Faktor 1,0004 je 0,1-s-Tick)
+function apTick(dt){if(!S.apq)S.apq=[];const t=now();dt=dt>0?dt:0.1;for(let k=S.apq.length-1;k>=0;k--){const x=S.apq[k];if(t<x.due&&S.money<x.amt*3)continue;const p=Math.min(Math.max(0,S.money),x.amt);if(t>=x.due||S.money>x.amt*3){S.money-=p;S.stats.spent+=p;x.amt-=p;if(x.amt<=1e-9)S.apq.splice(k,1);else if(t>=x.due){const add=x.amt*AP_INT*dt;x.amt+=add;S.apInt=(S.apInt||0)+add;}}}}
 function fleetTick(k,dt){const f=S.fleet[k];if(!logActive(k)){f.d.length=0;return;}
  while(f.d.length<f.drv)f.d.push({st:'away',t:awayT(k)*(.3+.7*Math.random()),ph:0});
  f.d.length=f.drv;
@@ -186,9 +201,11 @@ const PBONUS=[0,.1,.2,.3,.4,.5];
 const skv=id=>{const l=(S.sk&&S.sk[id])||0;return id==='cash'?(l?1e3*Math.pow(10,l-1)*10:0):l;};
 function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv('inc'))*(1+.03*rl('qlab'))*(1+0.02*Math.min(S.rep,60))*(1+0.015*Object.keys(S.goals).length);
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult()*mktIdx();}
-let _inc=0,_incT=0;
-function income(){const n=performance.now();if(n-_incT<120)return _inc;_incT=n;_inc=halted()?0:lineQ().q*(1-orderDiv())*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;return _inc;}
-function dirty(){_incT=0;_layDirty=true;}
+let _inc=0,_incV=-1,ECO_V=0;   // Cache wird zustandsbasiert (ECO_V) statt per Echtzeit ungültig
+function ecoTouch(){ECO_V++;}
+const incomeBase=()=>halted()?0:lineQ().q*(1-orderDiv())*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;   // ohne Zahlungsrückstand
+function income(){if(_incV===ECO_V)return _inc;_incV=ECO_V;_inc=arrearsF()*incomeBase();return _inc;}
+function dirty(){ECO_V++;_layDirty=true;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'))*(1+0.1*skv('pot'));
 const potCap=()=>Math.max(income()*potT(),1);
@@ -265,7 +282,7 @@ function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||mod
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
 function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;S.stats.maint=(S.stats.maint||0)+c2;}S.money-=fee;S.stats.maint=(S.stats.maint||0)+fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
-function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+fmtT(r.t(l))+')');render(true);}
+function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+formatDuration(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
 function checkTimers(){const t=now();
  for(let i=0;i<S.u.length;i++){const u=S.u[i];if(u.ut&&u.ut<=t){u.ut=0;u.ct=Math.min(u.ct+1,LVCAP.length-1);dirty();toast('Modernisierung abgeschlossen: '+TY(i).n+' – Level-Grenze '+LVCAP[u.ct]);SFX.build();FX.pop(i,'Fertig!','#ffe45c');render(true);}
@@ -285,11 +302,12 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
    const pc=PRODCHAIN.map(id=>TI[id]).filter(t=>typeBuilt(t));for(let i=0;i<pc.length-1;i++){const a=typeCap(pc[i]),b=typeCap(pc[i+1]);if(a>b*2&&b>0){push(2,TYPES[pc[i]].n+' liefert mehr, als '+TYPES[pc[i+1]].n+' verarbeiten kann – Zwischenlager laufen voll.',firstUnit(pc[i+1]));break;}}}}
  const m=modeM(),inc=income();
  if(S.mode==='over'||S.mode==='full'){const base=inc/m.cap*(1-m.opex),cur=inc*(1-m.opex);const nrm=inc/m.cap*MODES.normal.cap*(1-MODES.normal.opex);if(cur<nrm)push(2,'Im Modus '+m.n+' sind Energiekosten und Störungen höher als der Mehrertrag – Normal ist rentabler.');}
- if(labActive()){if(latexLeft()<=0)push(3,'Kein Latex im Lager – Qualität −25 %. Im Labor nachbestellen!');else if(latexLeft()<300)push(2,'Latexvorrat nur noch '+fmtT(latexLeft())+'.');if(quality()<0.85)push(2,'Produktqualität niedrig ('+Math.round(quality()*100)+' %), Hauptursache: '+weakest()+'.');}
+ if(labActive()){if(latexLeft()<=0)push(3,'Kein Latex im Lager – Qualität −25 %. Im Labor nachbestellen!');else if(latexLeft()<300)push(2,'Latexvorrat nur noch '+formatDuration(latexLeft())+'.');if(quality()<0.85)push(2,'Produktqualität niedrig ('+Math.round(quality()*100)+' %), Hauptursache: '+weakest()+'.');}
  if(layoutExtra()>20)push(1,'Lange Rohr-/Bandwege (+'+Math.round(layoutExtra())+' m) kosten '+Math.round((1-layoutEff())*100)+' % Leistung. Im Baumodus Anlagen näher zusammenstellen.');
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
 const opexRate=()=>income()*modeM().opex*(1-.06*rl('eff'))*opexX();
+const opexRateRaw=()=>incomeBase()*modeM().opex*(1-.06*rl('eff'))*opexX();
 
 /* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
 const S4=[[0,-1],[1,0],[0,1],[-1,0]];                       // Anschlussseiten: Nord, Ost, Süd, West
@@ -399,10 +417,19 @@ function ordersTick(dt,q,osh,t){
   if(t>o.end&&o.prog<o.target){const left=o.prog-o.ship;if(left>0){const pay=o.reward*(left/o.target)*.4;S.money+=pay;S.run+=pay;S.total+=pay;toast('Restware zum Notpreis verkauft: +'+eur(pay));}
    S.orders.splice(k,1);S.stats.fails++;toast('Auftrag verfehlt: '+o.cust);SFX.err();render(true);}}
 }
+/* Zahlungen: Löhne 'w' und Betriebskosten 'o' werden gebucht; fehlt Geld, entsteht ein Rückstand (S.owed), der zuerst beglichen wird.
+   Folgen des Rückstands: Moral sinkt (Löhne), Produktion sinkt bis auf 25 % (Betriebskosten) – kein kostenloser Betrieb bei leerer Kasse. */
+function owedInit(){if(!S.owed||typeof S.owed!=='object')S.owed={w:0,o:0};if(!(S.owed.w>=0))S.owed.w=0;if(!(S.owed.o>=0))S.owed.o=0;return S.owed;}
+function payDue(kind,amount){const ow=owedInit();if(!(amount>=0))amount=0;const avail=Math.max(0,S.money);
+ const settle=Math.min(avail,ow[kind]);if(settle>0){S.money-=settle;ow[kind]-=settle;S.stats[kind==='w'?'wages':'energy']=(S.stats[kind==='w'?'wages':'energy']||0)+settle;}
+ const avail2=Math.max(0,S.money),paid=Math.min(avail2,amount);S.money-=paid;ow[kind]+=amount-paid;
+ S.stats[kind==='w'?'wages':'energy']=(S.stats[kind==='w'?'wages':'energy']||0)+paid;if(ow[kind]<1e-9)ow[kind]=0;}
+const owedMoraleHit=()=>(S.owed&&S.owed.w>0)?15:0;
+const arrearsF=()=>{const o=S.owed&&S.owed.o>0?S.owed.o:0;if(!(o>0))return 1;const r=Math.max(1e-9,opexRateRaw()*120);return Math.max(.25,Math.min(1,1-o/r));};
 function coreTick(dt){
- apTick();labTick(dt);finTick(dt);exTick(dt);
+ apTick(dt);labTick(dt);finTick(dt);exTick(dt);
  staffTick(dt);applicantTick(dt);
- { const oc=Math.min(Math.max(0,S.money),opexRate()*dt);S.money-=oc;S.stats.energy=(S.stats.energy||0)+oc; }
+ payDue('o',opexRate()*dt);
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  const osh=S.orders.length?orderDiv()/S.orders.length:0;
  ordersTick(dt,q,osh,t);
@@ -412,7 +439,9 @@ function coreTick(dt){
  if(!S.ev&&t>S.nextEv){S.nextEv=t+(480+Math.random()*480)*1000;const r=Math.random();
   S.ev=r<.4?{n:'Bauboom',m:1.5,end:t+150000}:r<.75?{n:'Holzpreis-Schock',m:.7,end:t+180000}:{n:'Energiepreis-Spitze',m:.8,end:t+120000};dirty();toast(S.ev.n+': Einnahmen ×'+String(S.ev.m).replace('.',',')+' für '+Math.round((S.ev.end-t)/60000*10)/10+' Min.');}
  checkTimers();}
-function fmtT(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+' h '+String(m).padStart(2,'0')+' m':m?m+' min '+String(s).padStart(2,'0')+' s':s+' s';}
+function formatDuration(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+' h '+String(m).padStart(2,'0')+' m':m?m+' min '+String(s).padStart(2,'0')+' s':s+' s';}
+/* HTML-Escaping für alle aus Spielstand/Eingabe stammenden Texte */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showModal(h){$('modal').innerHTML=`<div class="modal"><div class="box">${h}</div></div>`;}
 const closeModal=()=>{$('modal').innerHTML='';};
 /* Prestige: Aktien = Währung für Fähigkeitspunkte (kein Einnahmenmultiplikator). Dauerbonus nur über PBONUS (+10…+50 %). */
@@ -438,7 +467,7 @@ function carryList(){return (S.carry||[]).filter(id=>S.staff.some(e=>e.id===id))
 function toggleCarry(id){const np=(S.pl||0)+1;S.carry=S.carry||[];const k=S.carry.indexOf(id);if(k>=0)S.carry.splice(k,1);else if(S.carry.length<CARRY[np])S.carry.push(id);else return SFX.err();prestige(true);}
 function prestige(re){if(!re&&!pReady())return;const g=aktienGain(),np=(S.pl||0)+1;if(!re)S.carry=[];
  const nc=CARRY[np];
- const carryH=nc>0?`<div class="kv">Mitarbeiter übernehmen<b>${carryList().length} / ${nc}</b></div>${S.staff.map(e=>`<div class="btnrow" style="margin:3px 0"><button class="btn ${carryList().includes(e.id)?'gr':''}" style="flex:1" onclick="toggleCarry(${e.id})">${carryList().includes(e.id)?'✓ ':''}${e.name} · ${ROLES[e.role].n} Stufe ${e.lvl}</button></div>`).join('')}`:'<div class="kv">Mitarbeiter<b>werden entlassen (ab Stufe 2 übernehmbar)</b></div>';
+ const carryH=nc>0?`<div class="kv">Mitarbeiter übernehmen<b>${carryList().length} / ${nc}</b></div>${S.staff.map(e=>`<div class="btnrow" style="margin:3px 0"><button class="btn ${carryList().includes(e.id)?'gr':''}" style="flex:1" onclick="toggleCarry(${e.id})">${carryList().includes(e.id)?'✓ ':''}${esc(e.name)} · ${ROLES[e.role].n} Stufe ${e.lvl}</button></div>`).join('')}`:'<div class="kv">Mitarbeiter<b>werden entlassen (ab Stufe 2 übernehmbar)</b></div>';
  showModal(`<h1>Stufe ${np}: ${PNAME[np]}</h1><p>Vorschau:</p><div class="card"><div class="kv">Aktien<b>+${g}</b></div><div class="kv">Dauerbonus Stufe ${np}<b>+${PBONUS[np]*100} % Einnahmen</b></div><div class="kv">Fähigkeitspunkte<b>+${spGain(np)}</b></div>${carryH}</div><p>Branche für das neue Werk:</p><div class="seg">${WORLDS.map((w,k)=>`<button class="${(S.nw!=null?S.nw:(S.world||0))===k?'on':''}" ${w.pl>np?'disabled':''} onclick="pickWorld(${k})">${w.n}</button>`).join('')}</div><p>Zurückgesetzt: Anlagen, Geld, Forschung (außer Zertifikate), Grundstück, Kredit, Layouts (sie beziehen sich auf die alten Anlagen), Lager und Ersatzteile. Es bleiben: Ziele, Ruf, Aktien, Zertifikate, Fähigkeiten, Prestige-Stufe, Farbschema, Branche.</p><div class="btnrow"><button class="btn gr" onclick="doPrestige()">Ja, Stufe ${np} starten</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 function doPrestige(){if(!pReady())return closeModal();const g=aktienGain(),np=(S.pl||0)+1;
  try{saveSlotBackup&&saveSlotBackup('vor-prestige');}catch(e){}

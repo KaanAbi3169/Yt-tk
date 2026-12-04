@@ -19,22 +19,22 @@ function qualityParts(){labInit();const p=[];const add=(n,v)=>p.push({n,v});
  const nb=S.u.filter((u,i)=>built(i)).length||1,brk=S.u.filter(u=>u.br).length;add('Anlagenzustand',-.12*brk/nb);
  add('Betriebsmodus '+modeM().n,{eco:.03,normal:0,full:-.04,over:-.12}[S.mode]||0);
  add('Technologen',Math.min(.1,TECH*1.0));
- const labw=S.staff.filter(e=>e.role==='lab'&&e.unit!==-2&&!e.absent).reduce((a,e)=>a+.02*eff(e),0);if(labw)add('Labormitarbeiter',labw);
+ const labw=S.staff.filter(e=>e.role==='lab'&&e.unit!==-2&&!(e.absent>0)).reduce((a,e)=>a+.02*eff(e),0);if(labw)add('Labormitarbeiter',labw);
  const ops=S.staff.filter(e=>e.role==='operator'&&e.unit>=0);if(ops.length){const aq=ops.reduce((a,e)=>a+e.quality,0)/ops.length;add('Operator-Qualifikation',.06*(aq-1));}
  if(S.staff.length&&MORALE_AVG<40)add('Niedrige Moral',-.05);
  if(supQ())add('Holz-Lieferant',supQ());
  add('Rohstoffcharge',(chipQ()-1)*.5);
  if(procQ())add('Prozessfenster',procQ());
  return p;}
-let _q=1.0,_qT=0;
-function quality(){const n=performance.now();if(n-_qT<500)return _q;_qT=n;_q=Math.max(.3,Math.min(1.3,qualityParts().reduce((a,x)=>a+x.v,0)));return _q;}
+let _q=1.0,_qV=-1;
+function quality(){if(_qV===ECO_V)return _q;_qV=ECO_V;_q=Math.max(.3,Math.min(1.3,qualityParts().reduce((a,x)=>a+x.v,0)));return _q;}
 const qualityMult=()=>labActive()?Math.max(.7,Math.min(1.15,.75+.25*quality())):1;
 /* Shop */
 const latexUnit=(g)=>Math.max(1e-6,income())*0.04*GRADES[g].p*S.lp*SUPS[S.latex.sup].pm;
 const lotPrice=(g,li)=>latexUnit(g)*LOTS[li].s*(1-LOTS[li].disc);
-function latexBuy(g,li){labInit();if(!labActive())return SFX.err();const c=lotPrice(g,li);if(S.money<c)return SFX.err();S.money-=c;S.stats.latex+=c;S.latex.inb.push({g,qty:LOTS[li].s,t:LOTS[li].d*SUPS[S.latex.sup].dm});SFX.up();toast('Latex bestellt ('+GRADES[g].n+'), Lieferung in '+fmtT(LOTS[li].d*SUPS[S.latex.sup].dm));render(true);}
+function latexBuy(g,li){labInit();if(!labActive())return SFX.err();const c=lotPrice(g,li);if(S.money<c)return SFX.err();S.money-=c;S.stats.latex+=c;S.latex.inb.push({g,qty:LOTS[li].s,t:LOTS[li].d*SUPS[S.latex.sup].dm});SFX.up();toast('Latex bestellt ('+GRADES[g].n+'), Lieferung in '+formatDuration(LOTS[li].d*SUPS[S.latex.sup].dm));render(true);}
 function setGrade(g){S.latex.grade=g;dirty();render(true);}
-function setSup(i){S.latex.sup=i;render(true);}
+function setLatexSup(i){S.latex.sup=i;render(true);}
 /* Reklamationen */
 function complain(reason,amount,why){labInit();const a=Math.min(amount,Math.max(0,S.money));S.money-=a;S.stats.refunds+=a;S.rep=Math.max(0,S.rep-1);S.compl.unshift({t:S.pt||0,txt:reason,amt:a,why});if(S.compl.length>12)S.compl.length=12;toast('Reklamation: '+reason+' (−'+eur(a)+')');SFX.err();}
 function weakest(){const p=qualityParts().filter(x=>x.v<0).sort((a,b)=>a.v-b.v);return p.length?p[0].n:'Gesamtqualität zu niedrig';}

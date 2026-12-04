@@ -99,8 +99,8 @@ function opsCard(){ppInit();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Prozessfenster</div><div class="seg">${SPN.map((n,k)=>`<button class="${spI()===k?'on':''}" onclick="setSpt(${k})">${n}</button>`).join('')}</div><div class="ds">Sollwert-Fahrweise: ×${SPF[spI()]} Leistung. Zu hohe Werte senken die Qualität und erhöhen den Verschleiß, zu niedrige (Dampfmangel) kosten Leistung.</div>`+procWindow().map(([n,v,u,hi,lo])=>`<div class="kv">${n}<b style="color:${v>hi||v<lo?'#c1281d':'inherit'}">${v.toFixed(1).replace('.',',')} ${u} <small>(${lo}–${hi})</small></b></div>`).join('')+`</div>`;
  return h;}
 function chCard(){return `<div class="card"><div class="nm" style="font-size:14px">Tagesaufgaben</div>`+(S.ch||[]).map(c=>{const t=CHT.find(x=>x.k===c.k),p=Math.min(1,(t.cur()-c.base)/c.n);return `<div class="kv">${chText(c)}<b>${eur(c.rw)}</b></div><div class="pb"><i style="width:${p*100}%"></i></div>`;}).join('')+`</div>`;}
-function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${n.x}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
-function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${fmtT((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+fmtT(cd):'Annehmen'}</button></div></div>`;}
+function notesCard(){return `<div class="card"><div class="nm" style="font-size:14px">Meldungen</div>`+((S.notes||[]).length?S.notes.slice(0,12).map(n=>`<div class="ds" style="margin:3px 0">• ${esc(n.x)}</div>`).join(''):'<div class="ds">Keine Meldungen.</div>')+`</div>`;}
+function ctrCard(){const c=S.ctr,act=c&&now()<c.end,cd=Math.max(0,((S.ctrCd||0)-now())/1000);return `<div class="card"><div class="nm" style="font-size:14px">Rahmenvertrag</div><div class="ds">30 Minuten Bonus auf alle Einnahmen, solange die Qualität mindestens 90 % beträgt.</div>${act?`<div class="kv">Läuft noch <b>${formatDuration((c.end-now())/1000)}</b></div>`:''}<div class="btnrow"><button class="btn gr" ${act||cd>0?'disabled':''} onclick="acceptContract()">${act?'Aktiv':cd>0?'Wieder in '+formatDuration(cd):'Annehmen'}</button></div></div>`;}
 
 /* Geführtes Tutorial für die neueren Menüs */
 function tut2(){const s=S.seen||(S.seen={});if(S.tut2Done)return null;
@@ -160,20 +160,25 @@ function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv"
  ${r('Umsatz (abgeholt + Aufträge + Handel)',b.rev)}${r('− Rohstoffe (bezahlt)',st.spent||0)}${r('− Energie / Betrieb',st.energy||0)}${r('− Latex',st.latex||0)}${r('− Rückerstattungen',st.refunds||0)}
  ${r('= Deckungsbeitrag',b.rev-b.varC)}${r('− Löhne',st.wages||0)}${r('− Ersatzteile',st.parts||0)}${r('− Reparatur / Wartung',st.maint||0)}
  ${r('= Betriebsergebnis',b.op,b.op<0?'#c1281d':'#2f8a46')}${r('− Zinsen',st.interest||0)}${r('= Nettogewinn',b.net,b.net<0?'#c1281d':'#2f8a46')}</div>
- <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
+ <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('  davon aufgelaufene Zinsen (gesamt)',S.apInt||0)}${r('Offene Lohnforderungen',(S.owed&&S.owed.w)||0)}${r('Offene Betriebskosten',(S.owed&&S.owed.o)||0)}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
 
 /* ---------- Zentrales Zeitsystem (V3 §30) ----------
    Echtzeit (now/CLOCK) · Simulationszeit (fester Schritt SIMT.step, unabhängig von Bildrate/Energiesparmodus)
    · Animationszeit (W3.update, nur Optik). Tempo 1×/2×/4×/Pause skaliert nur die Simulationszeit.
    Kein Offline-Verdienst: lange Lücken (Hintergrund) werden verworfen und nur Bau-/Vertragsuhren per shiftClocks angepasst. */
-const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0};
+const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0,maxCatch:1.5};
+/* simAdvance: führt feste Schritte aus. realSec = verstrichene Echtzeit seit dem letzten Aufruf (Ruckler bis maxCatch s werden vollständig nachgeholt);
+   maxSteps begrenzt die Rechenzeit je Aufruf (Rest wird verworfen -> keine Spirale). Gibt die Anzahl ausgeführter Schritte zurück. */
 function simAdvance(realSec,speed,fn){
  if(!(speed>0)||!(realSec>0))return 0;
- SIMT.acc+=Math.min(realSec,0.25)*speed;let n=0;
- while(SIMT.acc>=SIMT.step&&n<SIMT.maxSteps){fn(SIMT.step);SIMT.acc-=SIMT.step;SIMT.t+=SIMT.step;n++;}
- if(SIMT.acc>=SIMT.step){SIMT.dropped+=SIMT.acc;SIMT.acc=0;}   // Rückstau verwerfen statt Spiral der Verlangsamung
+ SIMT.acc+=Math.min(realSec,SIMT.maxCatch)*speed;let n=0;
+ while(SIMT.acc>=SIMT.step-1e-9&&n<SIMT.maxSteps){fn(SIMT.step);SIMT.acc-=SIMT.step;SIMT.t+=SIMT.step;n++;}
+ if(SIMT.acc>=SIMT.step-1e-9){SIMT.dropped+=SIMT.acc;SIMT.acc=0;}
  SIMT.steps+=n;return n;}
-
+/* Zentrale Spielzeit: now() = Echtzeit + OFFS. advanceClock hält OFFS so, dass now() GENAU um die tatsächlich simulierte Zeit fortschreitet:
+   - Pause/Hintergrund: now() steht (keine Fristen laufen ab), - Tempo k×: now() läuft k× schneller, - Ruckler: nachgeholt, verworfene Zeit zählt nicht.
+   Damit laufen Aufträge, Bau, Forschung, Verträge, Kredit, Jahreszeit und Boost auf EINER Uhr (Spielzeit = Simulationszeit). */
+function advanceClock(dWallMs,realSec,speed,fn){const t0=SIMT.t;const n=simAdvance(realSec,speed,fn);const dSim=(SIMT.t-t0)*1000;OFFS+=dSim-dWallMs;return n;}
 /* ---------- Urlaub, Erholung, Sozialeinrichtungen (V3 §22–23) ----------
    Erholungsbedarf e.rest (0–100) steigt im Dienst (≈15 Min bis voll), senkt ab 70 die Moral. Urlaub (VAC_LEN s) setzt ihn zurück,
    die Schicht wird von Reserve/Vertretung abgedeckt (subFor). Auto-Planung genehmigt nur, wenn je Rolle höchstens ein Drittel fehlt. */

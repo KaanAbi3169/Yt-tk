@@ -68,32 +68,35 @@ let _st=0,_sick=0;
 function staffTick(dt){
  S.pt=(S.pt||0)+dt;_st+=dt;
  // Lohn laufend
- const pay=Math.min(Math.max(0,S.money),wagesPerS()*dt);S.money-=pay;S.stats.wages=(S.stats.wages||0)+pay;
+ payDue('w',wagesPerS()*dt);
  if(_st<1)return;const step=_st;_st=0;_sick+=step;
  // Abwesenheit & Moral
  const broken=S.u.filter(u=>u.br).length,nb=S.u.filter((u,i)=>built(i)).length,ops=staffOf('operator').filter(e=>e.unit>=0).length;
  const under=nb>0&&ops<nb?1:0;
  let sum=0;
- for(const e of S.staff){if(e.absent>0){e.absent-=step;}
-  const target=Math.max(18,Math.min(100,72-Math.min(24,broken*5)-under*8+(e.bonusAt>S.pt?10:0)+(e.lvl>=5?3:0)));
-  e.morale+= (target-e.morale)*0.02*step;sum+=e.morale;
-  if(_sick>=60&&!e.absent&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab*(1-.25*(S.med||0))){e.absent=120;e.vac=0;}
-  if(e.morale<25){e.low+=step;if(e.low>240&&Math.random()<.01){toast(e.name+' hat wegen niedriger Moral gekündigt.');S.staff.splice(S.staff.indexOf(e),1);continue;}}else e.low=0;
-  if(e.end-S.pt<-0){// Vertrag abgelaufen
-   if(S.autoRenew){const raise=.08;if(wageOf(e)*(1+raise)<=wageNow(e)*(S.autoCap||2.5)*.6){renew(e.id,raise);continue;}}
-   toast(e.name+' hat das Unternehmen verlassen (Vertrag abgelaufen).');S.staff.splice(S.staff.indexOf(e),1);continue;}}
+ const gone=[];   // Entlassene/Gekündigte erst NACH der Schleife entfernen (kein Überspringen durch splice)
+ for(const e of S.staff){if(e.absent>0)e.absent=Math.max(0,e.absent-step);else if(e.absent!==0)e.absent=0;   // nie negativ/NaN: Abwesenheit endet sicher bei 0
+  const target=Math.max(18,Math.min(100,72-Math.min(24,broken*5)-under*8-owedMoraleHit()+(e.bonusAt>S.pt?10:0)+(e.lvl>=5?3:0)));
+  e.morale+= (target-e.morale)*0.02*step;
+  if(_sick>=60&&!(e.absent>0)&&Math.random()<0.015*(1.5-e.morale/100)/e.reliab*(1-.25*(S.med||0))){e.absent=120;e.vac=0;}
+  if(e.morale<25){e.low+=step;if(e.low>240&&Math.random()<.01){toast(e.name+' hat wegen niedriger Moral gekündigt.');gone.push(e);continue;}}else e.low=0;
+  if(e.end-S.pt<0){// Vertrag abgelaufen
+   if(S.autoRenew){const raise=.08;if(wageOf(e)*(1+raise)<=wageNow(e)*(S.autoCap||2.5)*.6){renew(e.id,raise);sum+=e.morale;continue;}}
+   toast(e.name+' hat das Unternehmen verlassen (Vertrag abgelaufen).');gone.push(e);continue;}
+  sum+=e.morale;}
+ if(gone.length)for(let k=S.staff.length-1;k>=0;k--)if(gone.includes(S.staff[k]))S.staff.splice(k,1);
  if(_sick>=60)_sick=0;
  MORALE_AVG=S.staff.length?sum/S.staff.length:70;
  // Wirkungen (Schichtkalender: nur die Mitarbeiter der aktuellen Schicht arbeiten)
- const cur=curShift();OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.unit===-2&&!e.absent);
+ const cur=curShift();OPB=[];const used=new Set();const reserve=S.staff.filter(e=>e.unit===-2&&!(e.absent>0));
  const subFor=role=>{const r=reserve.find(q=>q.role===role&&!used.has(q));if(r)used.add(r);return r;};
- S.u.forEach((u,i)=>{let b=0,c=0;const e=opCell(i,cur);if(e){let x=e;if(e.absent){x=subFor('operator');}if(x){b+=0.5*eff(x);c++;}}OPB[i]=b;u.wk=c;});
- const onDuty=r=>{const out=[];for(const e of S.staff){if(e.role!==r||e.unit===-2||shiftOf(e)!==cur)continue;if(e.absent){const q=subFor(r);if(q)out.push(q);}else out.push(e);}return out;};
+ S.u.forEach((u,i)=>{let b=0,c=0;const e=opCell(i,cur);if(e){let x=e;if(e.absent>0){x=subFor('operator');}if(x){b+=0.5*eff(x);c++;}}OPB[i]=b;u.wk=c;});
+ const onDuty=r=>{const out=[];for(const e of S.staff){if(e.role!==r||e.unit===-2||shiftOf(e)!==cur)continue;if(e.absent>0){const q=subFor(r);if(q)out.push(q);}else out.push(e);}return out;};
  const MEC=onDuty('mechanic'),ELE=onDuty('electrician'),TEC=onDuty('technologist'),LAB=onDuty('lab');
  MECH=MEC.reduce((a,e)=>a+eff(e),0);ELEC=ELE.reduce((a,e)=>a+eff(e),0);
- TECH=TEC.reduce((a,e)=>a+0.04*eff(e),0);SELL=S.staff.filter(e=>e.role==='seller'&&e.unit!==-2&&!e.absent).reduce((a,e)=>a+0.1*eff(e),0);
+ TECH=TEC.reduce((a,e)=>a+0.04*eff(e),0);SELL=S.staff.filter(e=>e.role==='seller'&&e.unit!==-2&&!(e.absent>0)).reduce((a,e)=>a+0.1*eff(e),0);
  // Aufgabenwarteschlange Reparatur: jeder Mitarbeiter bearbeitet nur eine Aufgabe, Ersatzteile werden beim Start verbraucht
- const free=[...MEC,...ELE,...TEC,...LAB,...S.staff.filter(e=>e.role==='operator'&&!e.absent&&shiftOf(e)===cur&&e.unit>=0)];
+ const free=[...MEC,...ELE,...TEC,...LAB,...S.staff.filter(e=>e.role==='operator'&&!(e.absent>0)&&shiftOf(e)===cur&&e.unit>=0)];
  const busy=new Set();
  for(const e of S.staff)e.task=null;
  const brk=S.u.map((u,i)=>i).filter(i=>S.u[i].br&&!S.u[i].stored).sort((a,b)=>(S.u[a].bt0||0)-(S.u[b].bt0||0));

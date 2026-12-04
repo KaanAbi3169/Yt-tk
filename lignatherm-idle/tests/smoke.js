@@ -57,7 +57,10 @@ t('spielstände',await p.evaluate(()=>{savesSheet();const ok1=document.getElemen
 // Zeitsystem: Tempo skaliert Simulation, Pause stoppt Kasse und Spieluhr
 {await p.evaluate(()=>{G.UI.title=false;G.S.autoCollect=0;});const m=async(i)=>{await p.evaluate((i)=>{spdI=i;G.S.pot=0;G.S.stats.lost=0;},i);const t0=await p.evaluate(()=>now());await p.waitForTimeout(1200);return p.evaluate((t0)=>[G.S.pot,now()-t0],t0);};
 const a=await m(0),b=await m(2),c=await m(3);await p.evaluate(()=>{spdI=0;});
-t('tempo/pause',b[0]>a[0]*3&&c[0]===0&&c[1]<200&&b[1]>3000);}
+const pc=await p.evaluate(()=>potCap());
+if(!(b[0]>a[0]*3&&c[0]===0&&c[1]<200&&b[1]>3000))console.log('tempo/pause Messwerte [Kasse,Spielzeit ms] normal/schnell/pause:',JSON.stringify([a,b,c]),'potCap',pc);
+/* Spielzeit (now) ist das lineare Maß; die Kasse ist durch potCap gedeckelt und taugt nur als Vorzeichen-Test (läuft/steht) */
+t('tempo/pause',b[1]>a[1]*3&&b[1]>3000&&a[0]>0&&b[0]>a[0]&&c[0]===0&&c[1]<200);}
 // Forschungsbaum + Live-Verläufe
 t('baum/verläufe',await p.evaluate(()=>{for(let i=0;i<60;i++)trendTick(5);const tr=resTree();RTSEL=RES[0].id;const tr2=resTree();const ch=chartsCard();return tr.includes('<svg')&&tr.includes('Forschungsbaum')&&tr2.includes('Erforschen')&&ch.includes('polyline')&&warteSheet().includes('Live-Verläufe')&&resSheet().includes('svg');}));
 // Kamera speichern/laden, Innenansicht
