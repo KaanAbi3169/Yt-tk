@@ -9,3 +9,7 @@
 8. Niedrige Priorität: echte getrennte Branchenwelten, Sound-Kanäle.
 9. Asset-Stand (siehe ASSET_LICENSES.md): Profi-Modelle im Spiel: Arbeiter (Quaternius + UAL), LKW, Radlader, Gabelstapler, Lagerecke, Pförtnerhaus, Trafohäuser; selbst modelliert: Wasserturm, Bürogebäude (`scripts/build_*.py`). Offen: Anlagen bleiben prozedural (bewusst, Ausbaustufen/Animationen), Arbeiter-Kleidung (Standardpaket hat keine Arbeitskleidung), iPhone-Messung (FPS, Ladezeit, 9,8 MB index.html) – nur auf dem Gerät möglich, Qualitätsstufen für schwächere Geräte prüfen.
 Nach jedem Schritt: `tests/run_logic.sh`, `tests/smoke.js`, `tests/fuzz.js`, danach committen, pushen, veröffentlichen.
+
+## Stand 4.12.2026 (Prüfung)
+- Qualitätsstufen (niedrig–ultra) und adaptive Anpassung (Frame-Zeit-Fenster) existieren bereits in `world3.js` (`W3.setQuality`); Vegetation/Büsche skalieren mit.
+- LKW-Abladen im Spiel (Headless, 3 Frames) geprüft: Auflieger fest am Zug, gerade Ausrichtung, kein Kippen. Keine Messung auf dem iPhone.
