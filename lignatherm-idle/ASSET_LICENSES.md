@@ -30,3 +30,4 @@ Gabelstapler (louis-muir, CC BY), Fass, Kiste, Stromgenerator, Schaltkasten (Pol
 - Pförtnerhaus im Spiel: „Guard Booth with interior“ (castleonsandYT, CC BY) → models/building_gatehouse.glb.
 - Trafohäuser im Spiel: „Transformer Substation“ (Ivan-Kanaev, CC BY) → models/building_substation.glb.
 - Geprüft und verworfen: Modern Office Building (Bl4ckGh0st) – Hochhaus, passt nicht zum Bürogebäude; Bürogebäude bleibt prozedural.
+- Wasserturm und Bürogebäude: eigene Modelle (Blender/bpy-Skripte `scripts/build_watertower.py`, `scripts/build_office.py`), keine Fremdassets, frei verwendbar. Vier fremde Wassertürme (Sketchfab, CC BY) wurden getestet und verworfen (Western-Stil, zu dunkel).

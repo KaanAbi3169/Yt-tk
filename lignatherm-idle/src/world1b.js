@@ -141,7 +141,7 @@ function buildSite(){
  for(let col=0;col<3;col++)for(let row=0;row<3;row++){const hgt=1+Math.floor(R()*3);for(let lv=0;lv<hgt;lv++)container(mb,54.5+col*2.7,lv*2.6,8+row*6.5,cc[Math.floor(R()*cc.length)],0);}
  for(let i=0;i<2;i++){const x=56+i*5;K.cabinOrModel(mb,'substation',x,-28.5,2.6,2.0,2.7,{col:'#b9bec7',trim:'#59606d',roof:'flat',door:{face:'z+',at:0},win:[]});for(const dx of [-.7,0,.7])mb.C(x+dx,2.95,-28.5,.14,.7,'#d9d0c0',6);}
  mb.B(61,0,-26,.2,7,.2,'#6b7480');mb.B(61,6.4,-26,3.2,.18,.18,'#6b7480');mb.B(61,5.6,-26,2.4,.14,.14,'#6b7480');
- mb.C(64,0,-26,.5,11,'#9aa3af',10);mb.C(64,11,-26,2.4,2.8,'#c9d0da',16);mb.K(64,13.8,-26,2.6,1.2,'#7d8798',16);mb.C(64,9.6,-26,2.5,.2,'#6c7a8f',16);
+ if(W3.hasModel&&W3.hasModel('building_watertower'))W3.placeModel('building_watertower',66,-25,5,5,12.8,0);else{mb.C(64,0,-26,.5,11,'#9aa3af',10);mb.C(64,11,-26,2.4,2.8,'#c9d0da',16);mb.K(64,13.8,-26,2.6,1.2,'#7d8798',16);mb.C(64,9.6,-26,2.5,.2,'#6c7a8f',16);}
  for(const z of [28,31.5]){mb.Ch(58,1.4,z,1.2,5,'x','#d9d4c4',14);mb.B(56,0,z,.3,1.0,1.3,'#59606d');mb.B(60,0,z,.3,1.0,1.3,'#59606d');}mb.B(58,0,33.3,6.2,.4,1.2,'#8d939d');
  for(let r=0;r<3;r++)for(let k=0;k<5-r;k++){mb.Ch(-49+k*1.1+r*.55,.55+r*.95,-30,.52,8,'z',['#8a5f3a','#9a6c42','#7a5232'][(k+r)%3],8);}
  mb.K(-46,0,-46,5.5,3.2,'#c98f3a',9);mb.K(-43,0,-47.5,4.0,2.4,'#d9a24a',8);
