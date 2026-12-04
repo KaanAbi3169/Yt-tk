@@ -55,7 +55,8 @@ await p.evaluate(()=>{const S=G.S;S.u=TYPES.map((t,k)=>mkUnit(k,t.slot,30,0));S.
 // Spielstände: Slots, Export/Import, defekter Stand
 t('spielstände',await p.evaluate(()=>{savesSheet();const ok1=document.getElementById('modal').innerHTML.includes('Slot 1');slotSave(0);const ok2=slotInfo(0)&&slotData(0).money===G.S.money;const r=parseSave(exportSave());const ok3=!!r.s&&r.s.u.length===G.S.u.length;const ok4=!!parseSave('{"v":4}').err;closeModal();return ok1&&ok2&&ok3&&ok4;}));
 // Zeitsystem: Tempo skaliert Simulation, Pause stoppt Kasse und Spieluhr
-{await p.evaluate(()=>{G.UI.title=false;G.S.autoCollect=0;});const m=async(i)=>{await p.evaluate((i)=>{spdI=i;G.S.pot=0;G.S.stats.lost=0;},i);const t0=await p.evaluate(()=>now());await p.waitForTimeout(1200);return p.evaluate((t0)=>[G.S.pot,now()-t0],t0);};
+{await p.evaluate(()=>{G.UI.title=false;G.S.autoCollect=0;});const m=async(i)=>{await p.evaluate((i)=>{spdI=i;G.S.pot=0;G.S.stats.lost=0;},i);const fr=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(now())))));/* nach Frame-Grenze lesen: Spieluhr wird je Frame fortgeschrieben, Messfehler ≤ 0 Frames */
+await fr();const t0=await fr();await p.waitForTimeout(1200);const t1=await fr();return p.evaluate((d)=>[G.S.pot,d],t1-t0);};
 const a=await m(0),b=await m(2),c=await m(3);await p.evaluate(()=>{spdI=0;});
 const pc=await p.evaluate(()=>potCap());
 if(!(b[0]>a[0]*3&&c[0]===0&&c[1]<200&&b[1]>3000))console.log('tempo/pause Messwerte [Kasse,Spielzeit ms] normal/schnell/pause:',JSON.stringify([a,b,c]),'potCap',pc);
