@@ -1,0 +1,155 @@
+{
+ "id": "N035",
+ "topic": "Mythos Chamäleons passen die Farbe an jeden Hintergrund an (National Geographic, Spektrum, Universität Genf, Universität Exeter, SRF)",
+ "hook_type": "Mythos-Frage",
+ "group": "kin-mythos",
+ "theme": "toxic",
+ "music": "wissen",
+ "tts": "piper",
+ "hl": "farb|\\d",
+ "title_tiktok": "Chamäleons: Farbe nur zur Tarnung? Der Mythos im Check 🦎",
+ "title_youtube": "Chamäleon-Mythos im Check: Wofür wechseln sie wirklich die Farbe? #shorts",
+ "text_tiktok": "Was hast du bisher geglaubt? Schreib es in die Kommentare 👇 #mythos #chamäleon #tiere #wissen #fürdich",
+ "text_youtube": "Chamäleons passen ihre Farbe nicht an jeden Hintergrund an. Forscher nennen Videos, die das zeigen, gefälscht. Der Farbwechsel kommt von Nanokristallen in der Haut und dient laut Studien vor allem der Kommunikation und der Wärme, Tarnung spielt nur begrenzt mit. Was hast du bisher geglaubt? 👇\n\nQuellen: National Geographic, Spektrum, Universität Genf, Universität Exeter, SRF. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #chamäleon #tiere #wusstestdu",
+ "sources": [
+  "https://www.nationalgeographic.com/animals/article/chameleon-camouflage-color-change-myth-news",
+  "https://www.spektrum.de/news/tarnspezialisten-im-farbenrausch/940764",
+  "https://www.unige.ch/medias/en/2015/cdp150310-en",
+  "https://news.exeter.ac.uk/?p=21275",
+  "https://www.srf.ch/sendungen/einstein/fuenfmalklug-warum-wechseln-chamaeleons-ihre-farbe"
+ ],
+ "script": "Passen Chamäleons ihre Farbe an jeden Hintergrund an? Am Ende sage ich dir, wofür sie die Farbe wirklich wechseln. Fast jeder glaubt es: Das Chamäleon wird grün auf dem Blatt und rot auf dem Ziegel. Doch das stimmt so nicht. Der Genfer Forscher Michel Milinkovitch nennt Videos, die das Gegenteil zeigen, gefälscht. Eine Studie der Universität Exeter fand: Gelbe, orange und schwarze Hintergründe treffen die Tiere deutlich genauer als grüne oder blaue. Muster ahmen sie gar nicht nach. Wie klappt der Farbwechsel überhaupt? Winzige Nanokristalle in der Haut verändern ihren Abstand und reflektieren dadurch andere Farben des Lichts. Das zeigten Genfer Forscher bei männlichen Pantherchamäleons, vor allem wenn sie erregt waren, etwa im Kampf mit anderen Männchen. Spektrum nennt Kommunikation mit Artgenossen als sehr wahrscheinlichen Antrieb. Bei Jemenchamäleons gewannen laut SRF in dreiundachtzig Prozent der Kämpfe die Tiere mit helleren Kopffarben. Dazu kommt die Wärme: Die Forscher aus Exeter verweisen auch auf Farbwechsel, um die Körpertemperatur zu regeln. Hier die versprochene Antwort: Der Farbwechsel dient vor allem der Kommunikation und der Wärme, Tarnung spielt nur begrenzt mit. Was hast du bisher geglaubt?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "CHAMÄLEON: JEDE FARBE?",
+   "emoji": "🦎",
+   "hl": "FARBE"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.06,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Wofür wirklich?",
+    "Was Forscher fanden"
+   ]
+  },
+  {
+   "type": "foto",
+   "image": "IMG014",
+   "at": "^fast$",
+   "fallback": 0.12,
+   "caption": "FAST JEDER GLAUBT ES",
+   "hl": "GLAUBT"
+  },
+  {
+   "type": "hook",
+   "text": "DAS STIMMT SO NICHT",
+   "emoji": "❌",
+   "hl": "NICHT",
+   "at": "^doch$",
+   "fallback": 0.2
+  },
+  {
+   "type": "hook",
+   "text": "VIDEOS: GEFÄLSCHT",
+   "emoji": "🎬",
+   "hl": "GEFÄLSCHT",
+   "at": "^videos$",
+   "fallback": 0.25
+  },
+  {
+   "type": "karten",
+   "at": "^exeter$",
+   "fallback": 0.31,
+   "title": "STUDIE UNI EXETER",
+   "items": [
+    "Gelb, Orange, Schwarz: genau",
+    "Grün, Blau: ungenauer"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "MUSTER? KEINE",
+   "emoji": "🚫",
+   "hl": "KEINE",
+   "at": "^muster$",
+   "fallback": 0.42
+  },
+  {
+   "type": "hook",
+   "text": "WIE KLAPPT DAS?",
+   "emoji": "🤔",
+   "hl": "KLAPPT",
+   "at": "^wie$",
+   "fallback": 0.47
+  },
+  {
+   "type": "hook",
+   "text": "NANOKRISTALLE IN DER HAUT",
+   "emoji": "💎",
+   "hl": "NANOKRISTALLE",
+   "at": "^nanokristalle$",
+   "fallback": 0.5
+  },
+  {
+   "type": "foto",
+   "image": "IMG015",
+   "at": "^pantherchamäleons$",
+   "fallback": 0.62,
+   "caption": "MÄNNCHEN IM KAMPF",
+   "hl": "KAMPF"
+  },
+  {
+   "type": "hook",
+   "text": "KOMMUNIKATION",
+   "emoji": "💬",
+   "hl": "KOMMUNIKATION",
+   "at": "^spektrum$",
+   "fallback": 0.7
+  },
+  {
+   "type": "zahl",
+   "at": "^dreiundachtzig$",
+   "fallback": 0.76,
+   "value": 83,
+   "decimals": 0,
+   "static": true,
+   "text": "83 %",
+   "unit": "DER KÄMPFE: HELLERE KÖPFE GEWINNEN",
+   "label": "Jemenchamäleons, laut SRF"
+  },
+  {
+   "type": "hook",
+   "text": "AUCH: KÖRPERWÄRME",
+   "emoji": "🌡",
+   "hl": "WÄRME",
+   "at": "^wärme$",
+   "fallback": 0.85
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.9,
+   "title": "DIE ANTWORT",
+   "items": [
+    "Kommunikation",
+    "Wärme",
+    "Tarnung: nur begrenzt"
+   ]
+  },
+  {
+   "type": "frage",
+   "at": "^was$",
+   "fallback": 0.97,
+   "text": "WAS HAST DU GEGLAUBT?",
+   "options": [
+    "TARNUNG",
+    "KOMMUNIKATION",
+    "WÄRME"
+   ]
+  }
+ ]
+}
