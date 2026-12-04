@@ -1,7 +1,7 @@
 /* ---------- Speicherarchitektur (V3 §31) ----------
    Hauptspeicher KEY (roher Spielstand, v:4, sv:Format-Version) · 3 manuelle Slots · 3 rotierende Backups ·
    JSON-Export/Import mit Prüfung · defekte Stände werden gesichert, nie still überschrieben. */
-const SAVE_SV=5,NSLOT=3,NBAK=3;
+const SAVE_SV=6,NSLOT=3,NBAK=3;
 const SK={slot:i=>'lig_slot_'+i,bak:i=>'lig_bak_'+i,corrupt:'lig_corrupt',bakT:'lig_bak_t'};
 const SAVEI={err:null,errT:0,lastBak:0,notice:null};
 function stoGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -57,13 +57,16 @@ function validateSave(s){
  if(s.sil!==undefined){if(!_isObj(s.sil))return 'Lager ungültig';for(const k in s.sil)if(!_isNum(s.sil[k],-1,SAVE_LIM.num))return 'Lagerbestand ungültig';}
  if(s.fleet!==undefined){if(!_isObj(s.fleet))return 'Fuhrpark ungültig';for(const k in s.fleet){const f=s.fleet[k];if(!_isObj(f))return 'Fuhrpark ungültig';for(const x of ['drv','park','vol'])if(f[x]!==undefined&&!_isNum(f[x],0,1e6))return 'Fahrzeuganzahl ungültig';if(f.d!==undefined&&(!Array.isArray(f.d)||f.d.length>200))return 'Fahrzeugliste ungültig';}}
  if(s.latex!==undefined&&!_isObj(s.latex))return 'Latex-Lager ungültig';
+ if(s.i4!==undefined&&!_isObj(s.i4))return 'Betriebsdaten ungültig';
  if(s.theme!==undefined&&!_isNum(s.theme,0,1000))return 'Farbschema ungültig';
  return null;
 }
 /* Migrationen: alte Formate schrittweise anheben. Reihenfolge nie ändern, nur anhängen. */
 function migrateSave(s){
  if(!s.sv)s.sv=4.5;
- if(s.sv<5){s.sv=5;}   // 5: Formatkennung + Lieferantenkredit/Teile werden in sanitizeState() ergänzt
+ if(s.sv<5){s.sv=5;}
+ if(s.sv<6){s.sv=6;}   // 6: Industrial Simulation 4.0 (S.i4) wird in i4Sanitize() ergänzt
+   // 5: Formatkennung + Lieferantenkredit/Teile werden in sanitizeState() ergänzt
  return s;
 }
 function parseSave(txt){

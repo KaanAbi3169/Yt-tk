@@ -231,8 +231,8 @@ function werkSheet(){const g=aktienGain(),tn=now(),on=tn<S.boostUntil,cd=Math.ma
  <div class="card"><div class="btnrow"><button class="btn" onclick="openSheet('fin')">Finanzen, Kredit &amp; Konkurrenz</button></div></div>
  ${chCard()}${notesCard()}
  <div class="card"><div class="nm" style="font-size:14px">Schichtprämie</div><div class="ds">Die Kasse füllt sich 2 Minuten doppelt so schnell, danach 10 Minuten Pause.</div><div class="btnrow"><button class="btn or" ${cd>0?'disabled':''} onclick="boost()">${IC.bolt} ${on?'Läuft…':cd>0?'Bereit in '+Math.floor(cd/60)+':'+String(cd%60).padStart(2,'0'):'Aktivieren'}</button></div></div>
- <div class="btnrow"><button class="btn" onclick="openSheet('labor')">Labor & Qualität</button><button class="btn" onclick="openSheet('warte')">Leitwarte</button></div><div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
-function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'plan':return planSheet();case 'fin':return finSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();case 'lager':return lagerSheet();}return '';}
+ <div class="btnrow">${S.total>=2e3?`<button class="btn gr" onclick="openSheet('i4')">Betriebsleitung (HMI · OEE · Technik)</button>`:''}</div><div class="btnrow"><button class="btn" onclick="openSheet('labor')">Labor & Qualität</button><button class="btn" onclick="openSheet('warte')">Leitwarte</button></div><div class="btnrow"><button class="btn" onclick="openSheet('wissen')">So wird’s gemacht</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="settings()">Einstellungen</button></div>`;}
+function sheetHTML(){switch(UI.sheet){case 'st':return stSheet(UI.st);case 'list':return listSheet();case 'plan':return planSheet();case 'fin':return finSheet();case 'res':return resSheet();case 'goals':return goalSheet();case 'ord':return ordSheet();case 'werk':return werkSheet();case 'wissen':return wissenSheet();case 'warte':return warteSheet();case 'staff':return staffSheet();case 'labor':return labSheet();case 'lager':return lagerSheet();case 'i4':return i4Sheet();}return '';}
 /* ---------- Render ---------- */
 function render(force){if(force)ecoTouch();
  if(!S)return;
@@ -291,8 +291,8 @@ function gameTick(dt){
  coreTick(dt);trendTick(dt);
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
- if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br);
-  if(cand.length&&inc>0){const wts=cand.map(k=>.3+(S.u[k].wr||0)*1.4),tot=wts.reduce((a,b)=>a+b,0);let rr=Math.random()*tot,ci=0;while(ci<cand.length-1&&rr>wts[ci]){rr-=wts[ci];ci++;}const i=cand[ci];S.u[i].fault=mkFault(i);S.u[i].wr=0;S.u[i].br=1;S.u[i].bt0=now();S.u[i].rp=0;S.u[i].rstart=0;dirty();SFX.err();toast('Störung: '+TY(i).n+' – '+S.u[i].fault.n+' (Kapazität nur 30 %)');render(true);}}
+ if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br&&i4Producing(i));
+  if(cand.length&&inc>0){const i=i4PickFault(cand);S.u[i].fault=mkFault(i);S.u[i].wr=0;S.u[i].br=1;S.u[i].bt0=now();S.u[i].rp=0;S.u[i].rstart=0;dirty();SFX.err();toast('Störung: '+TY(i).n+' – '+S.u[i].fault.n+' (Kapazität nur 30 %)');render(true);}}
  if(tn>S.nextBonus){S.nextBonus=tn+(70+Math.random()*90)*1000;showCoin();}
 }
 let coinT=0;
@@ -339,7 +339,7 @@ function loop(t){
  if(UI.title){if(!(CFG.eco&&(frame++&1))){W3.update(dt*.4,t/1000);W3.render(raw);}return;}   // Titel: Welt lebt (Kamerafahrt), Simulation steht
  const sp=SPEEDS[spdI];const wall=Date.now(),dWall=wall-lastWall;lastWall=wall;advanceClock(dWall,gap>1500?0:gap/1000,sp,gameTick);ecoTouch();   // Simulation: fester Schritt, unabhängig von FPS/Energiesparen
  anim+=dt*(sp||0);if(CFG.eco&&(frame++&1))return;           // Energiesparen überspringt nur die Darstellung
- W3.update(anim,t/1000);anim=0;W3.render(raw);
+ W3.update(anim,t/1000);anim=0;if(W3.i4frame)W3.i4frame(dt);W3.render(raw);
  if(helpT>0){helpT-=dt;if(helpT<=0){helpOpen=false;$('tut').classList.remove('on');}}
  if(coinT>0){coinT-=dt;if(coinT<=0)$('coinbtn').style.display='none';}
  if(t-lastThumb>260){lastThumb=t;W3.thumbStep();}
@@ -347,7 +347,7 @@ function loop(t){
  if(t-lastLbl>200){lastLbl=t;updTut();updPot();$('money').textContent=eur(S.money);{const nt=income()-opexRate();$('inc').textContent=(nt>=0?'+':'−')+eur(Math.abs(nt))+'/s netto';$('inc').classList.toggle('neg',nt<0);}}
  if(t-lastRender>500&&!ptrs.size&&!$('modal').innerHTML){lastRender=t;render(false);}
 }
-function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();lastWall=Date.now();W3.reset();if(S.cam)W3.camSet(S.cam);render(true);}
+function enterGame(){UI.title=false;SAVEI.hold=false;const T=$('title');T.classList.add('out');setTimeout(()=>T.style.display='none',700);unlockAudio();SFX.up();last=performance.now();lastWall=Date.now();W3.reset();if(S.cam)W3.camSet(S.cam);if(S.i4&&S.i4.tw.on)i4Twin(true);if(W3.i4sync)W3.i4sync();render(true);}
 function titleMenu(){const had=!!stoGet(KEY);$('t_cont').textContent=had?'Weiterspielen':'Spielen';}
 function newGameFromTitle(){showModal(`<h1>Neues Spiel?</h1><p>Der aktuelle Spielstand wird als Backup gesichert (Einstellungen → Spielstände) und danach ersetzt.</p><div class="btnrow"><button class="btn red" onclick="confirmNewGame()">Ja, neu beginnen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 function confirmNewGame(){try{if(stoGet(KEY)){const r=parseSave(stoGet(KEY));if(r.s){S=r.s;saveSlotBackup('vor-neues-spiel');}}localStorage.removeItem(KEY);}catch(e){}SAVEI.hold=true;location.reload();}

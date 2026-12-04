@@ -52,3 +52,9 @@ Einnahmen = Durchsatz × (1−Auftragsanteil) × Wert × Preisfaktor × Welt × 
 | §35 | Langzeit-Balance | 🟡 (Bot-Zeitachse: Brennstoff 6 min … Presse 1058 min, Wasser 2187 min; 13 Meilensteine im Ziele-Tab, einmalig, +1 Ruf, bleiben nach Prestige). ⬜ Seeded-Strategie-Simulationen, weitere Belohnungen |
 | §36 | iPhone-Performance | ⚠ ungemessen; nur Software-Rendering-Smoketests |
 | §37–38 | Regressionstests | 🟡 (Logik 30+, Smoke 25+, Fuzz, Routen; keine visuellen Vergleichstests) |
+
+## Industrial Simulation 4.0 (Kapitel 41) – Stand
+Quellen: `src/sim4.js` (reine Bausteine), `src/ind4.js` (Logik, `S.i4`), `src/ind4ui.js` (Betriebsleitung, Digital Twin), `src/ind4w.js` (Weltteile). Tests: `tests/sim4.js` (33), `tests/ind4.js` (94, headless), `tests/ind4_ui.js` (19, Playwright), `tests/security.js`. Pro Zweig Status/Lücken: `dev/tasks.json` (Command Center, Knoten `i4_*`).
+- ✅ automatisch getestet: Zustandsmaschine mit Anfahrketten, OEE (Anlage/Linie), Hazard-Störungen, Modernisierung, Revision/Inbetriebnahme, Redundanz, Energie (Strom ≠ Dampf), Abteilungen, Automatisierungslevel, Gebrauchtmarkt (kein Kauf-/Verkaufsgewinn), Märkte, Versicherung (Wartezeit, Grenze, Ausschluss), Bahn (eine Buchung je Zug), Übernahmen, Management-KI, Speicherstand/Fuzz.
+- 🟡 Lücken: 3D nur Platzhalter-Quader (Unternehmensstufen), keine Maschinenoptik für Modernisierungen, keine Filteranlage/Produktwahl, Versicherung nur für Reparaturen angebunden, kein Asset-Streaming, keine Web Worker (kein Nutzen gemessen), Spatial Hash noch nicht eingesetzt, Godot nicht begonnen, CI nur lokal.
+- Keine Messung auf einem iPhone; alle Aussagen gelten für Software-Rendering/headless.

@@ -62,10 +62,10 @@ function newState(keep){
   res:{},rq:[],aktien:0,rep:0,boostUntil:0,boostCd:0,buyMul:1,goals:{},mute:false,nextBreak:t+80000,nextBonus:t+60000,
   offers:[],orders:[],nextOffer:t+120000,ev:null,nextEv:t+480000,stats:{orders:0,fails:0,collects:0,spent:0},
   land:0,parts:3,loan:0,hist:[],histT:0,layouts:[],theme:0,pl:0,sp:0,sk:{},staff:[],apps:[],pt:0,slotsX:{},autoRenew:false,mode:'normal',trade:{seller:0,mkt:0,auto:false,sold:0,rev:0},cp:1,sil:{chips:-1,fuel:-1},halt:{chips:false,fuel:false},fleet:{chips:mkFleet(),fuel:mkFleet()}};
- if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};s.aw=keep.aw||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];}
+ if(keep){s.res=keep.res;s.aktien=keep.aktien;s.total=keep.total;s.goals=keep.goals;s.mute=keep.mute;s.rep=keep.rep||0;s.stats=keep.stats||s.stats;s.theme=keep.theme||0;s.world=keep.world||0;s.pl=keep.pl||0;s.sp=keep.sp||0;s.sk=keep.sk||{};s.aw=keep.aw||{};if(keep.staff)s.staff=keep.staff;s.money=150+skv('cash');s.mstart=s.money;s.mig5=1;s.layouts=keep.layouts||[];if(keep.i4){const d=I4_DEF();s.i4=Object.assign(d,{hist:keep.i4.hist||[],cert:keep.i4.cert||{},al:keep.i4.al||1,dep:keep.i4.dep||{},rs:keep.i4.rs||d.rs,mk:0});}}
  return s;}
 /* Zustand prüfen/reparieren (Laden, Import, Wiederherstellung): keine NaN/Infinity, Level passend zur Ausbaustufe */
-function sanitizeState(){owedInit();
+function sanitizeState(){owedInit();i4Sanitize();
  /* Grundstruktur reparieren (manipulierte/unvollständige Spielstände): Statistik, Fuhrpark, Silo */
  if(!S.stats||typeof S.stats!=='object'||Array.isArray(S.stats))S.stats={};
  for(const k of ['orders','fails','collects','spent']){if(!Number.isFinite(S.stats[k]))S.stats[k]=0;}
@@ -113,7 +113,7 @@ const lvCap=i=>LVCAP[S.u[i].ct];
 const MODES={eco:{n:'Eco',cap:.7,opex:.05,wear:.6,d:'Weniger Leistung, kaum Energiekosten, seltener Störungen.'},normal:{n:'Normal',cap:1,opex:.10,wear:1,d:'Ausgewogener Betrieb.'},full:{n:'Volllast',cap:1.25,opex:.18,wear:1.6,d:'+25 % Leistung, deutlich höhere Energiekosten, mehr Störungen.'},over:{n:'Überlast',cap:1.5,opex:.30,wear:3,d:'+50 % Leistung, sehr hohe Energiekosten, viele Störungen.'}};
 const modeM=()=>MODES[S.mode]||MODES.normal;
 function setMode(m){if(!MODES[m])return;S.mode=m;dirty();SFX.up();toast('Betriebsmodus: '+MODES[m].n);render(true);}
-function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+opBonus(i))*techBonus()*(1+0.08*rl('flow'))*modeM().cap;if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c;}
+function cap(i){if(!built(i))return 0;const u=S.u[i],L=u.lv;let c=L*msMult(L)*(1+opBonus(i))*techBonus()*(1+0.08*rl('flow'))*modeM().cap;if(u.br)c*=0.3;if(modernizing(i))c*=0.4;return c*i4Cap(i);}
 const typeCap=t=>{let c=0;for(let i=0;i<S.u.length;i++)if(S.u[i].t===t)c+=cap(i);return c;};
 function lastProd(){let p=0;for(let k=0;k<PRODCHAIN.length;k++){if(typeBuilt(TI[PRODCHAIN[k]]))p=k;else break;}return PRODCHAIN[p];}
 function chainTypes(){const ids=[];for(const id of PRODCHAIN){const t=TI[id];if(!typeBuilt(t))break;ids.push(t);}for(const id of SUPPORT){const t=TI[id];if(typeBuilt(t))ids.push(t);}return ids;}
@@ -122,7 +122,7 @@ function lineQ(){let sum=0,who=-1,mn=Infinity,n=0;for(const t of chainTypes()){c
 
 /* ---------- Rohstoffpreis, Einkauf & Verkauf von Hackschnitzeln (Frühphase) ---------- */
 const chipPrice=()=>13*Math.pow(Math.max(1,typeCap(TI.annahme)),0.2)*S.cp*(1+.06*rl('mkt'));          // Marktwert je Einheit (an Anlagenstufe gekoppelt)
-const unitCost=k=>chipPrice()*(k==='chips'?0.22:0.16)*(k==='chips'?supC():1);   // Einkaufspreis je Einheit (statisch, nicht an Einnahmen gekoppelt)                                 // Einkaufspreis je Einheit
+const unitCost=k=>chipPrice()*(k==='chips'?0.22:0.16)*(k==='chips'?supC():1)*i4BuyDisc();   // Einkaufspreis je Einheit (statisch, nicht an Einnahmen gekoppelt)                                 // Einkaufspreis je Einheit
 const MKT=[{n:'Lokaler Markt',m:1.0},{n:'Regionaler Markt',m:1.25},{n:'Nationaler Markt',m:1.5},{n:'Internationaler Markt',m:1.8},{n:'Globale Großkunden',m:2.2}];
 const mktCost=t=>chipPrice()*400*Math.pow(6,t);
 const sellerCost=()=>chipPrice()*200*Math.pow(3,S.trade.seller);
@@ -207,8 +207,8 @@ function priceMult(){let m=(1+0.12*rl('price'))*(1+PBONUS[S.pl||0])*(1+0.05*skv(
  if(rl('fsc'))m*=1.15;if(rl('nat'))m*=1.25;if(rl('epd'))m*=1.4;if(now()<S.boostUntil)m*=2;return m*evMult()*qualityMult()*mktIdx();}
 let _inc=0,_incV=-1,ECO_V=0;   // Cache wird zustandsbasiert (ECO_V) statt per Echtzeit ungültig
 function ecoTouch(){ECO_V++;}
-const incomeBase=()=>halted()?0:lineQ().q*(1-orderDiv())*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;   // ohne Zahlungsrückstand
-function income(){if(_incV===ECO_V)return _inc;_incV=ECO_V;_inc=arrearsF()*incomeBase();return _inc;}
+const incomeBase=()=>halted()?0:lineQ().q*(1-orderDiv())*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE*i4Mult();   // ohne Zahlungsrückstand
+function income(){if(_incV===ECO_V)return _inc;_incV=ECO_V;_inc=arrearsF()*incomeBase()+i4Extra();return _inc;}
 function dirty(){ECO_V++;_layDirty=true;}
 /* Kasse (Füllkreis): Einnahmen laufen nur im Spiel auf, Auszahlung erst bei vollem Kreis */
 const potT=()=>45*(1+0.5*rl('stock'))*(1+0.1*skv('pot'));
@@ -284,7 +284,7 @@ function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
-function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;S.stats.maint=(S.stats.maint||0)+c2;}S.money-=fee;S.stats.maint=(S.stats.maint||0)+fee;u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
+function repair(i){const u=S.u[i];if(!u.br)return;ppInit();const f=u.fault||(u.fault=mkFault(i));const fee=partCost(f.part||'v')*2;if(S.money<fee)return SFX.err();if(f.part&&!u.rstart&&!usePart(f.part)){const c2=partCost(f.part)*3;if(S.money<fee+c2)return SFX.err();S.money-=c2;S.stats.maint=(S.stats.maint||0)+c2;}S.money-=fee;S.stats.maint=(S.stats.maint||0)+fee;i4OnRepairPaid(i,fee);u.rstart=0;u.fault=null;u.rp=0;u.chk=0;S.u[i].br=0;dirty();SFX.fix();FX.pop(i,'repariert','#fff');render(true);}
 const resSlots=()=>1+(S.aktien>=5?1:0);
 function startRes(id){const r=RES.find(x=>x.id===id),l=rl(id);if(resLocked(r)||l>=r.max||S.rq.length>=resSlots()||S.rq.some(q=>q.id===id))return SFX.err();const c=r.c(l);if(S.money<c)return SFX.err();S.money-=c;{const T=r.t(l)*1000*(1-.08*skv('res'));S.rq.push({id,end:now()+T,dur:T});}dirty();SFX.up();toast('Forschung gestartet: '+r.n+' ('+formatDuration(r.t(l))+')');render(true);}
 function speedRes(id){const q=S.rq.find(x=>x.id===id);if(!q)return;const sec=(q.end-now())/1000,c=speedCost(sec)*1.5;if(S.money<c)return SFX.err();S.money-=c;q.end=now();checkTimers();SFX.build();render(true);}
@@ -310,8 +310,8 @@ function analyze(){const out=[];const lq=lineQ();const ch=chainTypes();
  if(layoutExtra()>20)push(1,'Lange Rohr-/Bandwege (+'+Math.round(layoutExtra())+' m) kosten '+Math.round((1-layoutEff())*100)+' % Leistung. Im Baumodus Anlagen näher zusammenstellen.');
  const nt=nextType();if(nt>=0&&!anyBuilding()&&out.length<2)push(0,'Nächster Ausbau: '+TYPES[nt].n+' ('+eur(TYPES[nt].build)+').');
  out.sort((a,b)=>b.sev-a.sev);return out;}
-const opexRate=()=>income()*modeM().opex*(1-.06*rl('eff'))*opexX();
-const opexRateRaw=()=>incomeBase()*modeM().opex*(1-.06*rl('eff'))*opexX();
+const opexRate=()=>income()*modeM().opex*(1-.06*rl('eff'))*opexX()*i4OpexMult();
+const opexRateRaw=()=>incomeBase()*modeM().opex*(1-.06*rl('eff'))*opexX()*i4OpexMult();
 
 /* ---------- Rohrwege auf Gassen-Raster (kollisionsfrei) & Layout-Effizienz ---------- */
 const S4=[[0,-1],[1,0],[0,1],[-1,0]];                       // Anschlussseiten: Nord, Ost, Süd, West
@@ -395,7 +395,7 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
  const names=['Holzbau Huber','Baustoffhandel Nord','Sanierungs-GU','Baumarkt-Kette','Fertighaus Süd','Zimmerei Alpina'];
  const cl=CLASSES[Math.min(CLASSES.length-1,Math.floor(Math.random()*Math.random()*3*(1+rl('ord')/10)))],th=THICK[Math.floor(Math.random()*THICK.length)];
  const sh0=ORD_SH,tg=lq*dur*sh0*(.55+hard*.4),uRev=TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE;
- S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:tg,variant:vr.n+' '+th.mm+' mm',cls:cl.n,minq:cl.minq,reward:tg*uRev*(1.35+hard*.45)*vr.m*cl.m*th.m*(1+.08*rl('ord')),f:.9+hard*.9,exp:now()+150000});}
+ S.offers.push({id:Math.random(),cust:names[Math.floor(Math.random()*names.length)],dur,target:tg,variant:vr.n+' '+th.mm+' mm',cls:cl.n,minq:cl.minq,reward:tg*uRev*(1.35+hard*.45)*vr.m*cl.m*th.m*(1+.08*rl('ord')),f:.9+hard*.9,exp:now()+150000});if(S.i4)i4AdjustOffer(S.offers[S.offers.length-1]);}
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;o.ship=0;o.qs=0;S.bn=(S.bn||0)+1;o.bn=S.bn;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 /* ---------- Fertigwarenlager, Reservierung, Abhol-LKW (V3 §17–18) ----------
@@ -417,7 +417,7 @@ function ordersTick(dt,q,osh,t){
   const pend=Math.min(o.prog,o.target)-o.ship;
   if(!o.truck&&pend>1e-9&&(o.prog>=o.target||pend>=o.target*.5)){o.truck={eta:t+pickupDelay()*1000,amt:pend,fin:o.prog>=o.target};}
   if(o.truck&&t>=o.truck.eta){const amt=o.truck.amt,fin=o.truck.fin;o.truck=null;o.ship+=amt;const pay=shipPay(o,amt);toast((fin?'Abholung komplett: ':'Teillieferung: ')+o.cust+' +'+eur(pay));SFX.coin();
-   if(fin||o.ship>=o.target-1e-9){S.orders.splice(k,1);S.rep++;S.stats.orders++;toast('Auftrag erfüllt: '+o.cust+' · Ruf '+S.rep);SFX.up();}render(true);continue;}
+   if(fin||o.ship>=o.target-1e-9){S.orders.splice(k,1);S.rep++;S.stats.orders++;if(o.risk>0&&i4rnd()<o.risk)complain('Reklamation '+o.cust+(o.mk?' ('+I4MK[o.mk].n+')':''),o.reward*.25,'Qualität unter Marktanforderung');toast('Auftrag erfüllt: '+o.cust+' · Ruf '+S.rep);SFX.up();}render(true);continue;}
   if(t>o.end&&o.prog<o.target){const left=o.prog-o.ship;if(left>0){const pay=o.reward*(left/o.target)*.4;S.money+=pay;S.run+=pay;S.total+=pay;toast('Restware zum Notpreis verkauft: +'+eur(pay));}
    S.orders.splice(k,1);S.stats.fails++;toast('Auftrag verfehlt: '+o.cust);SFX.err();render(true);}}
 }
@@ -431,7 +431,7 @@ function payDue(kind,amount){const ow=owedInit();if(!(amount>=0))amount=0;const 
 const owedMoraleHit=()=>(S.owed&&S.owed.w>0)?15:0;
 const arrearsF=()=>{const o=S.owed&&S.owed.o>0?S.owed.o:0;if(!(o>0))return 1;const r=Math.max(1e-9,opexRateRaw()*120);return Math.max(.25,Math.min(1,1-o/r));};
 function coreTick(dt){
- apTick(dt);labTick(dt);finTick(dt);exTick(dt);
+ apTick(dt);labTick(dt);finTick(dt);exTick(dt);i4Tick(dt);
  staffTick(dt);applicantTick(dt);
  payDue('o',opexRate()*dt);
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;

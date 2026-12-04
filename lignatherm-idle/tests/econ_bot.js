@@ -1,5 +1,5 @@
 const fs=require('fs');
-const src=['game.js','staff.js','lab.js','extra.js'].map(f=>fs.readFileSync('/home/user/Yt-tk/lignatherm-idle/src/'+f,'utf8')).join('\n');
+const src=['game.js','staff.js','lab.js','extra.js','sim4.js','ind4.js'].map(f=>fs.readFileSync('/home/user/Yt-tk/lignatherm-idle/src/'+f,'utf8')).join('\n');
 const H=+process.argv[2]||40;
 const body=`
  window={};

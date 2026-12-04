@@ -1,7 +1,7 @@
 /* Deterministische Tests zu den Audit-Findings (Zeit, Abwesenheit, Mitarbeiterliste, Zahlungsrückstand, Zins, Spielstand-Validierung, Namenskollisionen).
    Läuft headless ohne Browser/Echtzeit: node tests/audit40.js */
 const fs=require('fs'),path=require('path'),cp=require('child_process');
-const src=['game.js','staff.js','lab.js','extra.js','save.js','viz.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8')).join('\n');
+const src=['game.js','staff.js','lab.js','extra.js','sim4.js','ind4.js','save.js','viz.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8')).join('\n');
 const body=`
  window={};var UI={};var localStorage=(()=>{const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);},removeItem:k=>{delete m[k];},_m:m};})();var $=()=>({innerHTML:'',classList:{add(){},remove(){},toggle(){}},appendChild(){},children:[]});
  var FX={pop(){},at(){},clear(){}},render=()=>{},performance={now:()=>(window.__p=(window.__p||0)+1000)};

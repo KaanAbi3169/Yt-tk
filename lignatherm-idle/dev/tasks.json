@@ -134,7 +134,7 @@
   },
   {
    "id": "ui",
-   "title": "Benutzeroberfläche",
+   "title": "Benutzeroberfl\u00e4che",
    "agent": "ui",
    "status": "todo",
    "progress": 0,
@@ -387,12 +387,12 @@
   },
   {
    "id": "g_geb",
-   "title": "Gebäude",
+   "title": "Geb\u00e4ude",
    "agent": "art",
    "status": "run",
    "progress": 25,
    "parent": "grafik",
-   "note": "Testscene: Backsteinfabrik (CC BY) – noch nicht ins Spiel übernommen",
+   "note": "Testscene: Backsteinfabrik (CC BY) \u2013 noch nicht ins Spiel \u00fcbernommen",
    "deps": [],
    "files": []
   },
@@ -434,7 +434,7 @@
   },
   {
    "id": "a_sk",
-   "title": "Sketchfab (CC BY) Fahrzeuge/Gebäude/Figuren",
+   "title": "Sketchfab (CC BY) Fahrzeuge/Geb\u00e4ude/Figuren",
    "agent": "asset",
    "status": "done",
    "progress": 100,
@@ -447,7 +447,7 @@
   },
   {
    "id": "a_kenney",
-   "title": "Kenney / OpenGameArt geprüft",
+   "title": "Kenney / OpenGameArt gepr\u00fcft",
    "agent": "asset",
    "status": "done",
    "progress": 100,
@@ -463,7 +463,7 @@
    "status": "blocked",
    "progress": 0,
    "parent": "assets",
-   "note": "Login nötig – nicht umgehbar",
+   "note": "Login n\u00f6tig \u2013 nicht umgehbar",
    "deps": [],
    "files": []
   },
@@ -474,7 +474,7 @@
    "status": "todo",
    "progress": 0,
    "parent": "assets",
-   "note": "keine fertigen Modelle gefunden → eigene Modelle in Blender nötig",
+   "note": "keine fertigen Modelle gefunden \u2192 eigene Modelle in Blender n\u00f6tig",
    "deps": [],
    "files": []
   },
@@ -496,7 +496,7 @@
    "status": "done",
    "progress": 100,
    "parent": "blender",
-   "note": "bpy 5.3.0 per uv installiert (/tmp/bpyenv) – Headless-Blender-Python nutzbar",
+   "note": "bpy 5.3.0 per uv installiert (/tmp/bpyenv) \u2013 Headless-Blender-Python nutzbar",
    "deps": [],
    "files": [],
    "updated": "2026-12-03T22:03:27.301Z"
@@ -555,7 +555,7 @@
    "status": "done",
    "progress": 100,
    "parent": "mitarbeiter",
-   "note": "im Spiel; wird durch Profi-Modell abgelöst",
+   "note": "im Spiel; wird durch Profi-Modell abgel\u00f6st",
    "deps": [],
    "files": [
     "src/organic.js",
@@ -569,7 +569,7 @@
    "status": "opt",
    "progress": 50,
    "parent": "mitarbeiter",
-   "note": "Animationen vorhanden (UAL, CC0); wartet auf Universal Base Characters (echte Kleidung) – gleiches Skelett",
+   "note": "Animationen vorhanden (UAL, CC0); wartet auf Universal Base Characters (echte Kleidung) \u2013 gleiches Skelett",
    "deps": [],
    "files": [],
    "updated": "2026-12-04T07:57:51.805Z"
@@ -581,7 +581,7 @@
    "status": "done",
    "progress": 100,
    "parent": "testing",
-   "note": "tests/run_logic.sh grün (zuletzt vor Commit 9b07f32)",
+   "note": "tests/run_logic.sh gr\u00fcn (zuletzt vor Commit 9b07f32)",
    "deps": [],
    "files": []
   },
@@ -592,7 +592,7 @@
    "status": "done",
    "progress": 100,
    "parent": "testing",
-   "note": "grün",
+   "note": "gr\u00fcn",
    "deps": [],
    "files": []
   },
@@ -625,7 +625,7 @@
    "status": "blocked",
    "progress": 0,
    "parent": "performance",
-   "note": "nur auf Gerät möglich",
+   "note": "nur auf Ger\u00e4t m\u00f6glich",
    "deps": [],
    "files": []
   },
@@ -682,7 +682,7 @@
    "status": "done",
    "progress": 100,
    "parent": "kollision",
-   "note": "W3.fitUnit/W3.fits (frühere Arbeit)",
+   "note": "W3.fitUnit/W3.fits (fr\u00fchere Arbeit)",
    "deps": [],
    "files": []
   },
@@ -710,7 +710,7 @@
   },
   {
    "id": "e_env",
-   "title": "Gelände/Vegetation realistischer",
+   "title": "Gel\u00e4nde/Vegetation realistischer",
    "agent": "env",
    "status": "todo",
    "progress": 0,
@@ -754,7 +754,7 @@
   },
   {
    "id": "c_test",
-   "title": "Automatische Platzierungstests (alle Anlagen × Drehungen × Ausbaustufen)",
+   "title": "Automatische Platzierungstests (alle Anlagen \u00d7 Drehungen \u00d7 Ausbaustufen)",
    "agent": "nav",
    "status": "todo",
    "progress": 0,
@@ -795,93 +795,436 @@
    "note": "",
    "deps": [],
    "files": []
+  },
+  {
+   "id": "ind4",
+   "title": "Industrial Simulation 4.0",
+   "agent": "dev",
+   "status": "run",
+   "progress": 62,
+   "parent": "core",
+   "note": "Kapitel 41: siehe Zweige. Alle Bausteine automatisch getestet; keine iPhone-Messung.",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "i4_state",
+   "title": "Machine State Management",
+   "agent": "dev",
+   "status": "done",
+   "progress": 90,
+   "parent": "ind4",
+   "note": "10 Zust\u00e4nde, \u00dcbergangstabelle, Anfahr-/Abfahrketten (Energie/Dampf), Freigabe, Auto-Anfahrt ab Automatisierungslevel 2; tests/ind4.js",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_hmi",
+   "title": "Interactive HMI",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Je Anlage 7\u20139 Parameter aus echten Simulationswerten, Sollwert-Regler, Trend (Soll/Ist/Warn/St\u00f6rung). Keine eigene Filteranlage (Typ fehlt noch).",
+   "deps": [],
+   "files": [
+    "src/ind4ui.js"
+   ]
+  },
+  {
+   "id": "i4_oee",
+   "title": "OEE Analytics",
+   "agent": "dev",
+   "status": "run",
+   "progress": 85,
+   "parent": "ind4",
+   "note": "OEE je Anlage + Linie (Engpass-Basis), Verlustanalyse. Verkn\u00fcpfung mit Industrieassistent nur teilweise.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_plan",
+   "title": "Production Planning",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "Qualit\u00e4tsklasse, Priorit\u00e4ten/Lastmanagement bei Dampfmangel, Erwartungswerte. Produktwahl/Rohstoffwahl nicht umgesetzt.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_mod",
+   "title": "Machine Modernization",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "15 Komponenten (Refiner/Energie/Presse + allgemein), Kategorien gegen Stapeln, Wartungskosten. Keine 3D-\u00c4nderung an der Maschine.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_ovh",
+   "title": "General Overhaul",
+   "agent": "dev",
+   "status": "done",
+   "progress": 80,
+   "parent": "ind4",
+   "note": "Revision + Inbetriebnahme (5 Phasen), Technologen verk\u00fcrzen/senken Fehlerrisiko.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_red",
+   "title": "Redundant Systems",
+   "agent": "dev",
+   "status": "done",
+   "progress": 75,
+   "parent": "ind4",
+   "note": "6 Reserveaggregate mit Kosten/Unterhalt/Umschaltzeit/Verschlei\u00df.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_dept",
+   "title": "Management Departments",
+   "agent": "dev",
+   "status": "run",
+   "progress": 65,
+   "parent": "ind4",
+   "note": "10 Abteilungen (Stufe 1\u20135) mit konkreten Wirkungen (Einkaufspreis, Reklamation, Krankheit, Zertifikate, KI/Automatisierung). Nicht alle Teilfunktionen aus 41.9 (z. B. Lieferantenverhandlung, Urlaubsplanung).",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_evo",
+   "title": "Company Evolution",
+   "agent": "dev",
+   "status": "run",
+   "progress": 55,
+   "parent": "ind4",
+   "note": "5 Stufen sichtbar als Geb\u00e4ude \u00f6stlich des Werks, Solarfeld, Bahn. Geb\u00e4ude sind einfache Platzhalter-Quader, keine Profi-Architektur.",
+   "deps": [],
+   "files": [
+    "src/ind4w.js"
+   ]
+  },
+  {
+   "id": "i4_used",
+   "title": "Used Machinery Market",
+   "agent": "dev",
+   "status": "run",
+   "progress": 80,
+   "parent": "ind4",
+   "note": "Seeded Angebote, Inspektion, Kauf, Wiederverkauf \u2264 60 % der Investition. Aufbereitung/Ersatzteilverf\u00fcgbarkeit fehlen.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_acq",
+   "title": "Company Acquisition",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "Fiktive Betriebe, Tochter-Ertrag begrenzt, Modernisieren/Integrieren. Mitarbeiter-/Vertrags\u00fcbernahme vereinfacht.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_energy",
+   "title": "Energy Management",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Strom getrennt von Dampf; Solar (Tag/Wetter), Biomasse, Reststoff, W\u00e4rmer\u00fcckgewinnung, Speicher (vereinfacht), Netz mit Preis.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_rail",
+   "title": "Railway Logistics",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Gleis, Verladebahnhof, Waggons, Fahrplan, animierter Zug, Entladung bezahlt wie LKW. Keine Fertigwaren-Verladung.",
+   "deps": [],
+   "files": [
+    "src/ind4w.js"
+   ]
+  },
+  {
+   "id": "i4_trade",
+   "title": "International Trade",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "5 M\u00e4rkte mit Preis/Qualit\u00e4t/Transport/Frist/Wettbewerb/Zertifikat, Reklamationsrisiko.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_ins",
+   "title": "Insurance",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "5 Policen (Laufzeit, Wartezeit, Selbstbeteiligung, Grenze, Ausschluss); angebunden: Reparatur. Fahrzeug-/Liefer-/BU-Sch\u00e4den noch ohne Ausl\u00f6ser.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_pred",
+   "title": "Predictive Maintenance",
+   "agent": "dev",
+   "status": "done",
+   "progress": 80,
+   "parent": "ind4",
+   "note": "Hazard-Rate (Verschlei\u00df, Last, Wartung, Betriebsstunden, Reparaturen) f\u00fcr die St\u00f6rungsauswahl, verrauschte Prognose.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_twin",
+   "title": "Digital Twin",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "14 Ebenen als Overlay auf der echten 3D-Welt, Symbole + Text + farbenblindfreie Palette, Materialflusslinien. Keine transparenten Geb\u00e4udeansichten.",
+   "deps": [],
+   "files": [
+    "src/ind4ui.js"
+   ]
+  },
+  {
+   "id": "i4_ai",
+   "title": "Intelligent Management AI",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Lokale Regel-/Priorit\u00e4ten-KI mit Budget/Personal/Berechtigung, 4 Modi; Aufgaben: Anfahren, Reparatur, Wartung, Revision.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_workers",
+   "title": "Web Workers",
+   "agent": "dev",
+   "status": "todo",
+   "progress": 0,
+   "parent": "ind4",
+   "note": "Nicht umgesetzt: Tick-Kosten gering, Offline-Einzeldatei; kein gemessener Nutzen.",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "i4_hash",
+   "title": "Spatial Hashing",
+   "agent": "dev",
+   "status": "test",
+   "progress": 40,
+   "parent": "ind4",
+   "note": "SpatialHash-Baustein getestet (insert/remove/update, gegen Brute Force); noch nicht im Dekorsystem eingesetzt.",
+   "deps": [],
+   "files": [
+    "src/sim4.js"
+   ]
+  },
+  {
+   "id": "i4_event",
+   "title": "Event-driven Architecture",
+   "agent": "dev",
+   "status": "run",
+   "progress": 50,
+   "parent": "ind4",
+   "note": "EventBus (Rekursions-/Doppel-/Fehlerschutz) invalidiert Caches; bisher nur in ind4 genutzt.",
+   "deps": [],
+   "files": [
+    "src/sim4.js"
+   ]
+  },
+  {
+   "id": "i4_dirty",
+   "title": "Dirty Flags",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "ECO_V + i4Cache (oee/twin/eco) mit Ereignis-Invalidierung.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_det",
+   "title": "Deterministic Simulation",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "Gespeicherter xorshift-Zustand (S.i4.rs) f\u00fcr alle i4-Zuf\u00e4lle; Altsystem (Math.random) noch nicht umgestellt.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_stream",
+   "title": "Asset Streaming",
+   "agent": "dev",
+   "status": "todo",
+   "progress": 15,
+   "parent": "ind4",
+   "note": "Nur Retry/Fallback/Sharing; kein LOD-Streaming.",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "i4_adapt",
+   "title": "Adaptive Graphics",
+   "agent": "dev",
+   "status": "done",
+   "progress": 40,
+   "parent": "ind4",
+   "note": "Bestehende adaptive Qualit\u00e4t (W3.render) unver\u00e4ndert; sim4.AdaptiveQuality getestet, nicht eingebaut.",
+   "deps": [],
+   "files": [
+    "src/world3.js"
+   ]
+  },
+  {
+   "id": "i4_ci",
+   "title": "CI/CD",
+   "agent": "dev",
+   "status": "todo",
+   "progress": 10,
+   "parent": "ind4",
+   "note": "Lokale Pipeline tests/*.js; GitHub-Actions-Datei nur als Vorlage (nicht aktiviert).",
+   "deps": [],
+   "files": []
   }
  ],
  "agents": {
   "lead": {
    "name": "Lead Developer",
-   "scope": "Koordination, Architektur, Übernahme",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "scope": "Koordination, Architektur, \u00dcbernahme",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "res": {
    "name": "Resource & Model Manager",
    "scope": "Modell-/Tokenwahl",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "art": {
    "name": "Art Director",
    "scope": "Grafikstandard",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "asset": {
    "name": "Asset Procurement",
    "scope": "Recherche, Lizenz, Download",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "blender": {
    "name": "3D & Blender",
    "scope": "Modelle bearbeiten/optimieren",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "env": {
    "name": "Environment & Map",
-   "scope": "Gelände, Straßen",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "scope": "Gel\u00e4nde, Stra\u00dfen",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "render": {
    "name": "Rendering & Graphics",
    "scope": "Three.js, PBR, Licht",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "ui": {
    "name": "UI/UX",
-   "scope": "Menüs, Designsystem",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "scope": "Men\u00fcs, Designsystem",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "sim": {
    "name": "Gameplay & Industrial Sim",
    "scope": "Produktion",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "eco": {
    "name": "Economy & Balancing",
    "scope": "Wirtschaft",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "npc": {
    "name": "NPC & Animation",
    "scope": "Mitarbeiter",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "nav": {
    "name": "Logistics, Navigation & Collision",
    "scope": "Wege, Footprints",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "qa": {
    "name": "Bug Hunter & QA",
    "scope": "Tests, Bugs",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "vqa": {
    "name": "Visual QA",
    "scope": "Screenshots",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "perf": {
    "name": "Performance",
    "scope": "FPS, Budgets",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "res2": {
    "name": "Research & Innovation",
    "scope": "Recherche",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   },
   "git": {
    "name": "Git, Docs & Release",
    "scope": "Commits, Doku",
-   "model": "nicht einzeln belegt – Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
   }
  }
 }
