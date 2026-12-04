@@ -174,7 +174,12 @@ function proTrucks(){const G=W3.glb;if(!G.prop_truck||!G.prop_trailer)return;
   const tm=W3.fitLong(G.prop_truck.scene,5.6,.6,TRUCK_FLIP);g.add(tm);
   const tl=W3.fitLong(G.prop_trailer.scene,6.2,0,!TRUCK_FLIP);tl.position.y=-.95;tr.add(tl);});
  W3.shadowDirty=true;}
-W3.glbHooks.push(proTrucks);proTrucks();
+function proYard(){const G=W3.glb;
+ if(G.prop_loader)vehicles.loaders.forEach(v=>{if(v.pro)return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});v.arm.visible=false;g.add(W3.fitLong(G.prop_loader.scene,6.4,-2.6,LOADER_FLIP));});
+ if(G.prop_forklift)vehicles.forks.forEach(v=>{if(v.pro)return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});g.add(W3.fitLong(G.prop_forklift.scene,3.1,-1.4,FORK_FLIP));});
+ W3.shadowDirty=true;}
+const LOADER_FLIP=0,FORK_FLIP=true;
+W3.glbHooks.push(proTrucks,proYard);proTrucks();proYard();
 for(let k=0;k<3;k++){const g=makeLoader();g.visible=false;scene.add(g);vehicles.loaders.push({g,ph:k*.33,arm:g.userData.arm});}
 for(let k=0;k<3;k++){const g=makeFork();g.visible=false;scene.add(g);vehicles.forks.push({g,ph:k*.37,pal:g.userData.pal});}
 const LANE={chips:{x:43.4,dir:1},fuel:{x:46.4,dir:1}};
