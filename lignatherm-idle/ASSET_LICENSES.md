@@ -18,3 +18,7 @@ Tools: `tools/procure.py` (Poly Haven, Katalog `assets/catalog.json`), `tools/op
 
 ## Universal Animation Library [Standard] – Quaternius (CC0 1.0)
 Quelle: https://quaternius.itch.io/universal-animation-library · hochgeladen vom Nutzer · Datei `assets/animations/ual_subset_mannequin.glb` (Auswahl/Umbenennung der Clips per `tools/anim_subset.mjs`: idle, walk, work=Interact, inspect=Idle_Torch, repair=Fixing_Kneeling, clean=Push, carry=Walk_Formal). Keine Namensnennung nötig.
+
+## Universal Base Characters [Standard] (Quaternius)
+- Quelle: https://quaternius.itch.io/universal-base-characters — Lizenz CC0 (License_Standard.txt im Paket).
+- Verwendet: Superhero_Male_FullBody (Körper, Augen, Brauen); Warnweste/Helm in `scripts/build_worker.py` selbst ergänzt; Animationen aus Universal Animation Library (CC0). Ergebnis: `models/worker.glb`.
