@@ -25,3 +25,4 @@ Quelle: https://quaternius.itch.io/universal-animation-library · hochgeladen vo
 
 ## Im Spiel verwendete Props (models/prop_*.glb)
 Gabelstapler (louis-muir, CC BY), Fass, Kiste, Stromgenerator, Schaltkasten (Poly Haven, CC0) — Lagerecke am Tor, siehe Abschnitte oben.
+- LKW im Spiel: MAN TGX V8 (DevPoly3D, CC BY) + Truck Trailer (cmitche1, CC BY), Texturen auf 512 px, ohne Normalmaps (models/prop_truck.glb, prop_trailer.glb).

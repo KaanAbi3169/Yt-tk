@@ -166,6 +166,15 @@ function makeFork(){
  const pm=pal.mesh();g.add(pm);g.userData.pal=pm;g.add(blob(1.8,3.0,.2));return g;}
 const truckVars=[['#d93a3a','#f4f6fa'],['#2f6fb5','#e8f0fa'],['#e8a02a','#f6f1e2'],['#2a8a42','#eef5ee'],['#7a4bc4','#f1ecf8'],['#1f9db0','#e6f3f6'],['#c9c9d1','#ffffff'],['#e05a8a','#f9eef2']];
 for(let k=0;k<12;k++){const v=truckVars[k%8],g=makeTruck(v[0],v[1]);g.visible=false;scene.add(g);vehicles.trucks.push({g,on:false,kind:'',x:0,z:0,state:'',t:0,tr:g.userData.tr});}
+/* Profi-LKW (prop_truck/prop_trailer, CC BY): ersetzt Zugmaschine und Auflieger, Kippgelenk bleibt */
+const TRUCK_FLIP=false;
+function proTrucks(){const G=W3.glb;if(!G.prop_truck||!G.prop_trailer)return;
+ vehicles.trucks.forEach(v=>{if(v.pro)return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+  const tr=v.tr;while(tr.children.length){const o=tr.children[0];tr.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();});}
+  const tm=W3.fitLong(G.prop_truck.scene,5.6,.6,TRUCK_FLIP);g.add(tm);
+  const tl=W3.fitLong(G.prop_trailer.scene,6.2,0,!TRUCK_FLIP);tl.position.y=-.95;tr.add(tl);});
+ W3.shadowDirty=true;}
+W3.glbHooks.push(proTrucks);proTrucks();
 for(let k=0;k<3;k++){const g=makeLoader();g.visible=false;scene.add(g);vehicles.loaders.push({g,ph:k*.33,arm:g.userData.arm});}
 for(let k=0;k<3;k++){const g=makeFork();g.visible=false;scene.add(g);vehicles.forks.push({g,ph:k*.37,pal:g.userData.pal});}
 const LANE={chips:{x:43.4,dir:1},fuel:{x:46.4,dir:1}};
