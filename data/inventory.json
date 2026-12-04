@@ -2278,7 +2278,7 @@
     {
       "id": "N007",
       "format": "wissen",
-      "status": "ready",
+      "status": "scheduled",
       "created": "2026-11-24T13:35:14.130171+01:00",
       "source": "kinetic",
       "topic": "Handy über Nacht laden: schadet das dem Akku?",
@@ -2292,14 +2292,18 @@
       "text_tiktok": "Lädst du nachts? Schreib es in die Kommentare 👇 #handy #akku #technik #tipps #fürdich",
       "text_youtube": "Moderne Handys stoppen bei 100 Prozent, trotzdem belastet stundenlanges Verharren auf voller Ladung die Lithium-Ionen-Akkus. Optimiertes Laden hilft. Lädst du nachts? 👇\n\nQuellen: Netzwelt, Mimikama, Utopia, GIGA. Stimme und Grafiken mit KI erstellt.\n\n#shorts #handy #akku #technik #wusstestdu",
       "scenes": 7,
-      "buffer": {},
+      "buffer": {
+        "tiktok": "6b125996f33bf60cfdb4433b",
+        "youtube": "6b1259967081b199b50baec0"
+      },
       "group": "kin-tech",
       "sources": [
         "https://www.netzwelt.de/news/217415-mythos-akkuschaden-naechtliche-aufladen-handys-wirklich-schaedlich.html",
         "https://www.mimikama.org/akku-mythos-naechtliches-laden-schadet-nicht/",
         "https://utopia.de/ratgeber/handy-nachts-laden-energie-mythen/",
         "https://www.techbook.de/mobile-lifestyle/smartphone/handy-akku-laden-schaden"
-      ]
+      ],
+      "due": "2026-12-05T10:00:00+01:00"
     },
     {
       "id": "E002",
