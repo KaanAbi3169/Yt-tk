@@ -236,6 +236,9 @@ function buildVeg(){
  for(let zz=-260;zz<56;zz+=9+r()*7){const x=44+(r()<.5?-1:1)*(8.5+r()*2.5);if(riverD(x,zz)<14)continue;place(x+(r()-.5),zz,r()<.7?2:1,.9+r()*.4);}
  // Sträucher im Umfeld des Werks
  for(let i=0;i<260;i++){const a=r()*6.28,rr=70+r()*60;const x=Math.cos(a)*rr*1.2,z=Math.sin(a)*rr;if(!okTree(x,z)||Math.abs(x)<66&&Math.abs(z)<62)continue;bush.push([x,hgt(x,z),z,.6+r()*.7,r()*6]);}
+ // Büsche und Gehölzgruppen am Südrand/Westrand des Zauns (Wiese war dort flach)
+ for(let g=0;g<26;g++){const south=r()<.6;const cx=south?-78+r()*140:-74-4-r()*14,cz=south?66+4+r()*18:-58+r()*118;if(roadD(cx,cz)<9||riverD(cx,cz)<14)continue;
+  const n=3+Math.floor(r()*5);for(let i=0;i<n;i++){const x=cx+(r()-.5)*9,z=cz+(r()-.5)*7;if(roadD(x,z)<8)continue;if(r()<.22)place(x,z,r()<.5?2:3,.7+r()*.5);else bush.push([x,hgt(x,z),z,.7+r()*.9,r()*6]);}}
  const dummy=new THREE.Object3D();const col=new THREE.Color();const made=[];
  const inst=(geo,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.userData.n=arr.length;im.userData.sh=!!shadow;im.receiveShadow=false;
   arr.forEach((a,i)=>{dummy.position.set(a[0],a[1]-.15,a[2]);dummy.rotation.set(0,a[4],0);const s=a[3];dummy.scale.set(s,s*(.9+((i*7)%10)/50),s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);

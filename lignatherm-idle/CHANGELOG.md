@@ -1,3 +1,9 @@
+## Asset-Offensive (Dezember 2026)
+- Arbeiter: Quaternius Base Characters + Universal Animation Library (CC0) → `models/worker.glb`, Rollenfärbung nach Materialnamen.
+- Fahrzeuge/Props/Gebäude als GLB eingebunden (LKW, Radlader, Gabelstapler, Lagerecke, Pförtnerhaus, Trafohäuser); Wasserturm und Bürogebäude selbst modelliert.
+- Shader: Rost/Öl/Staub an Metall; leere Bauflächen als ruhiger Schotter; Büsche und Baumgruppen am Süd-/Westrand.
+- Fixes: ein Radlader ohne Sprung-Drehung, Kofferauflieger kippt nicht mehr (Rütteln beim Abladen).
+
 # Änderungsprotokoll (V3-Abschnitt dieser Session)
 
 - **Wirtschaft:** statische Rohstoffpreise (nicht mehr an Einnahmen gekoppelt), Lieferantenkredit als Verbindlichkeit, Buchhaltung (GuV/Bilanz), Kassenautomatik. Behebt das „verschwindende Geld“.
