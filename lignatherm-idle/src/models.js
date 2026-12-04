@@ -6,7 +6,7 @@
 W3.glb={};W3.glbHooks=[];W3.glbReq=[];W3.glbPlaced={};
 W3.hasModel=n=>typeof MODELDATA!=='undefined'&&!!MODELDATA[n];
 const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;};
-function prep(g,nm){const prop=/^prop_/.test(nm||'');g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;
+function prep(g,nm){const prop=/^(prop|building)_/.test(nm||'');g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;
   if(prop&&o.material.isMeshStandardMaterial){const M=o.material;M.metalness=Math.min(M.metalness,.35);M.emissive=new THREE.Color(1,1,1);M.emissiveMap=M.map||null;if(!M.map)M.emissive.copy(M.color).multiplyScalar(.9);M.emissiveIntensity=.3;}}}});}
 /* Modell-Klon, Längsachse auf Z gedreht, Länge L, Unterkante y=0, Mitte x=0, z von z0 bis z0+L */
 W3.fitLong=function(src,L,z0,flip){const m=src.clone(true),w=new THREE.Group();w.add(m);const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());if(typeof flip==='number')w.rotation.y=flip;else if(sz.x>sz.z)w.rotation.y=Math.PI/2*(flip?-1:1);else if(flip)w.rotation.y=Math.PI;w.updateMatrixWorld(true);

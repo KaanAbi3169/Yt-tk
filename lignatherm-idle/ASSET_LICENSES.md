@@ -27,3 +27,6 @@ Quelle: https://quaternius.itch.io/universal-animation-library · hochgeladen vo
 Gabelstapler (louis-muir, CC BY), Fass, Kiste, Stromgenerator, Schaltkasten (Poly Haven, CC0) — Lagerecke am Tor, siehe Abschnitte oben.
 - LKW im Spiel: MAN TGX V8 (DevPoly3D, CC BY) + Truck Trailer (cmitche1, CC BY), Texturen auf 512 px, ohne Normalmaps (models/prop_truck.glb, prop_trailer.glb).
 - Radlader (doty_aecom, CC BY) und Gabelstapler als Fahrzeuge im Spiel: models/prop_loader.glb, prop_forklift.glb.
+- Pförtnerhaus im Spiel: „Guard Booth with interior“ (castleonsandYT, CC BY) → models/building_gatehouse.glb.
+- Trafohäuser im Spiel: „Transformer Substation“ (Ivan-Kanaev, CC BY) → models/building_substation.glb.
+- Geprüft und verworfen: Modern Office Building (Bl4ckGh0st) – Hochhaus, passt nicht zum Bürogebäude; Bürogebäude bleibt prozedural.
