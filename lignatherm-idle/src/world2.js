@@ -207,6 +207,16 @@ function presse(t){const c=newCtx(),mb=new MB();const ph=8+t;
  c.emit.push({x:-4.8,y:ph*.5,z:3.4,kind:'steam',rate:2.0});c.emit.push({x:4.2,y:4,z:3.4,kind:'steam',rate:1.5});c.emit.push({x:0,y:ph-1,z:3.4,kind:'steam',rate:1.1});
  c.top=ph+4;c.beacon=[0,ph+3.4,0];c.grp.add(mb.mesh());return c;}
 /* ======================= 8. Diagonalsäge / Profilieren / Verpackung ======================= */
+
+/* Betriebsdetails (Signalsäule, Schaltschrank mit Display, Kabeltrasse, Feuerlöscher, Warnmarkierung) – für die schlichteren Anlagen */
+function plantDetails(mb,o){o=o||{};const cx=o.cx??4.2,cz=o.cz??-4.0,rot=o.ry||0;
+ mb.B(cx,0,cz,1.3,2.2,.7,'#e8edf3',rot);mb.B(cx,0,cz,1.34,.18,.74,'#59606d',rot);mb.B(cx,2.2,cz,1.4,.1,.8,'#aeb7c4',rot);
+ mb.B(cx-.3,1.35,cz+.37,.5,.32,.04,'#7fd0ff',rot,true);for(let i=0;i<4;i++)mb.B(cx+.22,1.5-i*.18,cz+.37,.16,.1,.04,['#5fd07a','#f2c12a','#d83a2a','#5fd07a'][i],rot,true);
+ const sx=o.sx??-4.4,sz=o.sz??-4.2;mb.C(sx,0,sz,.07,2.6,'#59606d',8);mb.C(sx,2.6,sz,.16,.28,'#d83a2a',10);mb.C(sx,2.88,sz,.16,.28,'#f2c12a',10);mb.C(sx,3.16,sz,.16,.28,'#5fd07a',10);
+ mb.B(sx,.1,sz,.5,.1,.5,'#2a2d36');
+ if(o.tray)mb.B(o.tray[0],o.tray[1],o.tray[2],o.tray[3],.12,.4,'#8d939d');
+ mb.B(sx+.9,0,sz+.1,.4,.9,.3,'#c93a30');mb.B(sx+.9,.5,sz+.26,.2,.2,.04,'#ffffff');
+ if(o.hz)K.hazard(mb,o.hz[0],.06,o.hz[1],o.hz[2],o.hz[3]);}
 function saege(t){const c=newCtx(),mb=new MB();
  // Hallenrahmen mit Dach (rückseitig), Rollenbahn vorne
  for(const [x,z] of [[-4.2,-3.2],[4.2,-3.2],[-4.2,1.2],[4.2,1.2]])mb.B(x,0,z,.28,5.8,.28,'#7b6a5c');
@@ -226,6 +236,7 @@ function saege(t){const c=newCtx(),mb=new MB();
  K.pipe(mb,2.7,3.2,-2.4,-3.3,3.2,-2.4,.4,ALU);K.pipe(mb,-3.3,3.2,-2.4,-3.3,6.8,-2.4,.4,ALU);K.cyclone(mb,-3.3,3.6,-3.5,.85,2.6);mb.B(-3.3,0,-3.5,1.6,1.4,1.7,'#d9a85c');mb.B(-3.3,1.4,-3.5,1.7,.1,1.8,'#a97e3d');
  if(t>=1)K.mast(mb,4.6,4.5,7);if(t>=2)K.solar(mb,0,6.2,-1.0,8,4.4,6);
  c.emit.push({x:-3.3,y:6.6,z:-3.5,kind:'steam',rate:.5});
+ plantDetails(mb,{cx:4.0,cz:-3.9,sx:-4.6,sz:1.9,tray:[0,5.5,-3.9,8.2],hz:[0,2.6,9.0,.5]});
  c.top=8;c.beacon=[0,7.4,-1];c.grp.add(mb.mesh());return c;}
 /* ======================= 9. Fertigwarenlager mit Verladung ======================= */
 function lager(t){const c=newCtx(),mb=new MB();const hh=6.8+t*.6;
@@ -291,6 +302,7 @@ function profil(t){const c=newCtx(),mb=new MB();
  mb.B(4.2,0,-1.6,1.4,2.0,.9,'#e8edf3');mb.B(4.2,1.0,-1.14,1.0,.5,.05,'#7fd0ff',0,true);
  if(t>=1)K.mast(mb,4.8,4.3,7);if(t>=2)K.solar(mb,0,3.55,-1.8,5.4,2.4,5);
  c.emit.push({x:-3.6,y:7.1,z:-1.8,kind:'steam',rate:.5});
+ plantDetails(mb,{cx:4.2,cz:-4.0,sx:-4.6,sz:3.2,hz:[0,3.0,9.0,.5]});
  c.top=8;c.beacon=[0,6,-1.8];c.grp.add(mb.mesh());return c;}
 /* ======================= Verpackung & Palettierung ======================= */
 function verpack(t){const c=newCtx(),mb=new MB();
@@ -314,7 +326,8 @@ function verpack(t){const c=newCtx(),mb=new MB();
  mb.B(3.0,0,3.4,.3,3.4,.3,'#6c7a8f');const car=new MB();car.B(0,0,0,.45,.6,.4,'#f2f5f9');car.B(0,.3,-.4,.1,.1,.8,'#c9d8e8');part(c,car,2.7,.8,3.4,{k:'lift',amp:1.8,util:true});
  mb.B(-1.4,0,3.4,1.4,.28,1.0,'#59606d');mb.B(-3.0,.9,3.4,.2,.2,.2,'#59606d');
  if(t>=1)K.mast(mb,4.8,4.3,7);if(t>=2)K.solar(mb,-1.0,3.2,-.6,6.0,3.4,5);
- c.top=7;c.beacon=[0,5.0,0];c.grp.add(mb.mesh());return c;}
+ c.top=7;c.beacon=[0,5.0,0];plantDetails(mb,{cx:4.2,cz:-4.0,sx:-4.6,sz:-3.6,hz:[0,3.4,9.0,.5]});
+ c.grp.add(mb.mesh());return c;}
 /* ======================= Bauplatz ======================= */
 function plot(next){const c=newCtx(),mb=new MB();
  mb.B(0,0,0,9.0,.1,9.0,next?'#cfc9a0':'#aab0a2');
