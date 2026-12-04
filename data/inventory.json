@@ -3054,7 +3054,7 @@
     {
       "id": "E006",
       "format": "lang",
-      "status": "scheduled",
+      "status": "posted",
       "created": "2026-12-01T02:38:17.383517+01:00",
       "source": "kinetic",
       "topic": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Sozialabgaben, Steuern, Energie (Stand 30.11.2026)",
@@ -3086,7 +3086,8 @@
         "https://www.bundestag.de/dokumente/textarchiv/2026/kw39-de-brennstoffemissionshandelsgesetz-1211312",
         "https://blogs.pwc.de/de/steuern-und-recht/article/256630/bundeskabinett-bundeszuschuss-fuer-niedrigere-stromkosten/"
       ],
-      "due": "2026-12-03T16:00:00+01:00"
+      "due": "2026-12-03T16:00:00+01:00",
+      "public_url": "https://www.youtube.com/watch?v=9mh8mQ_esDo"
     },
     {
       "id": "N031",
