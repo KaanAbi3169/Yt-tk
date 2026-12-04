@@ -1,5 +1,11 @@
 # Routine: Produktion (täglich nachts)
 
+> **AB 04.12.2026 GILT ZUERST:** Auf Anweisung des Inhabers wird **nur noch die Serie „Verschwörungsakte“** produziert
+> (Regeln, erlaubte und gesperrte Themen: `docs/VERSCHWOERUNGSAKTE.md`, vollständig lesen). Wissen, Was wäre wenn, Horror
+> und lange Videos werden **nicht mehr neu produziert**; fertige Videos im Vorrat dürfen noch gepostet werden.
+> Pro Lauf höchstens 3 Akten-Videos (bisherige Pipeline, z. B. `content_kin`, Gruppe `kin-akte`, Badge „VERSCHWÖRUNGSAKTE“).
+> Die Sperren in `yt_tk/topics.py` (Rothschild, Illuminati, Politik, Anschläge …) bleiben bewusst bestehen.
+
 Ziel: Pro Format immer mindestens 3 fertige, geprüfte Videos im Vorrat.
 
 ## 0. Vorbereitung

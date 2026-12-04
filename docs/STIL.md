@@ -1,6 +1,7 @@
 # Stil-Leitfaden (verbindlich für jedes Skript)
 
 ## Allgemein
+- **Seit 04.12.2026 einziges neues Format: „Verschwörungsakte“** – Regeln in `docs/VERSCHWOERUNGSAKTE.md` (gehen bei Widerspruch vor).
 - Sprache: natürliches Deutsch (Du-Form), kurze Sätze, keine Füllwörter. Zahlen als Wörter, wenn sie gesprochen werden („drei Uhr siebzehn“).
 - Erster Satz = Hook (Neugier, Widerspruch, Gefahr oder direkte Ansprache). Kein „Hallo“, kein Intro.
 - Jedes Video endet mit einem Call-to-Action (Kommentar-Frage, A/B, Folgen).
