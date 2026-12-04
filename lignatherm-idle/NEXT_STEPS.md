@@ -13,3 +13,4 @@ Nach jedem Schritt: `tests/run_logic.sh`, `tests/smoke.js`, `tests/fuzz.js`, dan
 ## Stand 4.12.2026 (Prüfung)
 - Qualitätsstufen (niedrig–ultra) und adaptive Anpassung (Frame-Zeit-Fenster) existieren bereits in `world3.js` (`W3.setQuality`); Vegetation/Büsche skalieren mit.
 - LKW-Abladen im Spiel (Headless, 3 Frames) geprüft: Auflieger fest am Zug, gerade Ausrichtung, kein Kippen. Keine Messung auf dem iPhone.
+- Arbeiter (Prüfung 4.12.): `worker.glb` hat bereits Warnweste mit Reflexstreifen, Schutzhelm, Handschuhe, Stiefel; Rollen unterscheiden sich per Farbe (z. B. orange Overall bei Mechanikern). Im Spielzoom wirken sie stimmig; weiter verbesserbar wären Detailmodelle (Overall-Schnitt, Werkzeuge) nur mit eigenem Modellieraufwand.
