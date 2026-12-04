@@ -9,11 +9,14 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const firstUnit=t=>S.u.findIndex(u=>u.t===t);
 const firstBuilt=t=>S.u.findIndex((u,i)=>u.t===t&&built(i));
 W3.firstUnit=firstUnit;W3.firstBuilt=firstBuilt;
-function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map&&o.material!==W3.MAT){o.material.map.dispose();o.material.dispose();}});}
+/* gibt nur EIGENE Ressourcen frei; gemeinsam genutzte (W3.share, W3.MAT) bleiben erhalten */
+const TEXKEYS=['map','emissiveMap','normalMap','roughnessMap','metalnessMap','aoMap','alphaMap'];
+function disposeGroup(g){g.traverse(o=>{if(o.geometry&&!W3.isShared(o.geometry))o.geometry.dispose();
+ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||m===W3.MAT||W3.isShared(m))return;TEXKEYS.forEach(k=>{const t=m[k];if(t&&!W3.isShared(t))t.dispose();});m.dispose();});});}
 /* ---------- Förderband-Texturen ---------- */
 function beltTexture(rev){const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.fillStyle='#3a4150';g.fillRect(0,0,64,32);g.fillStyle='#4d566a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(i*16,0);g.lineTo(i*16+8,16);g.lineTo(i*16,32);g.lineTo(i*16+4,32);g.lineTo(i*16+12,16);g.lineTo(i*16+4,0);g.fill();}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
-const beltTexF=beltTexture(),beltMatF=new THREE.MeshLambertMaterial({map:beltTexF});
+const beltTexF=W3.share(beltTexture()),beltMatF=W3.share(new THREE.MeshLambertMaterial({map:beltTexF}));
 /* ---------- Einheiten (Maschinen) ---------- */
 const hitGeo=new THREE.BoxGeometry(1,1,1),hitMat=new THREE.MeshBasicMaterial({visible:false});
 W3.hits=[];
@@ -27,19 +30,33 @@ function buildStation(i){
  const ctx=isB?W3.MODELS[TYPES[u.t].id](t):W3.MODELS.plot(true);
  const p=posOf(i);ctx.grp.position.set(p[0],0,p[1]);ctx.grp.rotation.y=u.rot>0?(u.rot-1)*Math.PI/2:0;ctx.grp.visible=!u.stored;scene.add(ctx.grp);o.grp=ctx.grp;o.ctx=ctx;o.sig=sigOf(i);o.tier=t;o.type=u.t;
  if(W3.fitUnit)W3.fitUnit(ctx,u,i);
- if(isB&&W3.aoMat){const ao=new THREE.Mesh(new THREE.PlaneGeometry(12.5,12.5),W3.aoMat());ao.rotation.x=-Math.PI/2;ao.position.y=.04;ao.renderOrder=1;ctx.grp.add(ao);}
- if(isB&&W3.unitClutter&&W3.glb.prop_Barrel_01){ctx.grp.userData.cl=1;W3.unitClutter(ctx.grp,i,u);}
+ if(isB){ctx.grp.add(W3.aoMesh(10.4,10.4,.04));}
  ctx.anim.forEach(a=>{a.ph=Math.random()*6;});
  if(!o.hit){o.hit=new THREE.Mesh(hitGeo,hitMat);scene.add(o.hit);W3.hits.push(o.hit);}
  o.hit.userData={unit:i};o.hit.visible=!u.stored;
  const h=Math.max(6,Math.min(ctx.top,24));o.hit.scale.set(9.2,h,9.2);o.hit.position.set(p[0],h/2,p[1]);o.hit.updateMatrixWorld();
  if(ctx.palletSpots&&firstUnit(TI.lager)===i)buildPallets(i,ctx);
  W3.netDirty=true;W3.framePending=true;W3.shadowDirty=true;}
-W3.unitClutter=function(grp,i,u){if(!W3.glb||!W3.cloneFit)return;const r=k=>{const x=Math.sin(i*12.9898+k*78.233+u.t*3.1)*43758.5453;return x-Math.floor(x);};
- const add=(nm,w,d,h,x,z,ry)=>{const m=W3.cloneFit(nm,w,d,h);if(!m)return;m.position.set(x,0,z);m.rotation.y=ry;grp.add(m);};
- const a=r(1)<.5;add('prop_Barrel_01',.9,.9,1.3,5.1,a?3.6:-1.2,r(2)*6);if(r(3)<.6)add('prop_Barrel_01',.9,.9,1.3,5.3,a?4.7:-.1,r(4)*6);
- if(r(5)<.7)add('prop_plastic_crate_03',1.1,.8,.7,3.4+r(6)*1.2,5.2,r(7)*3);if(r(8)<.5)add('prop_utility_box_02',1.2,.7,1.5,-1.5-r(9)*2,5.3,0);};
-W3.glbHooks.push(()=>{S.u.forEach((u,i)=>{const o=sObj[i];if(o&&o.grp&&built(i)&&!o.grp.userData.cl){o.grp.userData.cl=1;W3.unitClutter(o.grp,i,u);}});W3.shadowDirty=true;});
+/* ---------- Dekor (Fässer/Kisten/Kästen): global aus dem Spielzustand abgeleitet, nie an Stationen gebunden ---------- */
+const DECOR=[['prop_Barrel_01',.9,.9,1.3],['prop_Barrel_01',.9,.9,1.3],['prop_plastic_crate_03',1.1,.8,.7],['prop_utility_box_02',1.2,.7,1.5]];
+const decorGrp=new THREE.Group();scene.add(decorGrp);W3.decorGrp=decorGrp;
+const hash=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x);};
+const segDist=(px,pz,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz;let t=L?((px-a[0])*dx+(pz-a[1])*dz)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(a[0]+t*dx),pz-(a[1]+t*dz));};
+/* frei = innerhalb Zaun, außerhalb ALLER Anlagenflächen (auch leerer Plätze), abseits der Förderbänder und anderer Dekorobjekte */
+W3.decorFree=function(x,z,r,placed){if(Math.abs(x)>38.7-r||Math.abs(z)>31.7-r)return false;
+ for(const s of SL){if(Math.abs(x-s[0])<5.05+r&&Math.abs(z-s[1])<5.05+r)return false;}
+ for(const pl of W3.beltPolys||[])for(let k=1;k<pl.length;k++)if(segDist(x,z,pl[k-1],pl[k])<1.0+r)return false;
+ for(const p of placed)if(Math.hypot(x-p[0],z-p[1])<r+p[2]+.3)return false;return true;};
+W3.rebuildDecor=function(){while(decorGrp.children.length)decorGrp.remove(decorGrp.children[0]);const placed=[];let miss=false;
+ S.u.forEach((u,i)=>{if(!built(i)||u.stored)return;const c=posOf(i),cand=[];[-3.4,-1.1,1.2,3.5].forEach(t=>{cand.push([c[0]+5.55,c[1]+t],[c[0]+t,c[1]+5.55]);});
+  const off=Math.floor(hash(i,u.t)*cand.length);const n=1+Math.floor(hash(i,7)*3);
+  for(let k=0;k<n;k++){const d=DECOR[(i+k)%DECOR.length],r=Math.max(d[1],d[2])*.5;
+   if(W3.assetState[d[0]]==='loading'||W3.assetState[d[0]]==='unloaded'){miss=true;continue;}
+   const m=W3.cloneFit(d[0],d[1],d[2],d[3]);if(!m)continue;
+   for(let q=0;q<cand.length;q++){const p=cand[(off+k*3+q)%cand.length];if(!W3.decorFree(p[0],p[1],r,placed))continue;
+    m.position.set(p[0],0,p[1]);m.rotation.y=hash(i,k+3)*6.28;decorGrp.add(m);placed.push([p[0],p[1],r]);break;}}});
+ W3.decorMiss=miss;W3.decorCount=placed.length;W3.shadowDirty=true;};
+W3.decorDirty=true;W3.glbHooks.push(()=>{W3.decorDirty=true;});
 W3.stationTop=i=>(sObj[i]&&sObj[i].ctx?sObj[i].ctx.top:8);
 /* Baustellen-Vorschau für den nächsten Anlagentyp + Platzier-Markierungen */
 let nextPlot=null,nextSig='';
@@ -88,6 +105,7 @@ function route(a,b,off){return routeSlots(S.u[a].slot,S.u[b].slot,off||0,S.u[a].
 function pipe3(mb,pts,r,col){for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];mb.P_(a[0],a[1],a[2],b[0],b[1],b[2],r,col,10);mb.C(b[0],b[1]-r,b[2],r*1.05,r*2,col,10);}
  const f=W3.kit.sh(col,-.25);for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);for(let t=1.5;t<L-.4;t+=3){const u=t/L;const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=a[2]+(b[2]-a[2])*u;const dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L,dz=(b[2]-a[2])/L;mb.P_(x-dx*.06,y-dy*.06,z-dz*.06,x+dx*.06,y+dy*.06,z+dz*.06,r*1.4,f,10);}}}
 function posts(mb,pts2,y,every){for(let k=1;k<pts2.length;k++){const a=pts2[k-1],b=pts2[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(L/every));for(let i=0;i<=n;i++){const t=i/n;mb.B(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t,.22,y-.1,.22,'#6c7a8f');}}}
+const TRV={};/* gemeinsame Geometrie/Material der Reisenden (Kisten, Leuchtpunkte): einmal erzeugt, nie pro Neuaufbau */
 function rebuildNet(){
  if(netGrp){scene.remove(netGrp);disposeGroup(netGrp);}netGrp=new THREE.Group();travB.length=0;travP.length=0;W3.beltPolys=[];const mb=new MB();const K=W3.kit;
  const A=id=>firstBuilt(TI[id]);
@@ -111,14 +129,15 @@ function rebuildNet(){
  netGrp.add(mb.mesh());scene.add(netGrp);
  // Reisende: Kisten (Bänder) und Leuchtpunkte (Rohre)
  if(crates){scene.remove(crates);crates.dispose();}if(dots){scene.remove(dots);dots.dispose();}
- const geo=new THREE.BoxGeometry(.75,.5,.75);geo.translate(0,.25,0);crates=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:'#ffffff'}),160);crates.castShadow=false;crates.frustumCulled=false;scene.add(crates);
+ if(!TRV.cg){TRV.cg=W3.share(new THREE.BoxGeometry(.75,.5,.75));TRV.cg.translate(0,.25,0);TRV.cm=W3.share(new THREE.MeshLambertMaterial({color:'#ffffff'}));TRV.dg=W3.share(new THREE.SphereGeometry(.24,8,6));TRV.dm=W3.share(new THREE.MeshBasicMaterial({color:'#ffffff'}));}
+ crates=new THREE.InstancedMesh(TRV.cg,TRV.cm,160);crates.castShadow=false;crates.frustumCulled=false;scene.add(crates);
  const col=new THREE.Color();let idx=0;travB.forEach(b=>{b.n=Math.max(2,Math.round(b.pl.L/2.4));b.i0=idx;for(let k=0;k<b.n&&idx<160;k++){col.set(b.col);crates.setColorAt(idx++,col);}});for(;idx<160;idx++){col.set('#ddd');crates.setColorAt(idx,col);}crates.instanceColor.needsUpdate=true;crates.count=0;
- const g2=new THREE.SphereGeometry(.24,8,6);dots=new THREE.InstancedMesh(g2,new THREE.MeshBasicMaterial({color:'#ffffff'}),90);dots.frustumCulled=false;scene.add(dots);
+ dots=new THREE.InstancedMesh(TRV.dg,TRV.dm,90);dots.frustumCulled=false;scene.add(dots);
  idx=0;travP.forEach(p=>{p.n=Math.max(2,Math.round(p.pl.L/3.2));p.i0=idx;for(let k=0;k<p.n&&idx<90;k++){col.set(p.col);dots.setColorAt(idx++,col);}});for(;idx<90;idx++){col.set('#fff');dots.setColorAt(idx,col);}dots.instanceColor.needsUpdate=true;dots.count=0;
  W3.shadowDirty=true;}
 
-const blobMat=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28,depthWrite:false});
-function blob(w,l,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,l),blobMat);m.rotation.x=-Math.PI/2;m.position.set(0,.06,z);return m;}
+const blobMat=W3.share(new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28,depthWrite:false}));
+function blob(w,l,z){const m=new THREE.Mesh(W3.unitPlane(),blobMat);m.scale.set(w,l,1);m.rotation.x=-Math.PI/2;m.position.set(0,.06,z);return m;}
 const vehicles={trucks:[],loaders:[],forks:[]};W3.vehicles=vehicles;
 function wheel(mb,x,z,r){const o=x>0?1:-1;mb.Ch(x,r,z,r,.5,'x','#1b1d24',14);mb.Ch(x+o*.26,r,z,r*.58,.06,'x','#b9c0cc',10);mb.Ch(x+o*.3,r,z,r*.22,.06,'x','#59606d',8);}
 function makeTruck(cabCol,trCol){
@@ -324,7 +343,8 @@ W3.update=function(dt){updLand();updWeather(dt);
  if(S.u!==lastU){clearUnits();lastU=S.u;nextSig='';if(nextPlot){scene.remove(nextPlot.grp);disposeGroup(nextPlot.grp);nextPlot=null;}}
  for(let i=0;i<S.u.length;i++){ensure(i);ensureBeacon(i);if(sObj[i].sig!==sigOf(i)||!sObj[i].grp)buildStation(i);}
  syncNextPlot();
- if(W3.netDirty){rebuildNet();W3.netDirty=false;}
+ if(W3.netDirty){rebuildNet();W3.netDirty=false;W3.decorDirty=true;}
+ if(W3.decorDirty){W3.decorDirty=false;W3.rebuildDecor();}
  if(W3.framePending){W3.framePending=false;if(!W3.userMoved&&(!window.UI||UI.sheet==='closed'))W3.autoFrame();}
  // Typkapazitäten einmal pro Frame
  for(let t=0;t<TYPES.length;t++)tcap[t]=typeCap(t);

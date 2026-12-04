@@ -228,7 +228,10 @@ function measureModel(root){root.updateMatrixWorld(true);let y0=1e9,y1=-1e9;root
   if(o.isSkinnedMesh){o.skeleton.update();for(let i=0;i<pa.count;i+=st){o.boneTransform(i,_mv.fromBufferAttribute(pa,i));_mv.applyMatrix4(o.matrixWorld);y0=Math.min(y0,_mv.y);y1=Math.max(y1,_mv.y);}}
   else for(let i=0;i<pa.count;i+=st){_mv.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);y0=Math.min(y0,_mv.y);y1=Math.max(y1,_mv.y);}});
  const h=y1-y0;return {s:h>.01?1.8/h:1,y0:isFinite(y0)?y0:0};}
-function ensureModel(a,g){if(a.mdl&&a.mdlSrc===g)return a.mdl;if(a.mdl)W3.scene.remove(a.mdl.grp);
+/* Figur-Klon freigeben: nur EIGENE Teile (geklonte Materialien, Skelett-Textur); Geometrie/Texturen gehören dem GLB und bleiben */
+function freeModel(a){const m=a.mdl;if(!m)return;W3.scene.remove(m.grp);try{m.mixer.stopAllAction();m.mixer.uncacheRoot(m.grp.children[0]);}catch(e){}
+ m.grp.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.dispose();if(o.isMesh&&o.material&&!W3.isShared(o.material))o.material.dispose();});a.mdl=null;}
+function ensureModel(a,g){if(a.mdl&&a.mdlSrc===g)return a.mdl;if(a.mdl)freeModel(a);
  const root=THREE.SkeletonUtils.clone(g.scene),grp=new THREE.Group();grp.add(root);
  if(!g.userData.fit){g.userData.fit=measureModel(root);}const ft=g.userData.fit;root.scale.multiplyScalar(ft.s);root.position.y=-ft.y0*ft.s;
  {const P=ROLE[a.role]||ROLE.operator;const sk=SK[(a.id|0)%SK.length];   // Materialien je Rolle einfärben (nach Materialname)
@@ -242,7 +245,7 @@ function pickClip(m,mode,carry){const names=Object.keys(m.acts);if(mode==='walk'
 function drawModel(a,g,vis){const m=ensureModel(a,g);m.grp.visible=vis;m.grp.position.set(a.x,0,a.z);m.grp.rotation.y=a.yaw;m.grp.scale.set(a.wd*a.sc,a.sc,a.wd*a.sc);
  const want=pickClip(m,a.mode,a.carry);if(want&&want!==m.cur){const nx=m.acts[want];nx.reset().play();if(m.cur&&m.acts[m.cur])m.acts[m.cur].crossFadeTo(nx,.25,false);m.cur=want;}
  m.mixer.update(lastDt);}
-function cleanModels(){for(const a of _mset){if(!agents.includes(a)||!modelFor(a)){if(a.mdl){W3.scene.remove(a.mdl.grp);a.mdl=null;}_mset.delete(a);}}}
+function cleanModels(){for(const a of _mset){if(!agents.includes(a)||!modelFor(a)){freeModel(a);_mset.delete(a);}}}
 /* ---- Update ---- */
 let mechCount=0;
 W3.npcUpdate=function(dt){
