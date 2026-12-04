@@ -5694,7 +5694,7 @@ float gRough;vec3 gNrm;`)
    if(inPad>.5){
     if(st>1.5){float jt=min(abs(fract(lc.x/3.2+.5)-.5)*3.2,abs(fract(lc.y/3.2+.5)-.5)*3.2);yc=conc*(1.-.22*smoothstep(.07,.0,jt));nC=texture2D(tConcN,p*.17).rgb*2.-1.;wC=1.;wA=0.;rough=.82;}
     else if(st>.5){yc=texture2D(tGrav,p*.25).rgb*vec3(.62,.6,.57);rough=.95;}
-    else {vec3 gv=texture2D(tGrav,p*.25).rgb*vec3(.5,.49,.46);yc=mix(gv,grass*.55,smoothstep(.62,.8,gn(p*.8))*.55);yc=mix(yc,asph*.8,.25*(1.-uBuild));rough=.97;}
+    else {vec3 gv=texture2D(tGrav,p*.25).rgb*vec3(.5,.49,.46);yc=mix(gv,grass*.6,smoothstep(.72,.88,gn(p*2.2))*.2)*(.94+.12*gn(p*.35));yc=mix(yc,asph*.8,.25*(1.-uBuild));rough=.97;}
     float eg=abs(max(abs(lc.x),abs(lc.y))-4.8);yc*=1.-(.12+.3*uBuild)*smoothstep(.22,.0,eg)*(st>.5?1.:.0);
    }else{ wA=1.;rough=.86;
     // Entwässerungsrinne in der Gassenmitte + Gullydeckel an Kreuzungen
