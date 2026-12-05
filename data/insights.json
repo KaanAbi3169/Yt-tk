@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T21:43:48.959717+01:00",
+  "updated": "2026-12-05T03:39:16.425041+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -112,7 +112,7 @@
       "slot:youtube:Fri 16",
       {
         "n": 2,
-        "avg": 66
+        "avg": 74
       }
     ],
     [
@@ -144,17 +144,17 @@
       }
     ],
     [
-      "slot:youtube:Sat 10",
+      "slot:youtube:Thu 10",
       {
-        "n": 1,
+        "n": 2,
         "avg": 19
       }
     ],
     [
-      "slot:youtube:Thu 10",
+      "slot:youtube:Sat 10",
       {
         "n": 1,
-        "avg": 14
+        "avg": 19
       }
     ],
     [
@@ -201,12 +201,12 @@
       "avg": 1
     },
     "format:wissen": {
-      "n": 47,
+      "n": 49,
       "avg": 319
     },
     "hook:Du machst einen Fehler": {
       "n": 6,
-      "avg": 379
+      "avg": 382
     },
     "slot:tiktok:Sun 10": {
       "n": 3,
@@ -338,7 +338,7 @@
     },
     "slot:youtube:Fri 16": {
       "n": 2,
-      "avg": 66
+      "avg": 74
     },
     "slot:tiktok:Fri 10": {
       "n": 1,
@@ -437,16 +437,16 @@
       "avg": 320
     },
     "slot:tiktok:Thu 10": {
-      "n": 1,
-      "avg": 344
+      "n": 2,
+      "avg": 466
     },
     "topic:Weihnachtsbäume: 23 bis 25 Millionen pro Jahr in Deutschland (Advent 29.11.)": {
       "n": 2,
       "avg": 179
     },
     "slot:youtube:Thu 10": {
-      "n": 1,
-      "avg": 14
+      "n": 2,
+      "avg": 19
     },
     "topic:ChatGPT: über eine Milliarde Nutzer laut OpenAI": {
       "n": 2,
@@ -454,7 +454,7 @@
     },
     "topic:Glühwein: Zucker und Kalorien pro Tasse": {
       "n": 2,
-      "avg": 127
+      "avg": 135
     },
     "slot:tiktok:Sat 10": {
       "n": 1,
@@ -481,8 +481,8 @@
       "avg": 107
     },
     "hook:Du-Hook": {
-      "n": 2,
-      "avg": 167
+      "n": 4,
+      "avg": 236
     },
     "topic:Spotify Wrapped 2026: Termin unbestätigt, Zahlen": {
       "n": 2,
@@ -491,6 +491,10 @@
     "topic:Nikolaus (6.12.): Schokolade in Deutschland, Destatis": {
       "n": 2,
       "avg": 130
+    },
+    "topic:Bahn: Fahrplanwechsel 13.12.2026, keine Preiserhöhung im Fernverkehr bis Mai 2027": {
+      "n": 2,
+      "avg": 306
     }
   }
 }

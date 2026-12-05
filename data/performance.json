@@ -974,6 +974,14 @@
         "shares": 0,
         "watch_ms": 4470,
         "at": "2026-11-29T02:36:41.960903+01:00"
+      },
+      "7d": {
+        "views": 221,
+        "likes": 4,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 4470,
+        "at": "2026-12-05T03:39:16.414933+01:00"
       }
     },
     {
@@ -990,6 +998,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-11-29T02:36:41.962950+01:00"
+      },
+      "7d": {
+        "views": 29,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-05T03:39:16.417588+01:00"
       }
     },
     {
@@ -1194,6 +1208,40 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-12-03T21:43:48.958436+01:00"
+      }
+    },
+    {
+      "id": "N019",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Bahn: Fahrplanwechsel 13.12.2026, keine Preiserhöhung im Fernverkehr bis Mai 2027",
+      "hook_type": "Du-Hook",
+      "due": "2026-12-03T10:00:00+01:00",
+      "duration": 43.0,
+      "group": "kin-alltag",
+      "24h": {
+        "views": 518,
+        "likes": 14,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 4720,
+        "at": "2026-12-05T03:39:16.420830+01:00"
+      }
+    },
+    {
+      "id": "N019",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Bahn: Fahrplanwechsel 13.12.2026, keine Preiserhöhung im Fernverkehr bis Mai 2027",
+      "hook_type": "Du-Hook",
+      "due": "2026-12-03T10:00:00+01:00",
+      "duration": 43.0,
+      "group": "kin-alltag",
+      "24h": {
+        "views": 24,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-05T03:39:16.423683+01:00"
       }
     }
   ]
