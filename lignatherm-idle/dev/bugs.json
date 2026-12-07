@@ -1,0 +1,24 @@
+{
+ "bugs": [
+  {
+   "id": "BUG-1",
+   "severity": "mittel",
+   "text": "Erster Git-Push mit 24-MB-index.html (Test-GLBs) vom Repo-Hook abgelehnt",
+   "task": "git",
+   "status": "behoben",
+   "opened": "2026-12-03T22:00:00Z",
+   "cause": "Dateigröße",
+   "fix": "models/test_*.glb per .gitignore, Rohdaten ausgeschlossen"
+  },
+  {
+   "id": "BUG-2",
+   "severity": "niedrig",
+   "text": "Volvo-FH-Modell: verpixelte Textur in Testscene",
+   "task": "f_lkw",
+   "status": "behoben",
+   "opened": "2026-12-03T21:40:00Z",
+   "cause": "Palettentextur + Kompression",
+   "fix": "Modell verworfen, Day-Cab-Truck verwendet"
+  }
+ ]
+}

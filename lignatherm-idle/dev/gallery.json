@@ -1,0 +1,24 @@
+[
+ {
+  "title": "Testscene v2 (MAN TGX, Fülllicht, Metall begrenzt)",
+  "info": "Gleicher Ort wie v1; Vorher = Testscene v1, Nachher = v2",
+  "a": "docs/grafik/asset_test_gesamt.png",
+  "b": "docs/grafik/asset_test_v2.png"
+ },
+ {
+  "title": "Asset-First-Testscene (Gesamt)",
+  "info": "Profi-Modelle in der echten Spielwelt (Quellen: ASSET_LICENSES.md)",
+  "a": "docs/grafik/asset_test_gesamt.png"
+ },
+ {
+  "title": "Testscene Nahansicht",
+  "info": "Backstein-Fabrik, Gabelstapler, Mitarbeiter, Radlader, Zugmaschine",
+  "a": "docs/grafik/asset_test_nah.png"
+ },
+ {
+  "title": "Mitarbeiter: Box-Figuren → organische Figuren",
+  "info": "Vorher (npc_nah) / Nachher (mitarbeiter_rollen)",
+  "a": "docs/grafik/npc_nah.png",
+  "b": "docs/grafik/mitarbeiter_rollen.png"
+ }
+]

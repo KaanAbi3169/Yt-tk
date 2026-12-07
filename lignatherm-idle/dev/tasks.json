@@ -1,0 +1,1230 @@
+{
+ "nodes": [
+  {
+   "id": "core",
+   "title": "LIGNATHERM GAME DEVELOPMENT CORE",
+   "agent": "lead",
+   "status": "run",
+   "progress": 0,
+   "parent": null,
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "grafik",
+   "title": "Grafik",
+   "agent": "art",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "assets",
+   "title": "3D-Assets",
+   "agent": "asset",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "blender",
+   "title": "Blender",
+   "agent": "blender",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "landschaft",
+   "title": "Landschaft",
+   "agent": "env",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "fahrzeuge",
+   "title": "Fahrzeuge",
+   "agent": "asset",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "mitarbeiter",
+   "title": "Mitarbeiter",
+   "agent": "npc",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "anim",
+   "title": "Animationen",
+   "agent": "npc",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "produktion",
+   "title": "Produktionssimulation",
+   "agent": "sim",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "wirtschaft",
+   "title": "Wirtschaft",
+   "agent": "eco",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "forschung",
+   "title": "Forschung",
+   "agent": "sim",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "prestige",
+   "title": "Prestige",
+   "agent": "eco",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "ui",
+   "title": "Benutzeroberfl\u00e4che",
+   "agent": "ui",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "logistik",
+   "title": "Logistik & Navigation",
+   "agent": "nav",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "kollision",
+   "title": "Kollisionen",
+   "agent": "nav",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "performance",
+   "title": "Performance",
+   "agent": "perf",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "bugs",
+   "title": "Bugbehebung",
+   "agent": "qa",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "testing",
+   "title": "Testing",
+   "agent": "qa",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "ressourcen",
+   "title": "Ressourcenmanagement",
+   "agent": "res",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "git",
+   "title": "Git & Release",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "doku",
+   "title": "Dokumentation",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "autonom",
+   "title": "Autonomous Development",
+   "agent": "lead",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "playtest",
+   "title": "AI Playtesting",
+   "agent": "qa",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "rollback",
+   "title": "Rollback Management",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "planung",
+   "title": "Task Scheduling",
+   "agent": "lead",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "koordination",
+   "title": "Agent Coordination",
+   "agent": "lead",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "pipeline",
+   "title": "Build Pipeline",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "sandbox",
+   "title": "Experimental Sandbox",
+   "agent": "render",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "flags",
+   "title": "Feature Flags",
+   "agent": "lead",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "validierung",
+   "title": "Asset Validation",
+   "agent": "asset",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "design",
+   "title": "Design Consistency",
+   "agent": "art",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "kontext",
+   "title": "Context Management",
+   "agent": "res",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "entscheid",
+   "title": "Decision History",
+   "agent": "lead",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "balance",
+   "title": "Game Balancing",
+   "agent": "eco",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "recovery",
+   "title": "Session Recovery",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "core",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "g_geb",
+   "title": "Geb\u00e4ude",
+   "agent": "art",
+   "status": "run",
+   "progress": 25,
+   "parent": "grafik",
+   "note": "Testscene: Backsteinfabrik (CC BY) \u2013 noch nicht ins Spiel \u00fcbernommen",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "g_render",
+   "title": "Rendering/Licht/Materialien",
+   "agent": "art",
+   "status": "todo",
+   "progress": 0,
+   "parent": "grafik",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "g_ref",
+   "title": "Vergleich mit Referenzspielen",
+   "agent": "art",
+   "status": "todo",
+   "progress": 0,
+   "parent": "grafik",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "a_ph",
+   "title": "Poly Haven (CC0) Props/Vegetation",
+   "agent": "asset",
+   "status": "done",
+   "progress": 100,
+   "parent": "assets",
+   "note": "26 Modelle geladen, 10 in Testscene",
+   "deps": [],
+   "files": [
+    "tools/procure.py",
+    "assets/catalog.json"
+   ]
+  },
+  {
+   "id": "a_sk",
+   "title": "Sketchfab (CC BY) Fahrzeuge/Geb\u00e4ude/Figuren",
+   "agent": "asset",
+   "status": "done",
+   "progress": 100,
+   "parent": "assets",
+   "note": "Download per API mit Token; 7 Modelle in Testscene",
+   "deps": [],
+   "files": [
+    "ASSET_LICENSES.md"
+   ]
+  },
+  {
+   "id": "a_kenney",
+   "title": "Kenney / OpenGameArt gepr\u00fcft",
+   "agent": "asset",
+   "status": "done",
+   "progress": 100,
+   "parent": "assets",
+   "note": "verworfen (Spielzeug-Stil / zu simpel)",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "a_mix",
+   "title": "Mixamo",
+   "agent": "asset",
+   "status": "blocked",
+   "progress": 0,
+   "parent": "assets",
+   "note": "Login n\u00f6tig \u2013 nicht umgehbar",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "a_machines",
+   "title": "Refiner/Trockner/Presse/Energiezentrale (Industrieanlagen)",
+   "agent": "asset",
+   "status": "todo",
+   "progress": 0,
+   "parent": "assets",
+   "note": "keine fertigen Modelle gefunden \u2192 eigene Modelle in Blender n\u00f6tig",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "b_mcp",
+   "title": "Blender MCP",
+   "agent": "blender",
+   "status": "blocked",
+   "progress": 0,
+   "parent": "blender",
+   "note": "Server startet, aber kein Blender installiert (Add-on/Socket fehlen)",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "b_bpy",
+   "title": "bpy (Headless-Python-Blender)",
+   "agent": "blender",
+   "status": "done",
+   "progress": 100,
+   "parent": "blender",
+   "note": "bpy 5.3.0 per uv installiert (/tmp/bpyenv) \u2013 Headless-Blender-Python nutzbar",
+   "deps": [],
+   "files": [],
+   "updated": "2026-12-03T22:03:27.301Z"
+  },
+  {
+   "id": "b_gt",
+   "title": "glTF Transform Pipeline",
+   "agent": "blender",
+   "status": "done",
+   "progress": 100,
+   "parent": "blender",
+   "note": "tools/optimize.sh (dedup/prune/resize/webp/simplify)",
+   "deps": [],
+   "files": [
+    "tools/optimize.sh"
+   ]
+  },
+  {
+   "id": "f_lkw",
+   "title": "LKW (Zugmaschine+Auflieger)",
+   "agent": "asset",
+   "status": "test",
+   "progress": 75,
+   "parent": "fahrzeuge",
+   "note": "MAN TGX 2010 (CC BY, texturiert, 18k Dreiecke) ersetzt untexturierten Day Cab",
+   "deps": [],
+   "files": [],
+   "updated": "2026-12-03T22:08:15.719Z"
+  },
+  {
+   "id": "f_stap",
+   "title": "Gabelstapler",
+   "agent": "asset",
+   "status": "test",
+   "progress": 60,
+   "parent": "fahrzeuge",
+   "note": "Testscene ok",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "f_lader",
+   "title": "Radlader",
+   "agent": "asset",
+   "status": "test",
+   "progress": 60,
+   "parent": "fahrzeuge",
+   "note": "Testscene ok",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "m_org",
+   "title": "Eigene organische Figuren (OB-Builder)",
+   "agent": "npc",
+   "status": "done",
+   "progress": 100,
+   "parent": "mitarbeiter",
+   "note": "im Spiel; wird durch Profi-Modell abgel\u00f6st",
+   "deps": [],
+   "files": [
+    "src/organic.js",
+    "src/npc.js"
+   ]
+  },
+  {
+   "id": "m_pro",
+   "title": "Professionelle animierte Figur",
+   "agent": "npc",
+   "status": "opt",
+   "progress": 50,
+   "parent": "mitarbeiter",
+   "note": "Animationen vorhanden (UAL, CC0); wartet auf Universal Base Characters (echte Kleidung) \u2013 gleiches Skelett",
+   "deps": [],
+   "files": [],
+   "updated": "2026-12-04T07:57:51.805Z"
+  },
+  {
+   "id": "t_logic",
+   "title": "Logik-Tests",
+   "agent": "qa",
+   "status": "done",
+   "progress": 100,
+   "parent": "testing",
+   "note": "tests/run_logic.sh gr\u00fcn (zuletzt vor Commit 9b07f32)",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "t_smoke",
+   "title": "Smoke/Playwright Chromium",
+   "agent": "qa",
+   "status": "done",
+   "progress": 100,
+   "parent": "testing",
+   "note": "gr\u00fcn",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "t_webkit",
+   "title": "WebKit-Test",
+   "agent": "qa",
+   "status": "todo",
+   "progress": 0,
+   "parent": "testing",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "p_meas",
+   "title": "Messung Desktop-Headless",
+   "agent": "perf",
+   "status": "done",
+   "progress": 100,
+   "parent": "performance",
+   "note": "892k Dreiecke, 153 Draw Calls, 0,73 ms NPC/Frame (kein iPhone)",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "p_ios",
+   "title": "iPhone-Messung",
+   "agent": "perf",
+   "status": "blocked",
+   "progress": 0,
+   "parent": "performance",
+   "note": "nur auf Ger\u00e4t m\u00f6glich",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "gi_cp",
+   "title": "Checkpoints",
+   "agent": "git",
+   "status": "done",
+   "progress": 100,
+   "parent": "git",
+   "note": "Branch claude/upbeat-gates-hnkvz7",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "au_dash",
+   "title": "Command Center Grundversion",
+   "agent": "lead",
+   "status": "run",
+   "progress": 60,
+   "parent": "autonom",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "k_real",
+   "title": "Echte Subagenten",
+   "agent": "lead",
+   "status": "blocked",
+   "progress": 0,
+   "parent": "koordination",
+   "note": "bisher nicht eingesetzt; alle Rollen in einer Hauptsession (Sonnet) bearbeitet",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "d_lic",
+   "title": "ASSET_LICENSES.md",
+   "agent": "git",
+   "status": "done",
+   "progress": 100,
+   "parent": "doku",
+   "note": "",
+   "deps": [],
+   "files": [
+    "ASSET_LICENSES.md"
+   ]
+  },
+  {
+   "id": "c_fit",
+   "title": "Footprints/Zaun-Clearance",
+   "agent": "nav",
+   "status": "done",
+   "progress": 100,
+   "parent": "kollision",
+   "note": "W3.fitUnit/W3.fits (fr\u00fchere Arbeit)",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "l_nav",
+   "title": "Nav-Raster, Service-Punkte",
+   "agent": "nav",
+   "status": "done",
+   "progress": 100,
+   "parent": "logistik",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "u_new",
+   "title": "Premium-UI-Redesign",
+   "agent": "ui",
+   "status": "todo",
+   "progress": 0,
+   "parent": "ui",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "e_env",
+   "title": "Gel\u00e4nde/Vegetation realistischer",
+   "agent": "env",
+   "status": "todo",
+   "progress": 0,
+   "parent": "landschaft",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "d_art",
+   "title": "ART_DIRECTION.md + DEVELOPMENT_STATUS.md anlegen",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "doku",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "d_claude",
+   "title": "CLAUDE.md auf Command-Center/Wiederaufnahme erweitern",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "doku",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "gi_roll",
+   "title": "Rollback-Skript (nicht destruktiv)",
+   "agent": "git",
+   "status": "todo",
+   "progress": 0,
+   "parent": "git",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "c_test",
+   "title": "Automatische Platzierungstests (alle Anlagen \u00d7 Drehungen \u00d7 Ausbaustufen)",
+   "agent": "nav",
+   "status": "todo",
+   "progress": 0,
+   "parent": "kollision",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "t_e2e",
+   "title": "E2E: Bauen/Drehen/Upgrade/Forschung/Prestige per Playwright",
+   "agent": "qa",
+   "status": "todo",
+   "progress": 0,
+   "parent": "testing",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "p_lod",
+   "title": "Grafikstufen niedrig/mittel/hoch/ultra/auto",
+   "agent": "perf",
+   "status": "todo",
+   "progress": 0,
+   "parent": "performance",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "m_anims",
+   "title": "Gehen/Reparieren/Reinigen/Pause-Animationen am Profi-Modell",
+   "agent": "npc",
+   "status": "todo",
+   "progress": 0,
+   "parent": "mitarbeiter",
+   "note": "",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "ind4",
+   "title": "Industrial Simulation 4.0",
+   "agent": "dev",
+   "status": "run",
+   "progress": 62,
+   "parent": "core",
+   "note": "Kapitel 41: siehe Zweige. Alle Bausteine automatisch getestet; keine iPhone-Messung.",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "i4_state",
+   "title": "Machine State Management",
+   "agent": "dev",
+   "status": "done",
+   "progress": 90,
+   "parent": "ind4",
+   "note": "10 Zust\u00e4nde, \u00dcbergangstabelle, Anfahr-/Abfahrketten (Energie/Dampf), Freigabe, Auto-Anfahrt ab Automatisierungslevel 2; tests/ind4.js",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_hmi",
+   "title": "Interactive HMI",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Je Anlage 7\u20139 Parameter aus echten Simulationswerten, Sollwert-Regler, Trend (Soll/Ist/Warn/St\u00f6rung). Keine eigene Filteranlage (Typ fehlt noch).",
+   "deps": [],
+   "files": [
+    "src/ind4ui.js"
+   ]
+  },
+  {
+   "id": "i4_oee",
+   "title": "OEE Analytics",
+   "agent": "dev",
+   "status": "run",
+   "progress": 85,
+   "parent": "ind4",
+   "note": "OEE je Anlage + Linie (Engpass-Basis), Verlustanalyse. Verkn\u00fcpfung mit Industrieassistent nur teilweise.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_plan",
+   "title": "Production Planning",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "Qualit\u00e4tsklasse, Priorit\u00e4ten/Lastmanagement bei Dampfmangel, Erwartungswerte. Produktwahl/Rohstoffwahl nicht umgesetzt.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_mod",
+   "title": "Machine Modernization",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "15 Komponenten (Refiner/Energie/Presse + allgemein), Kategorien gegen Stapeln, Wartungskosten. Keine 3D-\u00c4nderung an der Maschine.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_ovh",
+   "title": "General Overhaul",
+   "agent": "dev",
+   "status": "done",
+   "progress": 80,
+   "parent": "ind4",
+   "note": "Revision + Inbetriebnahme (5 Phasen), Technologen verk\u00fcrzen/senken Fehlerrisiko.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_red",
+   "title": "Redundant Systems",
+   "agent": "dev",
+   "status": "done",
+   "progress": 75,
+   "parent": "ind4",
+   "note": "6 Reserveaggregate mit Kosten/Unterhalt/Umschaltzeit/Verschlei\u00df.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_dept",
+   "title": "Management Departments",
+   "agent": "dev",
+   "status": "run",
+   "progress": 65,
+   "parent": "ind4",
+   "note": "10 Abteilungen (Stufe 1\u20135) mit konkreten Wirkungen (Einkaufspreis, Reklamation, Krankheit, Zertifikate, KI/Automatisierung). Nicht alle Teilfunktionen aus 41.9 (z. B. Lieferantenverhandlung, Urlaubsplanung).",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_evo",
+   "title": "Company Evolution",
+   "agent": "dev",
+   "status": "run",
+   "progress": 55,
+   "parent": "ind4",
+   "note": "5 Stufen sichtbar als Geb\u00e4ude \u00f6stlich des Werks, Solarfeld, Bahn. Geb\u00e4ude sind einfache Platzhalter-Quader, keine Profi-Architektur.",
+   "deps": [],
+   "files": [
+    "src/ind4w.js"
+   ]
+  },
+  {
+   "id": "i4_used",
+   "title": "Used Machinery Market",
+   "agent": "dev",
+   "status": "run",
+   "progress": 80,
+   "parent": "ind4",
+   "note": "Seeded Angebote, Inspektion, Kauf, Wiederverkauf \u2264 60 % der Investition. Aufbereitung/Ersatzteilverf\u00fcgbarkeit fehlen.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_acq",
+   "title": "Company Acquisition",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "Fiktive Betriebe, Tochter-Ertrag begrenzt, Modernisieren/Integrieren. Mitarbeiter-/Vertrags\u00fcbernahme vereinfacht.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_energy",
+   "title": "Energy Management",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Strom getrennt von Dampf; Solar (Tag/Wetter), Biomasse, Reststoff, W\u00e4rmer\u00fcckgewinnung, Speicher (vereinfacht), Netz mit Preis.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_rail",
+   "title": "Railway Logistics",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Gleis, Verladebahnhof, Waggons, Fahrplan, animierter Zug, Entladung bezahlt wie LKW. Keine Fertigwaren-Verladung.",
+   "deps": [],
+   "files": [
+    "src/ind4w.js"
+   ]
+  },
+  {
+   "id": "i4_trade",
+   "title": "International Trade",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "5 M\u00e4rkte mit Preis/Qualit\u00e4t/Transport/Frist/Wettbewerb/Zertifikat, Reklamationsrisiko.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_ins",
+   "title": "Insurance",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "5 Policen (Laufzeit, Wartezeit, Selbstbeteiligung, Grenze, Ausschluss); angebunden: Reparatur. Fahrzeug-/Liefer-/BU-Sch\u00e4den noch ohne Ausl\u00f6ser.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_pred",
+   "title": "Predictive Maintenance",
+   "agent": "dev",
+   "status": "done",
+   "progress": 80,
+   "parent": "ind4",
+   "note": "Hazard-Rate (Verschlei\u00df, Last, Wartung, Betriebsstunden, Reparaturen) f\u00fcr die St\u00f6rungsauswahl, verrauschte Prognose.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_twin",
+   "title": "Digital Twin",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "14 Ebenen als Overlay auf der echten 3D-Welt, Symbole + Text + farbenblindfreie Palette, Materialflusslinien. Keine transparenten Geb\u00e4udeansichten.",
+   "deps": [],
+   "files": [
+    "src/ind4ui.js"
+   ]
+  },
+  {
+   "id": "i4_ai",
+   "title": "Intelligent Management AI",
+   "agent": "dev",
+   "status": "run",
+   "progress": 70,
+   "parent": "ind4",
+   "note": "Lokale Regel-/Priorit\u00e4ten-KI mit Budget/Personal/Berechtigung, 4 Modi; Aufgaben: Anfahren, Reparatur, Wartung, Revision.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_workers",
+   "title": "Web Workers",
+   "agent": "dev",
+   "status": "todo",
+   "progress": 0,
+   "parent": "ind4",
+   "note": "Nicht umgesetzt: Tick-Kosten gering, Offline-Einzeldatei; kein gemessener Nutzen.",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "i4_hash",
+   "title": "Spatial Hashing",
+   "agent": "dev",
+   "status": "test",
+   "progress": 40,
+   "parent": "ind4",
+   "note": "SpatialHash-Baustein getestet (insert/remove/update, gegen Brute Force); noch nicht im Dekorsystem eingesetzt.",
+   "deps": [],
+   "files": [
+    "src/sim4.js"
+   ]
+  },
+  {
+   "id": "i4_event",
+   "title": "Event-driven Architecture",
+   "agent": "dev",
+   "status": "run",
+   "progress": 50,
+   "parent": "ind4",
+   "note": "EventBus (Rekursions-/Doppel-/Fehlerschutz) invalidiert Caches; bisher nur in ind4 genutzt.",
+   "deps": [],
+   "files": [
+    "src/sim4.js"
+   ]
+  },
+  {
+   "id": "i4_dirty",
+   "title": "Dirty Flags",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "ECO_V + i4Cache (oee/twin/eco) mit Ereignis-Invalidierung.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_det",
+   "title": "Deterministic Simulation",
+   "agent": "dev",
+   "status": "run",
+   "progress": 60,
+   "parent": "ind4",
+   "note": "Gespeicherter xorshift-Zustand (S.i4.rs) f\u00fcr alle i4-Zuf\u00e4lle; Altsystem (Math.random) noch nicht umgestellt.",
+   "deps": [],
+   "files": [
+    "src/ind4.js"
+   ]
+  },
+  {
+   "id": "i4_stream",
+   "title": "Asset Streaming",
+   "agent": "dev",
+   "status": "todo",
+   "progress": 15,
+   "parent": "ind4",
+   "note": "Nur Retry/Fallback/Sharing; kein LOD-Streaming.",
+   "deps": [],
+   "files": []
+  },
+  {
+   "id": "i4_adapt",
+   "title": "Adaptive Graphics",
+   "agent": "dev",
+   "status": "done",
+   "progress": 40,
+   "parent": "ind4",
+   "note": "Bestehende adaptive Qualit\u00e4t (W3.render) unver\u00e4ndert; sim4.AdaptiveQuality getestet, nicht eingebaut.",
+   "deps": [],
+   "files": [
+    "src/world3.js"
+   ]
+  },
+  {
+   "id": "i4_ci",
+   "title": "CI/CD",
+   "agent": "dev",
+   "status": "todo",
+   "progress": 10,
+   "parent": "ind4",
+   "note": "Lokale Pipeline tests/*.js; GitHub-Actions-Datei nur als Vorlage (nicht aktiviert).",
+   "deps": [],
+   "files": []
+  }
+ ],
+ "agents": {
+  "lead": {
+   "name": "Lead Developer",
+   "scope": "Koordination, Architektur, \u00dcbernahme",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "res": {
+   "name": "Resource & Model Manager",
+   "scope": "Modell-/Tokenwahl",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "art": {
+   "name": "Art Director",
+   "scope": "Grafikstandard",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "asset": {
+   "name": "Asset Procurement",
+   "scope": "Recherche, Lizenz, Download",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "blender": {
+   "name": "3D & Blender",
+   "scope": "Modelle bearbeiten/optimieren",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "env": {
+   "name": "Environment & Map",
+   "scope": "Gel\u00e4nde, Stra\u00dfen",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "render": {
+   "name": "Rendering & Graphics",
+   "scope": "Three.js, PBR, Licht",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "ui": {
+   "name": "UI/UX",
+   "scope": "Men\u00fcs, Designsystem",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "sim": {
+   "name": "Gameplay & Industrial Sim",
+   "scope": "Produktion",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "eco": {
+   "name": "Economy & Balancing",
+   "scope": "Wirtschaft",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "npc": {
+   "name": "NPC & Animation",
+   "scope": "Mitarbeiter",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "nav": {
+   "name": "Logistics, Navigation & Collision",
+   "scope": "Wege, Footprints",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "qa": {
+   "name": "Bug Hunter & QA",
+   "scope": "Tests, Bugs",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "vqa": {
+   "name": "Visual QA",
+   "scope": "Screenshots",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "perf": {
+   "name": "Performance",
+   "scope": "FPS, Budgets",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "res2": {
+   "name": "Research & Innovation",
+   "scope": "Recherche",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  },
+  "git": {
+   "name": "Git, Docs & Release",
+   "scope": "Commits, Doku",
+   "model": "nicht einzeln belegt \u2013 Hauptsession claude-sonnet-5-5 (keine Subagenten genutzt)"
+  }
+ }
+}

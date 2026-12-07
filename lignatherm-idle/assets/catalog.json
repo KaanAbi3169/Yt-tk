@@ -1,0 +1,339 @@
+{
+ "Barrel_01": {
+  "name": "Barrel_01",
+  "authors": [
+   "Jorge Camacho"
+  ],
+  "source": "https://polyhaven.com/a/Barrel_01",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "industrial",
+   "containers"
+  ]
+ },
+ "barrel_03": {
+  "name": "Barrel 03",
+  "authors": [
+   "Serhii Khromov"
+  ],
+  "source": "https://polyhaven.com/a/barrel_03",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "industrial",
+   "containers"
+  ]
+ },
+ "modular_chainlink_fence": {
+  "name": "Modular Chainlink Fence",
+  "authors": [
+   "James Ray Cock",
+   "Amal Kumar"
+  ],
+  "source": "https://polyhaven.com/a/modular_chainlink_fence",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "structures",
+   "industrial",
+   "buildings",
+   "collection: hidden_alley"
+  ]
+ },
+ "concrete_road_barrier_02": {
+  "name": "Concrete Road Barrier 02",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "source": "https://polyhaven.com/a/concrete_road_barrier_02",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "industrial",
+   "structures",
+   "collection: hidden_alley"
+  ]
+ },
+ "shrub_02": {
+  "name": "Shrub 02",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "source": "https://polyhaven.com/a/shrub_02",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "nature",
+   "plants",
+   "ground cover",
+   "collection: verdant_trail"
+  ]
+ },
+ "shrub_03": {
+  "name": "Shrub 03",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "source": "https://polyhaven.com/a/shrub_03",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "nature",
+   "plants",
+   "ground cover",
+   "collection: verdant_trail"
+  ]
+ },
+ "shrub_04": {
+  "name": "Shrub 04",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "source": "https://polyhaven.com/a/shrub_04",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "nature",
+   "plants",
+   "ground cover",
+   "collection: verdant_trail"
+  ]
+ },
+ "fern_02": {
+  "name": "Fern 02",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "source": "https://polyhaven.com/a/fern_02",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "plants",
+   "nature",
+   "collection: smugglers_cove",
+   "collection: pine_forest"
+  ]
+ },
+ "wooden_crate_02": {
+  "name": "Wooden Crate 02",
+  "authors": [
+   "James Ray Cock",
+   "Jurita Burger"
+  ],
+  "source": "https://polyhaven.com/a/wooden_crate_02",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "containers",
+   "props",
+   "collection: smugglers_cove"
+  ]
+ },
+ "plastic_crate_03": {
+  "name": "Plastic Crate 03",
+  "authors": [
+   "Pacific Penguin"
+  ],
+  "source": "https://polyhaven.com/a/plastic_crate_03",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "collection: project_lighthouse",
+   "containers",
+   "industrial"
+  ]
+ },
+ "metal_trash_can": {
+  "name": "Metal Trash Can",
+  "authors": [
+   "GurJas Studios"
+  ],
+  "source": "https://polyhaven.com/a/metal_trash_can",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "industrial",
+   "containers",
+   "collection: hidden_alley"
+  ]
+ },
+ "propane_tank": {
+  "name": "Propane Tank",
+  "authors": [
+   "Slinc"
+  ],
+  "source": "https://polyhaven.com/a/propane_tank",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "collection: project_lighthouse",
+   "props",
+   "industrial"
+  ]
+ },
+ "security_light": {
+  "name": "Security Light",
+  "authors": [
+   "Maximilian Schuster"
+  ],
+  "source": "https://polyhaven.com/a/security_light",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "lighting",
+   "industrial",
+   "collection: hidden_alley"
+  ]
+ },
+ "flood_lights": {
+  "name": "Flood Lights",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "source": "https://polyhaven.com/a/flood_lights",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "lighting",
+   "industrial",
+   "electronics"
+  ]
+ },
+ "hand_truck": {
+  "name": "Hand Truck",
+  "authors": [
+   "Mutanzom3D"
+  ],
+  "source": "https://polyhaven.com/a/hand_truck",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "collection: project_lighthouse",
+   "industrial",
+   "props"
+  ]
+ },
+ "portable_generator": {
+  "name": "Portable Generator",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "source": "https://polyhaven.com/a/portable_generator",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "industrial",
+   "appliances",
+   "collection: project_lighthouse"
+  ]
+ },
+ "steel_frame_shelves_01": {
+  "name": "Steel Frame Shelves 01",
+  "authors": [
+   "James Ray Cock"
+  ],
+  "source": "https://polyhaven.com/a/steel_frame_shelves_01",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "furniture",
+   "shelves",
+   "industrial",
+   "collection: the_shed"
+  ]
+ },
+ "cement_bag": {
+  "name": "Cement Bag",
+  "authors": [
+   "PierreB3D"
+  ],
+  "source": "https://polyhaven.com/a/cement_bag",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "props",
+   "collection: project_lighthouse"
+  ]
+ },
+ "old_tyre": {
+  "name": "Old Tyre",
+  "authors": [
+   "MP"
+  ],
+  "source": "https://polyhaven.com/a/old_tyre",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "industrial",
+   "props",
+   "collection: hidden_alley"
+  ]
+ },
+ "jacaranda_tree": {
+  "name": "Jacaranda Tree",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "source": "https://polyhaven.com/a/jacaranda_tree",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "nature",
+   "plants",
+   "trees",
+   "collection: verdant_trail"
+  ]
+ },
+ "modular_industrial_pipes_01": {
+  "name": "Modular Industrial Pipes 01",
+  "authors": [
+   "Jorge Camacho"
+  ],
+  "source": "https://polyhaven.com/a/modular_industrial_pipes_01",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "industrial",
+   "structures"
+  ]
+ },
+ "overhead_crane": {
+  "name": "Overhead Crane",
+  "authors": [
+   "Timothy3D"
+  ],
+  "source": "https://polyhaven.com/a/overhead_crane",
+  "license": "CC0-1.0",
+  "format": "gltf 1k",
+  "changes": "none (raw)",
+  "categories": [
+   "collection: project_lighthouse",
+   "industrial",
+   "tools"
+  ]
+ }
+}

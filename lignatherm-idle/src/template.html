@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<meta name="theme-color" content="#2b8fe0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Lignatherm Werk</title>
+<style>/*CSS*/</style></head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div><div id="fx"></div>
+<div id="hud"><div class="pill"><span class="cn" id="hudmoney"></span><div><div id="money">0 €</div><div id="inc"></div></div></div>
+ <div style="display:flex;gap:8px"><button class="hbtn" id="boostChip" onclick="boost()"></button><button class="hbtn" id="mute" onclick="S.mute=!S.mute;render(true)"></button><button class="hbtn" id="cfg" onclick="settings()"></button></div></div>
+<div id="side"><button class="hbtn" id="sideT" aria-label="Menü ein-/ausklappen"></button><button class="hbtn" id="rl" onclick="W3.rotateBy(-Math.PI/4)"></button><button class="hbtn" id="rr" onclick="W3.rotateBy(Math.PI/4)"></button><button class="hbtn" id="rc" onclick="W3.reset()"></button><button class="hbtn" id="help" onclick="toggleHelp()"></button><button class="hbtn" id="spd" onclick="cycleSpeed()">1×</button><button class="hbtn" id="bmb" onclick="toggleBM()"></button></div>
+<button id="coinbtn"></button>
+<div id="sheet"><div id="grab"></div><button id="ssz" aria-label="Größe">⇕</button><button id="sx" aria-label="Schließen">✕</button><div id="sbody"></div></div>
+<nav id="nav"></nav><div id="toast"></div><div id="ctxmsg">Grafik wird wiederhergestellt …</div><div id="modal"></div>
+<div id="tut"></div>
+<div id="pot"><svg viewBox="0 0 72 72" width="74" height="74"><circle cx="36" cy="36" r="30" fill="#1d2438ee" stroke="#ffffff22" stroke-width="7"/><circle class="ring" cx="36" cy="36" r="30" fill="none" stroke="#5fe27a" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5" transform="rotate(-90 36 36)"/></svg><div class="mid"><div class="amt">0 %</div><div class="val">0 €</div></div></div>
+<div id="bmbar"></div><div id="placebar"><span></span><button id="pbcancel">Abbrechen</button></div>
+<div id="title"><div class="vig"></div>
+ <div class="tpanel"><div class="brand"><svg viewBox="0 0 48 48" width="44" height="44"><rect width="48" height="48" rx="10" fill="#1d2430"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="9.5" fill="none" stroke="#4b8bd6" stroke-width="1.5"/><path d="M10 34V20l9 5v-5l9 5V13h5v21z" fill="#e8edf3"/><rect x="10" y="37" width="28" height="2.5" rx="1.2" fill="#4b8bd6"/></svg>
+ <div><div class="t1">LIGNATHERM</div><div class="t2">WERK-TYCOON</div></div></div>
+ <button class="tb p" id="t_cont">Spielen</button>
+ <div class="trow"><button class="tb" id="t_new">Neues Spiel</button><button class="tb" id="t_sav">Spielstände</button></div>
+ <div class="trow"><button class="tb" id="t_set">Einstellungen</button><button class="tb" id="t_stat">Statistik</button><button class="tb" id="t_help">Hilfe</button></div></div>
+ <div class="ver">Holzfaser-Dämmstoffe · v3</div></div>
+<div id="load">Lignatherm<br><span style="font-size:14px;opacity:.9">Werk wird aufgebaut…</span></div>
+<script>/*THREE*/</script>
+<script>/*APP*/</script>
+</body></html>
