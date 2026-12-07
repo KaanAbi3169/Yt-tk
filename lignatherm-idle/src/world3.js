@@ -92,9 +92,10 @@ function buildPallets(i,ctx){
 }
 function placePallets(fill){
  const i=firstBuilt(TI.lager);if(!palletInst||i<0||!sObj[i]||!sObj[i].ctx||!sObj[i].ctx.palletSpots)return;const n=palletInst.count,vis=Math.round(fill*n),m=new THREE.Matrix4(),pos=posOf(i);
- const spots=sObj[i].ctx.palletSpots;
- for(let k=0;k<n;k++){const s=spots[k];m.makeTranslation(pos[0]+s[0],0,pos[1]+s[1]);if(k>=vis)m.makeScale(0,0,0);palletInst.setMatrixAt(k,m);}
- palletInst.instanceMatrix.needsUpdate=true;}
+ const spots=sObj[i].ctx.palletSpots;const freeR=fgStock()>1e-9?Math.max(0,Math.min(1,(S.fgFree||0)/fgStock())):0;const nFree=Math.round(vis*freeR);
+ const col=new THREE.Color();
+ for(let k=0;k<n;k++){const s=spots[k];if(k>=vis){m.makeScale(0,0,0);}else{m.makeTranslation(pos[0]+s[0],0,pos[1]+s[1]);col.set(k<nFree?'#d5e4f6':'#e8d4a8');palletInst.setColorAt(k,col);}palletInst.setMatrixAt(k,m);}
+ palletInst.instanceMatrix.needsUpdate=true;if(palletInst.instanceColor)palletInst.instanceColor.needsUpdate=true;}
 /* ---------- Leitungsnetz: Förderbänder, Blowlines, Dampf- und Wasserrohre ---------- */
 const NET={belts:[['annahme','refiner','#d9a85a'],['brennstoff','energie','#8a6a4a'],['form','presse','#f0e2b8'],['presse','saege','#d9c28a'],['saege','profil','#e0cd9a'],['profil','verpack','#e0cd9a'],['verpack','lager','#eadfc0']],
  blow:[['refiner','trockner'],['trockner','evojet'],['evojet','form']]};
@@ -192,10 +193,15 @@ function makeFork(){
  const pm=pal.mesh();g.add(pm);g.userData.pal=pm;g.add(blob(1.8,3.0,.2));return g;}
 const truckVars=[['#d93a3a','#f4f6fa'],['#2f6fb5','#e8f0fa'],['#e8a02a','#f6f1e2'],['#2a8a42','#eef5ee'],['#7a4bc4','#f1ecf8'],['#1f9db0','#e6f3f6'],['#c9c9d1','#ffffff'],['#e05a8a','#f9eef2']];
 for(let k=0;k<12;k++){const v=truckVars[k%8],g=makeTruck(v[0],v[1]);g.visible=false;scene.add(g);vehicles.trucks.push({g,on:false,kind:'',x:0,z:0,state:'',t:0,tr:g.userData.tr});}
+const PICK_COLS=[['#163a86','#f4f1e6'],['#8d2d2d','#f7f3ea'],['#1d6b45','#f3f6f1'],['#b86a12','#f8f4ea']];
+for(let k=0;k<4;k++){const g=makeTruck(PICK_COLS[k][0],PICK_COLS[k][1]);g.visible=false;scene.add(g);
+ const flag=new THREE.Mesh(new THREE.BoxGeometry(.42,1.1,.42),new THREE.MeshBasicMaterial({color:PICK_COLS[k][0]}));flag.position.set(0,5.4,1.2);g.add(flag);
+ vehicles.trucks.push({g,on:false,kind:'pick',x:51.2,z:-66,state:'',t:0,tr:g.userData.tr,mode:'idle',slot:k,rot:0});}
+vehicles.pickups=vehicles.trucks.slice(12);W3.pickVis=[];
 /* Profi-LKW (prop_truck/prop_trailer, CC BY): ersetzt Zugmaschine und Auflieger, Kippgelenk bleibt */
 const TRUCK_FLIP=false;
 function proTrucks(){const G=W3.glb;if(!G.prop_truck||!G.prop_trailer)return;
- vehicles.trucks.forEach(v=>{if(v.pro)return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+ vehicles.trucks.forEach(v=>{if(v.pro||v.kind==='pick')return;v.pro=true;const g=v.g;const ch=g.children[0];g.remove(ch);ch.traverse(o=>{if(o.geometry)o.geometry.dispose();});
   const tr=v.tr;while(tr.children.length){const o=tr.children[0];tr.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();});}
   const tm=W3.fitLong(G.prop_truck.scene,5.6,.6,TRUCK_FLIP);g.add(tm);
   const tl=W3.fitLong(G.prop_trailer.scene,6.2,0,!TRUCK_FLIP);tl.position.y=-.95;tr.add(tl);});
@@ -384,7 +390,8 @@ W3.update=function(dt){updLand();updWeather(dt);
  updateVehicles(dt,sp,q);
  workerInst.forEach(im=>{im.visible=CS.zoom>0.95;});updateWorkers(dt);
  const tl=S.u.reduce((a,u)=>a+u.lv,0);W3.setLamps(Math.min(W3.lampSpots.length,3+Math.floor(tl/22)));
- const li=firstBuilt(TI.lager);if(li>=0&&palletInst&&sObj[li]){const fl=sObj[li];const sg=tcap[TI.verpack],lg=tcap[TI.lager];const tgt=clampf(.4+.5*(sg-lg)/(sg+lg+1e-9)+.1*Math.sin(tAll*.1),.1,1);fl.fill+=(tgt-fl.fill)*Math.min(1,dt*.6);if(frameN%10===0)placePallets(fl.fill);}
+ const li=firstBuilt(TI.lager);if(li>=0&&palletInst&&sObj[li]){const fl=sObj[li];const capF=fgCap();const tgt=capF>0?clampf(fgStock()/capF,0,1):0;fl.fill+=(tgt-fl.fill)*Math.min(1,dt*.6);if(frameN%10===0)placePallets(fl.fill);}
+ if(W3.syncLab)W3.syncLab();
  applyCamSmooth(dt);
 };
 function applyCamSmooth(dt){if(typeof UI!=='undefined'&&UI.title){if(!W3._tt){W3._tt={az:CS.gaz,z:CS.gzoom,x:CS.gtx,zz:CS.gtz};}CS.gaz+=dt*.045;CS.gzoom=1.05;CS.gtx=14;CS.gtz=-6;CS.sfrac=.28;}else if(W3._tt){CS.gaz=W3._tt.az;CS.gzoom=W3._tt.z;CS.gtx=W3._tt.x;CS.gtz=W3._tt.zz;CS.sfrac=0;W3._tt=null;}const k=1-Math.exp(-dt*8);CS.tx+=(CS.gtx-CS.tx)*k;CS.tz+=(CS.gtz-CS.tz)*k;CS.zoom+=(CS.gzoom-CS.zoom)*k;CS.shift=-(CS.sfrac||0)*2*CS.hh/CS.zoom;
@@ -414,9 +421,31 @@ function updateTrucks(dt,sp){
    W3.trucks[k][j]={d,x:tk.x,z:tk.z,vis,unl:d.st==='unload'};}
  }
 }
+function movePick(tk,tx,tz,dt,spd){
+ const dx=tx-tk.x,dz=tz-tk.z,dist=Math.hypot(dx,dz);
+ if(dist>.12){const st=Math.min(dist,spd*dt);tk.x+=dx/dist*st;tk.z+=dz/dist*st;const want=Math.atan2(dx,dz);let da=want-(tk.rot||0);while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;tk.rot=(tk.rot||0)+da*Math.min(1,dt*5);}
+ else{let da=0-(tk.rot||0);while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;tk.rot=(tk.rot||0)+da*Math.min(1,dt*4);}
+ tk.g.visible=tk.z<76&&tk.z>-80;tk.g.position.set(tk.x,0,tk.z);tk.g.rotation.y=tk.rot||0;tk.g.scale.set(1,1,1);
+ if(tk.tr){tk.tr.rotation.x=0;tk.tr.rotation.z=0;}}
+function drivePick(tk,job,dt){
+ const tr=job.tr,t0=Number.isFinite(tr.t0)?tr.t0:tr.eta-(typeof pickupDelay==='function'?pickupDelay()*1000:90000);
+ const dur=Math.max(8000,tr.eta-t0),u=Math.max(0,Math.min(1,1-(tr.eta-now())/dur));
+ const bayZ=-8+tk.slot*14,dockX=-34+tk.slot*10,dockZ=36.5;
+ if(!tk.spawned){tk.x=51.2;tk.z=-66;tk.rot=0;tk.spawned=true;}
+ tk.nm=job.name;movePick(tk,u<.42?51.2:dockX,u<.42?bayZ:dockZ,dt,u<.42?18:13);}
+function updatePickups(dt){
+ const jobs=[];if(S&&S.orders)S.orders.forEach(o=>{if(o&&o.truck)jobs.push({id:'o'+(o.bn!=null?o.bn:o.cust||jobs.length),tr:o.truck,name:o.cust||'Kunde'});});
+ if(S&&S.fgTruck)jobs.push({id:'fg'+(S.fgTruck.bn||0),tr:S.fgTruck,name:'Lagerware'});
+ const slots=vehicles.pickups||[];if(!jobs.length){let busy=false;for(let i=0;i<slots.length;i++)if(slots[i].mode&&slots[i].mode!=='idle'){busy=true;break;}if(!busy){if(W3.pickVis.length)W3.pickVis=[];return;}}
+ const taken={};
+ slots.forEach(tk=>{
+  if(tk.mode==='job'){const j=jobs.find(j=>j.id===tk.jid);if(!j){tk.mode='leave';tk.lt=0;}else{taken[j.id]=1;drivePick(tk,j,dt);}}
+  if(tk.mode==='leave'){tk.lt=(tk.lt||0)+dt;movePick(tk,51.2,78,dt,16);if(tk.z>70||tk.lt>14){tk.mode='idle';tk.g.visible=false;tk.spawned=false;}}});
+ jobs.slice(0,4).forEach(j=>{if(taken[j.id])return;const tk=slots.find(t=>!t.mode||t.mode==='idle');if(!tk)return;tk.mode='job';tk.jid=j.id;tk.spawned=false;drivePick(tk,j,dt);});
+ W3.pickVis=slots.filter(tk=>tk.g.visible&&(tk.mode==='job'||tk.mode==='leave')).map(tk=>({x:tk.x,z:tk.z,vis:true,name:tk.nm||'Abholung'}));}
 function updateVehicles(dt,sp,q){
  const T=vehicles.trucks;const ai=firstBuilt(TI.annahme),bi=firstBuilt(TI.brennstoff);
- updateTrucks(dt,sp);
+ updateTrucks(dt,sp);updatePickups(dt);
  // Radlader zwischen Haufen und Aufgabetrichter (Gasse südlich der Annahme)
  const nl0=ai>=0?1+(tierOf(S.u[ai].lv)>=1?1:0)+(tierOf(S.u[ai].lv)>=3?1:0):0;const nl=vehicles.loaders[0]&&vehicles.loaders[0].pro?Math.min(1,nl0):nl0;   // Profi-Radlader ist groß: nur einer in der Gasse
  vehicles.loaders.forEach((L,k)=>{const on=k<nl&&q>0&&ai>=0;L.g.visible=on;if(!on)return;L.ph=(L.ph+dt*.12*(.4+sp*.6))%1;const pa=posOf(ai);

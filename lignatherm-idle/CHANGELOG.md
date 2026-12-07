@@ -1,3 +1,9 @@
+## Lager, Abholung, Labor (Dezember 2026)
+- Freie Lagerware: 18 % der Produktion ohne Auftrag liegen im Fertigwarenlager. Der Verkauf (Knopf oder LKW) zahlt genau den Betrag, der der Kasse entzogen wurde.
+- Sichtbare Abhol-LKW für Aufträge und für freie Ware (Oststraße, dann südlich am Lager). Paletten zeigen reservierte und freie Ware.
+- Laborgebäude westlich vom Büro, wächst mit der Laborstufe. Reklamationen von Lagerverkäufen hängen an der Charge (Durchschnitt), nicht am Momentwert.
+- Keine Messung auf einem iPhone.
+
 ## Asset-Offensive (Dezember 2026)
 - Arbeiter: Quaternius Base Characters + Universal Animation Library (CC0) → `models/worker.glb`, Rollenfärbung nach Materialnamen.
 - Fahrzeuge/Props/Gebäude als GLB eingebunden (LKW, Radlader, Gabelstapler, Lagerecke, Pförtnerhaus, Trafohäuser); Wasserturm und Bürogebäude selbst modelliert.

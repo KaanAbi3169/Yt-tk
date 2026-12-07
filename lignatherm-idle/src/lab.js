@@ -37,6 +37,8 @@ function setGrade(g){S.latex.grade=g;dirty();render(true);}
 function setLatexSup(i){S.latex.sup=i;render(true);}
 /* Reklamationen */
 function complain(reason,amount,why){labInit();const a=Math.min(amount,Math.max(0,S.money));S.money-=a;S.stats.refunds+=a;S.rep=Math.max(0,S.rep-1);S.compl.unshift({t:S.pt||0,txt:reason,amt:a,why});if(S.compl.length>12)S.compl.length=12;toast('Reklamation: '+reason+' (−'+eur(a)+')');SFX.err();}
+/* Reklamation an einer Charge, ohne das Geld ein zweites Mal abzuziehen: der Verkauf zahlt bereits den gekürzten Betrag. */
+function noteComplaint(reason,amount,why,bn){labInit();const amt=Math.max(0,amount||0);S.rep=Math.max(0,S.rep-1);S.stats.refunds=(S.stats.refunds||0)+amt;S.compl.unshift({t:S.pt||0,txt:reason,amt,why:why||'',bn:bn||0});if(S.compl.length>12)S.compl.length=12;toast('Reklamation: '+reason+(amt>0?' (−'+eur(amt)+')':''));SFX.err();}
 function weakest(){const p=qualityParts().filter(x=>x.v<0).sort((a,b)=>a.v-b.v);return p.length?p[0].n:'Gesamtqualität zu niedrig';}
 function labTick(dt){labInit();if(!labActive())return;
  // Lieferungen
@@ -45,6 +47,5 @@ function labTick(dt){labInit();if(!labActive())return;
  if(income()>0){const g=S.latex.grade;S.latex.stock[g]=Math.max(0,S.latex.stock[g]-dt*(1-latexSave()));}
  // Preise schwanken
  S.lp=Math.max(.75,Math.min(1.5,S.lp*(1+(Math.random()-.5)*.0025)+(1-S.lp)*.0004));
- // zufällige Reklamation bei schlechter Qualität
- const q=quality();if(q<0.9&&Math.random()<dt*(0.9-q)*0.02*(S.lab.lv>=5?.5:1)){complain('Kunde meldet Mängel (Q '+nf0(q*100)+' %)',income()*30*(0.9-q)*3,weakest());}
+ // Reklamationen hängen an der ausgelieferten Charge (Auftrag: shipPay, freie Ware: fgShip), nicht am Momentwert.
 }

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader']});
 const p=await b.newPage({viewport:{width:390,height:844}});const e=[];p.on('pageerror',x=>e.push('PE '+x.message+' '+(x.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error')e.push('CE '+m.text().slice(0,200));});
-await p.goto('file:///home/user/Yt-tk/lignatherm-idle/index.html');await p.waitForTimeout(2000);await p.click('#t_cont');await p.waitForTimeout(500);
+await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForTimeout(2000);await p.click('#t_cont');await p.waitForTimeout(500);
 await p.evaluate(()=>{G.W3.lockQ=true;G.W3.setQuality(1);});
 const res=await p.evaluate(async()=>{
  const out=[];const bad=[];const S=G.S;S.money=1e15;

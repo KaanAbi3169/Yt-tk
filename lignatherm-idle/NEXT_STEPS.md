@@ -1,6 +1,6 @@
 # Nächste Schritte (empfohlene Reihenfolge)
-1. (Kern erledigt) Lager/Abholung; offen: 3D-Abhol-LKW, Verkäufer-Verschmelzung (§17–18).
-2. Chargenqualität + Labor als Gebäude; Reklamationen an Chargen koppeln (§19).
+1. (Kern erledigt) Lager/Abholung, 3D-Abhol-LKW (Oststraße, dann südlich am Lager), freie Lagerware mit eigenem LKW. Offen: Verschmelzung des Hackschnitzel-Verkäuferhandels mit dem Fertigwarenverkauf (§17–18). Verkäufer und Spedition verkürzen nur die Wartezeit, sie erhöhen den Lagererlös nicht.
+2. (Kern erledigt) Chargenqualität, Labor als 3D-Gebäude westlich vom Büro, Reklamationen an der Charge (Auftrag und freie Lagerware). Offen in §19: nichts weiter am Kern.
 3. (Kern erledigt) Live-Verläufe + Forschungsbaum; offen: Anlagen-Schaltbild, Analysekarten auf der 3D-Karte (§25–27).
 4. Gebäudegrundflächen/Vorschau, UI-Designsystem, Netto-HUD (§6–10).
 5. Grafikprototyp (Hackschnitzelannahme, Energiezentrale, Refiner) mit Vorher/Nachher-Screenshots (§3–5).

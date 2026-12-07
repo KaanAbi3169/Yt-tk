@@ -1,7 +1,7 @@
 /* ---------- Speicherarchitektur (V3 §31) ----------
    Hauptspeicher KEY (roher Spielstand, v:4, sv:Format-Version) · 3 manuelle Slots · 3 rotierende Backups ·
    JSON-Export/Import mit Prüfung · defekte Stände werden gesichert, nie still überschrieben. */
-const SAVE_SV=6,NSLOT=3,NBAK=3;
+const SAVE_SV=7,NSLOT=3,NBAK=3;
 const SK={slot:i=>'lig_slot_'+i,bak:i=>'lig_bak_'+i,corrupt:'lig_corrupt',bakT:'lig_bak_t'};
 const SAVEI={err:null,errT:0,lastBak:0,notice:null};
 function stoGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -50,7 +50,7 @@ function validateSave(s){
  if(s.res!==undefined){if(!_isObj(s.res))return 'Forschung ungültig';for(const k in s.res){const r=RES.find(x=>x.id===k);if(!r)return 'Forschungs-ID unbekannt: '+String(k).slice(0,30);if(!_isInt(s.res[k],0,r.max))return 'Forschungsstufe ungültig';}}
  if(s.rq!==undefined){if(!Array.isArray(s.rq)||s.rq.length>40)return 'Forschungsaufträge ungültig';for(const q of s.rq){if(!_isObj(q)||!RES.some(x=>x.id===q.id)||!_isNum(q.end,-SAVE_LIM.num,SAVE_LIM.num))return 'Forschungsauftrag ungültig';}}
  for(const k of ['orders','offers']){if(s[k]!==undefined){if(!Array.isArray(s[k])||s[k].length>60)return 'Auftragsliste ungültig';
-  for(const o of s[k]){if(!_isObj(o))return 'Auftrag ungültig';for(const f of ['target','reward','prog','ship','end','exp','dur','minq'])if(o[f]!==undefined&&!_isNum(o[f],-SAVE_LIM.num,SAVE_LIM.num))return 'Auftragsfeld '+f+' ungültig';if(o.cust!==undefined&&typeof o.cust!=='string')return 'Auftragskunde ungültig';}}}
+  for(const o of s[k]){if(!_isObj(o))return 'Auftrag ungültig';for(const f of ['target','reward','prog','ship','end','exp','dur','minq'])if(o[f]!==undefined&&!_isNum(o[f],-SAVE_LIM.num,SAVE_LIM.num))return 'Auftragsfeld '+f+' ungültig';if(o.truck!==undefined&&o.truck!==null){if(!_isObj(o.truck))return 'Abhol-LKW ungültig';for(const f of ['eta','t0','amt'])if(o.truck[f]!==undefined&&!_isNum(o.truck[f],-SAVE_LIM.num,SAVE_LIM.num))return 'Abhol-LKW ungültig';}if(o.cust!==undefined&&typeof o.cust!=='string')return 'Auftragskunde ungültig';}}}
  if(s.apq!==undefined){if(!Array.isArray(s.apq)||s.apq.length>500)return 'Rechnungen ungültig';for(const x of s.apq)if(!_isObj(x)||!_isNum(x.amt,0,SAVE_LIM.num)||!_isNum(x.due,-SAVE_LIM.num,SAVE_LIM.num))return 'Rechnung ungültig';}
  if(s.owed!==undefined&&!(_isObj(s.owed)&&_isNum(s.owed.w||0,0,SAVE_LIM.num)&&_isNum(s.owed.o||0,0,SAVE_LIM.num)))return 'Zahlungsrückstand ungültig';
  if(s.layouts!==undefined){if(!Array.isArray(s.layouts)||s.layouts.length>20)return 'Layouts ungültig';for(const l of s.layouts)if(!_isObj(l)||(l.n!==undefined&&typeof l.n!=='string'))return 'Layout ungültig';}
@@ -59,6 +59,13 @@ function validateSave(s){
  if(s.latex!==undefined&&!_isObj(s.latex))return 'Latex-Lager ungültig';
  if(s.i4!==undefined&&!_isObj(s.i4))return 'Betriebsdaten ungültig';
  if(s.theme!==undefined&&!_isNum(s.theme,0,1000))return 'Farbschema ungültig';
+ if(s.fgLv!==undefined&&!_isInt(s.fgLv,0,5))return 'Lagerstufe ungültig';
+ if(s.fgFree!==undefined&&!_isNum(s.fgFree,0,SAVE_LIM.num))return 'Freie Lagerware ungültig';
+ if(s.fgFreeVal!==undefined&&!_isNum(s.fgFreeVal,0,SAVE_LIM.num))return 'Lagerwert ungültig';
+ if(s.bn!==undefined&&!_isNum(s.bn,0,1e15))return 'Chargennummer ungültig';
+ if(s.fgTruck!==undefined&&s.fgTruck!==null){if(!_isObj(s.fgTruck)||!_isNum(s.fgTruck.eta,-SAVE_LIM.num,SAVE_LIM.num))return 'Lager-LKW ungültig';if(s.fgTruck.t0!==undefined&&!_isNum(s.fgTruck.t0,-SAVE_LIM.num,SAVE_LIM.num))return 'Lager-LKW ungültig';}
+ if(s.fgB!==undefined&&s.fgB!==null&&!_isObj(s.fgB))return 'Charge ungültig';
+ if(s.blog!==undefined&&(!Array.isArray(s.blog)||s.blog.length>40))return 'Chargenprotokoll ungültig';
  return null;
 }
 /* Migrationen: alte Formate schrittweise anheben. Reihenfolge nie ändern, nur anhängen. */
@@ -66,6 +73,7 @@ function migrateSave(s){
  if(!s.sv)s.sv=4.5;
  if(s.sv<5){s.sv=5;}
  if(s.sv<6){s.sv=6;}   // 6: Industrial Simulation 4.0 (S.i4) wird in i4Sanitize() ergänzt
+ if(s.sv<7){s.sv=7;}   // 7: freie Lagerware (fgFree/fgFreeVal), Abholzeitstempel, Chargenprotokoll; Laborgebäude ist nur Darstellung
    // 5: Formatkennung + Lieferantenkredit/Teile werden in sanitizeState() ergänzt
  return s;
 }

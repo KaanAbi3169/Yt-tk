@@ -131,10 +131,11 @@ function resSheet(){
  return `<div class="card"><div class="nm">${r.n}${lk?' 🔒':''}</div><div class="ds">${r.d}${lk?'<br><b>Benötigt: '+RES.find(x=>x.id===r.req[0]).n+' Stufe '+r.req[1]+'</b>':''}</div><div class="kv">Stufe <b>${l}/${r.max}</b>${done?'':` · Dauer <b>${formatDuration(r.t(l))}</b>`}</div><div class="pb"><i style="width:${l/r.max*100}%"></i></div><div class="btnrow"><button class="btn" ${lk||done||busy||!free||S.money<c?'disabled':''} onclick="startRes('${r.id}')">${lk?'Gesperrt':done?'Erledigt':busy?'In Arbeit':!free?'Alle Labore belegt':'Erforschen'}<small>${done||busy?'':eur(c)}</small></button></div></div>`;}).join(''):resTree();
  return h;}
 function ordSheet(){
- let h=`<h3>Aktive Aufträge (${S.orders.length}/${ORD_MAX()})</h3>`;
+ let h='';
+ {const st=fgStock(),cp=fgCap(),lv=S.fgLv||0,fr=S.fgFree||0,rs=fgReserved();const ft=S.fgTruck?`<div class="kv">LKW für freie Ware <b>in ${formatDuration((S.fgTruck.eta-now())/1000)}</b></div>`:'';h+=`<div class="card"><div class="nm" style="font-size:14px">Fertigwarenlager (Stufe ${lv}/5)</div><div class="kv">Bestand <b>${fmt(st)} / ${fmt(cp)}</b></div><div class="pb ${st>cp*.9?'r':'y'}"><i style="width:${Math.min(100,cp?st/cp*100:0)}%"></i></div><div class="kv">Reserviert <b>${fmt(rs)}</b> · frei <b>${fmt(fr)}</b> · <b>${eur(S.fgFreeVal||0)}</b></div>${ft}<div class="btnrow"><button class="btn gr" ${fr>1e-6?'':'disabled'} onclick="fgSellNow()">Lagerware verkaufen<small>${eur(S.fgFreeVal||0)}</small></button><button class="btn" ${lv>=5||S.money<fgUpCost()?'disabled':''} onclick="fgUpgrade()">Erweitern<small>${lv>=5?'max':eur(fgUpCost())}</small></button></div><div class="ds">${nf0(FG_KEEP*100)} % ohne Auftrag liegen hier statt in der Kasse. Verkauf zahlt genau diesen Wert. LKW: Oststraße, dann südlich am Lager.</div></div>`;}
+ h+=`<h3>Aktive Aufträge (${S.orders.length}/${ORD_MAX()})</h3>`;
  if(!S.orders.length)h+='<div class="card">Keine aktiven Aufträge. Nimm eine Anfrage an – Kunden zahlen gut, wenn du die Liefermenge in der Zeit schaffst.</div>';
  S.orders.forEach(o=>{const left=(o.end-now())/1000,p=o.prog/o.target;const tr=o.truck?`<div class="kv">Abhol-LKW <b>${o.truck.fin?'Endabholung':'Teillieferung'} in ${formatDuration((o.truck.eta-now())/1000)}</b></div>`:'';h+=`<div class="card goal"><div class="nm" style="font-size:14px">${esc(o.cust)}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv" style="margin-top:6px">Produziert <b>${fmt(o.prog)} / ${fmt(o.target)}</b></div><div class="kv">Abgeholt <b>${fmt(o.ship||0)}</b></div><div class="kv">Charge <b>C-${o.bn||'–'}${o.qs&&o.prog?' · Ø Q '+nf0(o.qs/o.prog*100)+' %':''}</b></div>${tr}<div class="pb y"><i style="width:${Math.min(100,p*100)}%"></i></div><div class="kv" style="margin-top:6px">Restzeit <b>${formatDuration(left)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)} + 1 Ruf</b></div></div>`;});
- {const st=fgStock(),cp=fgCap(),lv=S.fgLv||0;h+=`<div class="card"><div class="nm" style="font-size:14px">Fertigwarenlager (Stufe ${lv}/5)</div><div class="kv">Bestand <b>${fmt(st)} / ${fmt(cp)}</b></div><div class="pb ${st>cp*.9?'r':'y'}"><i style="width:${Math.min(100,st/cp*100)}%"></i></div><div class="ds">Ware ist Aufträgen reserviert. Ist das Lager voll, stoppt die Auftragsproduktion. Abhol-LKW kommen schneller mit Spedition-Forschung und Verkäufern.</div><div class="btnrow"><button class="btn" ${lv>=5||S.money<fgUpCost()?'disabled':''} onclick="fgUpgrade()">Lager erweitern<small>${lv>=5?'max':eur(fgUpCost())}</small></button></div></div>`;}
  h+=`<h3>Neue Anfragen</h3>`;
  if(!S.offers.length)h+='<div class="card">Aktuell keine Anfragen. Neue kommen alle paar Minuten.</div>';
  S.offers.forEach(o=>{h+=`<div class="card"><div class="nm" style="font-size:14px">${esc(o.cust)}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv">Klasse <b>${o.cls||'Standard'} (ab ${nf0((o.minq||.85)*100)} %)</b></div><div class="kv">Deine Qualität <b style="color:${(!labActive()||quality()>=(o.minq||.85))?'#2f8a46':'#c1281d'}">${labActive()?nf0(quality()*100)+' %':'–'}</b></div><div class="kv">Menge <b>${fmt(o.target)} in ${formatDuration(o.dur)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)}</b></div><div class="kv">Bindet <b>${nf0(ORD_SH*100)} % des Durchsatzes (kein Normalverkauf dafür)</b></div><div class="kv">Normalverkauf dieser Menge <b>${eur(o.target*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE)}</b></div><div class="kv">Erwarteter Mehrgewinn <b style="color:#2f8a46">${eur(o.reward-o.target*TYPES[TI[lastProd()]].val*priceMult()*xM()*INC_SCALE)}</b></div><div class="kv">Schwierigkeit <b>${o.f<1.3?'machbar':o.f<1.6?'anspruchsvoll':'sehr anspruchsvoll'}</b></div><div class="kv">Verfällt in <b>${formatDuration((o.exp-now())/1000)}</b></div><div class="btnrow"><button class="btn gr" ${S.orders.length>=ORD_MAX()?'disabled':''} onclick="acceptOffer(${o.id})">Annehmen</button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae" onclick="declineOffer(${o.id})">Ablehnen</button></div></div>`;});
@@ -186,10 +187,10 @@ function staffSheet(){
  return h;}
 function labSheet(){labInit();const q=quality(),parts=qualityParts();
  let h=`<h3>Labor & Qualität</h3>`;
- if(!labActive())return h+'<div class="card">Das Labor wird mit der Dampfpresse freigeschaltet.</div>';
+ if(!labActive())return h+'<div class="card">Das Labor wird mit der Dampfpresse freigeschaltet. Der Bauplatz liegt westlich vom Büro; das Gebäude wächst mit der Laborstufe.</div>';
  h+=`<div class="sum"><div>Qualität<b>${nf0(q*100)} %</b></div><div>Preisfaktor<b>×${qualityMult().toFixed(2)}</b></div><div>Labor<b>Stufe ${S.lab.lv}</b></div></div>
  <div class="card"><div class="nm" style="font-size:14px">Einflussfaktoren</div>${parts.map(x=>`<div class="kv">${x.n} <b style="color:${x.v<0?'#c1281d':x.v>0?'#2f8a46':'inherit'}">${x.v>=0?'+':''}${(x.v*100).toFixed(1).replace('.',',')} %</b></div>`).join('')}
- <div class="ds">Kundenklassen: Standard ab 85 %, Premium ab 100 %, Hochleistung ab 112 %. Zu niedrige Qualität führt zu Reklamationen.</div>
+ <div class="ds">Das Laborgebäude steht westlich vom Büro und wächst mit der Stufe. Kundenklassen: Standard ab 85 %, Premium ab 100 %, Hochleistung ab 112 %. Reklamationen beziehen sich auf die Charge (Durchschnitt über die Produktionszeit), nicht auf den Momentwert.</div>
  <div class="btnrow"><button class="btn gr" ${S.lab.lv>=10||S.money<labCost()?'disabled':''} onclick="labBuy()">Labor ausbauen<small>${S.lab.lv>=10?'max':eur(labCost())}</small></button></div>
  <div class="ds">Je Stufe: +3 % Qualität, −3 % Latexverbrauch (max 30 %), ab Stufe 5 halb so viele zufällige Reklamationen.</div></div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Chargenprotokoll</div>${(S.blog||[]).length?S.blog.map(b=>`<div class="kv">C-${b.bn} ${esc(b.cust)} <b style="color:${b.bad?'#c1281d':'#2f8a46'}">Ø ${nf0(b.q*100)} % / ${nf0(b.minq*100)} %${b.bad?' ✗ '+b.why:' ✓'}</b></div>`).join(''):'<div class="ds">Noch keine ausgelieferte Charge. Die Qualität einer Lieferung ist der Durchschnitt über die Produktionszeit des Auftrags – nicht der Momentwert bei Abholung.</div>'}</div>`;
@@ -280,6 +281,11 @@ function updateLabels(){
   if(tr&&tr.vis&&tr.unl){const s=W3.screen(tr.x,5.2,tr.z),p=tr.d.p||0,C=2*Math.PI*11;
    setLab(L,`<svg width="34" height="34" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="#1d2438dd" stroke="#ffffff33" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#5fe27a" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 14 14)"/></svg>`,'lb',s.vis?s.x:null,s.y,1);}
   else setLab(L,'','lb',null,0,1);}}
+ const pk=W3.pickVis||[];for(let j=0;j<4;j++){const tr=pk[j],L=lab('pk'+j,()=>openSheet('ord'));
+  if(tr&&tr.vis){const s=W3.screen(tr.x,6.2,tr.z);setLab(L,`<div class="lv">Abholung ${esc(tr.name||'')}</div>`,'lb',s.vis?s.x:null,s.y,sc);}
+  else setLab(L,'','lb',null,0,1);}
+ if(W3.labPos){const L=lab('qlab',()=>openSheet('labor'));const s=W3.screen(W3.labPos[0],W3.labPos[1],W3.labPos[2]);const on=labActive();
+  setLab(L,`<div class="lv">${on?'Labor Stufe '+(S.lab&&S.lab.lv||0):'Labor'}</div>`,'lb',s.vis?s.x:null,s.y,sc);}
  // Preisschild der nächsten Baustelle
  const nt=nextType(),L2=lab('next',()=>{const t=nextType();if(t>=0&&S.money>=TYPES[t].build&&!anyBuilding())buildType(t);else if(t>=0){W3.focusSlot(TYPES[t].slot,2);}});
  if(nt>=0&&!anyBuilding()){const T=TYPES[nt],ok=S.money>=T.build,p=SLOTS[T.slot],s=W3.screen(p[0],11,p[1]);setLab(L2,`<div class="buy next ${ok?'':'no'}">${IC.hammer}${eur(T.build)}</div>`,'lb',s.vis?s.x:null,s.y,sc);}else setLab(L2,'','lb',null,0,1);
@@ -287,8 +293,9 @@ function updateLabels(){
 /* ---------- Spiel-Tick: Kasse füllen, Störungen, Bonus ---------- */
 let popAcc=0;
 function gameTick(dt){
- ecoTouch();const inc=income();const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+inc*dt);else S.stats.lost=(S.stats.lost||0)+inc*dt;if(S.autoCollect&&rl('cash')&&potFrac()>=.999)collect();
- coreTick(dt);trendTick(dt);
+ ecoTouch();coreTick(dt);trendTick(dt);const inc=income();
+ const hold=Math.min(Math.max(0,FG_INC||0),Math.max(0,FG_HOLD||0));const cash=Math.max(0,(FG_INC||0)-hold);
+ const cap=potCap();if(S.pot<cap)S.pot=Math.min(cap,S.pot+cash);else S.stats.lost=(S.stats.lost||0)+cash;if(S.autoCollect&&rl('cash')&&potFrac()>=.999)collect();
  const tn=now();
  if(popAcc+=dt,popAcc>2&&inc>0){popAcc=0;const li=firstBuilt(TI[lastProd()]);if(li>=0)FX.pop(li,'+'+fmt(inc*2),'#d9ff9a');}
  if(tn>S.nextBreak){const nb=S.u.filter((u,i)=>built(i)).length;S.nextBreak=tn+(110+Math.random()*140)*1000*(1+.12*rl('rel'))/((1+.12*nb)*modeM().wear*breakFactor());const cand=S.u.map((u,i)=>i).filter(i=>built(i)&&S.u[i].t!==0&&!S.u[i].br&&i4Producing(i));
@@ -331,7 +338,7 @@ function setQ(q){CFG.q=q;cfgSave();if(q==='auto'){W3.lockQ=false;}else{W3.lockQ=
 function askReset(){showModal(`<h1>Alles löschen?</h1><p>Der Spielstand wird gelöscht. Ein Backup bleibt unter Einstellungen → Spielstände erhalten.</p><div class="btnrow"><button class="btn red" onclick="resetAll()">Ja, löschen</button><button class="btn" onclick="closeModal()">Abbrechen</button></div>`);}
 /* ---------- Speichern / Laden ---------- */
 /* ---------- Start ---------- */
-function shiftClocks(ms){if(!S)return;S.orders.forEach(o=>{o.end+=ms;if(o.truck)o.truck.eta+=ms;});S.offers.forEach(o=>o.exp+=ms);if(S.ev)S.ev.end+=ms;S.nextOffer+=ms;S.nextEv+=ms;S.nextBreak+=ms;S.nextBonus+=ms;if(S.boostUntil>now())S.boostUntil+=ms;if(S.boostCd>now())S.boostCd+=ms;}
+function shiftClocks(ms){if(!S)return;S.orders.forEach(o=>{o.end+=ms;if(o.truck){o.truck.eta+=ms;if(o.truck.t0)o.truck.t0+=ms;}});if(S.fgTruck){S.fgTruck.eta+=ms;if(S.fgTruck.t0)S.fgTruck.t0+=ms;}S.offers.forEach(o=>o.exp+=ms);if(S.ev)S.ev.end+=ms;S.nextOffer+=ms;S.nextEv+=ms;S.nextBreak+=ms;S.nextBonus+=ms;if(S.boostUntil>now())S.boostUntil+=ms;if(S.boostCd>now())S.boostCd+=ms;}
 let anim=0,last=0,lastWall=Date.now(),lastThumb=0,lastLbl=0,lastRender=0,frame=0;
 function loop(t){
  requestAnimationFrame(loop);if(!S)return;
