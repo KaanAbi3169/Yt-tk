@@ -1,3 +1,17 @@
+## Grundflächen (Dezember 2026)
+- Energieanlage belegt 1×2 Felder, Verpackung und Fertigwarenlager 2×1. Die gelbe Fläche liegt auf dem Boden und als Vorschau am nächsten Bau. Ist der Nachbar in einem alten Stand belegt, bleibt die Anlage auf einem Feld.
+
+## Vertrieb und Leitwarte (Dezember 2026)
+- Ein Ruckler von 1,5 s wird bei 4× vollständig nachgeholt (vorher brach das bei 4 s Simulationszeit ab).
+- Hackschnitzel-Verkäufer und Fertigwarenverkauf sind ein Vertrieb: dieselbe Stufe verkürzt die Abholung, Auto-Verkauf holt Lagerware früher. Der Lagererlös bleibt der einbehaltene Wert.
+- Leitwarte: Anlagen-Schaltbild der Prozesskette. Schalter „Analyse auf der Karte“ zeigt je Anlage Name, Auslastung und Zustand.
+
+## Lager, Abholung, Labor (Dezember 2026)
+- Freie Lagerware: 18 % der Produktion ohne Auftrag liegen im Fertigwarenlager. Der Verkauf (Knopf oder LKW) zahlt genau den Betrag, der der Kasse entzogen wurde.
+- Sichtbare Abhol-LKW für Aufträge und für freie Ware (Oststraße, dann südlich am Lager). Paletten zeigen reservierte und freie Ware.
+- Laborgebäude westlich vom Büro, wächst mit der Laborstufe. Reklamationen von Lagerverkäufen hängen an der Charge (Durchschnitt), nicht am Momentwert.
+- Keine Messung auf einem iPhone.
+
 ## Asset-Offensive (Dezember 2026)
 - Arbeiter: Quaternius Base Characters + Universal Animation Library (CC0) → `models/worker.glb`, Rollenfärbung nach Materialnamen.
 - Fahrzeuge/Props/Gebäude als GLB eingebunden (LKW, Radlader, Gabelstapler, Lagerecke, Pförtnerhaus, Trafohäuser); Wasserturm und Bürogebäude selbst modelliert.

@@ -9,7 +9,7 @@ const nf0=x=>String(Math.round(x));
 const TYPES=[
  {id:'annahme',n:'Hackschnitzel-Annahme',build:0,upg:20,val:3,prod:'Hackschnitzel',slot:5,max:3,d:'LKW liefern Hackschnitzel. Walzensieb trennt Überlauf, Silos 1–3 puffern das Holz (Rinde < 0,5 %). Ein Förderband bringt die Schnitzel zum Refiner.'},
  {id:'brennstoff',n:'Brennstoff-Annahme',build:600,upg:25,val:0,slot:11,max:3,d:'LKW liefern Altholz, Rinde und Grünschnitt. Ein Schubboden-Bunker beschickt die Rostfeuerung der Energieanlage.'},
- {id:'energie',n:'Energieanlage (Rostfeuerung)',build:4e3,upg:40,val:0,slot:10,max:3,d:'Aus Brennstoff entsteht Feuer, daraus Dampf (31,7 t/h, 20 bar) für Refiner, Trockner und Dampfpresse. Filter, SNCR und Schornstein reinigen das Rauchgas.'},
+ {id:'energie',n:'Energieanlage (Rostfeuerung)',build:4e3,upg:40,val:0,slot:10,max:3,fp:[1,2],d:'Aus Brennstoff entsteht Feuer, daraus Dampf (31,7 t/h, 20 bar) für Refiner, Trockner und Dampfpresse. Filter, SNCR und Schornstein reinigen das Rauchgas.'},
  {id:'refiner',n:'Druckzerfaserung (Refiner)',build:6e4,upg:300,val:14,prod:'Fasern',slot:4,max:4,d:'Vordämpfen, Kochen unter Druck (ca. 4 min) und Mahlen im Einscheibenrefiner (bis 1.600 kW, 3–10 t Faser/h). Eine Blowline fördert die Fasern zum Trockner.'},
  {id:'trockner',n:'Faser-Trockner',build:8e5,upg:3e3,val:50,prod:'Trockenfasern',slot:3,max:4,d:'Rohrstromtrockner (ca. 10,3 MW Wärme) trocknet die Fasern pneumatisch auf wenige Prozent Restfeuchte, Zyklone scheiden sie ab.'},
  {id:'evojet',n:'Beleimungsaggregat & Faserbunker',build:6e6,upg:2.5e4,val:110,prod:'Beleimte Fasern',slot:2,max:3,d:'Getrocknete Fasern gehen in den Faserbunker, dann in die Beleimungsaggregat-Anlage: Dosierung und feine Beleimung per Düsen, Förderung durch Rohre (Blowline).'},
@@ -18,8 +18,8 @@ const TYPES=[
  {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',build:6e9,upg:1.5e7,val:0,slot:9,max:3,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
  {id:'saege',n:'Diagonalsäge',build:8e9,upg:6e7,val:1800,prod:'Zugeschnittene Platten',slot:6,max:3,d:'Schneidet die laufende Platte auf Länge, ein Lasersensor prüft das Maß.'},
  {id:'profil',n:'Profilierung',build:6e10,upg:4e8,val:3500,prod:'Profilierte Platten',slot:12,max:3,d:'Fräst je nach Produkt Nut & Feder oder lässt die Platte glatt. Eine Kamera prüft das Profil.'},
- {id:'verpack',n:'Verpackung & Palettierung',build:4e11,upg:3e9,val:6500,prod:'Verpackte Paletten',slot:18,max:3,d:'Roboter stapeln die Platten auf Paletten, Kantenschutz und Packband sichern sie, danach folgt der Palettenfolierer.'},
- {id:'lager',n:'Fertigwarenlager',build:3e12,upg:2e10,val:12000,prod:'Lagerware',slot:24,max:4,d:'Hochregal- und Blocklager für fertige Paletten. Von hier werden die Platten an Kunden verladen.'}];
+ {id:'verpack',n:'Verpackung & Palettierung',build:4e11,upg:3e9,val:6500,prod:'Verpackte Paletten',slot:18,max:3,fp:[2,1],d:'Roboter stapeln die Platten auf Paletten, Kantenschutz und Packband sichern sie, danach folgt der Palettenfolierer.'},
+ {id:'lager',n:'Fertigwarenlager',build:3e12,upg:2e10,val:12000,prod:'Lagerware',slot:24,max:4,fp:[2,1],d:'Hochregal- und Blocklager für fertige Paletten. Von hier werden die Platten an Kunden verladen.'}];
 const ORDER=['annahme','brennstoff','energie','refiner','trockner','evojet','form','presse','wasser','saege','profil','verpack','lager'];
 const PRODCHAIN=['annahme','refiner','trockner','evojet','form','presse','saege','profil','verpack','lager'];
 const SUPPORT=['brennstoff','energie','wasser'];
@@ -55,7 +55,7 @@ const KEY='lignatherm_idle_v4';
 let S=null,CLOCK=null,OFFS=0;   // OFFS: Spielzeit-Versatz (Pause/2×/4×), siehe Zeitsystem in extra.js
 const now=()=>CLOCK!==null?CLOCK:Date.now()+OFFS;
 function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
-function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
+function mkUnit(t,slot,lv,bt){const o={t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};if(TYPES[t]&&TYPES[t].fp)o.fit=1;return o;}
 function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:150,mstart:150,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
@@ -89,8 +89,23 @@ if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
  for(const u of S.u){u.lv=Math.max(0,Math.floor(fin(u.lv,1)));u.ct=Math.max(0,Math.min(LVCAP.length-1,Math.floor(fin(u.ct,0))));
   if(u.lv>LVCAP[u.ct]){const k=LVCAP.findIndex(c=>c>=u.lv);u.ct=k<0?LVCAP.length-1:k;u.lv=Math.min(u.lv,LVCAP[u.ct]);}
   u.wk=Math.max(0,Math.min(5,Math.floor(fin(u.wk,0))));u.br=u.br?1:0;if(u.br&&!u.fault)u.fault=mkFault(S.u.indexOf(u));if(!u.br)u.fault=null;u.wr=Math.max(0,Math.min(1,fin(u.wr,0)));u.rp=Math.max(0,Math.min(1,fin(u.rp,0)));u.rot=((Math.floor(fin(u.rot,0))%5)+5)%5;u.bt=fin(u.bt,0);u.ut=fin(u.ut,0);
-  if(!u.stored){if(!(u.slot>=0&&u.slot<SLOTS.length)||seen.has(u.slot)){const k=SLOTS.findIndex((_,j)=>!seen.has(j)&&!S.u.some(x=>x!==u&&!x.stored&&x.slot===j));u.slot=k;}seen.add(u.slot);}}
+  if(!u.stored){if(!(u.slot>=0&&u.slot<SLOTS.length)||seen.has(u.slot)){const k=SLOTS.findIndex((_,j)=>!seen.has(j)&&!S.u.some(x=>x!==u&&!x.stored&&x.slot===j));u.slot=k;}seen.add(u.slot);}
+  if(u.fit!==0&&u.fit!==1)u.fit=TYPES[u.t]&&TYPES[u.t].fp?1:0;}
+ {const used=new Set();for(const u of S.u)if(!u.stored&&u.slot>=0)used.add(u.slot);
+  for(const u of S.u){if(u.stored||!(u.slot>=0))continue;const fp=TYPES[u.t]&&TYPES[u.t].fp;if(!fp){u.fit=0;continue;}
+   const cs=u.fit===0?null:footCells(u.slot,u.rot||0,fp);let clash=!cs;if(cs)for(let n=1;n<cs.length;n++)if(used.has(cs[n]))clash=true;
+   if(clash){u.fit=0;continue;}u.fit=1;for(let n=1;n<cs.length;n++)used.add(cs[n]);}}
  for(const k of KINDS){if(!Number.isFinite(S.sil[k]))S.sil[k]=-1;else if(S.sil[k]>=0)S.sil[k]=Math.min(S.sil[k],siloCap(k));}
+ S.fgLv=Math.max(0,Math.min(5,Math.floor(Number.isFinite(S.fgLv)?S.fgLv:0)));
+ S.fgFree=Math.max(0,Number.isFinite(S.fgFree)?S.fgFree:0);S.fgFreeVal=Math.max(0,Number.isFinite(S.fgFreeVal)?S.fgFreeVal:0);
+ if(!(S.fgFree>0)){S.fgFree=0;S.fgFreeVal=0;}else{const c=fgCap();if(S.fgFree>c&&c>0){S.fgFreeVal*=c/S.fgFree;S.fgFree=c;}}
+ S.bn=Math.max(0,Math.floor(Number.isFinite(S.bn)?S.bn:0));
+ if(!S.fgTruck||typeof S.fgTruck!=='object'||Array.isArray(S.fgTruck)||!Number.isFinite(+S.fgTruck.eta))S.fgTruck=null;
+ else{S.fgTruck.eta=+S.fgTruck.eta;S.fgTruck.t0=Number.isFinite(+S.fgTruck.t0)?+S.fgTruck.t0:S.fgTruck.eta-pickupDelay()*1000;S.fgTruck.bn=Math.max(0,Math.floor(+S.fgTruck.bn)||0);}
+ if(!S.fgB||typeof S.fgB!=='object'||Array.isArray(S.fgB)||!(+S.fgB.qty>0))S.fgB=null;
+ else S.fgB={bn:Math.max(0,Math.floor(+S.fgB.bn)||0),qty:Math.max(0,+S.fgB.qty||0),qs:Math.max(0,+S.fgB.qs||0),why:String(S.fgB.why||'').slice(0,80)};
+ if(!Array.isArray(S.blog))S.blog=[];
+ S.blog=S.blog.filter(b=>b&&typeof b==='object'&&!Array.isArray(b)).slice(0,12).map(b=>({bn:Math.max(0,Math.floor(+b.bn)||0),cust:String(b.cust==null?'':b.cust).slice(0,40),q:Number.isFinite(+b.q)?+b.q:0,minq:Number.isFinite(+b.minq)?+b.minq:0,amt:Number.isFinite(+b.amt)?+b.amt:0,bad:b.bad?1:0,why:String(b.why||'').slice(0,80),free:b.free?1:0}));
  if(!S.staff)S.staff=[];S.staff=S.staff.filter(e=>e&&typeof e==='object');
  for(const e of S.staff){const fn=(k,d,lo,hi)=>{e[k]=Math.max(lo,Math.min(hi,Number.isFinite(e[k])?e[k]:d));};
   if(typeof e.name!=='string')e.name='Mitarbeiter';e.name=e.name.slice(0,40);if(!ROLES[e.role])e.role='operator';
@@ -227,9 +242,21 @@ const anyBuilding=()=>S.u.some((u,i)=>constructing(i));
 const bestLv=t=>{let b=0;for(const i of unitsOf(t))b=Math.max(b,S.u[i].lv);return b;};
 const startLevel=()=>Math.max(1,Math.floor(0.5*Math.max(...S.u.map(u=>u.lv))));
 const extraCost=t=>TYPES[t].build*0.5*Math.pow(2.6,Math.max(0,unitsOf(t).length-1))+TYPES[t].upg*30;
-const slotFree=k=>!S.u.some(u=>!u.stored&&u.slot===k);
-const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id])&&slotFree(t.slot))r.add(t.slot);return r;};
-function defSlot(t){if(slotFree(TYPES[t].slot))return TYPES[t].slot;for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!reservedSlots().has(k))return k;return -1;}
+/* Grundfläche in Feldern (fp:[Breite,Tiefe]). fit 0 = nur das Stammfeld (alte Stände, wenn der Nachbar belegt ist). */
+function footCells(slot,rot,fp){if(!fp||slot<0||slot>=SLOTS.length)return null;const w=fp[0],h=fp[1],turns=rot>0?(rot-1)%4:0,col=slot%6,row=(slot/6)|0,cells=[slot];
+ for(let dr=0;dr<h;dr++)for(let dc=0;dc<w;dc++){if(!dr&&!dc)continue;let c=dc,r=dr;if(turns===1){c=-dr;r=dc;}else if(turns===2){c=-dc;r=-dr;}else if(turns===3){c=dr;r=-dc;}
+  const nc=col+c,nr=row+r;if(nc<0||nr<0||nc>5||nr>4)return null;cells.push(nr*6+nc);}return cells;}
+function cellsAt(t,slot,rot,fit){if(!(slot>=0))return [];if(fit===0||!(TYPES[t]&&TYPES[t].fp))return [slot];const c=footCells(slot,rot||0,TYPES[t].fp);return c||[slot];}
+function cellsOf(u){if(!u||u.stored||!(u.slot>=0))return [];return cellsAt(u.t,u.slot,u.rot,u.fit);}
+function slotTaken(k,skip){for(let i=0;i<S.u.length;i++){if(i===skip)continue;const cs=cellsOf(S.u[i]);for(let j=0;j<cs.length;j++)if(cs[j]===k)return true;}return false;}
+const slotFree=k=>!slotTaken(k);
+function anchorOk(t,slot,rot,skip){if(!(slot>=0)||slot>=SLOTS.length)return false;const fp=TYPES[t]&&TYPES[t].fp;const cs=fp?footCells(slot,rot||0,fp):[slot];if(!cs)return false;
+ for(let n=0;n<cs.length;n++){if(slotTaken(cs[n],skip))return false;}return true;}
+const reservedSlots=()=>{const r=new Set();for(const tp of TYPES){const id=TI[tp.id];if(typeHas(id)||!slotFree(tp.slot))continue;r.add(tp.slot);const cs=cellsAt(id,tp.slot,0,1);for(let i=0;i<cs.length;i++)if(slotFree(cs[i]))r.add(cs[i]);}return r;};
+function canPlace(t,slot,rot,skip){if(!anchorOk(t,slot,rot,skip))return false;const cs=cellsAt(t,slot,rot,TYPES[t]&&TYPES[t].fp?1:0);const mine=skip!=null?cellsOf(S.u[skip]):[];const rv=reservedSlots();
+ for(let n=0;n<cs.length;n++){const k=cs[n];if(mine.indexOf(k)>=0)continue;if(slotLocked(k)||rv.has(k))return false;}return true;}
+function placeSlots(t){const r=reservedSlots(),a=[];for(let k=0;k<SLOTS.length;k++)if(!slotLocked(k)&&!r.has(k)&&anchorOk(t,k,0,null))a.push(k);return a;}
+function defSlot(t){const pref=TYPES[t].slot;if(anchorOk(t,pref,0,null))return pref;const r=reservedSlots();for(let k=0;k<SLOTS.length;k++)if(!slotLocked(k)&&!r.has(k)&&anchorOk(t,k,0,null))return k;return -1;}
 const landRows=()=>3+(S.land||0);
 const slotLocked=k=>Math.floor(k/6)>=landRows();
 const landCost=()=>Math.max(2e7,income()*5400*Math.pow(3.2,S.land||0));
@@ -242,6 +269,7 @@ function layoutPlan(k){const L=S.layouts[k];if(!L)return null;const used=new Map
  for(const i in L.m){const u=S.u[i];if(!u||u.stored)continue;const [s,r]=L.m[i];if(used.has(s))return null;used.set(s,i);if(s!==u.slot){fee+=moveFee(+i);}list.push({i:+i,fs:u.slot,fr:u.rot,ts:s,tr:r});}
  for(let j=0;j<S.u.length;j++){const u=S.u[j];if(u.stored||L.m[j])continue;if(used.has(u.slot))return null;used.set(u.slot,j);}
  for(const e of list){if(e.ts!==e.fs&&slotLocked(e.ts))return null;}
+ {const occ=[];for(let j=0;j<S.u.length;j++){const u=S.u[j];if(!u||u.stored)continue;const e=list.find(x=>x.i===j);const cs=cellsAt(u.t,e?e.ts:u.slot,e?e.tr:u.rot,u.fit);for(let n=0;n<cs.length;n++){if(occ.indexOf(cs[n])>=0)return null;occ.push(cs[n]);}}}
  return {list,fee};}
 function applyLayout(k){const p=layoutPlan(k);if(!p)return toast('Layout passt nicht zum aktuellen Werk'),SFX.err();if(S.money<p.fee)return SFX.err();S.money-=p.fee;
  histPush({k:'multi',list:p.list,fee:p.fee});for(const e of p.list){S.u[e.i].slot=e.ts;S.u[e.i].rot=e.tr;}dirty();SFX.build();toast('Layout angewendet (−'+eur(p.fee)+')');render(true);}
@@ -280,7 +308,7 @@ function buy(i,mul){const u=S.u[i],room=lvCap(i)-u.lv;if(room<=0)return SFX.err(
 function hire(i){openSheet('staff');}
 function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,defSlot(t),startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000*(1-.1*skv('bld'))));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
 const build=buildType;
-function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!freeSlots().includes(slot)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
+function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!canPlace(t,slot,0,null)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
@@ -371,12 +399,12 @@ const HIST=[],REDO=[];
 const moveFee=i=>extraCost(S.u[i].t)*0.04;
 function histPush(a){HIST.push(a);if(HIST.length>20)HIST.shift();REDO.length=0;}
 function applyMove(i,slot){S.u[i].slot=slot;S.u[i].stored=false;dirty();}
-function moveUnit(i,slot,noHist){const u=S.u[i];if(!freeSlots().includes(slot)||u.stored)return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'move',i,from:u.slot,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' verschoben (−'+eur(f)+')');render(true);}
-function rotUnit(i,noHist){const u=S.u[i];u.rot=(u.rot+1)%5;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
+function moveUnit(i,slot,noHist){const u=S.u[i];if(u.stored||!canPlace(u.t,slot,u.rot,i))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'move',i,from:u.slot,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' verschoben (−'+eur(f)+')');render(true);}
+function rotUnit(i,noHist){const u=S.u[i];const nr=(u.rot+1)%5;if(u.fit!==0&&TYPES[u.t].fp&&!anchorOk(u.t,u.slot,nr,i))return SFX.err();u.rot=nr;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
 function storeUnit(i,noHist){const u=S.u[i];if(u.stored||constructing(i))return SFX.err();const from=u.slot;if(!noHist)histPush({k:'store',i,from});u.stored=true;u.slot=-1;
  // Silo-Bestände dürfen nach dem Einlagern die neue Kapazität nicht überschreiten (kein Duplizieren/Verschwinden von Geld)
  for(const k of KINDS){const c=siloCap(k);if(S.sil[k]>c)S.sil[k]=c;}dirty();SFX.up();toast(TY(i).n+' eingelagert (Level und Ausbau bleiben erhalten)');render(true);}
-function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!freeSlots().includes(slot))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
+function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!canPlace(u.t,slot,u.rot,i))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
 function undo(){const a=HIST.pop();if(!a)return SFX.err();if(a.k==='multi'){for(const e of a.list){S.u[e.i].slot=e.fs;S.u[e.i].rot=e.fr;}S.money+=a.fee;REDO.push(a);dirty();SFX.fix();return render(true);}if((a.k==='move'||a.k==='store')&&!slotFree(a.from)){HIST.push(a);toast('Rückgängig nicht möglich: Platz ist belegt');return SFX.err();}REDO.push(a);
  if(a.k==='move'){applyMove(a.i,a.from);S.money+=a.fee;}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+4)%5;}
  else if(a.k==='store'){applyMove(a.i,a.from);}else if(a.k==='restore'){S.u[a.i].stored=true;S.u[a.i].slot=-1;S.money+=a.fee;}
@@ -399,23 +427,55 @@ function genOffer(){const lq=lineQ().q;if(lq<=0)return;const vs=VARIANTS.filter(
 function acceptOffer(id){const k=S.offers.findIndex(o=>o.id===id);if(k<0||S.orders.length>=ORD_MAX())return SFX.err();const o=S.offers.splice(k,1)[0];o.end=now()+o.dur*1000;o.prog=0;o.ship=0;o.qs=0;S.bn=(S.bn||0)+1;o.bn=S.bn;S.orders.push(o);SFX.up();render(true);}
 function declineOffer(id){S.offers=S.offers.filter(o=>o.id!==id);render(true);}
 /* ---------- Fertigwarenlager, Reservierung, Abhol-LKW (V3 §17–18) ----------
-   Auftragsproduktion landet im Lager (o.prog = reservierte Ware je Auftrag, o.ship = abgeholt). Ist das Lager voll, stoppt die Auftragsproduktion.
-   Bei 50 % (Teillieferung) bzw. 100 % bucht der Kunde einen Abhol-LKW (Wartezeit je nach Spedition/Verkäufer); bezahlt wird bei Abholung. */
+   Auftragsproduktion landet im Lager (o.prog = reservierte Ware je Auftrag, o.ship = abgeholt).
+   Ein Teil der freien Produktion (kein Auftrag) wird ebenfalls eingelagert (S.fgFree) und erst beim
+   Lagerverkauf ausgezahlt – derselbe Betrag, der der Kasse entzogen wurde. Ist das Lager voll, stoppt die Auftragsproduktion.
+   Bei 50 % (Teillieferung) bzw. 100 % bucht der Kunde einen Abhol-LKW; freie Ware bucht einen eigenen LKW.
+   Bezahlt wird bei Abholung. t0 ist der Start der sichtbaren Zufahrt (nur Optik, Wirtschaft hängt an eta). */
+const FG_KEEP=0.18;
+let FG_HOLD=0,FG_INC=0;
 const fgCap=()=>Math.max(60,lineQ().q*ORD_SH*300*(1+.5*(S.fgLv||0)));
-const fgStock=()=>S.orders.reduce((a,o)=>a+(o.prog-(o.ship||0)),0);
+const fgReserved=()=>S.orders.reduce((a,o)=>a+Math.max(0,(o.prog||0)-(o.ship||0)),0);
+const fgStock=()=>fgReserved()+(S.fgFree||0);
+const fgFreeMax=()=>fgCap()*0.22;
 const fgUpCost=()=>Math.max(500,income()*600)*Math.pow(2.2,S.fgLv||0);
 function fgUpgrade(){const c=fgUpCost();if((S.fgLv||0)>=5||S.money<c)return SFX.err();S.money-=c;S.fgLv=(S.fgLv||0)+1;dirty();SFX.up();render(true);}
-const pickupDelay=()=>90/((1+.15*rl('trk'))*(1+(typeof SELL==='number'?SELL:0)));
+/* Dieselben Verkäufer wie im Hackschnitzelhandel: sie verkürzen nur die Abholzeit, nicht den Lagererlös. */
+const sellerWait=()=>1+(typeof SELL==='number'?SELL:0)+0.06*((S.trade&&S.trade.seller)||0);
+const pickupDelay=()=>90/((1+.15*rl('trk'))*sellerWait());
+const fgBookAt=()=>S.trade&&S.trade.auto?0.45:0.82;
 function shipPay(o,amt){const sh=amt/o.target;let pay=o.reward*sh;const qa=o.prog>0&&o.qs?o.qs/o.prog:quality();let bad=false;
- if(o.minq&&labActive()&&qa<o.minq){bad=true;const f=Math.min(.6,(o.minq-qa)*3);complain('Charge C-'+(o.bn||0)+' · '+o.cust+': Qualitätsklasse '+o.cls+' nicht erreicht (Ø Q '+nf0(qa*100)+' % < '+nf0(o.minq*100)+' %)',0,o.why||weakest());S.stats.refunds+=pay*f;if(S.compl[0])S.compl[0].amt=pay*f;toast('Rückerstattung '+eur(pay*f));pay*=1-f;}
- (S.blog=S.blog||[]).unshift({bn:o.bn||0,cust:o.cust,q:qa,minq:o.minq||0,amt,bad,why:bad?(o.why||''):''});if(S.blog.length>12)S.blog.pop();
+ if(o.minq&&labActive()&&qa<o.minq){bad=true;const f=Math.min(.6,(o.minq-qa)*3);complain('Charge C-'+(o.bn||0)+' · '+o.cust+': Qualitätsklasse '+o.cls+' nicht erreicht (Ø Q '+nf0(qa*100)+' % < '+nf0(o.minq*100)+' %)',0,o.why||weakest());S.stats.refunds+=pay*f;if(S.compl[0]){S.compl[0].amt=pay*f;S.compl[0].bn=o.bn||0;}toast('Rückerstattung '+eur(pay*f));pay*=1-f;}
+ (S.blog=S.blog||[]).unshift({bn:o.bn||0,cust:o.cust,q:qa,minq:o.minq||0,amt,bad,why:bad?(o.why||''):'',free:0});if(S.blog.length>12)S.blog.pop();
  S.money+=pay;S.run+=pay;S.total+=pay;S.stats.shipped=(S.stats.shipped||0)+1;dirty();return pay;}
+/* Freie Lagerware: FG_KEEP der freien Produktion (Wert) wird dem Pot entzogen und hier gebucht. Verkauf zahlt genau diesen Wert. */
+function fgShip(tr){tr=tr||{};const have=S.fgFree||0;const amt=Math.min(tr.amt!=null?tr.amt:have,have);if(!(amt>1e-9))return 0;
+ const val=have>1e-12?(S.fgFreeVal||0)*(amt/have):0;
+ S.fgFree=have-amt;S.fgFreeVal=Math.max(0,(S.fgFreeVal||0)-val);if(S.fgFree<1e-8){S.fgFree=0;S.fgFreeVal=0;}
+ let qa=quality(),bn=tr.bn||0,why='';const b=S.fgB;
+ if(b&&b.qty>0){qa=b.qs/b.qty;bn=b.bn||bn;why=b.why||'';const take=Math.min(b.qty,amt);b.qty-=take;b.qs-=qa*take;if(b.qty<1e-6)S.fgB=null;}
+ let pay=val,bad=false;
+ if(labActive()&&qa<0.85&&pay>0){bad=true;const f=Math.min(.6,(0.85-qa)*3);const ref=pay*f;pay-=ref;noteComplaint('Charge C-'+bn+' · Lagerverkauf: Ø Q '+nf0(qa*100)+' % < 85 %',ref,why||weakest(),bn);}
+ (S.blog=S.blog||[]).unshift({bn,cust:'Lagerverkauf',q:qa,minq:labActive()?0.85:0,amt,bad,why:bad?(why||''):'',free:1});if(S.blog.length>12)S.blog.pop();
+ S.money+=pay;S.run+=pay;S.total+=pay;S.stats.fgSold=(S.stats.fgSold||0)+1;dirty();toast('Lagerverkauf: +'+eur(pay));SFX.coin();return pay;}
+function fgSellNow(){if(!((S.fgFree||0)>1e-6))return SFX.err();S.fgTruck=null;const pay=fgShip({amt:S.fgFree,val:S.fgFreeVal,bn:S.fgB&&S.fgB.bn});render(true);return pay;}
+function fgTick(dt){FG_HOLD=0;FG_INC=0;if(!(dt>0))return 0;const inc=income();FG_INC=inc*dt;const t=now();
+ if(S.fgTruck&&t>=S.fgTruck.eta){const bn=S.fgTruck.bn;S.fgTruck=null;fgShip({amt:S.fgFree,bn});}
+ if(!halted()){const qf=lineQ().q*(1-orderDiv());
+  if(qf>1e-9&&inc>0){const room=Math.max(0,Math.min(fgFreeMax()-(S.fgFree||0),fgCap()-fgStock()));
+   const add=Math.min(room,qf*FG_KEEP*dt);
+   if(add>1e-12){const uv=incomeBase()/qf;let val=add*uv*arrearsF();val=Math.min(val,Math.max(0,FG_INC-FG_HOLD));
+    S.fgFree=(S.fgFree||0)+add;S.fgFreeVal=(S.fgFreeVal||0)+val;FG_HOLD+=val;
+    if(!S.fgB||!(S.fgB.qty>=0)){S.bn=(S.bn||0)+1;S.fgB={bn:S.bn,qty:0,qs:0,why:''};}
+    const qq=quality();S.fgB.qty+=add;S.fgB.qs=(S.fgB.qs||0)+add*qq;if(labActive()&&qq<0.85&&!S.fgB.why)S.fgB.why=weakest();}}}
+ if(!S.fgTruck&&(S.fgFree||0)>=Math.max(8,fgFreeMax()*fgBookAt()))S.fgTruck={eta:t+pickupDelay()*1000,t0:t,bn:S.fgB?S.fgB.bn:(S.bn||0)};
+ return FG_HOLD;}
 function ordersTick(dt,q,osh,t){
  const cap=fgCap();let stock=fgStock();
  for(let k=S.orders.length-1;k>=0;k--){const o=S.orders[k];o.ship=o.ship||0;
   if(o.prog<o.target){const add=Math.min(q*osh*dt,o.target-o.prog,Math.max(0,cap-stock));if(q*osh*dt>add+1e-9)S.stats.fgBlocked=(S.stats.fgBlocked||0)+(q*osh*dt-add);o.prog+=add;stock+=add;if(add>0){const qq=quality();o.qs=(o.qs||0)+add*qq;if(qq<(o.minq||0)&&!o.why)o.why=weakest();}}
   const pend=Math.min(o.prog,o.target)-o.ship;
-  if(!o.truck&&pend>1e-9&&(o.prog>=o.target||pend>=o.target*.5)){o.truck={eta:t+pickupDelay()*1000,amt:pend,fin:o.prog>=o.target};}
+  if(!o.truck&&pend>1e-9&&(o.prog>=o.target||pend>=o.target*.5)){o.truck={eta:t+pickupDelay()*1000,t0:t,amt:pend,fin:o.prog>=o.target};}
   if(o.truck&&t>=o.truck.eta){const amt=o.truck.amt,fin=o.truck.fin;o.truck=null;o.ship+=amt;const pay=shipPay(o,amt);toast((fin?'Abholung komplett: ':'Teillieferung: ')+o.cust+' +'+eur(pay));SFX.coin();
    if(fin||o.ship>=o.target-1e-9){S.orders.splice(k,1);S.rep++;S.stats.orders++;if(o.risk>0&&i4rnd()<o.risk)complain('Reklamation '+o.cust+(o.mk?' ('+I4MK[o.mk].n+')':''),o.reward*.25,'Qualität unter Marktanforderung');toast('Auftrag erfüllt: '+o.cust+' · Ruf '+S.rep);SFX.up();}render(true);continue;}
   if(t>o.end&&o.prog<o.target){const left=o.prog-o.ship;if(left>0){const pay=o.reward*(left/o.target)*.4;S.money+=pay;S.run+=pay;S.total+=pay;toast('Restware zum Notpreis verkauft: +'+eur(pay));}
@@ -437,6 +497,7 @@ function coreTick(dt){
  const t=now();const q0=lineQ().q;logisticsTick(dt,halted()?0:q0);const q=halted()?0:q0;
  const osh=S.orders.length?orderDiv()/S.orders.length:0;
  ordersTick(dt,q,osh,t);
+ fgTick(dt);
  S.offers=S.offers.filter(o=>o.exp>t);
  if(t>S.nextOffer){S.nextOffer=t+(180+Math.random()*240)*1000/(1+0.12*rl('ord'));if(S.offers.length<3){genOffer();toast('Neue Kundenanfrage – siehe Tab „Aufträge“');render(true);}}
  if(S.ev&&S.ev.end<=t){S.ev=null;dirty();toast('Marktlage normalisiert sich.');}

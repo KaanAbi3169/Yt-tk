@@ -75,5 +75,32 @@ const body=`
  for(let i=0;i<200;i++)vacTick(1);t('Urlaub senkt Erholungsbedarf',a.rest<5);
  fresh();const d=hireR('operator');d.rest=100;S.vacAuto=1;const e1=hireR('operator');e1.rest=0;vacTick(1);t('Auto-Planung schickt Erschöpfte in Urlaub',d.absent>0||e1.absent>0);
  fresh();S.money=1e12;const ms=S.med||0;buyMed();buyKant();t('Kantine/Betriebsarzt ausbaubar',S.med===ms+1&&S.cant===1);}
+ // 17 Freie Lagerware, Abholzeit, Chargenreklamation
+ {fresh();let acc=0;for(let i=0;i<40;i++){tick(1);acc+=FG_HOLD;}
+  t('freie Lagerware bucht genau den einbehaltenen Wert',S.fgFree>1&&!S.fgTruck&&Math.abs((S.fgFreeVal||0)-acc)<1e-2&&FG_HOLD<=FG_INC+1e-6);
+  const m=S.money,v=S.fgFreeVal,b0=(S.blog||[]).length;fgSellNow();
+  t('Lagerverkauf zahlt den gebuchten Wert',Math.abs(S.money-m-v)<1e-2&&S.fgFree===0&&S.blog.length===b0+1&&S.blog[0].free===1);}
+ {fresh();const q=lineQ().q;S.orders=[{prog:q,ship:0,target:q,end:CLOCK+1e12,reward:10,cust:'Sicht',cls:'Standard',minq:0,bn:3}];tick(1);
+  t('Auftrags-LKW hat eine Abfahrtszeit',!!(S.orders[0]&&S.orders[0].truck&&S.orders[0].truck.t0===CLOCK));}
+ {fresh();S.fgFree=fgFreeMax()*0.95;S.fgFreeVal=10;S.fgB={bn:2,qty:S.fgFree,qs:S.fgFree,why:''};tick(1);
+  t('volle freie Ware bucht einen Abhol-LKW',!!(S.fgTruck&&S.fgTruck.eta>CLOCK&&S.fgTruck.t0));}
+ {fresh();if(!typeBuilt(TI.presse))S.u.push(mkUnit(TI.presse,defSlot(TI.presse),30,0));dirty();labInit();
+  S.fgFree=20;S.fgFreeVal=5000;S.fgB={bn:9,qty:20,qs:20*0.5,why:'Latex'};const c0=S.compl.length,m=S.money;fgSellNow();
+  t('schlechte freie Charge wird reklamiert und gekürzt',S.compl.length===c0+1&&S.blog[0].bad&&S.blog[0].bn===9&&S.blog[0].free===1&&S.money-m<5000&&S.money-m>1500);
+  S.fgFree=10;S.fgFreeVal=1000;S.fgB={bn:11,qty:10,qs:10*1.1,why:''};const m2=S.money;fgSellNow();
+  t('gute freie Charge zahlt voll',Math.abs(S.money-m2-1000)<1e-2&&!S.blog[0].bad&&S.blog[0].bn===11);}
+ {fresh();const raw=exportSave();const wrap=JSON.parse(raw);wrap.state.sv=6;delete wrap.state.fgFree;delete wrap.state.fgFreeVal;const p=parseSave(JSON.stringify(wrap));
+  t('Spielstand v6 migriert auf Format 7',!!(p.s&&p.s.sv===7));}
+ // 18 Vertrieb: Verkäufer verkürzen die Abholung, erhöhen den Lagererlös nicht
+ {fresh();const d0=pickupDelay();S.trade.seller=10;const d1=pickupDelay();t('Verkäuferstufe verkürzt die Abholzeit',d1<d0*0.8);
+  S.fgFree=10;S.fgFreeVal=4000;S.fgB={bn:3,qty:10,qs:10,why:''};const m=S.money;fgSellNow();t('Verkäufer erhöhen den Lagererlös nicht',Math.abs(S.money-m-4000)<1e-2);
+  fresh();S.fgFree=fgFreeMax()*0.55;S.fgFreeVal=2;S.fgB={bn:4,qty:S.fgFree,qs:S.fgFree,why:''};S.trade.auto=0;tick(1);const booked=!S.fgTruck;S.trade.auto=1;tick(1);t('Auto-Verkauf bucht freie Ware früher',booked&&!!S.fgTruck);}
+ {fresh();const svg=schemaCard();t('Schaltbild zeigt die Kette',svg.includes('Anlagen-Schaltbild')&&svg.includes('<svg')&&svg.includes('Hackschnitzel'));}
+ // 19 Grundflächen: Energie 1×2, Kollision fällt auf ein Feld zurück
+ {fresh();S.u=[0,1,2].map(k=>mkUnit(k,TYPES[k].slot,10,0));sanitizeState();dirty();
+  const cs=cellsOf(S.u[2]);t('Energie belegt zwei Felder',cs.length===2&&cs.indexOf(10)>=0&&cs.indexOf(16)>=0&&!slotFree(16));
+  t('Annahme bleibt ein Feld',cellsOf(S.u[0]).length===1);
+  rotUnit(2);t('Drehen ohne Nachbarwechsel bleibt auf der Fläche',S.u[2].rot===1&&cellsOf(S.u[2]).indexOf(16)>=0);
+  S.u.push(mkUnit(3,16,5,0));sanitizeState();t('Belegter Nachbar: Energie nur noch ein Feld',S.u[2].fit===0&&cellsOf(S.u[2]).length===1);}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}

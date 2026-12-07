@@ -174,4 +174,25 @@ W3.buildStatic=function(){
   const gm=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),W3.poolMat,Math.max(1,n)),d=new THREE.Object3D();
   W3.lampSpots.slice(0,n).forEach(([x,z,r],i)=>{d.position.set(x+Math.sin(r)*1.1,.5,z+Math.cos(r)*1.1);d.scale.set(11,1,11);d.updateMatrix();gm.setMatrixAt(i,d.matrix);});gm.count=n;gm.frustumCulled=false;gm.renderOrder=3;W3.lampGroup.add(gm);};
 };
+/* Qualitätslabor westlich vom Büro: Bauplatz bis die Presse steht, danach ein Gebäude, das mit S.lab.lv wächst. */
+let labSig='',labGrp=null;
+function dropLab(g){if(!g)return;scene.remove(g);g.traverse(o=>{if(o.geometry&&!(W3.isShared&&W3.isShared(o.geometry)))o.geometry.dispose();
+ (o.material?(Array.isArray(o.material)?o.material:[o.material]):[]).forEach(m=>{if(!m||m===W3.MAT||m===W3.glowMat||m===W3.winMat||(W3.isShared&&W3.isShared(m)))return;if(m.map&&!(W3.isShared&&W3.isShared(m.map)))m.map.dispose();m.dispose();});});}
+function labSign(text,sub){const c=document.createElement('canvas');c.width=512;c.height=sub?180:140;const g=c.getContext('2d');g.fillStyle='#f4f7fb';g.fillRect(0,0,512,c.height);g.fillStyle='#1d6aa5';g.fillRect(0,0,512,26);g.fillRect(0,c.height-26,512,26);g.fillStyle='#1a2744';g.font='900 72px system-ui';g.textAlign='center';g.fillText(text,256,sub?88:96);if(sub){g.font='700 32px system-ui';g.fillStyle='#3d4e68';g.fillText(sub,256,132);}return new THREE.CanvasTexture(c);}
+W3.syncLab=function(){if(typeof S==='undefined'||!S)return;if(typeof labInit==='function')labInit();
+ const on=typeof labActive==='function'&&labActive()?1:0,lv=(S.lab&&S.lab.lv)||0,sig=on+':'+lv;if(sig===labSig&&labGrp)return;labSig=sig;dropLab(labGrp);labGrp=new THREE.Group();
+ const mb=new MB(),x=-54,z=-18;
+ if(!on){mb.B(x,0,z,12,.16,8.2,'#c9c3b4');for(const [dx,dz] of [[-5.4,3.6],[5.4,3.6],[-5.4,-3.6],[5.4,-3.6]])mb.B(x+dx,0,z+dz,.14,1.15,.14,'#8d939d');
+  labGrp.add(mb.mesh());const sg=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.9),new THREE.MeshBasicMaterial({map:labSign('LABOR','mit der Presse')}));sg.position.set(x,2.15,z+4.2);labGrp.add(sg);}
+ else{const h=lv>=4?6.7:5.3;
+  K.cabin(mb,x,z,10.6,7.2,h,{col:'#e7eef6',trim:'#1d6aa5',roof:'flat',door:{face:'z+',at:-2.4},
+   win:[{face:'z+',at:-4.3,w:1.25,h:1.15,y:1.35},{face:'z+',at:.2,w:1.35,h:1.15,y:1.35},{face:'z+',at:2.6,w:1.2,h:1.15,y:1.35},{face:'z+',at:4.15,w:1.05,h:1.15,y:1.35},
+    {face:'z+',at:-4.3,w:1.25,h:1.05,y:3.75},{face:'z+',at:.2,w:1.35,h:1.05,y:3.75},{face:'z+',at:2.6,w:1.2,h:1.05,y:3.75},
+    {face:'x+',at:-1.5,w:1.2,h:1.15,y:1.35},{face:'x+',at:1.4,w:1.2,h:1.15,y:1.35},{face:'x+',at:0,w:1.3,h:1.0,y:3.7},
+    {face:'x-',at:-1.2,w:1.3,h:1.15,y:1.35},{face:'x-',at:1.6,w:1.2,h:1.15,y:1.35},{face:'z-',at:-2.2,w:1.3,h:1.0,y:3.65},{face:'z-',at:2,w:1.3,h:1.0,y:3.65}],ac:lv>=2,acFace:'x+'});
+  mb.B(x-3.2,h,z-1.6,1.5,.55,1.2,'#d5dbe3');mb.C(x-3.2,h+.55,z-1.6,.26,1.35,'#c5ccd6',8);mb.C(x-3.2,h+1.85,z-1.6,.4,.14,'#8d96a6',8);
+  if(lv>=3){mb.B(x+6.5,0,z-1.1,2.5,3.3,3.5,'#f4f7fb');mb.B(x+6.5,1.25,z+.68,2.15,1.25,.08,'#9fd0ea',0,2);mb.B(x+5.2,0,z-1.1,.12,3.3,.14,'#1d6aa5');}
+  if(lv>=6){mb.B(x-1,h+.12,z+2.1,2.3,.4,1.2,'#d5dbe3');mb.B(x+1.6,h+.1,z-2.1,1.7,.28,1.1,'#c9d0da');mb.B(x,h+.5,z,.2,1.6,.2,'#1d6aa5');}
+  labGrp.add(mb.mesh());const sg=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.15),new THREE.MeshBasicMaterial({map:labSign('LABOR','')}));sg.position.set(x-1.1,h-.35,z+3.72);labGrp.add(sg);}
+ scene.add(labGrp);W3.labPos=[x,on?(lv>=4?7.6:6.1):3.1,z];W3.shadowDirty=true;};
 })();

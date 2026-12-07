@@ -151,7 +151,7 @@ function books(){const st=S.stats,rev=S.run;
  const op=rev-varC-fixC,net=op-(st.interest||0);
  const lagerSilo=KINDS.reduce((a,k)=>a+(logActive(k)?Math.max(0,S.sil[k])*unitCost(k):0),0),lagerParts=PARTC.reduce((a,[c])=>a+(S.pp&&S.pp[c]||0)*partCost(c)*.6,0);
  const anl=S.u.reduce((a,u)=>a+(u.stored?0:TYPES[u.t].build*.5),0);
- const lager=lagerSilo+lagerParts,debt=S.loan+apOpen();
+ const lager=lagerSilo+lagerParts+Math.max(0,S.fgFreeVal||0),debt=S.loan+apOpen();
  const known=varC+fixC+(st.interest||0);
  const resid=rev+(S.loan-((S.led&&S.led.intAcc)||0))+(st.credit||0)-apOpen()-(S.money-(S.mstart||0))-known;   // Investitionen/Sonstiges (Rest aus der Geldbilanz)
  return {rev,varC,fixC,op,net,lager,debt,anl,wert:S.money+S.pot+lager+anl-debt,inv:Math.max(0,resid),lost:st.lost||0};}
@@ -160,13 +160,13 @@ function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv"
  ${r('Umsatz (abgeholt + Aufträge + Handel)',b.rev)}${r('− Rohstoffe (bezahlt)',st.spent||0)}${r('− Energie / Betrieb',st.energy||0)}${r('− Latex',st.latex||0)}${r('− Rückerstattungen',st.refunds||0)}
  ${r('= Deckungsbeitrag',b.rev-b.varC)}${r('− Löhne',st.wages||0)}${r('− Ersatzteile',st.parts||0)}${r('− Reparatur / Wartung',st.maint||0)}
  ${r('= Betriebsergebnis',b.op,b.op<0?'#c1281d':'#2f8a46')}${r('− Zinsen',st.interest||0)}${r('= Nettogewinn',b.net,b.net<0?'#c1281d':'#2f8a46')}</div>
- <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('  davon aufgelaufene Zinsen (gesamt)',S.apInt||0)}${r('Offene Lohnforderungen',(S.owed&&S.owed.w)||0)}${r('Offene Betriebskosten',(S.owed&&S.owed.o)||0)}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
+ <div class="card"><div class="nm" style="font-size:14px">Bilanz</div>${r('Verfügbares Geld',S.money)}${r('Noch nicht abgeholt (Kasse)',S.pot)}${r('Lagerwert (Silos, Ersatzteile, Fertigware)',b.lager)}${r('Anlagenwert (geschätzt)',b.anl)}${r('Schulden (Kredit)',S.loan)}${r('Offene Lieferantenrechnungen',apOpen())}${r('  davon aufgelaufene Zinsen (gesamt)',S.apInt||0)}${r('Offene Lohnforderungen',(S.owed&&S.owed.w)||0)}${r('Offene Betriebskosten',(S.owed&&S.owed.o)||0)}${r('Unternehmenswert',b.wert)}${r('Investitionen / sonstige Ausgaben (Rest)',b.inv)}${r('Einnahmen verloren (Kasse war voll)',b.lost)}</div>`;}
 
 /* ---------- Zentrales Zeitsystem (V3 §30) ----------
    Echtzeit (now/CLOCK) · Simulationszeit (fester Schritt SIMT.step, unabhängig von Bildrate/Energiesparmodus)
    · Animationszeit (W3.update, nur Optik). Tempo 1×/2×/4×/Pause skaliert nur die Simulationszeit.
    Kein Offline-Verdienst: lange Lücken (Hintergrund) werden verworfen und nur Bau-/Vertragsuhren per shiftClocks angepasst. */
-const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0,maxCatch:1.5};
+const SIMT={acc:0,step:0.1,maxSteps:60,t:0,steps:0,dropped:0,maxCatch:1.5};   // 60 Schritte = 1,5 s Nachholen × Tempo 4
 /* simAdvance: führt feste Schritte aus. realSec = verstrichene Echtzeit seit dem letzten Aufruf (Ruckler bis maxCatch s werden vollständig nachgeholt);
    maxSteps begrenzt die Rechenzeit je Aufruf (Rest wird verworfen -> keine Spirale). Gibt die Anzahl ausgeführter Schritte zurück. */
 function simAdvance(realSec,speed,fn){
