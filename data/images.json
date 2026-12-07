@@ -1,0 +1,73 @@
+{
+ "images": [
+  {
+   "id": "IMG001",
+   "file": "images/IMG001.jpg",
+   "title": "File:Baby Snow Leopard (263733407).jpeg",
+   "author": "Steffen",
+   "license": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Baby_Snow_Leopard_(263733407).jpeg",
+   "credit": "Bild: Steffen / CC BY 3.0 / Wikimedia Commons"
+  },
+  {
+   "id": "IMG010",
+   "file": "images/IMG010.jpg",
+   "title": "ov:8f876eb5-81a0-43b5-9941-3e835dffdd96",
+   "author": "NASA Goddard Space Flight Center",
+   "license": "CC BY 2.0",
+   "page": "https://www.flickr.com/photos/35278629@N08/6550195937",
+   "credit": "Bild: NASA Goddard Space Flight Center / CC BY 2.0 / flickr",
+   "provider": "flickr"
+  },
+  {
+   "id": "IMG011",
+   "file": "images/IMG011.jpg",
+   "title": "ov:86224c11-ab70-4bea-b0ae-b38afb8bc1ab",
+   "author": "",
+   "license": "CC0 1.0",
+   "page": "https://www.rawpixel.com/image/3282983/free-photo-image-sea-night-moon",
+   "credit": "Bild: unbekannt / CC0 1.0 / rawpixel",
+   "provider": "rawpixel"
+  },
+  {
+   "id": "IMG013",
+   "file": "images/IMG013.jpg",
+   "title": "ov:62eea6cb-ed93-4a0f-94ba-0433e7306a19",
+   "author": "NASA Goddard Photo and Video",
+   "license": "CC BY 2.0",
+   "page": "https://www.flickr.com/photos/24662369@N07/14990033062",
+   "credit": "Bild: NASA Goddard Photo and Video / CC BY 2.0 / flickr",
+   "provider": "flickr"
+  },
+  {
+   "id": "IMG012",
+   "file": "images/IMG012.jpg",
+   "title": "ov:12cbf4bb-764e-42da-ab65-ba9533402282",
+   "author": "rickpilot_2000",
+   "license": "CC BY 2.0",
+   "page": "https://www.flickr.com/photos/26531284@N02/7303123102",
+   "credit": "Bild: rickpilot_2000 / CC BY 2.0 / flickr",
+   "provider": "flickr"
+  },
+  {
+   "id": "IMG015",
+   "file": "images/IMG015.jpg",
+   "title": "ov:f322e70a-a90a-4091-9c76-12c3589b5bd1",
+   "author": "kuhnmi",
+   "license": "CC BY 2.0",
+   "page": "https://www.flickr.com/photos/31176607@N05/17245993971",
+   "credit": "Bild: kuhnmi / CC BY 2.0 / flickr",
+   "provider": "flickr"
+  },
+  {
+   "id": "IMG014",
+   "file": "images/IMG014.jpg",
+   "title": "ov:5f9eaec9-3055-4e68-9e85-2e3987d58c9c",
+   "author": "charlieishere@btinternet.com",
+   "license": "CC BY 2.0",
+   "page": "https://www.flickr.com/photos/100915417@N07/42334545932",
+   "credit": "Bild: charlieishere / CC BY 2.0 / flickr",
+   "provider": "flickr"
+  }
+ ]
+}

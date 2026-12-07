@@ -1,0 +1,512 @@
+{
+  "updated": "2026-12-07T03:03:33.952432+01:00",
+  "top": [
+    [
+      "slot:youtube:Tue 18",
+      {
+        "n": 1,
+        "avg": 1095
+      }
+    ],
+    [
+      "topic:Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
+      {
+        "n": 2,
+        "avg": 931
+      }
+    ],
+    [
+      "slot:tiktok:Sun 18",
+      {
+        "n": 1,
+        "avg": 890
+      }
+    ],
+    [
+      "topic:Tomaten gehören nicht in den Kühlschrank (Aroma-Gene, Textur, Ethylen)",
+      {
+        "n": 2,
+        "avg": 870
+      }
+    ],
+    [
+      "slot:tiktok:Sun 15",
+      {
+        "n": 1,
+        "avg": 843
+      }
+    ],
+    [
+      "slot:tiktok:Tue 18",
+      {
+        "n": 1,
+        "avg": 767
+      }
+    ],
+    [
+      "slot:tiktok:Wed 16",
+      {
+        "n": 2,
+        "avg": 680
+      }
+    ],
+    [
+      "slot:tiktok:Thu 16",
+      {
+        "n": 3,
+        "avg": 631
+      }
+    ],
+    [
+      "slot:tiktok:Tue 10",
+      {
+        "n": 2,
+        "avg": 621
+      }
+    ],
+    [
+      "topic:GTA 6: Starttermin 19. November 2026 bestätigt (Konsolen, kein PC-Termin)",
+      {
+        "n": 2,
+        "avg": 578
+      }
+    ],
+    [
+      "slot:tiktok:Tue 16",
+      {
+        "n": 2,
+        "avg": 563
+      }
+    ],
+    [
+      "hook:Mythos aufdecken",
+      {
+        "n": 4,
+        "avg": 531
+      }
+    ],
+    [
+      "slot:tiktok:Sun 10",
+      {
+        "n": 3,
+        "avg": 492
+      }
+    ],
+    [
+      "hook:Mythos-Frage",
+      {
+        "n": 2,
+        "avg": 490
+      }
+    ],
+    [
+      "topic:Mythos: Wir nutzen nur 10 Prozent des Gehirns",
+      {
+        "n": 2,
+        "avg": 490
+      }
+    ]
+  ],
+  "bottom": [
+    [
+      "slot:youtube:Fri 16",
+      {
+        "n": 2,
+        "avg": 74
+      }
+    ],
+    [
+      "slot:youtube:Tue 10",
+      {
+        "n": 2,
+        "avg": 64
+      }
+    ],
+    [
+      "slot:youtube:Mon 16",
+      {
+        "n": 2,
+        "avg": 54
+      }
+    ],
+    [
+      "slot:youtube:Wed 16",
+      {
+        "n": 2,
+        "avg": 46
+      }
+    ],
+    [
+      "slot:youtube:Mon 10",
+      {
+        "n": 2,
+        "avg": 32
+      }
+    ],
+    [
+      "slot:youtube:Thu 10",
+      {
+        "n": 2,
+        "avg": 19
+      }
+    ],
+    [
+      "slot:youtube:Sat 10",
+      {
+        "n": 2,
+        "avg": 15
+      }
+    ],
+    [
+      "slot:youtube:Sun 15",
+      {
+        "n": 1,
+        "avg": 2
+      }
+    ],
+    [
+      "slot:youtube:Sun 18",
+      {
+        "n": 1,
+        "avg": 1
+      }
+    ],
+    [
+      "slot:youtube:Tue 16",
+      {
+        "n": 2,
+        "avg": 0
+      }
+    ]
+  ],
+  "all": {
+    "format:horror": {
+      "n": 2,
+      "avg": 446
+    },
+    "hook:Situation + Regel-Bruch": {
+      "n": 2,
+      "avg": 446
+    },
+    "slot:tiktok:Sun 18": {
+      "n": 1,
+      "avg": 890
+    },
+    "topic:Aufwachen um 3:17, Fenster verschwunden, Notiz von sich selbst, falsche Mutter an der Tür": {
+      "n": 2,
+      "avg": 446
+    },
+    "slot:youtube:Sun 18": {
+      "n": 1,
+      "avg": 1
+    },
+    "format:wissen": {
+      "n": 53,
+      "avg": 307
+    },
+    "hook:Du machst einen Fehler": {
+      "n": 6,
+      "avg": 382
+    },
+    "slot:tiktok:Sun 10": {
+      "n": 3,
+      "avg": 492
+    },
+    "topic:Tomaten gehören nicht in den Kühlschrank (Aroma-Gene, Textur, Ethylen)": {
+      "n": 2,
+      "avg": 870
+    },
+    "slot:youtube:Sun 10": {
+      "n": 3,
+      "avg": 367
+    },
+    "format:waswaerewenn": {
+      "n": 6,
+      "avg": 341
+    },
+    "hook:Superkraft-Gedankenexperiment": {
+      "n": 2,
+      "avg": 422
+    },
+    "slot:tiktok:Sun 15": {
+      "n": 1,
+      "avg": 843
+    },
+    "topic:24 Stunden jede Lüge als Piepen hören – Twist: man piept selbst": {
+      "n": 2,
+      "avg": 422
+    },
+    "slot:youtube:Sun 15": {
+      "n": 1,
+      "avg": 2
+    },
+    "hook:Mythos aufdecken": {
+      "n": 4,
+      "avg": 531
+    },
+    "slot:tiktok:Tue 18": {
+      "n": 1,
+      "avg": 767
+    },
+    "topic:Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen": {
+      "n": 2,
+      "avg": 931
+    },
+    "slot:youtube:Tue 18": {
+      "n": 1,
+      "avg": 1095
+    },
+    "hook:Emotionales Gedankenexperiment": {
+      "n": 2,
+      "avg": 446
+    },
+    "slot:tiktok:Tue 10": {
+      "n": 2,
+      "avg": 621
+    },
+    "topic:24 Stunden mit dem eigenen 10-jährigen Ich verbringen": {
+      "n": 2,
+      "avg": 446
+    },
+    "slot:youtube:Tue 10": {
+      "n": 2,
+      "avg": 64
+    },
+    "hook:drive-reserve": {
+      "n": 7,
+      "avg": 293
+    },
+    "slot:tiktok:Wed 16": {
+      "n": 2,
+      "avg": 680
+    },
+    "topic:Spotlight Effekt": {
+      "n": 2,
+      "avg": 407
+    },
+    "slot:youtube:Wed 16": {
+      "n": 2,
+      "avg": 46
+    },
+    "hook:Alltagsfrage Warum": {
+      "n": 2,
+      "avg": 462
+    },
+    "slot:tiktok:Wed 10": {
+      "n": 3,
+      "avg": 410
+    },
+    "topic:Warum Flugzeugfenster abgerundet sind (Druckkabine, Spannungsspitzen, Comet 1954)": {
+      "n": 2,
+      "avg": 462
+    },
+    "slot:youtube:Wed 10": {
+      "n": 3,
+      "avg": 79
+    },
+    "hook:Mythos-Frage": {
+      "n": 2,
+      "avg": 490
+    },
+    "slot:tiktok:Thu 16": {
+      "n": 3,
+      "avg": 631
+    },
+    "topic:Mythos: Wir nutzen nur 10 Prozent des Gehirns": {
+      "n": 2,
+      "avg": 490
+    },
+    "slot:youtube:Thu 16": {
+      "n": 3,
+      "avg": 318
+    },
+    "hook:Nachricht": {
+      "n": 4,
+      "avg": 356
+    },
+    "topic:GTA 6: Starttermin 19. November 2026 bestätigt (Konsolen, kein PC-Termin)": {
+      "n": 2,
+      "avg": 578
+    },
+    "slot:tiktok:Fri 16": {
+      "n": 2,
+      "avg": 276
+    },
+    "topic:Toast Butterseite": {
+      "n": 2,
+      "avg": 216
+    },
+    "slot:youtube:Fri 16": {
+      "n": 2,
+      "avg": 74
+    },
+    "slot:tiktok:Fri 10": {
+      "n": 2,
+      "avg": 282
+    },
+    "topic:Himmel blau": {
+      "n": 1,
+      "avg": 329
+    },
+    "hook:Staunen + Ergebnis": {
+      "n": 2,
+      "avg": 312
+    },
+    "slot:tiktok:Sat 16": {
+      "n": 1,
+      "avg": 480
+    },
+    "topic:Gallium und Mendelejews Vorhersage im Periodensystem": {
+      "n": 2,
+      "avg": 312
+    },
+    "slot:youtube:Sat 16": {
+      "n": 1,
+      "avg": 145
+    },
+    "hook:Staunen + Aktualität": {
+      "n": 2,
+      "avg": 256
+    },
+    "topic:Voyager 1 erreicht einen Lichttag Abstand (18.11.2026)": {
+      "n": 2,
+      "avg": 256
+    },
+    "hook:Alltags-Gedankenexperiment": {
+      "n": 2,
+      "avg": 155
+    },
+    "slot:tiktok:Mon 10": {
+      "n": 2,
+      "avg": 257
+    },
+    "topic:Alle Handys funktionieren nur noch eine Stunde pro Tag": {
+      "n": 2,
+      "avg": 155
+    },
+    "slot:youtube:Mon 10": {
+      "n": 2,
+      "avg": 32
+    },
+    "hook:Überraschung": {
+      "n": 2,
+      "avg": 167
+    },
+    "slot:tiktok:Mon 16": {
+      "n": 2,
+      "avg": 280
+    },
+    "topic:Schneeleopard: kann nicht brüllen, Schwanz, Sprung": {
+      "n": 2,
+      "avg": 167
+    },
+    "slot:youtube:Mon 16": {
+      "n": 2,
+      "avg": 54
+    },
+    "topic:Stosslueften": {
+      "n": 2,
+      "avg": 238
+    },
+    "hook:Zahl-Schock": {
+      "n": 16,
+      "avg": 213
+    },
+    "slot:tiktok:Tue 16": {
+      "n": 2,
+      "avg": 563
+    },
+    "topic:GTA 6: Starttag-Umsatz laut Schätzungen gegen GTA 5": {
+      "n": 2,
+      "avg": 456
+    },
+    "slot:youtube:Tue 16": {
+      "n": 2,
+      "avg": 0
+    },
+    "topic:Black Friday 2026: wie viel du wirklich sparst (Idealo-Auswertung)": {
+      "n": 2,
+      "avg": 140
+    },
+    "hook:Staunen + Rekord": {
+      "n": 2,
+      "avg": 320
+    },
+    "topic:Artemis II: Distanzrekord um den Mond (6. April 2026)": {
+      "n": 2,
+      "avg": 320
+    },
+    "slot:tiktok:Thu 10": {
+      "n": 2,
+      "avg": 466
+    },
+    "topic:Weihnachtsbäume: 23 bis 25 Millionen pro Jahr in Deutschland (Advent 29.11.)": {
+      "n": 2,
+      "avg": 179
+    },
+    "slot:youtube:Thu 10": {
+      "n": 2,
+      "avg": 19
+    },
+    "topic:ChatGPT: über eine Milliarde Nutzer laut OpenAI": {
+      "n": 2,
+      "avg": 356
+    },
+    "topic:Glühwein: Zucker und Kalorien pro Tasse": {
+      "n": 2,
+      "avg": 135
+    },
+    "slot:tiktok:Sat 10": {
+      "n": 2,
+      "avg": 256
+    },
+    "topic:Black Friday und Cyber Monday 2026: HDE-Prognose 6,2 Mrd. Euro": {
+      "n": 2,
+      "avg": 140
+    },
+    "slot:youtube:Sat 10": {
+      "n": 2,
+      "avg": 15
+    },
+    "topic:Artemis III landet nicht auf dem Mond: NASA-Plan vom 23.10.2026": {
+      "n": 2,
+      "avg": 134
+    },
+    "topic:Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr minus 37,4 Prozent (Nintendo, November 2026)": {
+      "n": 2,
+      "avg": 163
+    },
+    "topic:Gemini und ChatGPT: je eine Milliarde Nutzer, aber nicht dieselbe Messung": {
+      "n": 2,
+      "avg": 107
+    },
+    "hook:Du-Hook": {
+      "n": 4,
+      "avg": 236
+    },
+    "topic:Spotify Wrapped 2026: Termin unbestätigt, Zahlen": {
+      "n": 2,
+      "avg": 167
+    },
+    "topic:Nikolaus (6.12.): Schokolade in Deutschland, Destatis": {
+      "n": 2,
+      "avg": 130
+    },
+    "topic:Bahn: Fahrplanwechsel 13.12.2026, keine Preiserhöhung im Fernverkehr bis Mai 2027": {
+      "n": 2,
+      "avg": 306
+    },
+    "topic:Geminiden 13./14.12.2026: Mond, Rate, Unsicherheit": {
+      "n": 2,
+      "avg": 170
+    },
+    "slot:youtube:Fri 10": {
+      "n": 1,
+      "avg": 107
+    },
+    "topic:Handy über Nacht laden: schadet das dem Akku?": {
+      "n": 2,
+      "avg": 131
+    }
+  }
+}
