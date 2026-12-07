@@ -1,3 +1,6 @@
+## Grundflächen (Dezember 2026)
+- Energieanlage belegt 1×2 Felder, Verpackung und Fertigwarenlager 2×1. Die gelbe Fläche liegt auf dem Boden und als Vorschau am nächsten Bau. Ist der Nachbar in einem alten Stand belegt, bleibt die Anlage auf einem Feld.
+
 ## Vertrieb und Leitwarte (Dezember 2026)
 - Ein Ruckler von 1,5 s wird bei 4× vollständig nachgeholt (vorher brach das bei 4 s Simulationszeit ab).
 - Hackschnitzel-Verkäufer und Fertigwarenverkauf sind ein Vertrieb: dieselbe Stufe verkürzt die Abholung, Auto-Verkauf holt Lagerware früher. Der Lagererlös bleibt der einbehaltene Wert.

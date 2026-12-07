@@ -96,5 +96,11 @@ const body=`
   S.fgFree=10;S.fgFreeVal=4000;S.fgB={bn:3,qty:10,qs:10,why:''};const m=S.money;fgSellNow();t('Verkäufer erhöhen den Lagererlös nicht',Math.abs(S.money-m-4000)<1e-2);
   fresh();S.fgFree=fgFreeMax()*0.55;S.fgFreeVal=2;S.fgB={bn:4,qty:S.fgFree,qs:S.fgFree,why:''};S.trade.auto=0;tick(1);const booked=!S.fgTruck;S.trade.auto=1;tick(1);t('Auto-Verkauf bucht freie Ware früher',booked&&!!S.fgTruck);}
  {fresh();const svg=schemaCard();t('Schaltbild zeigt die Kette',svg.includes('Anlagen-Schaltbild')&&svg.includes('<svg')&&svg.includes('Hackschnitzel'));}
+ // 19 Grundflächen: Energie 1×2, Kollision fällt auf ein Feld zurück
+ {fresh();S.u=[0,1,2].map(k=>mkUnit(k,TYPES[k].slot,10,0));sanitizeState();dirty();
+  const cs=cellsOf(S.u[2]);t('Energie belegt zwei Felder',cs.length===2&&cs.indexOf(10)>=0&&cs.indexOf(16)>=0&&!slotFree(16));
+  t('Annahme bleibt ein Feld',cellsOf(S.u[0]).length===1);
+  rotUnit(2);t('Drehen ohne Nachbarwechsel bleibt auf der Fläche',S.u[2].rot===1&&cellsOf(S.u[2]).indexOf(16)>=0);
+  S.u.push(mkUnit(3,16,5,0));sanitizeState();t('Belegter Nachbar: Energie nur noch ein Feld',S.u[2].fit===0&&cellsOf(S.u[2]).length===1);}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}

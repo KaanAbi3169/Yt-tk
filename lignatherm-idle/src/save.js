@@ -38,6 +38,7 @@ function validateSave(s){
   if(!_isInt(u.slot,-1,999))return 'Platz ungültig';
   if(u.lv!==undefined&&!_isNum(u.lv,0,1e7))return 'Anlagenlevel ungültig';
   if(u.ct!==undefined&&!_isInt(u.ct,0,LVCAP.length-1))return 'Ausbaustufe ungültig';
+  if(u.fit!==undefined&&u.fit!==0&&u.fit!==1)return 'Grundfläche ungültig';
   for(const k of ['bt','ut','rot','wk','wr','rp'])if(u[k]!==undefined&&!_isNum(u[k],-SAVE_LIM.num,SAVE_LIM.num))return 'Maschinenfeld '+k+' ungültig';}
  if(s.staff!==undefined){if(!Array.isArray(s.staff)||s.staff.length>1000)return 'Personal ungültig';
   const ids=new Set();for(const e of s.staff){if(!_isObj(e))return 'Mitarbeiter ungültig';

@@ -9,7 +9,7 @@ const nf0=x=>String(Math.round(x));
 const TYPES=[
  {id:'annahme',n:'Hackschnitzel-Annahme',build:0,upg:20,val:3,prod:'Hackschnitzel',slot:5,max:3,d:'LKW liefern Hackschnitzel. Walzensieb trennt Überlauf, Silos 1–3 puffern das Holz (Rinde < 0,5 %). Ein Förderband bringt die Schnitzel zum Refiner.'},
  {id:'brennstoff',n:'Brennstoff-Annahme',build:600,upg:25,val:0,slot:11,max:3,d:'LKW liefern Altholz, Rinde und Grünschnitt. Ein Schubboden-Bunker beschickt die Rostfeuerung der Energieanlage.'},
- {id:'energie',n:'Energieanlage (Rostfeuerung)',build:4e3,upg:40,val:0,slot:10,max:3,d:'Aus Brennstoff entsteht Feuer, daraus Dampf (31,7 t/h, 20 bar) für Refiner, Trockner und Dampfpresse. Filter, SNCR und Schornstein reinigen das Rauchgas.'},
+ {id:'energie',n:'Energieanlage (Rostfeuerung)',build:4e3,upg:40,val:0,slot:10,max:3,fp:[1,2],d:'Aus Brennstoff entsteht Feuer, daraus Dampf (31,7 t/h, 20 bar) für Refiner, Trockner und Dampfpresse. Filter, SNCR und Schornstein reinigen das Rauchgas.'},
  {id:'refiner',n:'Druckzerfaserung (Refiner)',build:6e4,upg:300,val:14,prod:'Fasern',slot:4,max:4,d:'Vordämpfen, Kochen unter Druck (ca. 4 min) und Mahlen im Einscheibenrefiner (bis 1.600 kW, 3–10 t Faser/h). Eine Blowline fördert die Fasern zum Trockner.'},
  {id:'trockner',n:'Faser-Trockner',build:8e5,upg:3e3,val:50,prod:'Trockenfasern',slot:3,max:4,d:'Rohrstromtrockner (ca. 10,3 MW Wärme) trocknet die Fasern pneumatisch auf wenige Prozent Restfeuchte, Zyklone scheiden sie ab.'},
  {id:'evojet',n:'Beleimungsaggregat & Faserbunker',build:6e6,upg:2.5e4,val:110,prod:'Beleimte Fasern',slot:2,max:3,d:'Getrocknete Fasern gehen in den Faserbunker, dann in die Beleimungsaggregat-Anlage: Dosierung und feine Beleimung per Düsen, Förderung durch Rohre (Blowline).'},
@@ -18,8 +18,8 @@ const TYPES=[
  {id:'wasser',n:'Eindampfanlage & Wasser (GEA)',build:6e9,upg:1.5e7,val:0,slot:9,max:3,d:'Presswasser wird eingedampft: Kondensat für den Prozessdampf, Konzentrat zum Kessel. Dazu Umkehrosmose.'},
  {id:'saege',n:'Diagonalsäge',build:8e9,upg:6e7,val:1800,prod:'Zugeschnittene Platten',slot:6,max:3,d:'Schneidet die laufende Platte auf Länge, ein Lasersensor prüft das Maß.'},
  {id:'profil',n:'Profilierung',build:6e10,upg:4e8,val:3500,prod:'Profilierte Platten',slot:12,max:3,d:'Fräst je nach Produkt Nut & Feder oder lässt die Platte glatt. Eine Kamera prüft das Profil.'},
- {id:'verpack',n:'Verpackung & Palettierung',build:4e11,upg:3e9,val:6500,prod:'Verpackte Paletten',slot:18,max:3,d:'Roboter stapeln die Platten auf Paletten, Kantenschutz und Packband sichern sie, danach folgt der Palettenfolierer.'},
- {id:'lager',n:'Fertigwarenlager',build:3e12,upg:2e10,val:12000,prod:'Lagerware',slot:24,max:4,d:'Hochregal- und Blocklager für fertige Paletten. Von hier werden die Platten an Kunden verladen.'}];
+ {id:'verpack',n:'Verpackung & Palettierung',build:4e11,upg:3e9,val:6500,prod:'Verpackte Paletten',slot:18,max:3,fp:[2,1],d:'Roboter stapeln die Platten auf Paletten, Kantenschutz und Packband sichern sie, danach folgt der Palettenfolierer.'},
+ {id:'lager',n:'Fertigwarenlager',build:3e12,upg:2e10,val:12000,prod:'Lagerware',slot:24,max:4,fp:[2,1],d:'Hochregal- und Blocklager für fertige Paletten. Von hier werden die Platten an Kunden verladen.'}];
 const ORDER=['annahme','brennstoff','energie','refiner','trockner','evojet','form','presse','wasser','saege','profil','verpack','lager'];
 const PRODCHAIN=['annahme','refiner','trockner','evojet','form','presse','saege','profil','verpack','lager'];
 const SUPPORT=['brennstoff','energie','wasser'];
@@ -55,7 +55,7 @@ const KEY='lignatherm_idle_v4';
 let S=null,CLOCK=null,OFFS=0;   // OFFS: Spielzeit-Versatz (Pause/2×/4×), siehe Zeitsystem in extra.js
 const now=()=>CLOCK!==null?CLOCK:Date.now()+OFFS;
 function mkFleet(){return {vol:0,spd:0,drv:1,park:0,d:[]};}
-function mkUnit(t,slot,lv,bt){return {t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};}
+function mkUnit(t,slot,lv,bt){const o={t,slot,lv,wk:0,ct:0,br:0,bt:bt||0,ut:0,rot:0,stored:false};if(TYPES[t]&&TYPES[t].fp)o.fit=1;return o;}
 function newState(keep){
  const t=now();
  const s={v:4,saved:t,money:150,mstart:150,pot:0,run:0,total:0,u:[mkUnit(0,TYPES[0].slot,1,0)],
@@ -89,7 +89,12 @@ if(S.autoCollect==null)S.autoCollect=1;const fin=(v,d)=>Number.isFinite(v)?v:d;
  for(const u of S.u){u.lv=Math.max(0,Math.floor(fin(u.lv,1)));u.ct=Math.max(0,Math.min(LVCAP.length-1,Math.floor(fin(u.ct,0))));
   if(u.lv>LVCAP[u.ct]){const k=LVCAP.findIndex(c=>c>=u.lv);u.ct=k<0?LVCAP.length-1:k;u.lv=Math.min(u.lv,LVCAP[u.ct]);}
   u.wk=Math.max(0,Math.min(5,Math.floor(fin(u.wk,0))));u.br=u.br?1:0;if(u.br&&!u.fault)u.fault=mkFault(S.u.indexOf(u));if(!u.br)u.fault=null;u.wr=Math.max(0,Math.min(1,fin(u.wr,0)));u.rp=Math.max(0,Math.min(1,fin(u.rp,0)));u.rot=((Math.floor(fin(u.rot,0))%5)+5)%5;u.bt=fin(u.bt,0);u.ut=fin(u.ut,0);
-  if(!u.stored){if(!(u.slot>=0&&u.slot<SLOTS.length)||seen.has(u.slot)){const k=SLOTS.findIndex((_,j)=>!seen.has(j)&&!S.u.some(x=>x!==u&&!x.stored&&x.slot===j));u.slot=k;}seen.add(u.slot);}}
+  if(!u.stored){if(!(u.slot>=0&&u.slot<SLOTS.length)||seen.has(u.slot)){const k=SLOTS.findIndex((_,j)=>!seen.has(j)&&!S.u.some(x=>x!==u&&!x.stored&&x.slot===j));u.slot=k;}seen.add(u.slot);}
+  if(u.fit!==0&&u.fit!==1)u.fit=TYPES[u.t]&&TYPES[u.t].fp?1:0;}
+ {const used=new Set();for(const u of S.u)if(!u.stored&&u.slot>=0)used.add(u.slot);
+  for(const u of S.u){if(u.stored||!(u.slot>=0))continue;const fp=TYPES[u.t]&&TYPES[u.t].fp;if(!fp){u.fit=0;continue;}
+   const cs=u.fit===0?null:footCells(u.slot,u.rot||0,fp);let clash=!cs;if(cs)for(let n=1;n<cs.length;n++)if(used.has(cs[n]))clash=true;
+   if(clash){u.fit=0;continue;}u.fit=1;for(let n=1;n<cs.length;n++)used.add(cs[n]);}}
  for(const k of KINDS){if(!Number.isFinite(S.sil[k]))S.sil[k]=-1;else if(S.sil[k]>=0)S.sil[k]=Math.min(S.sil[k],siloCap(k));}
  S.fgLv=Math.max(0,Math.min(5,Math.floor(Number.isFinite(S.fgLv)?S.fgLv:0)));
  S.fgFree=Math.max(0,Number.isFinite(S.fgFree)?S.fgFree:0);S.fgFreeVal=Math.max(0,Number.isFinite(S.fgFreeVal)?S.fgFreeVal:0);
@@ -237,9 +242,21 @@ const anyBuilding=()=>S.u.some((u,i)=>constructing(i));
 const bestLv=t=>{let b=0;for(const i of unitsOf(t))b=Math.max(b,S.u[i].lv);return b;};
 const startLevel=()=>Math.max(1,Math.floor(0.5*Math.max(...S.u.map(u=>u.lv))));
 const extraCost=t=>TYPES[t].build*0.5*Math.pow(2.6,Math.max(0,unitsOf(t).length-1))+TYPES[t].upg*30;
-const slotFree=k=>!S.u.some(u=>!u.stored&&u.slot===k);
-const reservedSlots=()=>{const r=new Set();for(const t of TYPES)if(!typeHas(TI[t.id])&&slotFree(t.slot))r.add(t.slot);return r;};
-function defSlot(t){if(slotFree(TYPES[t].slot))return TYPES[t].slot;for(let k=0;k<SLOTS.length;k++)if(slotFree(k)&&!reservedSlots().has(k))return k;return -1;}
+/* Grundfläche in Feldern (fp:[Breite,Tiefe]). fit 0 = nur das Stammfeld (alte Stände, wenn der Nachbar belegt ist). */
+function footCells(slot,rot,fp){if(!fp||slot<0||slot>=SLOTS.length)return null;const w=fp[0],h=fp[1],turns=rot>0?(rot-1)%4:0,col=slot%6,row=(slot/6)|0,cells=[slot];
+ for(let dr=0;dr<h;dr++)for(let dc=0;dc<w;dc++){if(!dr&&!dc)continue;let c=dc,r=dr;if(turns===1){c=-dr;r=dc;}else if(turns===2){c=-dc;r=-dr;}else if(turns===3){c=dr;r=-dc;}
+  const nc=col+c,nr=row+r;if(nc<0||nr<0||nc>5||nr>4)return null;cells.push(nr*6+nc);}return cells;}
+function cellsAt(t,slot,rot,fit){if(!(slot>=0))return [];if(fit===0||!(TYPES[t]&&TYPES[t].fp))return [slot];const c=footCells(slot,rot||0,TYPES[t].fp);return c||[slot];}
+function cellsOf(u){if(!u||u.stored||!(u.slot>=0))return [];return cellsAt(u.t,u.slot,u.rot,u.fit);}
+function slotTaken(k,skip){for(let i=0;i<S.u.length;i++){if(i===skip)continue;const cs=cellsOf(S.u[i]);for(let j=0;j<cs.length;j++)if(cs[j]===k)return true;}return false;}
+const slotFree=k=>!slotTaken(k);
+function anchorOk(t,slot,rot,skip){if(!(slot>=0)||slot>=SLOTS.length)return false;const fp=TYPES[t]&&TYPES[t].fp;const cs=fp?footCells(slot,rot||0,fp):[slot];if(!cs)return false;
+ for(let n=0;n<cs.length;n++){if(slotTaken(cs[n],skip))return false;}return true;}
+const reservedSlots=()=>{const r=new Set();for(const tp of TYPES){const id=TI[tp.id];if(typeHas(id)||!slotFree(tp.slot))continue;r.add(tp.slot);const cs=cellsAt(id,tp.slot,0,1);for(let i=0;i<cs.length;i++)if(slotFree(cs[i]))r.add(cs[i]);}return r;};
+function canPlace(t,slot,rot,skip){if(!anchorOk(t,slot,rot,skip))return false;const cs=cellsAt(t,slot,rot,TYPES[t]&&TYPES[t].fp?1:0);const mine=skip!=null?cellsOf(S.u[skip]):[];const rv=reservedSlots();
+ for(let n=0;n<cs.length;n++){const k=cs[n];if(mine.indexOf(k)>=0)continue;if(slotLocked(k)||rv.has(k))return false;}return true;}
+function placeSlots(t){const r=reservedSlots(),a=[];for(let k=0;k<SLOTS.length;k++)if(!slotLocked(k)&&!r.has(k)&&anchorOk(t,k,0,null))a.push(k);return a;}
+function defSlot(t){const pref=TYPES[t].slot;if(anchorOk(t,pref,0,null))return pref;const r=reservedSlots();for(let k=0;k<SLOTS.length;k++)if(!slotLocked(k)&&!r.has(k)&&anchorOk(t,k,0,null))return k;return -1;}
 const landRows=()=>3+(S.land||0);
 const slotLocked=k=>Math.floor(k/6)>=landRows();
 const landCost=()=>Math.max(2e7,income()*5400*Math.pow(3.2,S.land||0));
@@ -252,6 +269,7 @@ function layoutPlan(k){const L=S.layouts[k];if(!L)return null;const used=new Map
  for(const i in L.m){const u=S.u[i];if(!u||u.stored)continue;const [s,r]=L.m[i];if(used.has(s))return null;used.set(s,i);if(s!==u.slot){fee+=moveFee(+i);}list.push({i:+i,fs:u.slot,fr:u.rot,ts:s,tr:r});}
  for(let j=0;j<S.u.length;j++){const u=S.u[j];if(u.stored||L.m[j])continue;if(used.has(u.slot))return null;used.set(u.slot,j);}
  for(const e of list){if(e.ts!==e.fs&&slotLocked(e.ts))return null;}
+ {const occ=[];for(let j=0;j<S.u.length;j++){const u=S.u[j];if(!u||u.stored)continue;const e=list.find(x=>x.i===j);const cs=cellsAt(u.t,e?e.ts:u.slot,e?e.tr:u.rot,u.fit);for(let n=0;n<cs.length;n++){if(occ.indexOf(cs[n])>=0)return null;occ.push(cs[n]);}}}
  return {list,fee};}
 function applyLayout(k){const p=layoutPlan(k);if(!p)return toast('Layout passt nicht zum aktuellen Werk'),SFX.err();if(S.money<p.fee)return SFX.err();S.money-=p.fee;
  histPush({k:'multi',list:p.list,fee:p.fee});for(const e of p.list){S.u[e.i].slot=e.ts;S.u[e.i].rot=e.tr;}dirty();SFX.build();toast('Layout angewendet (−'+eur(p.fee)+')');render(true);}
@@ -290,7 +308,7 @@ function buy(i,mul){const u=S.u[i],room=lvCap(i)-u.lv;if(room<=0)return SFX.err(
 function hire(i){openSheet('staff');}
 function buildType(t){if(nextType()!==t||S.money<TYPES[t].build||anyBuilding())return SFX.err();S.money-=TYPES[t].build;const i=S.u.length;S.u.push(mkUnit(t,defSlot(t),startLevel(),now()+BT[ORDER.indexOf(TYPES[t].id)]*1000*(1-.1*skv('bld'))));S.u[i].ct=Math.max(0,LVCAP.findIndex(c=>c>=S.u[i].lv));dirty();SFX.build();toast('Bau gestartet: '+TYPES[t].n);FX.pop(i,'Bau!','#ffe45c');render(true);return i;}
 const build=buildType;
-function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!freeSlots().includes(slot)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
+function buildExtra(t,slot){if(!typeBuilt(t)||unitsOf(t).length>=TYPES[t].max||!canPlace(t,slot,0,null)||anyBuilding())return SFX.err();const c=extraCost(t);if(S.money<c)return SFX.err();S.money-=c;const i=S.u.length;const lv=Math.max(1,Math.floor(0.4*bestLv(t)));S.u.push(mkUnit(t,slot,lv,now()+Math.max(10,BT[ORDER.indexOf(TYPES[t].id)]*500)));S.u[i].ct=Math.max(0,LVCAP.findIndex(cp=>cp>=lv));dirty();SFX.build();toast('Neue Maschine: '+TYPES[t].n);FX.pop(i,'Neu!','#ffe45c');render(true);return i;}
 function speedBuild(i){const sec=(S.u[i].bt-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].bt=now();dirty();SFX.build();toast('Bau beschleunigt');render(true);}
 function modernize(i){const u=S.u[i];if(u.lv<lvCap(i)||u.ct>=LVCAP.length-1||modernizing(i))return SFX.err();const c=modCost(i);if(S.money<c)return SFX.err();S.money-=c;u.ut=now()+modTime(i)*1000;dirty();SFX.build();toast('Modernisierung gestartet: '+TY(i).n);render(true);}
 function speedMod(i){const sec=(S.u[i].ut-now())/1000;if(sec<=0)return;const c=speedCost(sec);if(S.money<c)return SFX.err();S.money-=c;S.u[i].ut=now();checkTimers();SFX.build();render(true);}
@@ -381,12 +399,12 @@ const HIST=[],REDO=[];
 const moveFee=i=>extraCost(S.u[i].t)*0.04;
 function histPush(a){HIST.push(a);if(HIST.length>20)HIST.shift();REDO.length=0;}
 function applyMove(i,slot){S.u[i].slot=slot;S.u[i].stored=false;dirty();}
-function moveUnit(i,slot,noHist){const u=S.u[i];if(!freeSlots().includes(slot)||u.stored)return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'move',i,from:u.slot,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' verschoben (−'+eur(f)+')');render(true);}
-function rotUnit(i,noHist){const u=S.u[i];u.rot=(u.rot+1)%5;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
+function moveUnit(i,slot,noHist){const u=S.u[i];if(u.stored||!canPlace(u.t,slot,u.rot,i))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'move',i,from:u.slot,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' verschoben (−'+eur(f)+')');render(true);}
+function rotUnit(i,noHist){const u=S.u[i];const nr=(u.rot+1)%5;if(u.fit!==0&&TYPES[u.t].fp&&!anchorOk(u.t,u.slot,nr,i))return SFX.err();u.rot=nr;dirty();if(!noHist)histPush({k:'rot',i});SFX.up();render(true);}
 function storeUnit(i,noHist){const u=S.u[i];if(u.stored||constructing(i))return SFX.err();const from=u.slot;if(!noHist)histPush({k:'store',i,from});u.stored=true;u.slot=-1;
  // Silo-Bestände dürfen nach dem Einlagern die neue Kapazität nicht überschreiten (kein Duplizieren/Verschwinden von Geld)
  for(const k of KINDS){const c=siloCap(k);if(S.sil[k]>c)S.sil[k]=c;}dirty();SFX.up();toast(TY(i).n+' eingelagert (Level und Ausbau bleiben erhalten)');render(true);}
-function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!freeSlots().includes(slot))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
+function restoreUnit(i,slot,noHist){const u=S.u[i];if(!u.stored||!canPlace(u.t,slot,u.rot,i))return SFX.err();const f=moveFee(i);if(S.money<f)return SFX.err();S.money-=f;if(!noHist)histPush({k:'restore',i,to:slot,fee:f});applyMove(i,slot);SFX.build();toast(TY(i).n+' wieder aufgestellt (−'+eur(f)+')');render(true);}
 function undo(){const a=HIST.pop();if(!a)return SFX.err();if(a.k==='multi'){for(const e of a.list){S.u[e.i].slot=e.fs;S.u[e.i].rot=e.fr;}S.money+=a.fee;REDO.push(a);dirty();SFX.fix();return render(true);}if((a.k==='move'||a.k==='store')&&!slotFree(a.from)){HIST.push(a);toast('Rückgängig nicht möglich: Platz ist belegt');return SFX.err();}REDO.push(a);
  if(a.k==='move'){applyMove(a.i,a.from);S.money+=a.fee;}else if(a.k==='rot'){S.u[a.i].rot=(S.u[a.i].rot+4)%5;}
  else if(a.k==='store'){applyMove(a.i,a.from);}else if(a.k==='restore'){S.u[a.i].stored=true;S.u[a.i].slot=-1;S.money+=a.fee;}

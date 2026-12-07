@@ -63,7 +63,7 @@ let nextPlot=null,nextSig='';
 function syncNextPlot(){const nt=nextType();const want=nt>=0&&!anyBuilding()?nt:-1;const sig=want+'';if(sig===nextSig)return;nextSig=sig;
  if(nextPlot){scene.remove(nextPlot.grp);disposeGroup(nextPlot.grp);nextPlot=null;}
  if(want>=0){const ctx=W3.MODELS.plot(true);const p=SL[TYPES[want].slot];ctx.grp.position.set(p[0],0,p[1]);scene.add(ctx.grp);nextPlot={grp:ctx,ctx,anim:ctx.anim,type:want};ctx.grp.traverse?0:0;nextPlot.grp=ctx.grp;nextPlot.ctx=ctx;ctx.anim.forEach(a=>{a.ph=0;});
-  nextPlot.hit=nextPlot.hit||null;}
+  nextPlot.hit=nextPlot.hit||null;const cs=cellsAt(want,TYPES[want].slot,0,1);cs.forEach(k=>{if(k===TYPES[want].slot)return;const q=SL[k];const m=new THREE.Mesh(footGeo(),footMat);m.position.set(q[0],.18,q[1]);m.rotation.x=-Math.PI/2;m.scale.set(9.0,9.0,1);ctx.grp.add(m);});}
  W3.shadowDirty=true;}
 const markers=[];let placing=null;
 function initMarkers(){const geo=new THREE.BoxGeometry(9.2,.25,9.2);for(let k=0;k<SL.length;k++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#3ddc6a',transparent:true,opacity:.5,depthWrite:false}));m.position.set(SL[k][0],.2,SL[k][1]);m.visible=false;m.userData={slot:k};scene.add(m);markers.push(m);}}
@@ -75,10 +75,21 @@ W3.setTheme=function(k){const c=new THREE.Color(THEMES[k||0][1]);W3.themeU.value
 W3.setCut=function(on){W3.cutU.value=on?1:0;W3.cutOn=!!on;};
 W3.camGet=function(){return {tx:CS.gtx,tz:CS.gtz,zoom:CS.gzoom,az:CS.gaz};};
 W3.camSet=function(c){if(!c||![c.tx,c.tz,c.zoom,c.az].every(Number.isFinite))return false;W3.userMoved=true;CS.gtx=c.tx;CS.gtz=c.tz;CS.gzoom=clampf(c.zoom,0.5,4.5);CS.gaz=c.az;return true;};
-W3.setPlacing=function(t){placing=t;const fs=t==null?[]:freeSlots();markers.forEach((m,k)=>{m.visible=fs.includes(k);});};
+W3.setPlacing=function(t){placing=t;const fs=t==null?[]:(typeof placeSlots==='function'?placeSlots(t):freeSlots());markers.forEach((m,k)=>{m.visible=fs.indexOf(k)>=0;});syncFoots();};
 W3.getPlacing=()=>placing;
 const selRing=new THREE.Mesh(new THREE.RingGeometry(6.4,7.0,40),new THREE.MeshBasicMaterial({color:'#ffcb2e',transparent:true,opacity:.9,side:THREE.DoubleSide}));selRing.rotation.x=-Math.PI/2;selRing.position.y=.3;selRing.visible=false;scene.add(selRing);
 W3.selectRing=function(i){if(i==null||i<0||!S.u[i]||S.u[i].stored){selRing.visible=false;return;}const p=posOf(i);selRing.position.set(p[0],.3,p[1]);selRing.visible=true;};
+const footMat=new THREE.MeshBasicMaterial({color:'#f0c14a',transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide});
+let footGeoInst=null;function footGeo(){if(!footGeoInst){footGeoInst=new THREE.PlaneGeometry(1,1);if(W3.share)W3.share(footGeoInst);}return footGeoInst;}
+if(W3.share)W3.share(footMat);
+const footGrp=new THREE.Group();scene.add(footGrp);let footSig='';
+function syncFoots(){let sig='p'+(placing==null?'':placing);if(S)S.u.forEach(u=>{if(!u.stored&&u.slot>=0)sig+=u.slot+'.'+(u.rot||0)+'.'+(u.fit||0)+';';});if(sig===footSig)return;footSig=sig;
+ while(footGrp.children.length)footGrp.remove(footGrp.children[0]);
+ if(!S)return;
+ const add=(k)=>{const q=SL[k];if(!q)return;const m=new THREE.Mesh(footGeo(),footMat);m.position.set(q[0],.16,q[1]);m.rotation.x=-Math.PI/2;m.scale.set(9.0,9.0,1);m.renderOrder=2;footGrp.add(m);};
+ S.u.forEach(u=>{if(u.stored||!(u.slot>=0))return;const cs=cellsOf(u);if(cs.length<2)return;for(let n=1;n<cs.length;n++)add(cs[n]);});
+ if(placing!=null&&typeof placeSlots==='function'){const s=placeSlots(placing)[0];if(s!=null){const cs=cellsAt(placing,s,0,1);for(let n=0;n<cs.length;n++)add(cs[n]);}}
+}
 /* Paletten (Instancing, Anzahl = Lagerfüllstand) */
 let palletInst=null;
 function buildPallets(i,ctx){
@@ -348,7 +359,7 @@ W3.update=function(dt){updLand();updWeather(dt);
  const V=W3.vis;V.q=q;V.sp=sp;V.bott=lq.who;
  if(S.u!==lastU){clearUnits();lastU=S.u;nextSig='';if(nextPlot){scene.remove(nextPlot.grp);disposeGroup(nextPlot.grp);nextPlot=null;}}
  for(let i=0;i<S.u.length;i++){ensure(i);ensureBeacon(i);if(sObj[i].sig!==sigOf(i)||!sObj[i].grp)buildStation(i);}
- syncNextPlot();
+ syncNextPlot();syncFoots();
  if(W3.netDirty){rebuildNet();W3.netDirty=false;W3.decorDirty=true;}
  if(W3.decorDirty){W3.decorDirty=false;W3.rebuildDecor();}
  if(W3.framePending){W3.framePending=false;if(!W3.userMoved&&(!window.UI||UI.sheet==='closed'))W3.autoFrame();}
