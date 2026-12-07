@@ -166,7 +166,7 @@ function bookCard(){const b=books(),st=S.stats;const r=(n,v,c)=>`<div class="kv"
    Echtzeit (now/CLOCK) · Simulationszeit (fester Schritt SIMT.step, unabhängig von Bildrate/Energiesparmodus)
    · Animationszeit (W3.update, nur Optik). Tempo 1×/2×/4×/Pause skaliert nur die Simulationszeit.
    Kein Offline-Verdienst: lange Lücken (Hintergrund) werden verworfen und nur Bau-/Vertragsuhren per shiftClocks angepasst. */
-const SIMT={acc:0,step:0.1,maxSteps:40,t:0,steps:0,dropped:0,maxCatch:1.5};
+const SIMT={acc:0,step:0.1,maxSteps:60,t:0,steps:0,dropped:0,maxCatch:1.5};   // 60 Schritte = 1,5 s Nachholen × Tempo 4
 /* simAdvance: führt feste Schritte aus. realSec = verstrichene Echtzeit seit dem letzten Aufruf (Ruckler bis maxCatch s werden vollständig nachgeholt);
    maxSteps begrenzt die Rechenzeit je Aufruf (Rest wird verworfen -> keine Spirale). Gibt die Anzahl ausgeführter Schritte zurück. */
 function simAdvance(realSec,speed,fn){

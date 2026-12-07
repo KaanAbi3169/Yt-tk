@@ -24,7 +24,7 @@ const IC={
  next:'<svg class="ic" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
  star:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.4L12 17.8 5.4 21.9l1.8-7.4L1.5 9.6 9 9z"/></svg>'};
 /* ---------- UI-Zustand ---------- */
-const UI={sheet:'closed',st:0,info:false,title:true,placing:null,pmode:null,bm:false,bsel:null};
+const UI={sheet:'closed',st:0,info:false,title:true,placing:null,pmode:null,bm:false,bsel:null,anal:0};
 let lastHTML='';
 const tierOf2=tierOf;
 const tierL=i=>built(i)?tierOf2(S.u[i].lv):0;
@@ -100,10 +100,11 @@ function stSheet(i){
  return h;}
 function tradeCard(t){if(TYPES[t].id!=='annahme')return '';
  const a=sellable(),pr=sellPrice(),nm=S.trade.mkt+1<MKT.length;
- return `<div class="info-h" style="border-top:0"><span>Handel · Hackschnitzel</span><span>${MKT[S.trade.mkt].n}</span></div>
- <div class="kv">Einkauf je Einheit <b>${eur(unitCost('chips'))}</b></div><div class="kv">Verkaufspreis je Einheit <b>${eur(pr)}</b></div><div class="kv">Verkäufer <b>Stufe ${S.trade.seller}/20 (+${S.trade.seller*8} %)</b></div>
+ return `<div class="info-h" style="border-top:0"><span>Vertrieb</span><span>${MKT[S.trade.mkt].n}</span></div>
+ <div class="kv">Einkauf je Einheit <b>${eur(unitCost('chips'))}</b></div><div class="kv">Hackschnitzel-Verkauf <b>${eur(pr)}</b></div><div class="kv">Verkäufer <b>Stufe ${S.trade.seller}/20</b> · Abholung Fertigware <b>${formatDuration(pickupDelay())}</b></div>
+ <div class="ds">Dieselben Verkäufer: höherer Hackschnitzelpreis und kürzere Abholung der Platten. Der Euro-Betrag der Lagerware bleibt der einbehaltene Lagerwert.</div>
  <div class="kv">Verkaufbar (Reserve ${nf0(reserveFrac()*100)} % bleibt) <b>${fmt(a)}</b></div>
- <div class="btnrow"><button class="btn gr" ${a<1?'disabled':''} onclick="sellChips()">Verkaufen<small>${eur(a*pr)}</small></button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.trade.auto=!S.trade.auto;render(true)">Auto-Verkauf: ${S.trade.auto?'AN':'AUS'}<small style="color:#5b3fd6">bei &gt; 90 % Füllung</small></button></div>
+ <div class="btnrow"><button class="btn gr" ${a<1?'disabled':''} onclick="sellChips()">Schnitzel verkaufen<small>${eur(a*pr)}</small></button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.trade.auto=!S.trade.auto;render(true)">Auto-Verkauf: ${S.trade.auto?'AN':'AUS'}<small style="color:#5b3fd6">Silo &gt; 90 % · Lager früher</small></button></div>
  <div class="btnrow"><button class="btn" ${S.trade.seller>=20||S.money<sellerCost()?'disabled':''} onclick="buySeller()">Verkäufer verbessern<small>${S.trade.seller>=20?'max':eur(sellerCost())}</small></button><button class="btn" ${!nm||S.money<mktCost(S.trade.mkt+1)?'disabled':''} onclick="buyMkt()">${nm?'Neuer Markt: '+MKT[S.trade.mkt+1].n:'Alle Märkte'}<small>${nm?eur(mktCost(S.trade.mkt+1)):''}</small></button></div>`;}
 function logCard(t){const id=TYPES[t].id;const k=id==='annahme'?'chips':id==='brennstoff'?'fuel':null;if(!k)return '';
  const active=logActive(k);const fr=siloFrac(k),f=S.fleet[k];
@@ -132,7 +133,7 @@ function resSheet(){
  return h;}
 function ordSheet(){
  let h='';
- {const st=fgStock(),cp=fgCap(),lv=S.fgLv||0,fr=S.fgFree||0,rs=fgReserved();const ft=S.fgTruck?`<div class="kv">LKW für freie Ware <b>in ${formatDuration((S.fgTruck.eta-now())/1000)}</b></div>`:'';h+=`<div class="card"><div class="nm" style="font-size:14px">Fertigwarenlager (Stufe ${lv}/5)</div><div class="kv">Bestand <b>${fmt(st)} / ${fmt(cp)}</b></div><div class="pb ${st>cp*.9?'r':'y'}"><i style="width:${Math.min(100,cp?st/cp*100:0)}%"></i></div><div class="kv">Reserviert <b>${fmt(rs)}</b> · frei <b>${fmt(fr)}</b> · <b>${eur(S.fgFreeVal||0)}</b></div>${ft}<div class="btnrow"><button class="btn gr" ${fr>1e-6?'':'disabled'} onclick="fgSellNow()">Lagerware verkaufen<small>${eur(S.fgFreeVal||0)}</small></button><button class="btn" ${lv>=5||S.money<fgUpCost()?'disabled':''} onclick="fgUpgrade()">Erweitern<small>${lv>=5?'max':eur(fgUpCost())}</small></button></div><div class="ds">${nf0(FG_KEEP*100)} % ohne Auftrag liegen hier statt in der Kasse. Verkauf zahlt genau diesen Wert. LKW: Oststraße, dann südlich am Lager.</div></div>`;}
+ {const st=fgStock(),cp=fgCap(),lv=S.fgLv||0,fr=S.fgFree||0,rs=fgReserved();const ft=S.fgTruck?`<div class="kv">LKW für freie Ware <b>in ${formatDuration((S.fgTruck.eta-now())/1000)}</b></div>`:'';h+=`<div class="card"><div class="nm" style="font-size:14px">Fertigwarenlager (Stufe ${lv}/5)</div><div class="kv">Bestand <b>${fmt(st)} / ${fmt(cp)}</b></div><div class="pb ${st>cp*.9?'r':'y'}"><i style="width:${Math.min(100,cp?st/cp*100:0)}%"></i></div><div class="kv">Reserviert <b>${fmt(rs)}</b> · frei <b>${fmt(fr)}</b> · <b>${eur(S.fgFreeVal||0)}</b></div><div class="kv">Vertrieb <b>Verkäufer ${S.trade.seller||0}/20 · Abholung ${formatDuration(pickupDelay())}</b></div>${ft}<div class="btnrow"><button class="btn gr" ${fr>1e-6?'':'disabled'} onclick="fgSellNow()">Lagerware verkaufen<small>${eur(S.fgFreeVal||0)}</small></button><button class="btn s" style="background:#c9ced8;box-shadow:0 4px 0 #959cae;color:#26304a" onclick="S.trade.auto=!S.trade.auto;render(true)">Auto: ${S.trade.auto?'AN':'AUS'}</button><button class="btn" ${lv>=5||S.money<fgUpCost()?'disabled':''} onclick="fgUpgrade()">Erweitern<small>${lv>=5?'max':eur(fgUpCost())}</small></button></div><div class="ds">${nf0(FG_KEEP*100)} % ohne Auftrag liegen hier statt in der Kasse. Verkauf zahlt genau diesen Wert. Auto-Verkauf (auch an der Annahme) holt die Ware früher ab, ohne den Betrag zu erhöhen.</div></div>`;}
  h+=`<h3>Aktive Aufträge (${S.orders.length}/${ORD_MAX()})</h3>`;
  if(!S.orders.length)h+='<div class="card">Keine aktiven Aufträge. Nimm eine Anfrage an – Kunden zahlen gut, wenn du die Liefermenge in der Zeit schaffst.</div>';
  S.orders.forEach(o=>{const left=(o.end-now())/1000,p=o.prog/o.target;const tr=o.truck?`<div class="kv">Abhol-LKW <b>${o.truck.fin?'Endabholung':'Teillieferung'} in ${formatDuration((o.truck.eta-now())/1000)}</b></div>`:'';h+=`<div class="card goal"><div class="nm" style="font-size:14px">${esc(o.cust)}</div><div class="kv">Produkt <b>${o.variant||"Dämmplatte"}</b></div><div class="kv" style="margin-top:6px">Produziert <b>${fmt(o.prog)} / ${fmt(o.target)}</b></div><div class="kv">Abgeholt <b>${fmt(o.ship||0)}</b></div><div class="kv">Charge <b>C-${o.bn||'–'}${o.qs&&o.prog?' · Ø Q '+nf0(o.qs/o.prog*100)+' %':''}</b></div>${tr}<div class="pb y"><i style="width:${Math.min(100,p*100)}%"></i></div><div class="kv" style="margin-top:6px">Restzeit <b>${formatDuration(left)}</b></div><div class="kv">Belohnung <b>${eur(o.reward)} + 1 Ruf</b></div></div>`;});
@@ -153,11 +154,12 @@ function warteSheet(){
  const en=typeCap(TI.energie),use=['refiner','trockner','presse'].reduce((a,id)=>a+(typeBuilt(TI[id])?typeCap(TI[id]):0),0)*.6;
  const ratio=en>0?Math.min(1.2,en/Math.max(use,1e-9)):0;
  if(typeBuilt(TI.energie))h+=`<div class="card"><div class="nm" style="font-size:14px">Energie & Dampf <span class="tag" style="background:#8d96a6">abgeleitet</span></div><div class="kv">Kesselauslastung <b>${nf0(Math.min(100,100/Math.max(ratio,.01)*.8))} %</b></div>${bar(Math.min(1,.8/Math.max(ratio,.01)),'g')}<div class="kv">Dampfdruck <b>${nf0(14+6*Math.min(1,ratio))} bar</b></div><div class="kv">Feuerleistung <b>${nf0(23.1*Math.min(1,.4+.6*Math.min(1,.8/Math.max(ratio,.01))))} MW</b></div></div>`;
- h+=chartsCard();h+=opsCard();
+ h+=schemaCard();h+=`<div class="btnrow"><button class="btn ${UI.anal?'gr':''}" onclick="toggleAnal()">Analyse auf der Karte: ${UI.anal?'AN':'AUS'}</button></div>`;h+=chartsCard();h+=opsCard();
  h+=`<div class="card"><div class="nm" style="font-size:14px">Silos & Logistik</div>`+KINDS.filter(logActive).map(k=>`<div class="kv">${KN[k]}-Silo <b>${nf0(siloFrac(k)*100)} % · ${S.fleet[k].d.length} LKW</b></div>${bar(siloFrac(k),siloFrac(k)<.1?'r':siloFrac(k)<.3?'y':'g')}`).join('')+`</div>`;
  h+=`<div class="card"><div class="nm" style="font-size:14px">Anlagen</div>`+S.u.map((u,i)=>{const st=constructing(i)?'Bau':u.br?'Störung':modernizing(i)?'Umbau':S.halt.chips||S.halt.fuel?'steht':lq.who===u.t&&chainTypes().length>2?'Engpass':'läuft';const col=st==='läuft'?'#2f8a46':st==='Engpass'?'#b86b00':'#c1281d';
   return `<div class="row" style="margin:4px 0;padding:6px" onclick="selectStation(${i})"><div class="mid"><div class="nm" style="font-size:12px">${TY(i).n}</div><div class="sub">Lv ${u.lv} · ${fmt(cap(i))}/s · <b style="color:${col}">${st}</b></div>${built(i)?bar(W3.vis.util[i]||0,'g'):''}</div></div>`;}).join('')+`</div>`;
  return h;}
+function toggleAnal(){UI.anal=UI.anal?0:1;render(true);}
 function avatar(e){const ini=(e.name.split(' ').map(w=>w[0]).join('')).slice(0,2);return `<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="23" fill="hsl(${e.hue},45%,62%)"/><circle cx="23" cy="18" r="8" fill="#f1cfae"/><path d="M7 44c2-11 8-15 16-15s14 4 16 15z" fill="hsl(${e.hue},50%,38%)"/><path d="M14 16a9 9 0 0118 0z" fill="#ffd400"/><text x="23" y="41" font-size="9" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui">${ini}</text></svg>`;}
 const bar5=(v,max)=>`<div class="pb g" style="height:5px;margin:1px 0 3px"><i style="width:${Math.min(100,v/max*100)}%"></i></div>`;
 function statRows(e){return `<div class="kv">Tempo <b>${e.speed.toFixed(2)}</b></div>${bar5(e.speed,1.6)}<div class="kv">Qualität <b>${e.quality.toFixed(2)}</b></div>${bar5(e.quality,1.6)}<div class="kv">Zuverlässigkeit <b>${e.reliab.toFixed(2)}</b></div>${bar5(e.reliab,1.6)}`;}
@@ -271,8 +273,12 @@ function updateLabels(){
  const lq=lineQ();const sc=Math.max(.6,Math.min(1,W3.CS.zoom*.85));
  for(let i=0;i<S.u.length;i++){const u=S.u[i],L=lab('u'+i,()=>{if(UI.bm){UI.bsel=i;W3.selectRing(i);render(true);}else selectStation(i);});let html,cls='lb';if(u.stored){setLab(L,'','lb',null,0,1);continue;}
   if(constructing(i))html=`<div class="buy no" style="background:linear-gradient(#ffa13a,#ee7a10)">${IC.hammer}${formatDuration((u.bt-now())/1000)}</div>`;
-  else{const brk=u.br,bott=lq.who===u.t&&chainTypes().length>2,md=modernizing(i),far=W3.CS.zoom<1.35&&!brk&&!bott&&!md&&!(UI.sheet==='st'&&UI.st===i);
-   const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+formatDuration((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
+  else{const brk=u.br,bott=lq.who===u.t&&chainTypes().length>2,md=modernizing(i),far=W3.CS.zoom<1.35&&!brk&&!bott&&!md&&!UI.anal&&!(UI.sheet==='st'&&UI.st===i);
+   const sk=u.t===TI.annahme?'chips':u.t===TI.brennstoff?'fuel':null,low=sk&&S.halt[sk];
+   if(low)html=`<div class="lv brk">${IC.warn}Silo leer</div>`;
+   else if(UI.anal&&built(i)){const ut=W3.vis&&W3.vis.util?W3.vis.util[i]||0:0;const st=brk?'Störung':bott?'Engpass':md?'Umbau':'läuft';
+    html=W3.CS.zoom>=1.55?`<div class="lv ${brk?'brk':bott||md?'bott':''}" style="white-space:normal;max-width:128px;text-align:center;line-height:1.2">${esc(TY(i).n)}<br>${nf0(ut*100)} % · ${st}</div>`:`<div class="lv ${brk?'brk':bott?'bott':''}">${nf0(ut*100)} %</div>`;}
+   else html=far?`<div class="lv" style="padding:1px 6px">${u.lv}</div>`:`<div class="lv ${brk?'brk':bott||md?'bott':''}">${brk?IC.warn:md?IC.hammer:IC.gear}${md?'Umbau '+formatDuration((u.ut-now())/1000):'Lv '+u.lv}${!md&&u.wk?`<span class="wk">${IC.user}${u.wk}</span>`:''}</div>`;}
   if(UI.sheet==='st'&&UI.st===i)cls+=' sel';
   const p=W3.posOf(i),s=W3.screen(p[0],Math.min(W3.stationTop(i)+1.2,22),p[1]);setLab(L,html,cls,s.vis?s.x:null,s.y,sc);}
  for(const k in labels){if(k[0]==='u'&&+k.slice(1)>=S.u.length)setLab(labels[k],'','lb',null,0,1);}

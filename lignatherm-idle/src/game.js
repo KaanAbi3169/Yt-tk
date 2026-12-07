@@ -422,7 +422,10 @@ const fgStock=()=>fgReserved()+(S.fgFree||0);
 const fgFreeMax=()=>fgCap()*0.22;
 const fgUpCost=()=>Math.max(500,income()*600)*Math.pow(2.2,S.fgLv||0);
 function fgUpgrade(){const c=fgUpCost();if((S.fgLv||0)>=5||S.money<c)return SFX.err();S.money-=c;S.fgLv=(S.fgLv||0)+1;dirty();SFX.up();render(true);}
-const pickupDelay=()=>90/((1+.15*rl('trk'))*(1+(typeof SELL==='number'?SELL:0)));
+/* Dieselben Verkäufer wie im Hackschnitzelhandel: sie verkürzen nur die Abholzeit, nicht den Lagererlös. */
+const sellerWait=()=>1+(typeof SELL==='number'?SELL:0)+0.06*((S.trade&&S.trade.seller)||0);
+const pickupDelay=()=>90/((1+.15*rl('trk'))*sellerWait());
+const fgBookAt=()=>S.trade&&S.trade.auto?0.45:0.82;
 function shipPay(o,amt){const sh=amt/o.target;let pay=o.reward*sh;const qa=o.prog>0&&o.qs?o.qs/o.prog:quality();let bad=false;
  if(o.minq&&labActive()&&qa<o.minq){bad=true;const f=Math.min(.6,(o.minq-qa)*3);complain('Charge C-'+(o.bn||0)+' · '+o.cust+': Qualitätsklasse '+o.cls+' nicht erreicht (Ø Q '+nf0(qa*100)+' % < '+nf0(o.minq*100)+' %)',0,o.why||weakest());S.stats.refunds+=pay*f;if(S.compl[0]){S.compl[0].amt=pay*f;S.compl[0].bn=o.bn||0;}toast('Rückerstattung '+eur(pay*f));pay*=1-f;}
  (S.blog=S.blog||[]).unshift({bn:o.bn||0,cust:o.cust,q:qa,minq:o.minq||0,amt,bad,why:bad?(o.why||''):'',free:0});if(S.blog.length>12)S.blog.pop();
@@ -447,7 +450,7 @@ function fgTick(dt){FG_HOLD=0;FG_INC=0;if(!(dt>0))return 0;const inc=income();FG
     S.fgFree=(S.fgFree||0)+add;S.fgFreeVal=(S.fgFreeVal||0)+val;FG_HOLD+=val;
     if(!S.fgB||!(S.fgB.qty>=0)){S.bn=(S.bn||0)+1;S.fgB={bn:S.bn,qty:0,qs:0,why:''};}
     const qq=quality();S.fgB.qty+=add;S.fgB.qs=(S.fgB.qs||0)+add*qq;if(labActive()&&qq<0.85&&!S.fgB.why)S.fgB.why=weakest();}}}
- if(!S.fgTruck&&(S.fgFree||0)>=Math.max(8,fgFreeMax()*0.82))S.fgTruck={eta:t+pickupDelay()*1000,t0:t,bn:S.fgB?S.fgB.bn:(S.bn||0)};
+ if(!S.fgTruck&&(S.fgFree||0)>=Math.max(8,fgFreeMax()*fgBookAt()))S.fgTruck={eta:t+pickupDelay()*1000,t0:t,bn:S.fgB?S.fgB.bn:(S.bn||0)};
  return FG_HOLD;}
 function ordersTick(dt,q,osh,t){
  const cap=fgCap();let stock=fgStock();

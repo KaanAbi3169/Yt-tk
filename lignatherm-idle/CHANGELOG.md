@@ -1,3 +1,8 @@
+## Vertrieb und Leitwarte (Dezember 2026)
+- Ein Ruckler von 1,5 s wird bei 4× vollständig nachgeholt (vorher brach das bei 4 s Simulationszeit ab).
+- Hackschnitzel-Verkäufer und Fertigwarenverkauf sind ein Vertrieb: dieselbe Stufe verkürzt die Abholung, Auto-Verkauf holt Lagerware früher. Der Lagererlös bleibt der einbehaltene Wert.
+- Leitwarte: Anlagen-Schaltbild der Prozesskette. Schalter „Analyse auf der Karte“ zeigt je Anlage Name, Auslastung und Zustand.
+
 ## Lager, Abholung, Labor (Dezember 2026)
 - Freie Lagerware: 18 % der Produktion ohne Auftrag liegen im Fertigwarenlager. Der Verkauf (Knopf oder LKW) zahlt genau den Betrag, der der Kasse entzogen wurde.
 - Sichtbare Abhol-LKW für Aufträge und für freie Ware (Oststraße, dann südlich am Lager). Paletten zeigen reservierte und freie Ware.

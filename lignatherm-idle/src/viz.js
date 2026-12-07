@@ -10,6 +10,12 @@ function spark(key,label,fmtv,col){
  const mn=Math.min(...a),mx=Math.max(...a),rg=(mx-mn)||1,W=300,H=44;
  const pts=a.map((v,i)=>(i/(a.length-1)*W).toFixed(1)+','+(H-3-(v-mn)/rg*(H-6)).toFixed(1)).join(' ');
  return `<div class="kv" style="margin-top:6px">${label}<b>${fmtv(a[a.length-1])}</b></div><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="background:#f2f5fa;border-radius:6px"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts}"/></svg><div class="ds" style="display:flex;justify-content:space-between"><span>min ${fmtv(mn)}</span><span>max ${fmtv(mx)}</span></div>`;}
+function schemaCard(){const lq=lineQ(),q=lq.q,nodes=PRODCHAIN.map(id=>{const t=TI[id],on=typeBuilt(t),c=typeCap(t);return {id,t,n:TYPES[t].n,on,u:on&&c>0?Math.min(1,q/c):0,hot:on&&lq.who===t,i:firstUnit(t)};});
+ const W=nodes.length*88,H=72;let svg='';
+ nodes.forEach((nd,i)=>{const x=i*88;if(i)svg+=`<line x1="${x-10}" y1="30" x2="${x}" y2="30" stroke="${nd.on?'#2f8a46':'#c5cad3'}" stroke-width="3"/>`;
+  const col=!nd.on?'#e4e7ee':nd.hot?'#f0c14a':nd.u>.8?'#8fd0a4':'#b9d4f5';
+  svg+=`<g ${nd.i>=0?`onclick="selectStation(${nd.i})" style="cursor:pointer"`:''}><rect x="${x}" y="8" width="78" height="44" rx="7" fill="${col}" stroke="#243044" stroke-width="1"/><text x="${x+39}" y="26" text-anchor="middle" font-size="8" font-weight="700" fill="#1a2744">${esc(nd.n.length>14?nd.n.slice(0,13)+'…':nd.n)}</text><text x="${x+39}" y="42" text-anchor="middle" font-size="9" fill="#333">${nd.on?nf0(nd.u*100)+' %':'fehlt'}</text></g>`;});
+ return `<div class="card"><div class="nm" style="font-size:14px">Anlagen-Schaltbild</div><div class="ds">Kette von der Annahme bis zum Lager. Gelb ist der Engpass, die Zahl ist Durchsatz durch Kapazität. Antippen öffnet die Anlage.</div><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${svg}</svg></div></div>`;}
 function chartsCard(){const p=v=>nf0(v)+' %';
  return `<div class="card"><div class="nm" style="font-size:14px">Live-Verläufe (letzte ${Math.round(TREND.a.length*5/60)} min)</div>${spark('inc','Einnahmen/s',v=>eur(v),'#2f8a46')}${spark('net','Netto/s',v=>eur(v),'#2a64d0')}${spark('q','Qualität',p,'#b86b00')}${spark('sc','Hackschnitzel-Silo',p,'#8a5a2b')}${spark('sf','Brennstoff-Silo',p,'#c1281d')}${spark('fg','Fertigwarenlager',p,'#6c3fb5')}</div>`;}
 /* Forschungsbaum: Spalten nach Abhängigkeitstiefe */

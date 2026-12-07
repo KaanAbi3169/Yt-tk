@@ -91,5 +91,10 @@ const body=`
   t('gute freie Charge zahlt voll',Math.abs(S.money-m2-1000)<1e-2&&!S.blog[0].bad&&S.blog[0].bn===11);}
  {fresh();const raw=exportSave();const wrap=JSON.parse(raw);wrap.state.sv=6;delete wrap.state.fgFree;delete wrap.state.fgFreeVal;const p=parseSave(JSON.stringify(wrap));
   t('Spielstand v6 migriert auf Format 7',!!(p.s&&p.s.sv===7));}
+ // 18 Vertrieb: Verkäufer verkürzen die Abholung, erhöhen den Lagererlös nicht
+ {fresh();const d0=pickupDelay();S.trade.seller=10;const d1=pickupDelay();t('Verkäuferstufe verkürzt die Abholzeit',d1<d0*0.8);
+  S.fgFree=10;S.fgFreeVal=4000;S.fgB={bn:3,qty:10,qs:10,why:''};const m=S.money;fgSellNow();t('Verkäufer erhöhen den Lagererlös nicht',Math.abs(S.money-m-4000)<1e-2);
+  fresh();S.fgFree=fgFreeMax()*0.55;S.fgFreeVal=2;S.fgB={bn:4,qty:S.fgFree,qs:S.fgFree,why:''};S.trade.auto=0;tick(1);const booked=!S.fgTruck;S.trade.auto=1;tick(1);t('Auto-Verkauf bucht freie Ware früher',booked&&!!S.fgTruck);}
+ {fresh();const svg=schemaCard();t('Schaltbild zeigt die Kette',svg.includes('Anlagen-Schaltbild')&&svg.includes('<svg')&&svg.includes('Hackschnitzel'));}
  console.log(JSON.stringify(R));`;
 try{new Function(body)();}catch(e){console.log('ERR',e.stack.split('\n').slice(0,5).join('\n'));}
