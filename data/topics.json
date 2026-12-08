@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -42,11 +42,6 @@
       "avg": 407
     },
     {
-      "group": "kin-tech",
-      "n": 2,
-      "avg": 356
-    },
-    {
       "group": "physik-test",
       "n": 1,
       "avg": 329
@@ -59,7 +54,7 @@
     {
       "group": "kin-gaming",
       "n": 4,
-      "avg": 309
+      "avg": 310
     },
     {
       "group": "kin-alltag",
@@ -75,6 +70,11 @@
       "group": "3d-wissen",
       "n": 6,
       "avg": 245
+    },
+    {
+      "group": "kin-tech",
+      "n": 4,
+      "avg": 244
     },
     {
       "group": "winter",
@@ -112,7 +112,7 @@
       "avg": 107
     }
   ],
-  "open": 57,
+  "open": 60,
   "items": [
     {
       "title": "Sojus (Rakete)",
@@ -158,51 +158,6 @@
       "status": "candidate",
       "source": "radar",
       "fit": "gut"
-    },
-    {
-      "title": "Totensonntag",
-      "signal": "Wikipedia-Aufrufe 15204 gestern, Faktor 7.0 gegen Schnitt 2184",
-      "kind": "steigend",
-      "added": "2026-11-23",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Fidèle",
-      "signal": "neu in den Top 1000 mit 17473 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-23",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Bangkok",
-      "signal": "neu in den Top 1000 mit 11837 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-23",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Zwergohreule",
-      "signal": "neu in den Top 1000 mit 11098 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-23",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Merkuri",
-      "signal": "neu in den Top 1000 mit 10575 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-23",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
     },
     {
       "title": "Hodgkin-Lymphom",
@@ -587,6 +542,78 @@
       "signal": "neu in den Top 1000 mit 14295 Aufrufen",
       "kind": "neu",
       "added": "2026-12-07",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sachsen-Anhalt",
+      "signal": "Wikipedia-Aufrufe 9139 gestern, Faktor 4.1 gegen Schnitt 2232",
+      "kind": "steigend",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Landtagswahl in Sachsen-Anhalt 2026",
+      "signal": "Wikipedia-Aufrufe 6768 gestern, Faktor 3.8 gegen Schnitt 1791",
+      "kind": "steigend",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "US5",
+      "signal": "Wikipedia-Schnitt 4449 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Ein Ticket zur Bescherung",
+      "signal": "neu in den Top 1000 mit 33448 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "764 (Netzwerk)",
+      "signal": "neu in den Top 1000 mit 17484 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Etowah County",
+      "signal": "neu in den Top 1000 mit 14373 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Quincunx (Muster)",
+      "signal": "neu in den Top 1000 mit 13058 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "(1) Ceres",
+      "signal": "neu in den Top 1000 mit 10921 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
