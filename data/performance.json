@@ -1070,6 +1070,14 @@
         "shares": 0,
         "watch_ms": 4980,
         "at": "2026-12-01T10:34:18.840487+01:00"
+      },
+      "7d": {
+        "views": 210,
+        "likes": 9,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 4960,
+        "at": "2026-12-08T07:53:53.606677+01:00"
       }
     },
     {
@@ -1086,6 +1094,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-12-01T10:34:18.843536+01:00"
+      },
+      "7d": {
+        "views": 27,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-08T07:53:53.609216+01:00"
       }
     },
     {
@@ -1186,6 +1200,14 @@
         "shares": 0,
         "watch_ms": 6080,
         "at": "2026-12-02T17:24:43.833592+01:00"
+      },
+      "7d": {
+        "views": 210,
+        "likes": 10,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 6080,
+        "at": "2026-12-08T07:53:53.611763+01:00"
       }
     },
     {
@@ -1202,6 +1224,12 @@
         "likes": 1,
         "comments": 0,
         "at": "2026-12-02T17:24:43.836030+01:00"
+      },
+      "7d": {
+        "views": 140,
+        "likes": 1,
+        "comments": 0,
+        "at": "2026-12-08T07:53:53.614275+01:00"
       }
     },
     {
@@ -1338,6 +1366,40 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-12-07T03:03:33.944599+01:00"
+      }
+    },
+    {
+      "id": "N008",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Riemannsche Vermutung: eine Million Dollar Preisgeld",
+      "hook_type": "Quiz",
+      "due": "2026-12-06T10:00:00+01:00",
+      "duration": 39.9,
+      "group": "kin-mathe",
+      "24h": {
+        "views": 232,
+        "likes": 1,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 8220,
+        "at": "2026-12-08T07:53:53.601691+01:00"
+      }
+    },
+    {
+      "id": "N008",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Riemannsche Vermutung: eine Million Dollar Preisgeld",
+      "hook_type": "Quiz",
+      "due": "2026-12-06T10:00:00+01:00",
+      "duration": 39.9,
+      "group": "kin-mathe",
+      "24h": {
+        "views": 329,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-08T07:53:53.604126+01:00"
       }
     }
   ]

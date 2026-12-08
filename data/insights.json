@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T03:03:33.952432+01:00",
+  "updated": "2026-12-08T07:53:53.615365+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -86,13 +86,6 @@
       }
     ],
     [
-      "slot:tiktok:Sun 10",
-      {
-        "n": 3,
-        "avg": 492
-      }
-    ],
-    [
       "hook:Mythos-Frage",
       {
         "n": 2,
@@ -105,9 +98,23 @@
         "n": 2,
         "avg": 490
       }
+    ],
+    [
+      "slot:tiktok:Sat 16",
+      {
+        "n": 1,
+        "avg": 480
+      }
     ]
   ],
   "bottom": [
+    [
+      "slot:youtube:Wed 10",
+      {
+        "n": 3,
+        "avg": 79
+      }
+    ],
     [
       "slot:youtube:Fri 16",
       {
@@ -123,13 +130,6 @@
       }
     ],
     [
-      "slot:youtube:Mon 16",
-      {
-        "n": 2,
-        "avg": 54
-      }
-    ],
-    [
       "slot:youtube:Wed 16",
       {
         "n": 2,
@@ -140,7 +140,7 @@
       "slot:youtube:Mon 10",
       {
         "n": 2,
-        "avg": 32
+        "avg": 38
       }
     ],
     [
@@ -201,7 +201,7 @@
       "avg": 1
     },
     "format:wissen": {
-      "n": 53,
+      "n": 55,
       "avg": 307
     },
     "hook:Du machst einen Fehler": {
@@ -209,16 +209,16 @@
       "avg": 382
     },
     "slot:tiktok:Sun 10": {
-      "n": 3,
-      "avg": 492
+      "n": 4,
+      "avg": 428
     },
     "topic:Tomaten gehören nicht in den Kühlschrank (Aroma-Gene, Textur, Ethylen)": {
       "n": 2,
       "avg": 870
     },
     "slot:youtube:Sun 10": {
-      "n": 3,
-      "avg": 367
+      "n": 4,
+      "avg": 358
     },
     "format:waswaerewenn": {
       "n": 6,
@@ -322,7 +322,7 @@
     },
     "hook:Nachricht": {
       "n": 4,
-      "avg": 356
+      "avg": 360
     },
     "topic:GTA 6: Starttermin 19. November 2026 bestätigt (Konsolen, kein PC-Termin)": {
       "n": 2,
@@ -378,7 +378,7 @@
     },
     "slot:tiktok:Mon 10": {
       "n": 2,
-      "avg": 257
+      "avg": 258
     },
     "topic:Alle Handys funktionieren nur noch eine Stunde pro Tag": {
       "n": 2,
@@ -386,7 +386,7 @@
     },
     "slot:youtube:Mon 10": {
       "n": 2,
-      "avg": 32
+      "avg": 38
     },
     "hook:Überraschung": {
       "n": 2,
@@ -402,7 +402,7 @@
     },
     "slot:youtube:Mon 16": {
       "n": 2,
-      "avg": 54
+      "avg": 89
     },
     "topic:Stosslueften": {
       "n": 2,
@@ -470,7 +470,7 @@
     },
     "topic:Artemis III landet nicht auf dem Mond: NASA-Plan vom 23.10.2026": {
       "n": 2,
-      "avg": 134
+      "avg": 141
     },
     "topic:Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr minus 37,4 Prozent (Nintendo, November 2026)": {
       "n": 2,
@@ -482,11 +482,11 @@
     },
     "hook:Du-Hook": {
       "n": 4,
-      "avg": 236
+      "avg": 254
     },
     "topic:Spotify Wrapped 2026: Termin unbestätigt, Zahlen": {
       "n": 2,
-      "avg": 167
+      "avg": 202
     },
     "topic:Nikolaus (6.12.): Schokolade in Deutschland, Destatis": {
       "n": 2,
@@ -507,6 +507,14 @@
     "topic:Handy über Nacht laden: schadet das dem Akku?": {
       "n": 2,
       "avg": 131
+    },
+    "hook:Quiz": {
+      "n": 2,
+      "avg": 283
+    },
+    "topic:Riemannsche Vermutung: eine Million Dollar Preisgeld": {
+      "n": 2,
+      "avg": 283
     }
   }
 }
