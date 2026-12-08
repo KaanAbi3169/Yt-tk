@@ -3451,6 +3451,32 @@
         "https://www.mpg.de/608662/pressemitteilung20101102",
         "https://www.planet-wissen.de/natur/wildtiere/fledermaeuse/fledermaeuse-echoortung-100.html"
       ]
+    },
+    {
+      "id": "N038",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-12-08T10:18:40.103875+01:00",
+      "source": "kinetic",
+      "topic": "Mythos Der Mensch hat nur fünf Sinne (Universität Münster, Pharmazeutische Zeitung, Aponet, Nature)",
+      "hook_type": "Mythos-Frage",
+      "series": null,
+      "episode": null,
+      "duration": 64.0,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N038.mp4",
+      "title_tiktok": "Hat der Mensch nur fünf Sinne? Der Mythos im Check 🧠",
+      "title_youtube": "Fünf Sinne? Der Mythos im Check: Wie viele Sinne hat der Mensch? #shorts",
+      "text_tiktok": "Welchen Sinn vergisst du am häufigsten? Schreib es in die Kommentare 👇 #mythos #sinne #körper #wissen #fürdich",
+      "text_youtube": "Die fünf klassischen Sinne sind eine Vereinfachung. Dazu kommen unter anderem Temperatur, Schmerz, Vibration, Propriozeption und Gleichgewicht. Wie viele Sinne es sind, hängt von der Zählweise ab: Schulquellen nennen fünf oder acht, andere bis dreizehn, eine Angabe aus Oxford 22 bis 33 (umstritten). Welchen Sinn vergisst du am häufigsten? 👇\n\nQuellen: Universität Münster, Pharmazeutische Zeitung, Aponet, Nature. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #sinne #körper #wusstestdu\n\nBilder: Matt Ming from Beijing, China / CC BY 2.0 / Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Iris_Macro,_Eye_close-up_(11622304153).jpg); OpenStax / CC BY 4.0 / Wikimedia Commons (https://commons.wikimedia.org/wiki/File:1404_The_Structures_of_the_Ear.jpg)",
+      "scenes": 13,
+      "buffer": {},
+      "group": "kin-mythos",
+      "sources": [
+        "https://www.uni-muenster.de/imperia/md/content/biologie_zoophysiologie/electrophys/_v/sensorische_physiologie.pdf",
+        "https://www.pharmazeutische-zeitung.de/menschen-koennten-bis-zu-33-sinne-haben-161867/",
+        "https://www.aponet.de/artikel/der-sechste-sinn-18229",
+        "https://www.nature.com/articles/432021a.pdf"
+      ]
     }
   ]
 }
