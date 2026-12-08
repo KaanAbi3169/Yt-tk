@@ -1,313 +1,329 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "rising": [
     {
-      "title": "Tokio Hotel",
-      "views": 35596,
-      "avg_before": 6857,
-      "ratio": 5.2
+      "title": "Sachsen-Anhalt",
+      "views": 9139,
+      "avg_before": 2232,
+      "ratio": 4.1
     },
     {
-      "title": "Krampus",
-      "views": 11563,
-      "avg_before": 2868,
-      "ratio": 4.0
+      "title": "Landtagswahl in Sachsen-Anhalt 2026",
+      "views": 6768,
+      "avg_before": 1791,
+      "ratio": 3.8
     }
   ],
   "new": [
     {
-      "title": "Primeros",
-      "views": 19507
+      "title": "Ein Ticket zur Bescherung",
+      "views": 33448
     },
     {
-      "title": "Chișinău",
-      "views": 14295
+      "title": "764 (Netzwerk)",
+      "views": 17484
     },
     {
-      "title": "Schwarzhai",
-      "views": 11909
+      "title": "Etowah County",
+      "views": 14373
     },
     {
-      "title": "Sarow (Russland)",
-      "views": 8598
+      "title": "Quincunx (Muster)",
+      "views": 13058
     },
     {
-      "title": "Ich liebe das Leben",
-      "views": 7978
+      "title": "(1) Ceres",
+      "views": 10921
     },
     {
-      "title": "Cane Corso Italiano",
-      "views": 7507
+      "title": "Teshima Art Museum",
+      "views": 9256
     },
     {
-      "title": "Kragenhai",
-      "views": 7262
+      "title": "Quincunx",
+      "views": 9156
     },
     {
-      "title": "Wedel",
-      "views": 5646
+      "title": "Klinefelter-Syndrom",
+      "views": 8403
     },
     {
-      "title": "Nagelhai",
-      "views": 5641
+      "title": "Angriff auf Pearl Harbor",
+      "views": 7690
     },
     {
-      "title": "Bougainville (autonome Region)",
-      "views": 5411
+      "title": "Methode der kleinsten Quadrate",
+      "views": 7273
     },
     {
-      "title": "Axolotl",
-      "views": 5167
+      "title": "Golden Globe Awards 2027",
+      "views": 6901
+    },
+    {
+      "title": "I.G. Farben",
+      "views": 6879
+    },
+    {
+      "title": "Ihr kriegt uns nie mehr klein",
+      "views": 6361
+    },
+    {
+      "title": "Malaysia-Airlines-Flug 370",
+      "views": 6248
+    },
+    {
+      "title": "Schloss Kaibitz",
+      "views": 5303
     }
   ],
   "evergreen": [
     {
       "title": "Tokio Hotel",
-      "avg": 10449
+      "avg": 14921
     },
     {
       "title": "Parlamentswahl in Spanien 2026",
-      "avg": 10399
-    },
-    {
-      "title": "Riemannsche Vermutung",
-      "avg": 7723
-    },
-    {
-      "title": "Deutschland",
-      "avg": 7377
-    },
-    {
-      "title": "Spuren des Bösen",
-      "avg": 6746
-    },
-    {
-      "title": "ChatGPT",
-      "avg": 6496
+      "avg": 7865
     },
     {
       "title": "James Bond",
-      "avg": 6378
+      "avg": 7630
+    },
+    {
+      "title": "Deutschland",
+      "avg": 7453
+    },
+    {
+      "title": "Riemannsche Vermutung",
+      "avg": 6069
+    },
+    {
+      "title": "ChatGPT",
+      "avg": 5951
     },
     {
       "title": "Steirerbiest",
-      "avg": 5342
-    },
-    {
-      "title": "ZDF",
-      "avg": 4491
-    },
-    {
-      "title": "Schachweltmeisterschaft 2026",
-      "avg": 4250
+      "avg": 5846
     },
     {
       "title": "Krampus",
-      "avg": 3955
+      "avg": 5511
+    },
+    {
+      "title": "Schachweltmeisterschaft 2026",
+      "avg": 4674
     },
     {
       "title": "Xnxx.com",
-      "avg": 3386
+      "avg": 4652
     },
     {
-      "title": "Die Tribute von Panem",
-      "avg": 3311
+      "title": "US5",
+      "avg": 4449
+    },
+    {
+      "title": "ZDF",
+      "avg": 4437
     },
     {
       "title": "Periodensystem",
-      "avg": 3198
-    },
-    {
-      "title": "Vereinigte Staaten",
-      "avg": 2976
+      "avg": 3489
     },
     {
       "title": "ARD",
-      "avg": 2950
+      "avg": 3182
+    },
+    {
+      "title": "Sachsen-Anhalt",
+      "avg": 3095
+    },
+    {
+      "title": "Vereinigte Staaten",
+      "avg": 3063
     },
     {
       "title": "YouTube",
-      "avg": 2860
+      "avg": 2926
     },
     {
       "title": "Russland",
-      "avg": 2574
+      "avg": 2611
     },
     {
-      "title": "Österreich",
-      "avg": 2482
+      "title": "Die Tribute von Panem",
+      "avg": 2583
     },
     {
       "title": "Berlin",
-      "avg": 2477
+      "avg": 2540
     },
     {
-      "title": "PDC World Darts Championship 2027",
-      "avg": 2457
+      "title": "Österreich",
+      "avg": 2535
     },
     {
-      "title": "Figuren aus dem Marvel-Universum",
-      "avg": 2450
-    },
-    {
-      "title": "Spanien",
-      "avg": 2383
+      "title": "Estland",
+      "avg": 2514
     },
     {
       "title": "Theranos",
-      "avg": 2346
+      "avg": 2470
     },
     {
-      "title": "Figuren in Tolkiens Welt",
-      "avg": 2328
+      "title": "Landtagswahl in Sachsen-Anhalt 2026",
+      "avg": 2413
+    },
+    {
+      "title": "Schweiz",
+      "avg": 2325
     }
   ],
   "blocked": 10,
   "days": 8,
-  "people_removed": 179,
+  "people_removed": 143,
   "youtube": [
     {
       "title": "2TON x FATLINDA - DOPAMINE",
       "channel": "2TONoffical",
-      "views": 1327726,
+      "views": 1768320,
       "category": "10"
     },
     {
-      "title": "Star Wars: Starfighter | Teaser Trailer | In Theaters May 28, 2027",
-      "channel": "Star Wars",
-      "views": 22496705,
+      "title": "SPIDER-MAN: Beyond the Spider-Verse Trailer German Deutsch (2027)",
+      "channel": "KinoCheck",
+      "views": 251756,
       "category": "24"
     },
     {
       "title": "I Explored Beyond the Minecraft Nether",
       "channel": "Wemmbu",
-      "views": 8303532,
+      "views": 10253609,
       "category": "20"
     },
     {
       "title": "Meda ft.Lori - Boma ni zile",
       "channel": "MEDA",
-      "views": 818427,
+      "views": 945966,
       "category": "10"
     },
     {
-      "title": "Marvel’s Iron Man | Official Reveal Trailer",
-      "channel": "Marvel Entertainment",
-      "views": 19980811,
+      "title": "Star Wars: Starfighter | Teaser Trailer | In Theaters May 28, 2027",
+      "channel": "Star Wars",
+      "views": 22830593,
       "category": "24"
     },
     {
       "title": "GTA 6 Without Breaking Any Laws!",
       "channel": "MrBeast Gaming",
-      "views": 32227872,
-      "category": "20"
-    },
-    {
-      "title": "Bujar Mustafa - Zinxhiri",
-      "channel": "BM Official",
-      "views": 2381925,
-      "category": "10"
-    },
-    {
-      "title": "STAR WARS: Starfighter Trailer German Deutsch (2027) Ryan Gosling, Mia Goth",
-      "channel": "KinoCheck",
-      "views": 532468,
-      "category": "24"
-    },
-    {
-      "title": "🥳🤩PYRAMIDE in GOLD fertig GEBAUT! - BESTE Incremental GAME! | How they built the Pyramids",
-      "channel": "Trymacs",
-      "views": 631283,
+      "views": 44776461,
       "category": "20"
     },
     {
       "title": "N’MEKE E MEDINE  |  Adem Ramadani ",
       "channel": "Adem Ramadani",
-      "views": 297844,
+      "views": 379613,
       "category": "10"
     },
     {
-      "title": "The Take | Official Teaser | Netflix",
-      "channel": "Netflix",
-      "views": 13365755,
+      "title": "Marvel’s Iron Man | Official Reveal Trailer",
+      "channel": "Marvel Entertainment",
+      "views": 20371485,
       "category": "24"
     },
     {
-      "title": "ICH VERSUCHE EINE UNMÖGLICHE CHALLENGE (mal wieder...)",
-      "channel": "BastiGHG",
-      "views": 636624,
+      "title": "😍🏆ROAD to TOP 1 Gold PYRAMIDE?! - XXXXL Pyramide in GOLD bauen! - How they build the Pyradmids",
+      "channel": "Trymacs",
+      "views": 536336,
+      "category": "20"
+    },
+    {
+      "title": "Bujar Mustafa - Zinxhiri",
+      "channel": "BM Official",
+      "views": 2517149,
+      "category": "10"
+    },
+    {
+      "title": "SPIDER-MAN : BEYOND THE SPIDER-VERSE Bande Annonce VF (2027)",
+      "channel": "FilmsActu",
+      "views": 430299,
+      "category": "1"
+    },
+    {
+      "title": "Protecting the Tomb of the Minecraft Mafia",
+      "channel": "FlameFrags",
+      "views": 3484986,
       "category": "20"
     },
     {
       "title": "Durim Malaj - SHEQERE (Official Music Video)",
       "channel": "Durim Malaj",
-      "views": 5981311,
+      "views": 6134810,
+      "category": "10"
+    },
+    {
+      "title": "The Take | Official Teaser | Netflix",
+      "channel": "Netflix",
+      "views": 13866875,
+      "category": "24"
+    },
+    {
+      "title": "ICH VERSUCHE EINE UNMÖGLICHE CHALLENGE (mal wieder...)",
+      "channel": "BastiGHG",
+      "views": 685780,
+      "category": "20"
+    },
+    {
+      "title": "Mauvais Djo - 12 (Clip officiel)",
+      "channel": "Mauvais djo",
+      "views": 4145965,
       "category": "10"
     },
     {
       "title": "Spider-Man: Beyond the Spider-Verse - Official Location Found Teaser Trailer (2027)",
       "channel": "IGN",
-      "views": 8740717,
+      "views": 10220044,
       "category": "24"
     },
     {
-      "title": "Mauvais Djo - 12 (Clip officiel)",
-      "channel": "Mauvais djo",
-      "views": 3846244,
-      "category": "10"
-    },
-    {
-      "title": "Hudson | New Hero Gameplay Trailer | Overwatch",
-      "channel": "PlayOverwatch",
-      "views": 1427778,
-      "category": "20"
-    },
-    {
-      "title": "We Pitched Offensive Video Games To Strangers 2",
-      "channel": "Family Friendly",
-      "views": 3056325,
+      "title": "SYRIO RASTET AUS & VERLÄSST DIE RUNDE",
+      "channel": "LUCREW",
+      "views": 328975,
       "category": "24"
     },
     {
       "title": "FOREVER | UNTIL THE END ❤️ Kaelvar ft. Eira | Live Show Version | Nordic Love Anthem",
       "channel": "Kaelvar Ironvoice",
-      "views": 4779941,
+      "views": 5106474,
       "category": "10"
     },
     {
-      "title": "'Spectre 35' Update Trailer / War Thunder",
-      "channel": "War Thunder. Official channel.",
-      "views": 2700146,
+      "title": "Hudson | New Hero Gameplay Trailer | Overwatch",
+      "channel": "PlayOverwatch",
+      "views": 1668446,
       "category": "20"
-    },
-    {
-      "title": "♟ Chess | Salesforce FIDE World Championship 2026 | Game 10 | 🇮🇳 Gukesh D 🆚 Javokhir Sindarov  🇺🇿",
-      "channel": "FIDE chess",
-      "views": 1198840,
-      "category": "17"
     },
     {
       "title": "Aida Doci & Ermal Fejzullahu - Oj Shoqni (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 2592392,
+      "views": 2871826,
       "category": "24"
     },
     {
-      "title": "Hollow Knight: Silksong - Sea of Sorrow - Launch Trailer",
-      "channel": "Team Cherry",
-      "views": 4374394,
+      "title": "'Spectre 35' Update Trailer / War Thunder",
+      "channel": "War Thunder. Official channel.",
+      "views": 2749897,
       "category": "20"
     },
     {
-      "title": "GTA 6 Meme Olympics",
-      "channel": "LazarBeam",
-      "views": 2569366,
-      "category": "20"
+      "title": "We Pitched Offensive Video Games To Strangers 2",
+      "channel": "Family Friendly",
+      "views": 3886685,
+      "category": "24"
     },
     {
       "title": "Lagui - ROULETTE RUSSE (Clip Officiel)",
       "channel": "Lagui",
-      "views": 3786632,
+      "views": 3976245,
       "category": "10"
     }
   ]
