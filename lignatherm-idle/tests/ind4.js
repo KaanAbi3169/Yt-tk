@@ -98,6 +98,7 @@ const body=`
   S.u.push(mkUnit(TI.filter,TYPES[TI.filter].slot,30,0));run(1);run(60);const fi=S.u.length-1;t('Filteranlage läuft (Zustandsmaschine, nicht Teil der Produktionslinie)',ST(fi)==='running'&&lineQ().q>0,ST(fi));
   i4Dirty('eco');const e1=i4Energy().emis;t('Laufende Filteranlage senkt Umweltbelastung',e1<e0-.05,[e0,e1]);
   S.u[fi].wr=.9;i4Dirty('eco');const dirty=i4Energy();t('Verschmutzung: weniger Wirkung, höherer Differenzdruck und Energiekosten',dirty.emis>e1&&i4Filter().dp>15,[dirty.emis,i4Filter().dp]);
+  {const f2=S.u.length;S.u.push(mkUnit(TI.filter,TYPES[TI.filter].slot,30,0));S.u[f2].wr=.9;S.u[fi].wr=0;const m2=mrt(f2);m2.st=MST.OFF;i4Dirty('eco');const F=i4Filter();t('Filter: gestoppte Einheit verschmutzt Differenzdruck nicht, halbiert aber die Wirkung',F.dp<8.5&&F.eff<=.55&&F.eff>0,F);S.u.pop();delete S.i4.m[f2];}
   S.u[fi].wr=0;S.i4.dep.env=2;S.i4.cert.env=0;t('Umweltzertifikat mit laufender Filteranlage kaufbar',i4CertBuy('env'));
   fresh(8);S.i4.dep.env=2;t('Umweltzertifikat ohne Filteranlage nicht kaufbar',!i4CertBuy('env'));
   t('Filteranlage-Typ-ID stabil am Ende (Index 13) und im Bauplan',TI.filter===13&&ORDER[ORDER.length-1]==='filter'&&BT.length===ORDER.length);}

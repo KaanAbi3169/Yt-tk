@@ -108,7 +108,8 @@ const I4EN=[{id:'solar',n:'Solaranlage',cost:2000,run:.002,cover:.18,emis:-.1,d:
 const i4Day=()=>{const t=(S.gt||0)%1200/1200;return Math.max(0,Math.sin(Math.PI*(t*1.25-.1)));};  // 20 Spielminuten = ein Tag
 const i4GridPrice=()=>1+.25*Math.sin((S.gt||0)/400)+(S.ev&&S.ev.n==='Energiepreis-Spitze'&&S.ev.end>now()?.3:0);
 /* Filteranlage: Anteil wirksamer Filter (laufend, Verschmutzung = Verschleiß) → senkt Emissionen; verschmutzte Filter erhöhen den Differenzdruck/Energiebedarf */
-function i4Filter(){const ids=unitsOf(TI.filter).filter(built);if(!ids.length)return {eff:0,dp:0,dirt:0};let e=0,d=0;for(const i of ids){const m=mrt(i),run=m.st===MST.RUNNING||m.st===MST.REDUCED;const dirt=S.u[i].wr||0;if(run)e+=Math.max(0,1-dirt*.6)*Math.min(1,m.sp/1.0);d+=dirt;}return {eff:Math.min(1,e/ids.length),dp:Math.round((8+d/ids.length*14)*10)/10,dirt:d/ids.length};}
+function i4Filter(){const ids=unitsOf(TI.filter).filter(built);if(!ids.length)return {eff:0,dp:0,dirt:0};let e=0,d=0,n=0;for(const i of ids){const m=mrt(i);if(m.st!==MST.RUNNING&&m.st!==MST.REDUCED)continue;const dirt=S.u[i].wr||0;e+=Math.max(0,1-dirt*.6)*Math.min(1,m.sp/1.0);d+=dirt;n++;}const dirt=n?d/n:0;return {eff:Math.min(1,e/ids.length),dp:Math.round((8+dirt*14)*10)/10,dirt};}   // Verschmutzung/Differenzdruck nur laufender Filter; Wirkung relativ zu allen gebauten
+const i4FilterBuilt=()=>unitsOf(TI.filter).some(built);
 function i4Energy(){return i4Cached('eco',()=>{const e=S.i4.en;const sol=(e.solar||0)>0?Math.min(1,(e.solar)*I4EN[0].cover*(1+.3*0)*i4Day()*(weather().n==='klar'?1:.45)):0;const bio=(e.bio||0)>0&&i4Fuel()?Math.min(.4,e.bio*I4EN[1].cover):0,rest=(e.rest||0)>0?Math.min(.2,e.rest*I4EN[2].cover*(1+.5*i4Filter().eff)):0;
  const own=Math.min(1,sol+bio+rest);const bat=(e.bat||0)>0?Math.min(.15,e.bat*.05)*(own<1?1:0):0;const grid=Math.max(0,1-own-bat);
  const F=i4Filter();const emis=1+Math.max(-.7,Math.min(.4,(e.solar||0)*-.04+(e.bio||0)*-.02+(e.rest||0)*-.03+(e.hr||0)*-.03+grid*.2-.2-.15*F.eff));
@@ -129,7 +130,7 @@ const i4BuyDisc=()=>Math.max(.7,1-.04*i4Lv('buy'));                      // Eink
 const i4Claim=()=>Math.max(.3,1-.12*i4Lv('qm')-(S.i4.cert.iso?.1:0));    // Reklamationsfaktor
 const i4AbsF=()=>Math.max(.4,1-.1*i4Lv('saf'));                          // Krankheitsfaktor
 const i4Cert={iso:{n:'Qualitätszertifikat (ISO 9001)',sec:6000,need:['qm',2]},env:{n:'Umweltzertifikat (ISO 14001)',sec:7000,need:['env',2]}};
-function i4CertBuy(k){const c=i4Cert[k];if(!c||S.i4.cert[k]||i4Lv(c.need[0])<c.need[1])return false;if(k==='env'&&i4Filter().eff<=0)return false;   // Umweltzertifikat setzt eine laufende Filteranlage voraus
+function i4CertBuy(k){const c=i4Cert[k];if(!c||S.i4.cert[k]||i4Lv(c.need[0])<c.need[1])return false;if(k==='env'&&!i4FilterBuilt())return false;   // Umweltzertifikat setzt eine gebaute Filteranlage voraus
 const p=i4C(c.sec);if(S.money<p)return false;S.money-=p;S.i4.cert[k]=1;i4Hist('cert_'+k,'Zertifizierung: '+c.n,true);i4Hist('cert1','Erste Zertifizierung',true);return true;}
 /* ---------- Automatisierung ---------- */
 const I4AL=[{n:'Manueller Betrieb',sec:0,d:'Du fährst Anlagen selbst an, stellst Fahrweisen ein und priorisierst Wartung.'},{n:'Teilautomatisierung',sec:3000,d:'Anfahrautomatik; Operatoren stellen die Fahrweise in sicheren Grenzen nach.'},{n:'Vernetzte Produktion',sec:30000,need:['it',1],d:'Anlagen tauschen Daten aus, Materialflüsse und Lastmanagement passen sich an.'},{n:'Intelligente Fabrik',sec:3e5,need:['it',3],d:'Wartung, Personal und Planung werden optimiert (Management-KI Stufe 2).'},{n:'Autonome Industrie',sec:3e6,need:['wl',3],d:'Management-KI koordiniert alle Bereiche in deinem Budgetrahmen.'}];

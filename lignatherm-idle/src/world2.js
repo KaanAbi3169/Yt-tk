@@ -351,7 +351,7 @@ function grow(c,t,w){if(t<3)return c;const mb=new MB(),K=W3.kit;
  if(t>=5){mb.B(0,6.2,-4.7,9.2,.12,.5,'#6c7a8f');for(let i=0;i<9;i++)mb.B(-4.1+i*1.0,6.0,-4.7,.1,.2,.3,'#ffcf33',0,true);}
  if(t>=6){mb.B(-4.9,0,0,.3,.3,9.6,'#ffcf33');mb.B(4.9,0,0,.3,.3,9.6,'#ffcf33');}
  c.grp.add(mb.mesh());return c;}
-const ANX={refiner:'#c8553d',trockner:'#d9a02a',evojet:'#2f6fb5',form:'#3a8aa0',presse:'#8a5fb0',wasser:'#3fa0a8',saege:'#d96a2a',filter:'#4a7d5a',profil:'#5a7d4a',verpack:'#2f6fb5',lager:'#8d939d',brennstoff:'#7a6a4a'};
+const ANX={refiner:'#c8553d',trockner:'#d9a02a',evojet:'#2f6fb5',form:'#3a8aa0',presse:'#8a5fb0',wasser:'#3fa0a8',saege:'#d96a2a',profil:'#5a7d4a',verpack:'#2f6fb5',lager:'#8d939d',brennstoff:'#7a6a4a'};
 /* Ausbaustufen-Anbauten: liegen INNERHALB der Hüllraum-Grenze (±5,2 m), werden nicht skaliert und nie ueber den Bauplatz hinaus gebaut */
 function annex(c,t,k){if(t<1||!ANX[k])return;const mb=new MB(),ac=ANX[k],KK=W3.kit;
  if(t>=1){for(let z=-4.4;z<=4.4;z+=2.2)mb.B(-5.0,0,z,.16,2.4,.16,'#59606d');mb.Beam(-5.0,2.3,-4.4,-5.0,2.3,4.4,.12,'#8d939d');mb.Beam(-5.0,1.7,-4.4,-5.0,1.7,4.4,.16,ac);mb.Beam(-5.0,1.2,-4.4,-5.0,1.2,4.4,.12,'#c9ced8');}
