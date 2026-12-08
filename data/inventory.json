@@ -3399,6 +3399,32 @@
         "https://news.exeter.ac.uk/?p=21275",
         "https://www.srf.ch/sendungen/einstein/fuenfmalklug-warum-wechseln-chamaeleons-ihre-farbe"
       ]
+    },
+    {
+      "id": "N037",
+      "format": "wissen",
+      "status": "ready",
+      "created": "2026-12-08T10:15:57.718848+01:00",
+      "source": "kinetic",
+      "topic": "Was wäre, wenn die Sonne verschwindet (web.de, BASF, Discovery, IFLScience)",
+      "hook_type": "Was-wäre-wenn",
+      "series": null,
+      "episode": null,
+      "duration": 64.6,
+      "video_url": "https://raw.githubusercontent.com/KaanAbi3169/Yt-tk/media/videos/N037.mp4",
+      "title_tiktok": "Was wäre, wenn die Sonne plötzlich verschwindet? ☀️",
+      "title_youtube": "Was wäre, wenn die Sonne verschwindet? Die ersten 8 Minuten #shorts",
+      "text_tiktok": "Wie lange würdest du durchhalten? Schreib es in die Kommentare 👇 #waswärewenn #sonne #weltraum #wissen #fürdich",
+      "text_youtube": "Acht Minuten und zwanzig Sekunden würde man nichts merken, so lange braucht Licht und Schwerkraft von der Sonne zur Erde. Danach wäre es dauerhaft Nacht und schnell sehr kalt. Die Temperaturangaben sind grobe Schätzungen, die Quellen weichen ab. Wie lange würdest du durchhalten? 👇\n\nQuellen: web.de, BASF, Discovery, IFLScience. Stimme und Grafiken mit KI erstellt.\n\n#shorts #waswärewenn #sonne #weltraum #wusstestdu\n\nBilder: NASA Goddard Photo and Video / CC BY 2.0 / flickr (https://www.flickr.com/photos/24662369@N07/8473026163); NASA Earth Observatory images by Joshua  / Public domain / Wikimedia Commons (https://commons.wikimedia.org/wiki/File:BlackMarble20161km.jpg)",
+      "scenes": 16,
+      "buffer": {},
+      "group": "kin-wasseiwenn",
+      "sources": [
+        "https://web.de/magazine/wissen/weltraum/sonnenfinsternis-leben-sonne-17662594",
+        "https://personal-care.basf.com/core-competencies/all-about-sun/sunlight/earth-s-fate-without-sun",
+        "https://www.discovery.com/science/What-Would-Happen-If-the-Sun-Disappeared",
+        "https://www.iflscience.com/if-the-sun-suddenly-vanished-it-would-take-earth-8-minutes-and-20-seconds-before-feeling-any-change-83514"
+      ]
     }
   ]
 }
