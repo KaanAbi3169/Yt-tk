@@ -19,8 +19,9 @@ const TYPES=[
  {id:'saege',n:'Diagonalsäge',build:8e9,upg:6e7,val:1800,prod:'Zugeschnittene Platten',slot:6,max:3,d:'Schneidet die laufende Platte auf Länge, ein Lasersensor prüft das Maß.'},
  {id:'profil',n:'Profilierung',build:6e10,upg:4e8,val:3500,prod:'Profilierte Platten',slot:12,max:3,d:'Fräst je nach Produkt Nut & Feder oder lässt die Platte glatt. Eine Kamera prüft das Profil.'},
  {id:'verpack',n:'Verpackung & Palettierung',build:4e11,upg:3e9,val:6500,prod:'Verpackte Paletten',slot:18,max:3,d:'Roboter stapeln die Platten auf Paletten, Kantenschutz und Packband sichern sie, danach folgt der Palettenfolierer.'},
- {id:'lager',n:'Fertigwarenlager',build:3e12,upg:2e10,val:12000,prod:'Lagerware',slot:24,max:4,d:'Hochregal- und Blocklager für fertige Paletten. Von hier werden die Platten an Kunden verladen.'}];
-const ORDER=['annahme','brennstoff','energie','refiner','trockner','evojet','form','presse','wasser','saege','profil','verpack','lager'];
+ {id:'lager',n:'Fertigwarenlager',build:3e12,upg:2e10,val:12000,prod:'Lagerware',slot:24,max:4,d:'Hochregal- und Blocklager für fertige Paletten. Von hier werden die Platten an Kunden verladen.'},
+ {id:'filter',n:'Filteranlage (Gewebefilter)',build:6e12,upg:4e10,val:0,slot:16,max:3,d:'Saugt Staub und Rauchgas ab, scheidet Feinstaub im Gewebefilter ab und liefert Reststoffe an die Energieverwertung. Verschmutzte Filter erhöhen den Differenzdruck und die Energiekosten – regelmäßiger Filterwechsel (Wartung) lohnt sich. Senkt die Umweltbelastung und ist Voraussetzung für das Umweltzertifikat.'}];
+const ORDER=['annahme','brennstoff','energie','refiner','trockner','evojet','form','presse','wasser','saege','profil','verpack','lager','filter'];
 const PRODCHAIN=['annahme','refiner','trockner','evojet','form','presse','saege','profil','verpack','lager'];
 const SUPPORT=['brennstoff','energie','wasser'];
 const TI=Object.fromEntries(TYPES.map((s,i)=>[s.id,i]));
@@ -28,7 +29,7 @@ const IDX=TI;                                   // Alias: Typ-Index
 const MS=[[10,2],[25,2],[50,2],[100,2],[200,3],[350,3],[500,4],[700,4],[1000,5]];
 const G_UP=1.085;
 const LVCAP=[25,50,100,200,350,600,1000];
-const BT=[0,20,60,180,600,1800,4800,10800,18000,28800,43200,64800,86400];   // Bauzeit je Typ in ORDER-Reihenfolge (s)
+const BT=[0,20,60,180,600,1800,4800,10800,18000,28800,43200,64800,86400,90000];   // Bauzeit je Typ in ORDER-Reihenfolge (s)
 const MODT=[90,600,2400,7200,18000,43200];
 const INC_SCALE=0.35;
 /* Raster: 6 Spalten × 5 Reihen, Abstand 13 */

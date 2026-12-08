@@ -27,7 +27,7 @@ const I4_CM=['Montage','Anschluss','Funktionsprüfung','Testbetrieb','Produktion
 const i4Eng=()=>1+.15*i4Lv('eng')+.1*S.staff.filter(e=>e.role==='technologist'&&!(e.absent>0)).length;
 const i4Info={annahme:{sp:'Siebfeinheit',opt:1,el:.3,steam:0},brennstoff:{sp:'Beschickung',opt:1,el:.2,steam:0},energie:{sp:'Feuerungsleistung',opt:1,el:.3,steam:0},refiner:{sp:'Mahlspalt',opt:.95,el:1,steam:.8},
  trockner:{sp:'Trocknungstemperatur',opt:1.05,el:.6,steam:1},evojet:{sp:'Dosiermenge',opt:1,el:.4,steam:0},form:{sp:'Streugewicht',opt:1,el:.5,steam:0},presse:{sp:'Pressdruck',opt:1,el:.9,steam:1.2},
- wasser:{sp:'Eindampfleistung',opt:1,el:.5,steam:0},saege:{sp:'Schnittgeschwindigkeit',opt:1,el:.4,steam:0},profil:{sp:'Fräsvorschub',opt:1,el:.4,steam:0},verpack:{sp:'Taktung',opt:1,el:.3,steam:0},lager:{sp:'Umschlag',opt:1,el:.2,steam:0}};
+ wasser:{sp:'Eindampfleistung',opt:1,el:.5,steam:0},saege:{sp:'Schnittgeschwindigkeit',opt:1,el:.4,steam:0},profil:{sp:'Fräsvorschub',opt:1,el:.4,steam:0},verpack:{sp:'Taktung',opt:1,el:.3,steam:0},lager:{sp:'Umschlag',opt:1,el:.2,steam:0},filter:{sp:'Absaugleistung',opt:1.05,el:.7,steam:0}};
 const i4Id=i=>TYPES[S.u[i].t].id;
 const i4Needs=i=>I4T.heat[i4Id(i)]||0;
 /* Dampf-/Energieversorgung: Anteil laufender Energieanlagen (+ Wärmerückgewinnung); ohne Energieanlage keine Abhängigkeit */
@@ -107,11 +107,13 @@ const i4Producing=i=>{const m=mrt(i);return m.st===MST.RUNNING||m.st===MST.REDUC
 const I4EN=[{id:'solar',n:'Solaranlage',cost:2000,run:.002,cover:.18,emis:-.1,d:'Strom nach Tageszeit und Wetter'},{id:'bio',n:'Biomasse-Blockheizkraftwerk',cost:5000,run:.012,cover:.3,emis:-.05,d:'Strom aus Rinde/Altholz, braucht Brennstoff'},{id:'rest',n:'Energetische Reststoffverwertung',cost:3200,run:.006,cover:.1,emis:-.08,d:'Strom aus Schleifstaub und Reststoffen'},{id:'hr',n:'Wärmerückgewinnung',cost:2600,run:.004,cover:0,emis:-.07,d:'spart Dampf (Wärme) – ersetzt keinen Strom'},{id:'bat',n:'Stromspeicher',cost:3500,run:.003,cover:0,emis:0,d:'glättet Netzspitzen, begrenzte Kapazität'},{id:'grid',n:'Externer Strombezug',cost:0,run:0,cover:1,emis:.1,d:'immer verfügbar, Preis schwankt'}];
 const i4Day=()=>{const t=(S.gt||0)%1200/1200;return Math.max(0,Math.sin(Math.PI*(t*1.25-.1)));};  // 20 Spielminuten = ein Tag
 const i4GridPrice=()=>1+.25*Math.sin((S.gt||0)/400)+(S.ev&&S.ev.n==='Energiepreis-Spitze'&&S.ev.end>now()?.3:0);
-function i4Energy(){return i4Cached('eco',()=>{const e=S.i4.en;const sol=(e.solar||0)>0?Math.min(1,(e.solar)*I4EN[0].cover*(1+.3*0)*i4Day()*(weather().n==='klar'?1:.45)):0;const bio=(e.bio||0)>0&&i4Fuel()?Math.min(.4,e.bio*I4EN[1].cover):0,rest=(e.rest||0)>0?Math.min(.2,e.rest*I4EN[2].cover):0;
+/* Filteranlage: Anteil wirksamer Filter (laufend, Verschmutzung = Verschleiß) → senkt Emissionen; verschmutzte Filter erhöhen den Differenzdruck/Energiebedarf */
+function i4Filter(){const ids=unitsOf(TI.filter).filter(built);if(!ids.length)return {eff:0,dp:0,dirt:0};let e=0,d=0;for(const i of ids){const m=mrt(i),run=m.st===MST.RUNNING||m.st===MST.REDUCED;const dirt=S.u[i].wr||0;if(run)e+=Math.max(0,1-dirt*.6)*Math.min(1,m.sp/1.0);d+=dirt;}return {eff:Math.min(1,e/ids.length),dp:Math.round((8+d/ids.length*14)*10)/10,dirt:d/ids.length};}
+function i4Energy(){return i4Cached('eco',()=>{const e=S.i4.en;const sol=(e.solar||0)>0?Math.min(1,(e.solar)*I4EN[0].cover*(1+.3*0)*i4Day()*(weather().n==='klar'?1:.45)):0;const bio=(e.bio||0)>0&&i4Fuel()?Math.min(.4,e.bio*I4EN[1].cover):0,rest=(e.rest||0)>0?Math.min(.2,e.rest*I4EN[2].cover*(1+.5*i4Filter().eff)):0;
  const own=Math.min(1,sol+bio+rest);const bat=(e.bat||0)>0?Math.min(.15,e.bat*.05)*(own<1?1:0):0;const grid=Math.max(0,1-own-bat);
- const emis=1+Math.max(-.6,Math.min(.4,(e.solar||0)*-.04+(e.bio||0)*-.02+(e.rest||0)*-.03+(e.hr||0)*-.03+grid*.2-.2));
+ const F=i4Filter();const emis=1+Math.max(-.7,Math.min(.4,(e.solar||0)*-.04+(e.bio||0)*-.02+(e.rest||0)*-.03+(e.hr||0)*-.03+grid*.2-.2-.15*F.eff));
  const costMult=.5+.5*(grid*i4GridPrice()+own*.35+bat*.5);   // 50 % Dampf/Brennstoff-Kosten, 50 % Strom
- return {sol,bio,rest,bat,grid,costMult:Math.max(.35,costMult),emis,steam:i4Steam()};});}
+ return {sol,bio,rest,bat,grid,costMult:Math.max(.35,costMult*(1+.06*F.dirt)),emis,steam:i4Steam(),filter:F};});}
 function i4EnBuy(id){const d=I4EN.find(x=>x.id===id);if(!d||id==='grid'||!i4Open('energy'))return false;const n=(S.i4.en[id]||0);if(n>=5)return false;const c=i4C(d.cost)*(1+n*.8);if(S.money<c)return false;S.money-=c;S.i4.en[id]=n+1;i4Dirty('eco');dirty();return true;}
 const i4EnRun=()=>{let r=0;for(const d of I4EN)r+=(S.i4.en[d.id]||0)*d.run;return r*.02;};
 /* Lastmanagement: bei Strom-/Dampfmangel zuerst Verbraucher niedriger Priorität drosseln */
@@ -127,7 +129,8 @@ const i4BuyDisc=()=>Math.max(.7,1-.04*i4Lv('buy'));                      // Eink
 const i4Claim=()=>Math.max(.3,1-.12*i4Lv('qm')-(S.i4.cert.iso?.1:0));    // Reklamationsfaktor
 const i4AbsF=()=>Math.max(.4,1-.1*i4Lv('saf'));                          // Krankheitsfaktor
 const i4Cert={iso:{n:'Qualitätszertifikat (ISO 9001)',sec:6000,need:['qm',2]},env:{n:'Umweltzertifikat (ISO 14001)',sec:7000,need:['env',2]}};
-function i4CertBuy(k){const c=i4Cert[k];if(!c||S.i4.cert[k]||i4Lv(c.need[0])<c.need[1])return false;const p=i4C(c.sec);if(S.money<p)return false;S.money-=p;S.i4.cert[k]=1;i4Hist('cert_'+k,'Zertifizierung: '+c.n,true);i4Hist('cert1','Erste Zertifizierung',true);return true;}
+function i4CertBuy(k){const c=i4Cert[k];if(!c||S.i4.cert[k]||i4Lv(c.need[0])<c.need[1])return false;if(k==='env'&&i4Filter().eff<=0)return false;   // Umweltzertifikat setzt eine laufende Filteranlage voraus
+const p=i4C(c.sec);if(S.money<p)return false;S.money-=p;S.i4.cert[k]=1;i4Hist('cert_'+k,'Zertifizierung: '+c.n,true);i4Hist('cert1','Erste Zertifizierung',true);return true;}
 /* ---------- Automatisierung ---------- */
 const I4AL=[{n:'Manueller Betrieb',sec:0,d:'Du fährst Anlagen selbst an, stellst Fahrweisen ein und priorisierst Wartung.'},{n:'Teilautomatisierung',sec:3000,d:'Anfahrautomatik; Operatoren stellen die Fahrweise in sicheren Grenzen nach.'},{n:'Vernetzte Produktion',sec:30000,need:['it',1],d:'Anlagen tauschen Daten aus, Materialflüsse und Lastmanagement passen sich an.'},{n:'Intelligente Fabrik',sec:3e5,need:['it',3],d:'Wartung, Personal und Planung werden optimiert (Management-KI Stufe 2).'},{n:'Autonome Industrie',sec:3e6,need:['wl',3],d:'Management-KI koordiniert alle Bereiche in deinem Budgetrahmen.'}];
 function i4AlBuy(){const l=S.i4.al;if(l>=5)return false;const d=I4AL[l];if(d.need&&i4Lv(d.need[0])<d.need[1])return false;const c=i4C(d.sec);if(S.money<c)return false;S.money-=c;S.i4.al=l+1;i4Hist('al'+S.i4.al,'Automatisierung: '+I4AL[l].n,true);dirty();return true;}

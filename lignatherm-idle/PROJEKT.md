@@ -58,3 +58,6 @@ Quellen: `src/sim4.js` (reine Bausteine), `src/ind4.js` (Logik, `S.i4`), `src/in
 - ✅ automatisch getestet: Zustandsmaschine mit Anfahrketten, OEE (Anlage/Linie), Hazard-Störungen, Modernisierung, Revision/Inbetriebnahme, Redundanz, Energie (Strom ≠ Dampf), Abteilungen, Automatisierungslevel, Gebrauchtmarkt (kein Kauf-/Verkaufsgewinn), Märkte, Versicherung (Wartezeit, Grenze, Ausschluss), Bahn (eine Buchung je Zug), Übernahmen, Management-KI, Speicherstand/Fuzz.
 - 🟡 Lücken: 3D nur Platzhalter-Quader (Unternehmensstufen), keine Maschinenoptik für Modernisierungen, keine Filteranlage/Produktwahl, Versicherung nur für Reparaturen angebunden, kein Asset-Streaming, keine Web Worker (kein Nutzen gemessen), Spatial Hash noch nicht eingesetzt, Godot nicht begonnen, CI nur lokal.
 - Keine Messung auf einem iPhone; alle Aussagen gelten für Software-Rendering/headless.
+
+### Filteranlage (Gewebefilter)
+Neuer Typ `filter` (Index 13, angehängt): 3D-Modell, Absaugleistung/Filterverschmutzung/Reststoffe im HMI, wirkt über `i4Filter()` auf Umwelt und Energie; Umweltzertifikat erfordert laufenden Filter. Getestet: logic, ind4 (101), ind4_ui (19), audit40 (66), sim4 (33), security, fuzz, resources, smoke (Software-Rendering, keine iPhone-Messung).

@@ -351,7 +351,7 @@ function grow(c,t,w){if(t<3)return c;const mb=new MB(),K=W3.kit;
  if(t>=5){mb.B(0,6.2,-4.7,9.2,.12,.5,'#6c7a8f');for(let i=0;i<9;i++)mb.B(-4.1+i*1.0,6.0,-4.7,.1,.2,.3,'#ffcf33',0,true);}
  if(t>=6){mb.B(-4.9,0,0,.3,.3,9.6,'#ffcf33');mb.B(4.9,0,0,.3,.3,9.6,'#ffcf33');}
  c.grp.add(mb.mesh());return c;}
-const ANX={refiner:'#c8553d',trockner:'#d9a02a',evojet:'#2f6fb5',form:'#3a8aa0',presse:'#8a5fb0',wasser:'#3fa0a8',saege:'#d96a2a',profil:'#5a7d4a',verpack:'#2f6fb5',lager:'#8d939d',brennstoff:'#7a6a4a'};
+const ANX={refiner:'#c8553d',trockner:'#d9a02a',evojet:'#2f6fb5',form:'#3a8aa0',presse:'#8a5fb0',wasser:'#3fa0a8',saege:'#d96a2a',filter:'#4a7d5a',profil:'#5a7d4a',verpack:'#2f6fb5',lager:'#8d939d',brennstoff:'#7a6a4a'};
 /* Ausbaustufen-Anbauten: liegen INNERHALB der Hüllraum-Grenze (±5,2 m), werden nicht skaliert und nie ueber den Bauplatz hinaus gebaut */
 function annex(c,t,k){if(t<1||!ANX[k])return;const mb=new MB(),ac=ANX[k],KK=W3.kit;
  if(t>=1){for(let z=-4.4;z<=4.4;z+=2.2)mb.B(-5.0,0,z,.16,2.4,.16,'#59606d');mb.Beam(-5.0,2.3,-4.4,-5.0,2.3,4.4,.12,'#8d939d');mb.Beam(-5.0,1.7,-4.4,-5.0,1.7,4.4,.16,ac);mb.Beam(-5.0,1.2,-4.4,-5.0,1.2,4.4,.12,'#c9ced8');}
@@ -361,5 +361,18 @@ function annex(c,t,k){if(t<1||!ANX[k])return;const mb=new MB(),ac=ANX[k],KK=W3.k
  if(t>=5){KK.cabin(mb,.4,-4.4,2.4,1.8,2.4,{col:'#e7eaee',trim:'#2f6fb5',roof:'gable',door:{face:'z+',at:-.4},win:[{face:'x+',at:0}]});}
  c.grp.add(mb.mesh());}
 const wrap=(f,k)=>(t,L)=>{const c=f(t,L);const base=new THREE.Group();while(c.grp.children.length)base.add(c.grp.children[0]);c.grp.add(base);c.base=base;annex(c,t,k);return grow(c,t);};
-const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager};W3.MODELS={plot};for(const k in MD)W3.MODELS[k]=wrap(MD[k],k);
+function filter(t){const c=newCtx(),mb=new MB(),K=W3.kit,AL='#aeb7c4';
+ // drei Gewebefilter-Kammern mit Staubtrichtern, Schneckenförderer, Reststoff-Silo, Saugzug-Ventilator, Schornstein
+ for(let i=0;i<3;i++){const x=-3.4+i*3.4;mb.B(x,2.6,-1.2,2.8,3.6,3.4,'#cfd5de');mb.B(x,6.2,-1.2,2.9,.22,3.5,'#8d96a6');for(let k=0;k<4;k++)mb.B(x-1.0+k*.67,2.6,.52,.5,3.2,.06,'#aab3c0');
+  mb.B(x,1.6,-1.2,2.6,1.0,3.2,'#b9c1cd');mb.B(x,.9,-1.2,1.5,.7,1.9,'#a0a9b6');mb.B(x,.3,-1.2,.7,.6,.8,'#8a93a3');mb.B(x,6.42,-1.2,1.6,.4,1.6,'#d8dde5');}
+ mb.B(0,.1,-1.2,10.4,.12,.5,'#59606d');mb.B(0,.2,-1.2,10.2,.28,.4,'#e1b94a');                        // Austragsschnecke
+ K.pipe(mb,-5.4,6.7,2.2,5.4,6.7,2.2,.5,AL);for(let i=0;i<3;i++)K.pipe(mb,-3.4+i*3.4,6.7,2.2,-3.4+i*3.4,6.4,.5,.35,AL);       // Rohgassammler
+ K.pipe(mb,5.4,6.7,2.2,5.4,3.2,2.2,.5,AL);mb.C(5.4,.2,2.2,1.0,3.0,'#7d8794',14);mb.B(5.4,3.3,2.2,2.3,1.9,2.3,'#2f3542');   // Ventilator (Gehäuse)
+ const fan=new MB();for(let i=0;i<6;i++){const a=i/6*6.283;fan.B(Math.cos(a)*.7,Math.sin(a)*.7,0,1.3,.18,.1,'#c9ced8',a);}fan.Ch(0,0,0,.25,.4,'z','#59606d',10);part(c,fan,5.4,1.3,3.4,rot('z',3.2,{util:true}));
+ mb.C(5.4,0,-3.0,.55,9.0,'#d9dde3',12);for(const y of[2.4,4.8,7.2])mb.C(5.4,y,-3.0,.57,.6,'#d83a2a',12);K.pipe(mb,5.4,3.0,2.2,5.4,3.0,-3.0,.5,AL);
+ K.silo(mb,-5.6,-3.4,1.3,5.0,'#e3e7ec');K.pipe(mb,-3.4,.4,-1.2,-5.6,.4,-3.4,.28,AL);mb.B(-3.1,0,-3.6,2.2,1.2,2.2,'#d9a85c');
+ K.deck(mb,0,6.5,.9,10.0,1.6,'#6c7a8f',true);K.mast(mb,6.0,5.0,7);
+ K.cabin(mb,-4.4,2.6,2.6,2.2,2.6,{col:'#dfe3e8',trim:'#4a7d5a',roof:'flat',door:{face:'z+',at:.4},win:[{face:'x+',at:0}],ac:true});
+ c.emit.push({x:5.4,y:9.1,z:-3.0,kind:'steam',rate:.25});c.top=9.2;c.beacon=[5.4,9.4,-3.0];c.grp.add(mb.mesh());return c;}
+const MD={annahme,brennstoff,energie,refiner,trockner,evojet,form,presse,wasser,saege,profil,verpack,lager,filter};W3.MODELS={plot};for(const k in MD)W3.MODELS[k]=wrap(MD[k],k);
 })();

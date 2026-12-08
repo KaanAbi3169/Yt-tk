@@ -93,6 +93,14 @@ const body=`
  // --- Übernahmen ---
  fresh();{S.pl=0;S.i4.acq=[];i4AcqGen();t('Übernahme erst ab Prestige 1',!i4AcqBuy(S.i4.acq[0].id));S.pl=1;S.total=1e15;const o=S.i4.acq[0],i0=incomeBase(),M0=S.money;t('Übernahme kostet Geld, erzeugt Tochter',i4AcqBuy(o.id)&&S.money<M0&&S.i4.subs.length===1);dirty();const gain=i4SubIncome();t('Tochter trägt anteilig zum Ertrag bei (ohne Geldschöpfung >100 %)',gain>0&&gain<incomeBase()*.2,[gain,incomeBase()]);
   const s=S.i4.subs[0],c0=s.cond;i4SubImprove(s.id);t('Modernisieren verbessert Zustand',s.cond>c0);i4SubIntegrate(s.id);t('Integration erhöht Beitrag',i4SubIncome()>gain*1.05);}
+ // --- Filteranlage ---
+ fresh(8);{const e0=(S.i4.en={},i4Dirty('eco'),i4Energy().emis);t('Ohne Filteranlage keine Filterwirkung',i4Filter().eff===0);
+  S.u.push(mkUnit(TI.filter,TYPES[TI.filter].slot,30,0));run(1);run(60);const fi=S.u.length-1;t('Filteranlage läuft (Zustandsmaschine, nicht Teil der Produktionslinie)',ST(fi)==='running'&&lineQ().q>0,ST(fi));
+  i4Dirty('eco');const e1=i4Energy().emis;t('Laufende Filteranlage senkt Umweltbelastung',e1<e0-.05,[e0,e1]);
+  S.u[fi].wr=.9;i4Dirty('eco');const dirty=i4Energy();t('Verschmutzung: weniger Wirkung, höherer Differenzdruck und Energiekosten',dirty.emis>e1&&i4Filter().dp>15,[dirty.emis,i4Filter().dp]);
+  S.u[fi].wr=0;S.i4.dep.env=2;S.i4.cert.env=0;t('Umweltzertifikat mit laufender Filteranlage kaufbar',i4CertBuy('env'));
+  fresh(8);S.i4.dep.env=2;t('Umweltzertifikat ohne Filteranlage nicht kaufbar',!i4CertBuy('env'));
+  t('Filteranlage-Typ-ID stabil am Ende (Index 13) und im Bauplan',TI.filter===13&&ORDER[ORDER.length-1]==='filter'&&BT.length===ORDER.length);}
  // --- Chronik komprimiert ---
  fresh();{for(let k=0;k<400;k++)i4Hist('x'+k,'Ereignis');t('Chronik bleibt begrenzt (≤150)',S.i4.hist.length<=150,S.i4.hist.length);const n=S.i4.hist.length;for(let k=0;k<5;k++){i4Milestones();}i4Hist('found','dup');t('Meilensteine einmalig',S.i4.hist.filter(h=>h.k==='found').length<=1&&S.i4.hist.length<=150);
   for(let k=0;k<800;k++){S.i4._bt=600;i4Bucket(1);}t('Zeitreihe komprimiert (≤144 Punkte)',S.i4.bk.length<=144,S.i4.bk.length);}
