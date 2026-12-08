@@ -29,9 +29,10 @@ W3.hgt=hgt;W3.riverD=riverD;W3.roadD=roadD;
 const FC=Math.cos(.21),FS=Math.sin(.21),CW=48,CH=40;
 function fieldCell(x,z){const u=x*FC-z*FS,v=x*FS+z*FC;const ix=Math.floor(u/CW),iy=Math.floor(v/CH);const fu=u/CW-ix,fv=v/CH-iy;
  const id=hs(ix*3.7+11,iy*5.3+2);return {id,fu,fv,edge:Math.min(fu*CW,(1-fu)*CW,fv*CH,(1-fv)*CH),ang:hs(ix+.5,iy+.5)};}
+const inCampus=(x,z)=>x>46&&x<108&&Math.abs(z)<100;   // Werkserweiterung (Stufengebäude, Solar) + Gleiskorridor: kein Wald/Gebüsch
 function forestDens(x,z){const d=Math.hypot(Math.max(0,Math.abs(x)-62),Math.max(0,Math.abs(z)-58));
  let n=fbm(x*.014+20,z*.014-8,4);let v=ss(.46,.62,n)*ss(18,60,d);
- if(roadD(x,z)<9||riverD(x,z)<14)v=0;return v;}
+ if(roadD(x,z)<9||riverD(x,z)<14||inCampus(x,z))v=0;return v;}
 W3.forestDens=forestDens;
 /* ---------- Texturen ---------- */
 const TL=new THREE.TextureLoader(),TX={};
@@ -232,7 +233,7 @@ function buildVeg(){
  const SP=[{g:spruce(true,5),gl:spruce(false,6)},{g:broadleaf(true,9,0),gl:broadleaf(false,10,0)},{g:broadleaf(true,21,1),gl:broadleaf(false,22,1)},{g:broadleaf(true,31,2),gl:broadleaf(false,32,2)}];
  const lists=SP.map(()=>({near:[],far:[]}));const bush=[];
  const okTree=(x,z)=>{if(Math.hypot(Math.max(0,Math.abs(x)-62),Math.max(0,Math.abs(z)-60))<9)return false;if(roadD(x,z)<8||riverD(x,z)<13)return false;return true;};
- const place=(x,z,sp,s)=>{if(x>-70&&x<68&&z>-64&&z<62)return;const y=hgt(x,z);if(y>48)return;const d=Math.hypot(x,z);(d<NEARD?lists[sp].near:lists[sp].far).push([x,y,z,s,r()*6.28]);};
+ const place=(x,z,sp,s)=>{if(x>-70&&x<68&&z>-64&&z<62)return;if(inCampus(x,z))return;const y=hgt(x,z);if(y>48)return;const d=Math.hypot(x,z);(d<NEARD?lists[sp].near:lists[sp].far).push([x,y,z,s,r()*6.28]);};
  // Wälder
  for(let i=0;i<26000;i++){const x=(r()-.5)*880,z=(r()-.5)*880;const d=forestDens(x,z);if(d<.12||r()>d*.55)continue;if(!okTree(x,z))continue;const y=hgt(x,z);
   const alt=y/40,n=fbm(x*.03,z*.03,2);const sp=(alt>.25||n>.55)?0:(n>.4?(r()<.5?1:3):2);place(x,z,r()<.18?1:sp,(.85+r()*.55)*(sp===0?1.15:1));}
@@ -246,6 +247,7 @@ function buildVeg(){
  // Büsche und Gehölzgruppen am Südrand/Westrand des Zauns (Wiese war dort flach)
  for(let g=0;g<26;g++){const south=r()<.6;const cx=south?-78+r()*140:-74-4-r()*14,cz=south?66+4+r()*18:-58+r()*118;if(roadD(cx,cz)<9||riverD(cx,cz)<14)continue;
   const n=3+Math.floor(r()*5);for(let i=0;i<n;i++){const x=cx+(r()-.5)*9,z=cz+(r()-.5)*7;if(roadD(x,z)<8)continue;if(r()<.22)place(x,z,r()<.5?2:3,.7+r()*.5);else bush.push([x,hgt(x,z),z,.7+r()*.9,r()*6]);}}
+ for(let i=bush.length-1;i>=0;i--)if(inCampus(bush[i][0],bush[i][2]))bush.splice(i,1);
  const dummy=new THREE.Object3D();const col=new THREE.Color();const made=[];
  const inst=(geo,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.userData.n=arr.length;im.userData.sh=!!shadow;im.receiveShadow=false;
   arr.forEach((a,i)=>{dummy.position.set(a[0],a[1]-.15,a[2]);dummy.rotation.set(0,a[4],0);const s=a[3];dummy.scale.set(s,s*(.9+((i*7)%10)/50),s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
