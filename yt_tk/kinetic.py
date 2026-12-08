@@ -295,6 +295,13 @@ def build(vid: str, dry: bool, fake: bool) -> int:
               f"[m][vk]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[md];{sx}"
               + (f"[v1][md][sx]amix=inputs=3:duration=first:normalize=0," if cues else "[v1][md]amix=inputs=2:duration=first:normalize=0,")
               + f"loudnorm=I={config.TARGET_LUFS}:TP=-1.5:LRA=11,aresample=48000[aout]")
+        try:  # Titelbild als erste 3 Bilder (0,05 s): TikTok/Scheduler nehmen meist Bild 1 als Cover
+            cov = tmp / "cover_first.jpg"
+            if render_cover(cfg, scenes, tmp, cov):
+                for k in (1, 2, 3):
+                    shutil.copy(cov, frames / f"f{k:05d}.jpg")
+        except Exception as e:
+            log(f"Titelbild im Video uebersprungen: {e!r}"[:160])
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", str(frames / "f%05d.jpg"), "-i", str(voice), "-stream_loop", "-1", "-i", str(music),
                         *extra, "-filter_complex", fc, "-map", "0:v", "-map", "[aout]", "-t", f"{dur:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22" if FPS > 30 else "20",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], check=True)
