@@ -1,0 +1,315 @@
+{
+ "note": "Software-Rendering (SwiftShader), keine iPhone-Messung. Vorher=Commit 55ff2b6, nachher=aktueller Stand. Dreiecke/Frame: frueh q1: 655k\u2192505k Dreiecke; frueh q3: 941k\u2192788k Dreiecke; mittel q1: 717k\u2192571k Dreiecke; mittel q3: 1025k\u2192900k Dreiecke; voll q1: 756k\u2192588k Dreiecke; voll q3: 1089k\u2192933k Dreiecke. Frame-ms im Software-Renderer sind quantisiert/verrauscht und nicht aussagekr\u00e4ftig; Draw-Calls schwanken mit dem Schattenrhythmus.",
+ "before": {
+  "file": "before.html",
+  "scen": {
+   "frueh": {
+    "q1": {
+     "median": 283.39999999999964,
+     "p95": 366.7000000000007,
+     "calls": 155,
+     "tris": 655322,
+     "geo": 379,
+     "tex": 70,
+     "objs": 1779,
+     "vis": 1727,
+     "pr": 1,
+     "decor": 3
+    },
+    "q2": {
+     "median": 333.29999999999563,
+     "p95": 450,
+     "calls": 155,
+     "tris": 829198,
+     "geo": 379,
+     "tex": 70,
+     "objs": 1779,
+     "vis": 1727,
+     "pr": 1,
+     "decor": 3
+    },
+    "q3": {
+     "median": 333.40000000000146,
+     "p95": 450,
+     "calls": 108,
+     "tris": 941851,
+     "geo": 379,
+     "tex": 70,
+     "objs": 1779,
+     "vis": 1727,
+     "pr": 1,
+     "decor": 3
+    },
+    "q4": {
+     "median": 383.3000000000029,
+     "p95": 499.8999999999942,
+     "calls": 205,
+     "tris": 987601,
+     "geo": 380,
+     "tex": 70,
+     "objs": 1779,
+     "vis": 1727,
+     "pr": 1,
+     "decor": 3
+    }
+   },
+   "mittel": {
+    "q1": {
+     "median": 350.1000000000058,
+     "p95": 433.29999999998836,
+     "calls": 257,
+     "tris": 717957,
+     "geo": 418,
+     "tex": 70,
+     "objs": 1884,
+     "vis": 1827,
+     "pr": 1,
+     "decor": 8
+    },
+    "q2": {
+     "median": 400,
+     "p95": 533.3000000000029,
+     "calls": 257,
+     "tris": 888541,
+     "geo": 418,
+     "tex": 70,
+     "objs": 1884,
+     "vis": 1827,
+     "pr": 1,
+     "decor": 8
+    },
+    "q3": {
+     "median": 433.29999999998836,
+     "p95": 566.6000000000058,
+     "calls": 257,
+     "tris": 1025541,
+     "geo": 418,
+     "tex": 70,
+     "objs": 1884,
+     "vis": 1827,
+     "pr": 1,
+     "decor": 8
+    },
+    "q4": {
+     "median": 466.69999999998254,
+     "p95": 533.3999999999942,
+     "calls": 257,
+     "tris": 1025537,
+     "geo": 418,
+     "tex": 70,
+     "objs": 1884,
+     "vis": 1827,
+     "pr": 1,
+     "decor": 8
+    }
+   },
+   "voll": {
+    "q1": {
+     "median": 366.69999999998254,
+     "p95": 516.6999999999825,
+     "calls": 338,
+     "tris": 756917,
+     "geo": 491,
+     "tex": 71,
+     "objs": 2033,
+     "vis": 1973,
+     "pr": 1,
+     "decor": 14
+    },
+    "q2": {
+     "median": 416.70000000001164,
+     "p95": 533.2999999999884,
+     "calls": 369,
+     "tris": 940462,
+     "geo": 491,
+     "tex": 71,
+     "objs": 2033,
+     "vis": 1972,
+     "pr": 1,
+     "decor": 14
+    },
+    "q3": {
+     "median": 466.6000000000058,
+     "p95": 666.6999999999825,
+     "calls": 387,
+     "tris": 1089118,
+     "geo": 491,
+     "tex": 71,
+     "objs": 2033,
+     "vis": 1972,
+     "pr": 1,
+     "decor": 14
+    },
+    "q4": {
+     "median": 466.6000000000058,
+     "p95": 583.3999999999942,
+     "calls": 388,
+     "tris": 1089260,
+     "geo": 492,
+     "tex": 71,
+     "objs": 2033,
+     "vis": 1973,
+     "pr": 1,
+     "decor": 14
+    }
+   }
+  },
+  "errs": []
+ },
+ "after": {
+  "file": "after3.html",
+  "scen": {
+   "frueh": {
+    "q1": {
+     "median": 300,
+     "p95": 366.6999999999998,
+     "calls": 188,
+     "tris": 505603,
+     "geo": 397,
+     "tex": 70,
+     "objs": 1998,
+     "vis": 1940,
+     "pr": 1,
+     "decor": 3
+    },
+    "q2": {
+     "median": 333.2000000000007,
+     "p95": 383.2999999999993,
+     "calls": 225,
+     "tris": 700775,
+     "geo": 397,
+     "tex": 70,
+     "objs": 1998,
+     "vis": 1941,
+     "pr": 1,
+     "decor": 3
+    },
+    "q3": {
+     "median": 299.90000000000146,
+     "p95": 366.6999999999971,
+     "calls": 125,
+     "tris": 788361,
+     "geo": 397,
+     "tex": 70,
+     "objs": 1998,
+     "vis": 1941,
+     "pr": 1,
+     "decor": 3
+    },
+    "q4": {
+     "median": 366.6999999999971,
+     "p95": 483.1999999999971,
+     "calls": 223,
+     "tris": 837767,
+     "geo": 397,
+     "tex": 70,
+     "objs": 1998,
+     "vis": 1941,
+     "pr": 1,
+     "decor": 3
+    }
+   },
+   "mittel": {
+    "q1": {
+     "median": 350,
+     "p95": 450,
+     "calls": 274,
+     "tris": 571727,
+     "geo": 436,
+     "tex": 70,
+     "objs": 2103,
+     "vis": 2040,
+     "pr": 1,
+     "decor": 8
+    },
+    "q2": {
+     "median": 383.3000000000029,
+     "p95": 549.8999999999942,
+     "calls": 282,
+     "tris": 763749,
+     "geo": 436,
+     "tex": 70,
+     "objs": 2103,
+     "vis": 2041,
+     "pr": 1,
+     "decor": 8
+    },
+    "q3": {
+     "median": 416.70000000001164,
+     "p95": 550,
+     "calls": 282,
+     "tris": 900751,
+     "geo": 436,
+     "tex": 70,
+     "objs": 2103,
+     "vis": 2041,
+     "pr": 1,
+     "decor": 8
+    },
+    "q4": {
+     "median": 416.70000000001164,
+     "p95": 566.6999999999825,
+     "calls": 282,
+     "tris": 900757,
+     "geo": 436,
+     "tex": 70,
+     "objs": 2103,
+     "vis": 2041,
+     "pr": 1,
+     "decor": 8
+    }
+   },
+   "voll": {
+    "q1": {
+     "median": 383.29999999998836,
+     "p95": 516.6000000000058,
+     "calls": 353,
+     "tris": 588708,
+     "geo": 513,
+     "tex": 71,
+     "objs": 2268,
+     "vis": 2196,
+     "pr": 1,
+     "decor": 15
+    },
+    "q2": {
+     "median": 433.29999999998836,
+     "p95": 583.3999999999942,
+     "calls": 366,
+     "tris": 796808,
+     "geo": 513,
+     "tex": 71,
+     "objs": 2268,
+     "vis": 2197,
+     "pr": 1,
+     "decor": 15
+    },
+    "q3": {
+     "median": 499.8999999999942,
+     "p95": 616.7000000000116,
+     "calls": 366,
+     "tris": 933810,
+     "geo": 513,
+     "tex": 71,
+     "objs": 2268,
+     "vis": 2197,
+     "pr": 1,
+     "decor": 15
+    },
+    "q4": {
+     "median": 483.30000000001746,
+     "p95": 616.6000000000058,
+     "calls": 317,
+     "tris": 909103,
+     "geo": 513,
+     "tex": 71,
+     "objs": 2268,
+     "vis": 2197,
+     "pr": 1,
+     "decor": 15
+    }
+   }
+  },
+  "errs": []
+ }
+}

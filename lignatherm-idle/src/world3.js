@@ -290,6 +290,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{W3.ctxLost=fals
 W3.setQuality=function(q){q=Math.max(0,Math.min(4,q));Q=q;const dpr=window.devicePixelRatio||1;
  renderer.setPixelRatio(Math.min(dpr,DPRQ[q]));
  {const f=[.3,.55,.8,1,1][q];(W3.vegMeshes||[]).forEach(m=>{m.count=Math.max(1,Math.floor((m.userData.n||m.count)*f));m.castShadow=q>=2&&!!m.userData.sh;});const ms=[512,1024,1024,2048,2048][q];if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
+ decorGrp.visible=q>=2;   /* kleine Bodenprops (Fässer, Kisten, Kästen) erst ab Qualität 'mittel' */
  W3.shadowEvery=SHQ[q];W3.shadowOn=q>=1;sun.castShadow=q>=1;W3.shadowDirty=true;
  renderer.setSize(window.innerWidth,window.innerHeight,false);W3.redrawNow();};
 /* ---------- Vorschaubilder (Spielicons aus den echten 3D-Modellen) ---------- */

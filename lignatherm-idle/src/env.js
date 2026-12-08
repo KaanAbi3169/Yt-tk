@@ -152,7 +152,14 @@ float gRough;vec3 gNrm;`)
 function buildTerrain(){
  const T=900,N=300;const g=new THREE.PlaneGeometry(T,T,N,N);const pa=g.attributes.position;
  for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=-pa.getY(i);pa.setZ(i,hgt(x,z));}g.computeVertexNormals();
- const m=new THREE.Mesh(g,groundMat());m.rotation.x=-Math.PI/2;m.receiveShadow=true;m.position.y=0;scene.add(m);W3.ground=m;W3.ter=null;return m;}
+ /* Kacheln (6×6): Frustum-Culling verwirft nicht sichtbares Gelände; Normalen vorab über das ganze Gitter → keine Nähte */
+ const K=6,M=N/K,W=N+1,pos=g.attributes.position.array,nor=g.attributes.normal.array,uvs=g.attributes.uv.array,mat=groundMat();let first=null;
+ for(let ty=0;ty<K;ty++)for(let tx=0;tx<K;tx++){const n=(M+1)*(M+1),P=new Float32Array(n*3),Nn=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
+  for(let y=0;y<=M;y++)for(let x=0;x<=M;x++){const v=(ty*M+y)*W+tx*M+x;P.set(pos.subarray(v*3,v*3+3),o*3);Nn.set(nor.subarray(v*3,v*3+3),o*3);U.set(uvs.subarray(v*2,v*2+2),o*2);o++;}
+  const I=new Uint16Array(M*M*6);let q=0;for(let y=0;y<M;y++)for(let x=0;x<M;x++){const a=y*(M+1)+x,b=a+1,c=a+M+1,d=c+1;I[q++]=a;I[q++]=c;I[q++]=b;I[q++]=c;I[q++]=d;I[q++]=b;}
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(P,3));tg.setAttribute('normal',new THREE.BufferAttribute(Nn,3));tg.setAttribute('uv',new THREE.BufferAttribute(U,2));tg.setIndex(new THREE.BufferAttribute(I,1));tg.computeBoundingSphere();
+  const m=new THREE.Mesh(tg,mat);m.rotation.x=-Math.PI/2;m.receiveShadow=true;m.position.y=0;scene.add(m);if(!first)first=m;}
+ g.dispose();W3.ground=first;W3.ter=null;return first;}
 W3.setSlotStates=function(a){for(let i=0;i<30;i++)SLOTV[i]=a[i]==null?1:a[i];};
 /* ---------- Wasser ---------- */
 function buildWater(){

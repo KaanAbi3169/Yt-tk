@@ -61,3 +61,6 @@ Quellen: `src/sim4.js` (reine Bausteine), `src/ind4.js` (Logik, `S.i4`), `src/in
 
 ### Filteranlage (Gewebefilter)
 Neuer Typ `filter` (Index 13, angehängt): 3D-Modell, Absaugleistung/Filterverschmutzung/Reststoffe im HMI, wirkt über `i4Filter()` auf Umwelt und Energie; Umweltzertifikat erfordert laufenden Filter. Getestet: logic, ind4 (101), ind4_ui (19), audit40 (66), sim4 (33), security, fuzz, resources, smoke (Software-Rendering, keine iPhone-Messung).
+
+### Performance-Messung (Audit 40.13)
+Werkzeug `tools/perf.js` (Playwright, SwiftShader – nur relative Vergleiche, keine iPhone-Werte). Befund: Das Gelände war ein 900×900-m-Mesh mit 180 000 Dreiecken in einem Stück (nie culled, unabhängig von der Qualität). Änderung: 6×6 Kacheln mit vorberechneten Normalen (Frustum-Culling, keine Nähte), Bodendekor erst ab Qualität „mittel“. Ergebnis (Dreiecke/Frame, vorher→nachher): früh Q1 655k→505k, früh Q3 941k→788k, voll Q1 756k→588k, voll Q3 1089k→933k. Frame-ms im Software-Renderer sind nicht belastbar; echte Gerätemessung steht aus. Offen: Vegetation (~300k Dreiecke bei Q1-Anteil), LOD für Modelle, ~9 MB HTML. Smoke-Test tempo/pause wartet jetzt auf ruhige Frames (Schwelle unverändert 3×).
