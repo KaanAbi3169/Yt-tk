@@ -111,7 +111,7 @@ def check_content(cfg: dict) -> list:
     return errs + textcheck.check(cfg)
 
 
-def auto_split(scenes: list, starts: list, words: list, dur: float, limit: float = 8.0) -> tuple:
+def auto_split(scenes: list, starts: list, words: list, dur: float, limit: float = 8.0, raw: list = None) -> tuple:
     """Szenen laenger als `limit` Sekunden bekommen in der Mitte eine kurze Zwischenszene (hook mit den Woertern dort), statt nur zu warnen.
     Reicht fuer Kurzvideos; Langvideos haben eigene Bloecke."""
     out_s, out_t, n_new = [], [], 0
@@ -130,7 +130,7 @@ def auto_split(scenes: list, starts: list, words: list, dur: float, limit: float
         # ein starkes Wort (Zahl oder langes Wort) aus einem Fenster um die Mitte, gross als Hook: besser als ein Wortfetzen
         fenster = [(j, re.sub(r"[^\wäöüÄÖÜß-]", "", words[j]["w"])) for j in range(max(0, k - 2), min(len(words), k + 4)) if t0 + 2.5 <= words[j]["s"] <= t1 - 2.5]
         def _stark(j, w):  # nur Hauptwoerter (gross geschrieben, nicht am Satzanfang) oder Zahlen: 'anderen', 'untersucht' waeren leere Hooks
-            vor = words[j - 1]["w"] if j > 0 else "."
+            vor = (raw[j - 1] if raw and j - 1 < len(raw) else words[j - 1]["w"]) if j > 0 else "."  # raw: Woerter mit Satzzeichen (words sind bereits bereinigt)
             return any(ch.isdigit() for ch in w) or (len(w) >= 6 and w[:1].isupper() and not re.search(r"[.!?:]$", vor))
         fenster = [(j, w) for j, w in fenster if _stark(j, w)]
         if not fenster:
@@ -206,7 +206,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
             return 1
         dur = dur_v + 0.9
         starts = resolve(cfg["scenes"], words, dur_v)
-        cfg["scenes"], starts, _n = auto_split(cfg["scenes"], starts, words, dur)
+        cfg["scenes"], starts, _n = auto_split(cfg["scenes"], starts, words, dur, raw=raw)
         db = {x["id"]: x for x in inventory._load("images.json", {"images": []})["images"]}
         scenes = []
         bild_quellen = []
