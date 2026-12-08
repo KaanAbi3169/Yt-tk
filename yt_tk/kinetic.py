@@ -171,6 +171,44 @@ def resolve(scenes: list, words: list, dur: float) -> list:
     return out
 
 
+def cover_text(cfg: dict) -> dict:
+    """Cover-Angaben: cfg['cover'] hat Vorrang, sonst aus dem Titel (ohne #shorts; 'Was waere, wenn ...' wird zur Kopfzeile)."""
+    c = dict(cfg.get("cover") or {})
+    t = re.sub(r"#\w+", "", cfg.get("title_youtube") or cfg.get("title_tiktok") or "").strip()
+    m = re.match(r"(?i)^(was w[aä]re,? wenn)\s+(.*)$", t)
+    if m:
+        c.setdefault("badge", "WAS WÄRE, WENN …")
+        t = m.group(2)
+    frage = bool(re.search(r"\?", t))
+    t = re.split(r"[?!.:]|\s[-–]\s", t)[0].strip()
+    c.setdefault("text", " ".join(t.split()[:5]) + ("?" if frage else ""))
+    c.setdefault("hl", "")
+    return c
+
+
+def render_cover(cfg: dict, scenes: list, tmp: Path, dest: Path) -> bool:
+    """Vorschaubild 1080x1920 (Mitte bleibt auch im 3:4-Raster sichtbar): grosse Schrift, erstes Bild als Hintergrund. Bei Fehler false."""
+    c = cover_text(cfg)
+    foto = next((x for x in scenes if x.get("type") == "foto" and x.get("url")), None)
+    if foto:
+        c.setdefault("url", foto["url"])
+    if not c.get("emoji"):
+        c["emoji"] = next((x.get("emoji") for x in cfg.get("scenes", []) if x.get("emoji")), "") if not foto else ""
+    job = {"mode": "cover", "theme": cfg.get("theme", "neon"), "hl": "", "dur": 1, "words": [{"w": "x", "s": 9, "e": 9}], "raw": ["x"], "fps": 30,
+           "scenes": [dict(c, type="cover", s=0, e=1)]}
+    (tmp / "cj.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+    out = tmp / "cf"
+    env = dict(os.environ, KIN_TIMES="0")
+    r = subprocess.run(["node", "kin.js", str(tmp / "cj.json"), str(out)], cwd=ROOT / "kinetic", capture_output=True, text=True, env=env)
+    fs = sorted(out.glob("t*.jpg")) if out.exists() else []
+    if r.returncode != 0 or not fs:
+        log("Cover uebersprungen: " + (r.stdout + r.stderr).strip()[-200:])
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(fs[0], dest)
+    return True
+
+
 def build(vid: str, dry: bool, fake: bool) -> int:
     cfg = _norm_text(json.loads((ROOT / "content_kin" / f"{vid}.json").read_text(encoding="utf-8")))
     errs = check_content(cfg)
@@ -281,6 +319,7 @@ def build(vid: str, dry: bool, fake: bool) -> int:
             keep = tmp.parent / f"{vid}_dry.mp4"
             shutil.copy(out, keep)
             contact_sheet(out, tmp.parent / f"{vid}_qa.jpg", d)
+            render_cover(cfg, scenes, tmp, tmp.parent / f"{vid}_cover.jpg")
             log(f"--dry/--fake: nichts gespeichert, Probe unter {keep}")
             return 0
         dest = config.DATA / "videos" / f"{vid}.mp4"
@@ -288,7 +327,8 @@ def build(vid: str, dry: bool, fake: bool) -> int:
         shutil.copy(out, dest)
         th = config.DATA / "thumbs" / f"{vid}.jpg"
         th.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.9", "-i", str(out), "-frames:v", "1", "-q:v", "3", str(th)], check=True)
+        if not render_cover(cfg, scenes, tmp, th):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.9", "-i", str(out), "-frames:v", "1", "-q:v", "3", str(th)], check=True)
         contact_sheet(out, config.DATA / "qa" / f"{vid}.jpg", d, extra=[(x["s"] + x["e"]) / 2 for x in scenes if x.get("type") == "foto"])
     if bild_quellen:  # Namensnennung der Bilder auch in der Beschreibung (CC BY), nicht nur klein im Video
         zeile = "Bilder: " + "; ".join(dict.fromkeys(bild_quellen))
