@@ -1,73 +1,130 @@
 {
- "images": [
-  {
-   "id": "IMG001",
-   "file": "images/IMG001.jpg",
-   "title": "File:Baby Snow Leopard (263733407).jpeg",
-   "author": "Steffen",
-   "license": "CC BY 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Baby_Snow_Leopard_(263733407).jpeg",
-   "credit": "Bild: Steffen / CC BY 3.0 / Wikimedia Commons"
-  },
-  {
-   "id": "IMG010",
-   "file": "images/IMG010.jpg",
-   "title": "ov:8f876eb5-81a0-43b5-9941-3e835dffdd96",
-   "author": "NASA Goddard Space Flight Center",
-   "license": "CC BY 2.0",
-   "page": "https://www.flickr.com/photos/35278629@N08/6550195937",
-   "credit": "Bild: NASA Goddard Space Flight Center / CC BY 2.0 / flickr",
-   "provider": "flickr"
-  },
-  {
-   "id": "IMG011",
-   "file": "images/IMG011.jpg",
-   "title": "ov:86224c11-ab70-4bea-b0ae-b38afb8bc1ab",
-   "author": "",
-   "license": "CC0 1.0",
-   "page": "https://www.rawpixel.com/image/3282983/free-photo-image-sea-night-moon",
-   "credit": "Bild: unbekannt / CC0 1.0 / rawpixel",
-   "provider": "rawpixel"
-  },
-  {
-   "id": "IMG013",
-   "file": "images/IMG013.jpg",
-   "title": "ov:62eea6cb-ed93-4a0f-94ba-0433e7306a19",
-   "author": "NASA Goddard Photo and Video",
-   "license": "CC BY 2.0",
-   "page": "https://www.flickr.com/photos/24662369@N07/14990033062",
-   "credit": "Bild: NASA Goddard Photo and Video / CC BY 2.0 / flickr",
-   "provider": "flickr"
-  },
-  {
-   "id": "IMG012",
-   "file": "images/IMG012.jpg",
-   "title": "ov:12cbf4bb-764e-42da-ab65-ba9533402282",
-   "author": "rickpilot_2000",
-   "license": "CC BY 2.0",
-   "page": "https://www.flickr.com/photos/26531284@N02/7303123102",
-   "credit": "Bild: rickpilot_2000 / CC BY 2.0 / flickr",
-   "provider": "flickr"
-  },
-  {
-   "id": "IMG015",
-   "file": "images/IMG015.jpg",
-   "title": "ov:f322e70a-a90a-4091-9c76-12c3589b5bd1",
-   "author": "kuhnmi",
-   "license": "CC BY 2.0",
-   "page": "https://www.flickr.com/photos/31176607@N05/17245993971",
-   "credit": "Bild: kuhnmi / CC BY 2.0 / flickr",
-   "provider": "flickr"
-  },
-  {
-   "id": "IMG014",
-   "file": "images/IMG014.jpg",
-   "title": "ov:5f9eaec9-3055-4e68-9e85-2e3987d58c9c",
-   "author": "charlieishere@btinternet.com",
-   "license": "CC BY 2.0",
-   "page": "https://www.flickr.com/photos/100915417@N07/42334545932",
-   "credit": "Bild: charlieishere / CC BY 2.0 / flickr",
-   "provider": "flickr"
-  }
- ]
+  "images": [
+    {
+      "id": "IMG001",
+      "file": "images/IMG001.jpg",
+      "title": "File:Baby Snow Leopard (263733407).jpeg",
+      "author": "Steffen",
+      "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Baby_Snow_Leopard_(263733407).jpeg",
+      "credit": "Bild: Steffen / CC BY 3.0 / Wikimedia Commons"
+    },
+    {
+      "id": "IMG010",
+      "file": "images/IMG010.jpg",
+      "title": "ov:8f876eb5-81a0-43b5-9941-3e835dffdd96",
+      "author": "NASA Goddard Space Flight Center",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/35278629@N08/6550195937",
+      "credit": "Bild: NASA Goddard Space Flight Center / CC BY 2.0 / flickr",
+      "provider": "flickr"
+    },
+    {
+      "id": "IMG011",
+      "file": "images/IMG011.jpg",
+      "title": "ov:86224c11-ab70-4bea-b0ae-b38afb8bc1ab",
+      "author": "",
+      "license": "CC0 1.0",
+      "page": "https://www.rawpixel.com/image/3282983/free-photo-image-sea-night-moon",
+      "credit": "Bild: unbekannt / CC0 1.0 / rawpixel",
+      "provider": "rawpixel"
+    },
+    {
+      "id": "IMG013",
+      "file": "images/IMG013.jpg",
+      "title": "ov:62eea6cb-ed93-4a0f-94ba-0433e7306a19",
+      "author": "NASA Goddard Photo and Video",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/24662369@N07/14990033062",
+      "credit": "Bild: NASA Goddard Photo and Video / CC BY 2.0 / flickr",
+      "provider": "flickr"
+    },
+    {
+      "id": "IMG012",
+      "file": "images/IMG012.jpg",
+      "title": "ov:12cbf4bb-764e-42da-ab65-ba9533402282",
+      "author": "rickpilot_2000",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/26531284@N02/7303123102",
+      "credit": "Bild: rickpilot_2000 / CC BY 2.0 / flickr",
+      "provider": "flickr"
+    },
+    {
+      "id": "IMG015",
+      "file": "images/IMG015.jpg",
+      "title": "ov:f322e70a-a90a-4091-9c76-12c3589b5bd1",
+      "author": "kuhnmi",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/31176607@N05/17245993971",
+      "credit": "Bild: kuhnmi / CC BY 2.0 / flickr",
+      "provider": "flickr"
+    },
+    {
+      "id": "IMG014",
+      "file": "images/IMG014.jpg",
+      "title": "ov:5f9eaec9-3055-4e68-9e85-2e3987d58c9c",
+      "author": "charlieishere@btinternet.com",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/100915417@N07/42334545932",
+      "credit": "Bild: charlieishere / CC BY 2.0 / flickr",
+      "provider": "flickr"
+    },
+    {
+      "id": "IMG016",
+      "file": "images/IMG016.jpg",
+      "title": "ov:322d1413-bae2-4e8c-ac27-1aef247a18ca",
+      "author": "steve.garner32",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/22032337@N02/5520940242",
+      "credit": "Bild: steve.garner32 / CC BY 2.0 / flickr",
+      "provider": "flickr"
+    },
+    {
+      "id": "IMG017",
+      "file": "images/IMG017.jpg",
+      "title": "ov:cda415d7-76e3-4477-a9b8-71048170e1a2",
+      "author": "Ester Premate",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/w/index.php?curid=144841136",
+      "credit": "Bild: Ester Premate / CC BY 4.0 / wikimedia",
+      "provider": "wikimedia"
+    },
+    {
+      "id": "IMG018",
+      "file": "images/IMG018.jpg",
+      "title": "ov:930521a3-bbc7-41d1-8267-42fe4187d774",
+      "author": "NASA Goddard Photo and Video",
+      "license": "CC BY 2.0",
+      "page": "https://www.flickr.com/photos/24662369@N07/8473026163",
+      "credit": "Bild: NASA Goddard Photo and Video / CC BY 2.0 / flickr",
+      "provider": "flickr"
+    },
+    {
+      "id": "IMG019",
+      "file": "images/IMG019.jpg",
+      "title": "File:BlackMarble20161km.jpg",
+      "author": "NASA Earth Observatory images by Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA's Goddard Space Flight Center",
+      "license": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:BlackMarble20161km.jpg",
+      "credit": "Bild: NASA Earth Observatory images by Joshua  / Public domain / Wikimedia Commons"
+    },
+    {
+      "id": "IMG020",
+      "file": "images/IMG020.jpg",
+      "title": "File:Iris Macro, Eye close-up (11622304153).jpg",
+      "author": "Matt Ming from Beijing, China",
+      "license": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Iris_Macro,_Eye_close-up_(11622304153).jpg",
+      "credit": "Bild: Matt Ming from Beijing, China / CC BY 2.0 / Wikimedia Commons"
+    },
+    {
+      "id": "IMG021",
+      "file": "images/IMG021.jpg",
+      "title": "File:1404 The Structures of the Ear.jpg",
+      "author": "OpenStax",
+      "license": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:1404_The_Structures_of_the_Ear.jpg",
+      "credit": "Bild: OpenStax / CC BY 4.0 / Wikimedia Commons"
+    }
+  ]
 }
