@@ -129,7 +129,10 @@ def auto_split(scenes: list, starts: list, words: list, dur: float, limit: float
         k = min(cand, key=lambda j: abs(words[j]["s"] - mid))
         # ein starkes Wort (Zahl oder langes Wort) aus einem Fenster um die Mitte, gross als Hook: besser als ein Wortfetzen
         fenster = [(j, re.sub(r"[^\wäöüÄÖÜß-]", "", words[j]["w"])) for j in range(max(0, k - 2), min(len(words), k + 4)) if t0 + 2.5 <= words[j]["s"] <= t1 - 2.5]
-        fenster = [(j, w) for j, w in fenster if len(w) >= 6 or any(ch.isdigit() for ch in w)]
+        def _stark(j, w):  # nur Hauptwoerter (gross geschrieben, nicht am Satzanfang) oder Zahlen: 'anderen', 'untersucht' waeren leere Hooks
+            vor = words[j - 1]["w"] if j > 0 else "."
+            return any(ch.isdigit() for ch in w) or (len(w) >= 6 and w[:1].isupper() and not re.search(r"[.!?:]$", vor))
+        fenster = [(j, w) for j, w in fenster if _stark(j, w)]
         if not fenster:
             continue
         k, wort = max(fenster, key=lambda x: (len(x[1]), -abs(words[x[0]]["s"] - mid)))
