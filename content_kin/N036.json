@@ -1,0 +1,139 @@
+{
+ "id": "N036",
+ "topic": "Mythos Fledermäuse sind blind (Max-Planck-Gesellschaft, Leibniz-IZW, LMU München, planet-wissen)",
+ "hook_type": "Mythos-Frage",
+ "group": "kin-mythos",
+ "theme": "sunset",
+ "music": "wissen",
+ "tts": "piper",
+ "hl": "blind|\\d",
+ "title_tiktok": "Sind Fledermäuse wirklich blind? Der Mythos im Check 🦇",
+ "title_youtube": "Fledermaus-Mythos im Check: Sind sie wirklich blind? #shorts",
+ "text_tiktok": "Wusstest du das schon? Schreib es in die Kommentare 👇 #mythos #fledermaus #tiere #wissen #fürdich",
+ "text_youtube": "Fledermäuse sind nicht blind. Einige Arten haben keine Echoortung und sehen nur mit den Augen, andere nutzen bei Licht beides. Bei der Jagd halbierten Große Abendsegler in heller Umgebung ihre Rufe. Die Echoortung bleibt der wichtigste Sinn. Wusstest du das schon? 👇\n\nQuellen: Max-Planck-Gesellschaft, Leibniz-Institut für Zoo- und Wildtierforschung, LMU München, Planet Wissen. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #fledermaus #tiere #wusstestdu",
+ "sources": [
+  "https://www.mpg.de/241468/orientierung-fledermaeuse",
+  "https://www.lmu.de/de/newsroom/newsuebersicht/news/exzellente-navigation-mit-wenig-information-87896f72.html",
+  "https://www.mpg.de/608662/pressemitteilung20101102",
+  "https://www.planet-wissen.de/natur/wildtiere/fledermaeuse/fledermaeuse-echoortung-100.html"
+ ],
+ "script": "Sind Fledermäuse blind? Am Ende sage ich dir, wie sie wirklich jagen. Fast jeder kennt den Spruch: blind wie eine Fledermaus. Doch das stimmt nicht. Das klingt überraschend, ist aber gut untersucht. Schauen wir uns an, was die Forschung wirklich herausgefunden hat. Ein Forscher der Max-Planck-Gesellschaft sagt: Fledermäuse sind nicht blind, ihre Augen liefern nützliche Informationen zur Orientierung. Einige Arten haben gar keine Echoortung und verlassen sich beim Fliegen und Jagen allein auf die Augen. Bei den anderen kommt es auf die Helligkeit an. Forscher des Leibniz-Instituts für Zoo- und Wildtierforschung statteten einundzwanzig Große Abendsegler mit winzigen Sensoren aus. In heller Umgebung nutzten die Tiere zusätzlich den Sehsinn und halbierten beim Jagen die Zahl ihrer Rufe. Die Echoortung bleibt trotzdem der wichtigste Sinn. Eine Studie der Universität München zeigte: Ihre räumliche Auflösung ist um drei Größenordnungen schlechter als das menschliche Sehen. Trotzdem finden sie ihren Weg sehr gut. Ihre Welt besteht also aus Klang und Licht, nicht aus Dunkelheit. Hier die versprochene Antwort: Fledermäuse sehen, sie kombinieren Augen und Ohren, und die Echoortung dominiert. Wusstest du das schon?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "FLEDERMÄUSE: BLIND?",
+   "emoji": "🦇",
+   "hl": "BLIND"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.06,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Wie sie wirklich jagen",
+    "Was Forscher fanden"
+   ]
+  },
+  {
+   "type": "foto",
+   "image": "IMG017",
+   "at": "^fast$",
+   "fallback": 0.12,
+   "caption": "BLIND WIE EINE FLEDERMAUS?",
+   "hl": "BLIND"
+  },
+  {
+   "type": "hook",
+   "text": "DAS STIMMT NICHT",
+   "emoji": "❌",
+   "hl": "NICHT",
+   "at": "^doch$",
+   "fallback": 0.2
+  },
+  {
+   "type": "hook",
+   "text": "MAX PLANCK: NICHT BLIND",
+   "emoji": "🔬",
+   "hl": "BLIND",
+   "at": "^maxplanck",
+   "fallback": 0.25
+  },
+  {
+   "type": "hook",
+   "text": "MANCHE OHNE ECHOORTUNG",
+   "emoji": "👀",
+   "hl": "ECHOORTUNG",
+   "at": "^einige$",
+   "fallback": 0.36
+  },
+  {
+   "type": "zahl",
+   "at": "^einundzwanzig$",
+   "fallback": 0.47,
+   "value": 21,
+   "decimals": 0,
+   "static": true,
+   "text": "21",
+   "unit": "GROSSE ABENDSEGLER MIT SENSOREN",
+   "label": "Leibniz-Institut für Zoo- und Wildtierforschung"
+  },
+  {
+   "type": "foto",
+   "image": "IMG016",
+   "at": "^heller$",
+   "fallback": 0.55,
+   "caption": "HELL: AUGEN UND OHREN",
+   "hl": "AUGEN"
+  },
+  {
+   "type": "zahl",
+   "at": "^halbierten$",
+   "fallback": 0.6,
+   "value": 50,
+   "decimals": 0,
+   "static": true,
+   "text": "-50 %",
+   "unit": "RUFE BEIM JAGEN BEI LICHT",
+   "label": "mehr Sehsinn, weniger Echoortung"
+  },
+  {
+   "type": "hook",
+   "text": "ECHOORTUNG BLEIBT CHEF",
+   "emoji": "📡",
+   "hl": "CHEF",
+   "at": "^echoortung$",
+   "fallback": 0.68
+  },
+  {
+   "type": "hook",
+   "text": "AUFLÖSUNG: 1000-FACH SCHLECHTER",
+   "emoji": "🔎",
+   "hl": "SCHLECHTER",
+   "at": "^münchen$",
+   "fallback": 0.76
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.88,
+   "title": "DIE ANTWORT",
+   "items": [
+    "Fledermäuse sehen",
+    "Augen plus Ohren",
+    "Echoortung dominiert"
+   ]
+  },
+  {
+   "type": "frage",
+   "at": "^wusstest$",
+   "fallback": 0.97,
+   "text": "WUSSTEST DU DAS SCHON?",
+   "options": [
+    "JA",
+    "NEIN",
+    "VERMUTET"
+   ]
+  }
+ ]
+}

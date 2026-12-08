@@ -1,0 +1,134 @@
+{
+ "id": "N038",
+ "topic": "Mythos Der Mensch hat nur fünf Sinne (Universität Münster, Pharmazeutische Zeitung, Aponet, Nature)",
+ "hook_type": "Mythos-Frage",
+ "group": "kin-mythos",
+ "theme": "mono",
+ "music": "wissen",
+ "tts": "piper",
+ "hl": "sinn|\\d",
+ "title_tiktok": "Hat der Mensch nur fünf Sinne? Der Mythos im Check 🧠",
+ "title_youtube": "Fünf Sinne? Der Mythos im Check: Wie viele Sinne hat der Mensch? #shorts",
+ "text_tiktok": "Welchen Sinn vergisst du am häufigsten? Schreib es in die Kommentare 👇 #mythos #sinne #körper #wissen #fürdich",
+ "text_youtube": "Die fünf klassischen Sinne sind eine Vereinfachung. Dazu kommen unter anderem Temperatur, Schmerz, Vibration, Propriozeption und Gleichgewicht. Wie viele Sinne es sind, hängt von der Zählweise ab: Schulquellen nennen fünf oder acht, andere bis dreizehn, eine Angabe aus Oxford 22 bis 33 (umstritten). Welchen Sinn vergisst du am häufigsten? 👇\n\nQuellen: Universität Münster, Pharmazeutische Zeitung, Aponet, Nature. Stimme und Grafiken mit KI erstellt.\n\n#shorts #mythos #sinne #körper #wusstestdu",
+ "sources": [
+  "https://www.uni-muenster.de/imperia/md/content/biologie_zoophysiologie/electrophys/_v/sensorische_physiologie.pdf",
+  "https://www.pharmazeutische-zeitung.de/menschen-koennten-bis-zu-33-sinne-haben-161867/",
+  "https://www.aponet.de/artikel/der-sechste-sinn-18229",
+  "https://www.nature.com/articles/432021a.pdf"
+ ],
+ "script": "Hat der Mensch nur fünf Sinne? Am Ende sage ich dir, wie viele es wirklich sind. Sehen, Hören, Riechen, Schmecken, Tasten: So lernen wir es in der Schule. Das klingt nach Schulwissen, ist aber überholt. Die Universität Münster nennt das eine starke Vereinfachung. Der Mensch nimmt eben viel mehr wahr, als wir meistens denken. Dazu kommen das Temperaturempfinden, das Schmerzempfinden, die Wahrnehmung von Vibrationen und die Propriozeption. Das ist die Tiefensensibilität: Du weißt, wo deine Arme und Beine sind, auch mit geschlossenen Augen. Ein Beitrag in Nature beschreibt, ein Kind ohne Propriozeption wüsste nicht einmal, dass es einen Körper hat. Dazu kommt der Gleichgewichtssinn im Innenohr. Wie viele Sinne es sind, hängt von der Zählweise ab. Schulquellen nennen fünf oder acht, andere Angaben reichen bis dreizehn. Forscher aus Oxford gehen laut einem Bericht der Pharmazeutischen Zeitung sogar von zweiundzwanzig bis dreiunddreißig aus, das ist aber umstritten. Hier die versprochene Antwort: Es sind mehr als fünf, die genaue Zahl ist Definitionssache. Welchen Sinn vergisst du am häufigsten?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "NUR FÜNF SINNE?",
+   "emoji": "🧠",
+   "hl": "FÜNF"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.06,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Wie viele es sind",
+    "Was die Schule weglässt"
+   ]
+  },
+  {
+   "type": "foto",
+   "image": "IMG020",
+   "at": "^sehen$",
+   "fallback": 0.1,
+   "caption": "SEHEN, HÖREN, RIECHEN",
+   "hl": "SEHEN"
+  },
+  {
+   "type": "hook",
+   "text": "STARKE VEREINFACHUNG",
+   "emoji": "📚",
+   "hl": "VEREINFACHUNG",
+   "at": "^vereinfachung$",
+   "fallback": 0.22
+  },
+  {
+   "type": "karten",
+   "at": "^dazu$",
+   "fallback": 0.27,
+   "title": "DAZU KOMMEN:",
+   "items": [
+    "Temperatur",
+    "Schmerz",
+    "Vibration",
+    "Propriozeption"
+   ]
+  },
+  {
+   "type": "hook",
+   "text": "WO SIND MEINE ARME?",
+   "emoji": "🙈",
+   "hl": "ARME",
+   "at": "^tiefensensibilität$",
+   "fallback": 0.4
+  },
+  {
+   "type": "hook",
+   "text": "OHNE: KEIN KÖRPERGEFÜHL",
+   "emoji": "👤",
+   "hl": "KÖRPERGEFÜHL",
+   "at": "^nature$",
+   "fallback": 0.5
+  },
+  {
+   "type": "foto",
+   "image": "IMG021",
+   "at": "^gleichgewichtssinn$",
+   "fallback": 0.58,
+   "caption": "GLEICHGEWICHT: INNENOHR",
+   "hl": "INNENOHR"
+  },
+  {
+   "type": "zahl",
+   "at": "^schulquellen$",
+   "fallback": 0.66,
+   "value": 8,
+   "decimals": 0,
+   "static": true,
+   "text": "5 bis 13",
+   "unit": "SINNE JE NACH ZÄHLWEISE",
+   "label": "Schulquellen: 5 oder 8, andere bis 13"
+  },
+  {
+   "type": "zahl",
+   "at": "^oxford$",
+   "fallback": 0.74,
+   "value": 33,
+   "decimals": 0,
+   "static": true,
+   "text": "22-33",
+   "unit": "SINNE (UMSTRITTEN)",
+   "label": "Oxford, laut Pharmazeutischer Zeitung"
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.88,
+   "title": "DIE ANTWORT",
+   "items": [
+    "Mehr als fünf",
+    "Zahl: Definitionssache"
+   ]
+  },
+  {
+   "type": "frage",
+   "at": "^welchen$",
+   "fallback": 0.97,
+   "text": "WELCHEN SINN VERGISST DU?",
+   "options": [
+    "GLEICHGEWICHT",
+    "SCHMERZ",
+    "KÖRPERGEFÜHL"
+   ]
+  }
+ ]
+}

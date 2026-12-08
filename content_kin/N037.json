@@ -1,0 +1,161 @@
+{
+ "id": "N037",
+ "topic": "Was wäre, wenn die Sonne verschwindet (web.de, BASF, Discovery, IFLScience)",
+ "hook_type": "Was-wäre-wenn",
+ "group": "kin-wasseiwenn",
+ "theme": "neon",
+ "music": "wissen",
+ "tts": "piper",
+ "hl": "sonne|\\d",
+ "title_tiktok": "Was wäre, wenn die Sonne plötzlich verschwindet? ☀️",
+ "title_youtube": "Was wäre, wenn die Sonne verschwindet? Die ersten 8 Minuten #shorts",
+ "text_tiktok": "Wie lange würdest du durchhalten? Schreib es in die Kommentare 👇 #waswärewenn #sonne #weltraum #wissen #fürdich",
+ "text_youtube": "Acht Minuten und zwanzig Sekunden würde man nichts merken, so lange braucht Licht und Schwerkraft von der Sonne zur Erde. Danach wäre es dauerhaft Nacht und schnell sehr kalt. Die Temperaturangaben sind grobe Schätzungen, die Quellen weichen ab. Wie lange würdest du durchhalten? 👇\n\nQuellen: web.de, BASF, Discovery, IFLScience. Stimme und Grafiken mit KI erstellt.\n\n#shorts #waswärewenn #sonne #weltraum #wusstestdu",
+ "sources": [
+  "https://web.de/magazine/wissen/weltraum/sonnenfinsternis-leben-sonne-17662594",
+  "https://personal-care.basf.com/core-competencies/all-about-sun/sunlight/earth-s-fate-without-sun",
+  "https://www.discovery.com/science/What-Would-Happen-If-the-Sun-Disappeared",
+  "https://www.iflscience.com/if-the-sun-suddenly-vanished-it-would-take-earth-8-minutes-and-20-seconds-before-feeling-any-change-83514"
+ ],
+ "script": "Was wäre, wenn die Sonne plötzlich verschwindet? Am Ende sage ich dir, wann du es zuerst merken würdest. Das klingt wie Science-Fiction, aber die Physik dahinter ist recht klar. Schauen wir uns Schritt für Schritt an, was passieren würde. Die ersten acht Minuten und zwanzig Sekunden würdest du gar nichts merken. So lange braucht das Licht von der Sonne zur Erde. Auch die Schwerkraft breitet sich nur mit Lichtgeschwindigkeit aus. Die Erde würde also noch genau so lange ihre gewohnte Bahn ziehen. Dann fliegt sie geradeaus davon, mit etwa dreißig Kilometern pro Sekunde. Es wäre dauerhaft Nacht, nur Sterne würden leuchten. Die Photosynthese würde enden, aber der Sauerstoff reicht nach einem Beitrag von BASF für mehrere tausend Jahre. Kälter wird es schnell. Laut web.de fällt die Durchschnittstemperatur binnen einer Woche auf den Gefrierpunkt. Nach einem Jahr wären es etwa minus fünfundsiebzig Grad, eine grobe Schätzung. Die Ozeane würden zufrieren. Leben könnte sich in der Tiefsee noch lange halten. Hier die versprochene Antwort: Acht Minuten und zwanzig Sekunden lang würdest du gar nichts merken. Wie lange würdest du durchhalten?",
+ "scenes": [
+  {
+   "type": "hook",
+   "text": "SONNE WEG: WAS PASSIERT?",
+   "emoji": "☀️",
+   "hl": "PASSIERT"
+  },
+  {
+   "type": "karten",
+   "at": "^am$",
+   "fallback": 0.06,
+   "title": "VERSPROCHEN:",
+   "items": [
+    "Wann du es merkst",
+    "Was danach kommt"
+   ]
+  },
+  {
+   "type": "foto",
+   "image": "IMG018",
+   "at": "^ersten$",
+   "fallback": 0.1,
+   "caption": "8 MINUTEN 20 SEKUNDEN",
+   "hl": "8"
+  },
+  {
+   "type": "zahl",
+   "at": "^braucht$",
+   "fallback": 0.17,
+   "value": 500,
+   "decimals": 0,
+   "static": true,
+   "text": "8:20",
+   "unit": "MINUTEN BIS ZUR ERDE",
+   "label": "so lange braucht das Sonnenlicht"
+  },
+  {
+   "type": "hook",
+   "text": "SCHWERKRAFT: GLEICH SCHNELL",
+   "emoji": "🌍",
+   "hl": "GLEICH",
+   "at": "^schwerkraft$",
+   "fallback": 0.25
+  },
+  {
+   "type": "hook",
+   "text": "DANN: GERADEAUS DAVON",
+   "emoji": "🚀",
+   "hl": "GERADEAUS",
+   "at": "^geradeaus$",
+   "fallback": 0.34
+  },
+  {
+   "type": "zahl",
+   "at": "^dreißig$",
+   "fallback": 0.38,
+   "value": 30,
+   "decimals": 0,
+   "static": true,
+   "text": "30 km/s",
+   "unit": "DIE ERDE FLIEGT WEITER",
+   "label": "mit der gewohnten Geschwindigkeit"
+  },
+  {
+   "type": "foto",
+   "image": "IMG019",
+   "at": "^dauerhaft$",
+   "fallback": 0.46,
+   "caption": "DAUERHAFT NACHT",
+   "hl": "NACHT"
+  },
+  {
+   "type": "hook",
+   "text": "SAUERSTOFF: TAUSENDE JAHRE",
+   "emoji": "💨",
+   "hl": "TAUSENDE",
+   "at": "^sauerstoff$",
+   "fallback": 0.55
+  },
+  {
+   "type": "hook",
+   "text": "KÄLTER WIRD ES SCHNELL",
+   "emoji": "🥶",
+   "hl": "SCHNELL",
+   "at": "^kälter$",
+   "fallback": 0.63
+  },
+  {
+   "type": "zahl",
+   "at": "^binnen$",
+   "fallback": 0.69,
+   "value": 7,
+   "decimals": 0,
+   "static": true,
+   "text": "7 Tage",
+   "unit": "BIS ZUM GEFRIERPUNKT",
+   "label": "Durchschnitt laut web.de"
+  },
+  {
+   "type": "zahl",
+   "at": "^fünfundsiebzig$",
+   "fallback": 0.76,
+   "value": -75,
+   "decimals": 0,
+   "static": true,
+   "text": "-75 °C",
+   "unit": "NACH EINEM JAHR (SCHÄTZUNG)",
+   "label": "grober Richtwert, Quellen weichen ab"
+  },
+  {
+   "type": "hook",
+   "text": "OZEANE FRIEREN ZU",
+   "emoji": "🧊",
+   "hl": "ZU",
+   "at": "^ozeane$",
+   "fallback": 0.82
+  },
+  {
+   "type": "karten",
+   "at": "^hier$",
+   "fallback": 0.9,
+   "title": "DIE ANTWORT",
+   "items": [
+    "8 Minuten 20: nichts",
+    "Dann dauerhaft Nacht",
+    "Danach Kälte"
+   ]
+  },
+  {
+   "type": "frage",
+   "at": "^durchhalten$",
+   "fallback": 0.97,
+   "text": "WIE LANGE HÄLTST DU DURCH?",
+   "options": [
+    "1 WOCHE",
+    "1 JAHR",
+    "LÄNGER"
+   ]
+  }
+ ]
+}
