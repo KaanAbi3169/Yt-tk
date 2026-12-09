@@ -1,329 +1,399 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "rising": [
     {
       "title": "Sachsen-Anhalt",
-      "views": 9139,
-      "avg_before": 2232,
-      "ratio": 4.1
+      "views": 132615,
+      "avg_before": 3363,
+      "ratio": 39.4
     },
     {
       "title": "Landtagswahl in Sachsen-Anhalt 2026",
-      "views": 6768,
-      "avg_before": 1791,
-      "ratio": 3.8
+      "views": 37325,
+      "avg_before": 2604,
+      "ratio": 14.3
+    },
+    {
+      "title": "Alternative für Deutschland",
+      "views": 16003,
+      "avg_before": 1210,
+      "ratio": 13.2
+    },
+    {
+      "title": "Thüringen",
+      "views": 8351,
+      "avg_before": 1153,
+      "ratio": 7.2
+    },
+    {
+      "title": "Niedersachsen",
+      "views": 5301,
+      "avg_before": 1262,
+      "ratio": 4.2
+    },
+    {
+      "title": "Bayern",
+      "views": 5809,
+      "avg_before": 1554,
+      "ratio": 3.7
     }
   ],
   "new": [
     {
-      "title": "Ein Ticket zur Bescherung",
-      "views": 33448
+      "title": "Kabinett Siegmund",
+      "views": 111790
+    },
+    {
+      "title": "Tangermünde",
+      "views": 23036
+    },
+    {
+      "title": "Ministerpräsident des Landes Sachsen-Anhalt",
+      "views": 21173
+    },
+    {
+      "title": "Die Prinzen",
+      "views": 18848
+    },
+    {
+      "title": "Ministerpräsident",
+      "views": 11819
+    },
+    {
+      "title": "Landesregierung von Sachsen-Anhalt",
+      "views": 11699
+    },
+    {
+      "title": "Wriezen",
+      "views": 10761
+    },
+    {
+      "title": "Kabinett Schulze",
+      "views": 10495
+    },
+    {
+      "title": "Havelberg",
+      "views": 9614
+    },
+    {
+      "title": "Japanische Invasion Südostasiens",
+      "views": 9603
     },
     {
       "title": "764 (Netzwerk)",
-      "views": 17484
+      "views": 9041
     },
     {
-      "title": "Etowah County",
-      "views": 14373
+      "title": "Basfia succiniciproducens",
+      "views": 8194
     },
     {
-      "title": "Quincunx (Muster)",
-      "views": 13058
+      "title": "Sachsen",
+      "views": 8114
     },
     {
-      "title": "(1) Ceres",
-      "views": 10921
+      "title": "Sekundarschule Comenius Stendal",
+      "views": 6760
     },
     {
-      "title": "Teshima Art Museum",
-      "views": 9256
+      "title": "Heimattreue Deutsche Jugend",
+      "views": 6721
     },
     {
-      "title": "Quincunx",
-      "views": 9156
+      "title": "Phoenix (Fernsehsender)",
+      "views": 6355
+    },
+    {
+      "title": "AfD Sachsen-Anhalt",
+      "views": 6289
+    },
+    {
+      "title": "Eagles",
+      "views": 6232
+    },
+    {
+      "title": "Baizuo",
+      "views": 5711
     },
     {
       "title": "Klinefelter-Syndrom",
-      "views": 8403
+      "views": 5702
     },
     {
-      "title": "Angriff auf Pearl Harbor",
-      "views": 7690
+      "title": "Cornelia Froboess/Diskografie",
+      "views": 5349
     },
     {
-      "title": "Methode der kleinsten Quadrate",
-      "views": 7273
+      "title": "Nancy Grace Roman Space Telescope",
+      "views": 5321
     },
     {
-      "title": "Golden Globe Awards 2027",
-      "views": 6901
+      "title": "Endlich Gardasee!",
+      "views": 5314
     },
     {
-      "title": "I.G. Farben",
-      "views": 6879
+      "title": "Treffen von Rechtsextremisten in Potsdam 2023",
+      "views": 5227
     },
     {
-      "title": "Ihr kriegt uns nie mehr klein",
-      "views": 6361
-    },
-    {
-      "title": "Malaysia-Airlines-Flug 370",
-      "views": 6248
-    },
-    {
-      "title": "Schloss Kaibitz",
-      "views": 5303
+      "title": "Berliner Zeitung",
+      "views": 5205
     }
   ],
   "evergreen": [
     {
-      "title": "Tokio Hotel",
-      "avg": 14921
+      "title": "Sachsen-Anhalt",
+      "avg": 19520
     },
     {
-      "title": "Parlamentswahl in Spanien 2026",
-      "avg": 7865
+      "title": "Tokio Hotel",
+      "avg": 15351
     },
     {
       "title": "James Bond",
-      "avg": 7630
+      "avg": 8166
     },
     {
       "title": "Deutschland",
-      "avg": 7453
-    },
-    {
-      "title": "Riemannsche Vermutung",
-      "avg": 6069
-    },
-    {
-      "title": "ChatGPT",
-      "avg": 5951
-    },
-    {
-      "title": "Steirerbiest",
-      "avg": 5846
-    },
-    {
-      "title": "Krampus",
-      "avg": 5511
-    },
-    {
-      "title": "Schachweltmeisterschaft 2026",
-      "avg": 4674
-    },
-    {
-      "title": "Xnxx.com",
-      "avg": 4652
-    },
-    {
-      "title": "US5",
-      "avg": 4449
-    },
-    {
-      "title": "ZDF",
-      "avg": 4437
-    },
-    {
-      "title": "Periodensystem",
-      "avg": 3489
-    },
-    {
-      "title": "ARD",
-      "avg": 3182
-    },
-    {
-      "title": "Sachsen-Anhalt",
-      "avg": 3095
-    },
-    {
-      "title": "Vereinigte Staaten",
-      "avg": 3063
-    },
-    {
-      "title": "YouTube",
-      "avg": 2926
-    },
-    {
-      "title": "Russland",
-      "avg": 2611
-    },
-    {
-      "title": "Die Tribute von Panem",
-      "avg": 2583
-    },
-    {
-      "title": "Berlin",
-      "avg": 2540
-    },
-    {
-      "title": "Österreich",
-      "avg": 2535
-    },
-    {
-      "title": "Estland",
-      "avg": 2514
-    },
-    {
-      "title": "Theranos",
-      "avg": 2470
+      "avg": 7727
     },
     {
       "title": "Landtagswahl in Sachsen-Anhalt 2026",
-      "avg": 2413
+      "avg": 6944
+    },
+    {
+      "title": "Krampus",
+      "avg": 5562
+    },
+    {
+      "title": "ChatGPT",
+      "avg": 5322
+    },
+    {
+      "title": "Riemannsche Vermutung",
+      "avg": 5288
+    },
+    {
+      "title": "Schachweltmeisterschaft 2026",
+      "avg": 4826
+    },
+    {
+      "title": "Xnxx.com",
+      "avg": 4696
+    },
+    {
+      "title": "ZDF",
+      "avg": 4529
+    },
+    {
+      "title": "US5",
+      "avg": 4112
+    },
+    {
+      "title": "ARD",
+      "avg": 3673
+    },
+    {
+      "title": "Periodensystem",
+      "avg": 3476
+    },
+    {
+      "title": "Alternative für Deutschland",
+      "avg": 3059
+    },
+    {
+      "title": "Vereinigte Staaten",
+      "avg": 3029
+    },
+    {
+      "title": "YouTube",
+      "avg": 2955
+    },
+    {
+      "title": "Berlin",
+      "avg": 2871
+    },
+    {
+      "title": "Russland",
+      "avg": 2668
+    },
+    {
+      "title": "Theranos",
+      "avg": 2539
+    },
+    {
+      "title": "Österreich",
+      "avg": 2524
+    },
+    {
+      "title": "Die Tribute von Panem",
+      "avg": 2278
     },
     {
       "title": "Schweiz",
-      "avg": 2325
+      "avg": 2268
+    },
+    {
+      "title": "Penis des Menschen",
+      "avg": 2227
+    },
+    {
+      "title": "Thüringen",
+      "avg": 2181
     }
   ],
-  "blocked": 10,
+  "blocked": 9,
   "days": 8,
-  "people_removed": 143,
+  "people_removed": 180,
   "youtube": [
     {
       "title": "2TON x FATLINDA - DOPAMINE",
       "channel": "2TONoffical",
-      "views": 1768320,
+      "views": 2164638,
       "category": "10"
     },
     {
-      "title": "SPIDER-MAN: Beyond the Spider-Verse Trailer German Deutsch (2027)",
-      "channel": "KinoCheck",
-      "views": 251756,
-      "category": "24"
-    },
-    {
-      "title": "I Explored Beyond the Minecraft Nether",
-      "channel": "Wemmbu",
-      "views": 10253609,
-      "category": "20"
-    },
-    {
-      "title": "Meda ft.Lori - Boma ni zile",
-      "channel": "MEDA",
-      "views": 945966,
-      "category": "10"
-    },
-    {
-      "title": "Star Wars: Starfighter | Teaser Trailer | In Theaters May 28, 2027",
-      "channel": "Star Wars",
-      "views": 22830593,
+      "title": "Harry Potter and the Philosopher’s Stone | Official Final Trailer | HBO Max",
+      "channel": "HBO Max",
+      "views": 6740766,
       "category": "24"
     },
     {
       "title": "GTA 6 Without Breaking Any Laws!",
       "channel": "MrBeast Gaming",
-      "views": 44776461,
+      "views": 49764003,
       "category": "20"
     },
     {
       "title": "N’MEKE E MEDINE  |  Adem Ramadani ",
       "channel": "Adem Ramadani",
-      "views": 379613,
+      "views": 457947,
       "category": "10"
     },
     {
-      "title": "Marvel’s Iron Man | Official Reveal Trailer",
+      "title": "Avengers: Doomsday | In Theaters December 18",
       "channel": "Marvel Entertainment",
-      "views": 20371485,
+      "views": 6303051,
       "category": "24"
     },
     {
-      "title": "😍🏆ROAD to TOP 1 Gold PYRAMIDE?! - XXXXL Pyramide in GOLD bauen! - How they build the Pyradmids",
-      "channel": "Trymacs",
-      "views": 536336,
+      "title": "I Explored Beyond the Minecraft Nether",
+      "channel": "Wemmbu",
+      "views": 11162644,
+      "category": "20"
+    },
+    {
+      "title": "Meda ft.Lori - Boma ni zile",
+      "channel": "MEDA",
+      "views": 1060869,
+      "category": "10"
+    },
+    {
+      "title": "SPIDER-MAN: Beyond the Spider-Verse Trailer German Deutsch (2027)",
+      "channel": "KinoCheck",
+      "views": 345815,
+      "category": "24"
+    },
+    {
+      "title": "Protecting the Tomb of the Minecraft Mafia",
+      "channel": "FlameFrags",
+      "views": 6028308,
       "category": "20"
     },
     {
       "title": "Bujar Mustafa - Zinxhiri",
       "channel": "BM Official",
-      "views": 2517149,
+      "views": 2640639,
       "category": "10"
     },
     {
-      "title": "SPIDER-MAN : BEYOND THE SPIDER-VERSE Bande Annonce VF (2027)",
-      "channel": "FilmsActu",
-      "views": 430299,
-      "category": "1"
+      "title": "Star Wars: Starfighter | Teaser Trailer | In Theaters May 28, 2027",
+      "channel": "Star Wars",
+      "views": 22978154,
+      "category": "24"
     },
     {
-      "title": "Protecting the Tomb of the Minecraft Mafia",
-      "channel": "FlameFrags",
-      "views": 3484986,
+      "title": "😍🏆ROAD to TOP 1 Gold PYRAMIDE?! - XXXXL Pyramide in GOLD bauen! - How they build the Pyradmids",
+      "channel": "Trymacs",
+      "views": 594977,
       "category": "20"
     },
     {
       "title": "Durim Malaj - SHEQERE (Official Music Video)",
       "channel": "Durim Malaj",
-      "views": 6134810,
+      "views": 6285868,
       "category": "10"
     },
     {
-      "title": "The Take | Official Teaser | Netflix",
-      "channel": "Netflix",
-      "views": 13866875,
+      "title": "Godzilla x Kong: Supernova | Official Teaser Trailer",
+      "channel": "Warner Bros.",
+      "views": 8431302,
       "category": "24"
     },
     {
-      "title": "ICH VERSUCHE EINE UNMÖGLICHE CHALLENGE (mal wieder...)",
-      "channel": "BastiGHG",
-      "views": 685780,
-      "category": "20"
+      "title": "HE WON! HE WON! HE WON! UNBELIEVABLE!!!!!!!!!",
+      "channel": "GothamChess",
+      "views": 1950286,
+      "category": "24"
     },
     {
       "title": "Mauvais Djo - 12 (Clip officiel)",
       "channel": "Mauvais djo",
-      "views": 4145965,
+      "views": 4428553,
       "category": "10"
     },
     {
-      "title": "Spider-Man: Beyond the Spider-Verse - Official Location Found Teaser Trailer (2027)",
-      "channel": "IGN",
-      "views": 10220044,
-      "category": "24"
+      "title": "GODZILLA X KONG : SUPERNOVA Bande Annonce VF (2027)",
+      "channel": "FilmsActu",
+      "views": 204837,
+      "category": "1"
     },
     {
-      "title": "SYRIO RASTET AUS & VERLÄSST DIE RUNDE",
-      "channel": "LUCREW",
-      "views": 328975,
-      "category": "24"
+      "title": "ICH VERSUCHE EINE UNMÖGLICHE CHALLENGE (mal wieder...)",
+      "channel": "BastiGHG",
+      "views": 711549,
+      "category": "20"
     },
     {
       "title": "FOREVER | UNTIL THE END ❤️ Kaelvar ft. Eira | Live Show Version | Nordic Love Anthem",
       "channel": "Kaelvar Ironvoice",
-      "views": 5106474,
+      "views": 5365946,
       "category": "10"
     },
     {
-      "title": "Hudson | New Hero Gameplay Trailer | Overwatch",
-      "channel": "PlayOverwatch",
-      "views": 1668446,
-      "category": "20"
+      "title": "Honest Trailers | Street Fighter (2026)",
+      "channel": "Screen Junkies",
+      "views": 591439,
+      "category": "22"
+    },
+    {
+      "title": "SYRIO RASTET AUS & VERLÄSST DIE RUNDE",
+      "channel": "LUCREW",
+      "views": 373807,
+      "category": "24"
     },
     {
       "title": "Aida Doci & Ermal Fejzullahu - Oj Shoqni (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 2871826,
+      "views": 3086228,
       "category": "24"
     },
     {
-      "title": "'Spectre 35' Update Trailer / War Thunder",
-      "channel": "War Thunder. Official channel.",
-      "views": 2749897,
-      "category": "20"
+      "title": "The Take | Official Teaser | Netflix",
+      "channel": "Netflix",
+      "views": 14110262,
+      "category": "24"
     },
     {
-      "title": "We Pitched Offensive Video Games To Strangers 2",
-      "channel": "Family Friendly",
-      "views": 3886685,
-      "category": "24"
+      "title": "♟ Chess | Salesforce FIDE World Championship 2026 | Game 12 | 🇮🇳 Gukesh D 🆚 Javokhir Sindarov  🇺🇿",
+      "channel": "FIDE chess",
+      "views": 1275963,
+      "category": "17"
     },
     {
       "title": "Lagui - ROULETTE RUSSE (Clip Officiel)",
       "channel": "Lagui",
-      "views": 3976245,
+      "views": 4138547,
       "category": "10"
     }
   ]
