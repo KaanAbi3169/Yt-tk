@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T07:53:53.615365+01:00",
+  "updated": "2026-12-09T06:02:07.558468+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -41,6 +41,20 @@
       {
         "n": 1,
         "avg": 767
+      }
+    ],
+    [
+      "topic:Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrplan, Geminiden, Sonnenwende)",
+      {
+        "n": 2,
+        "avg": 722
+      }
+    ],
+    [
+      "topic:Fiona, das Frühchen-Flusspferd: 13 kg Geburtsgewicht",
+      {
+        "n": 2,
+        "avg": 688
       }
     ],
     [
@@ -91,23 +105,16 @@
         "n": 2,
         "avg": 490
       }
-    ],
-    [
-      "topic:Mythos: Wir nutzen nur 10 Prozent des Gehirns",
-      {
-        "n": 2,
-        "avg": 490
-      }
-    ],
-    [
-      "slot:tiktok:Sat 16",
-      {
-        "n": 1,
-        "avg": 480
-      }
     ]
   ],
   "bottom": [
+    [
+      "slot:youtube:Fri 10",
+      {
+        "n": 1,
+        "avg": 107
+      }
+    ],
     [
       "slot:youtube:Wed 10",
       {
@@ -137,10 +144,10 @@
       }
     ],
     [
-      "slot:youtube:Mon 10",
+      "slot:youtube:Tue 16",
       {
         "n": 2,
-        "avg": 38
+        "avg": 35
       }
     ],
     [
@@ -170,13 +177,6 @@
         "n": 1,
         "avg": 1
       }
-    ],
-    [
-      "slot:youtube:Tue 16",
-      {
-        "n": 2,
-        "avg": 0
-      }
     ]
   ],
   "all": {
@@ -201,8 +201,8 @@
       "avg": 1
     },
     "format:wissen": {
-      "n": 55,
-      "avg": 307
+      "n": 59,
+      "avg": 336
     },
     "hook:Du machst einen Fehler": {
       "n": 6,
@@ -377,40 +377,40 @@
       "avg": 155
     },
     "slot:tiktok:Mon 10": {
-      "n": 2,
-      "avg": 258
+      "n": 3,
+      "avg": 260
     },
     "topic:Alle Handys funktionieren nur noch eine Stunde pro Tag": {
       "n": 2,
       "avg": 155
     },
     "slot:youtube:Mon 10": {
-      "n": 2,
-      "avg": 38
+      "n": 3,
+      "avg": 419
     },
     "hook:Überraschung": {
       "n": 2,
       "avg": 167
     },
     "slot:tiktok:Mon 16": {
-      "n": 2,
-      "avg": 280
+      "n": 3,
+      "avg": 284
     },
     "topic:Schneeleopard: kann nicht brüllen, Schwanz, Sprung": {
       "n": 2,
       "avg": 167
     },
     "slot:youtube:Mon 16": {
-      "n": 2,
-      "avg": 89
+      "n": 3,
+      "avg": 422
     },
     "topic:Stosslueften": {
       "n": 2,
       "avg": 238
     },
     "hook:Zahl-Schock": {
-      "n": 16,
-      "avg": 213
+      "n": 18,
+      "avg": 270
     },
     "slot:tiktok:Tue 16": {
       "n": 2,
@@ -422,7 +422,7 @@
     },
     "slot:youtube:Tue 16": {
       "n": 2,
-      "avg": 0
+      "avg": 35
     },
     "topic:Black Friday 2026: wie viel du wirklich sparst (Idealo-Auswertung)": {
       "n": 2,
@@ -478,11 +478,11 @@
     },
     "topic:Gemini und ChatGPT: je eine Milliarde Nutzer, aber nicht dieselbe Messung": {
       "n": 2,
-      "avg": 107
+      "avg": 142
     },
     "hook:Du-Hook": {
-      "n": 4,
-      "avg": 254
+      "n": 6,
+      "avg": 410
     },
     "topic:Spotify Wrapped 2026: Termin unbestätigt, Zahlen": {
       "n": 2,
@@ -515,6 +515,14 @@
     "topic:Riemannsche Vermutung: eine Million Dollar Preisgeld": {
       "n": 2,
       "avg": 283
+    },
+    "topic:Fiona, das Frühchen-Flusspferd: 13 kg Geburtsgewicht": {
+      "n": 2,
+      "avg": 688
+    },
+    "topic:Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrplan, Geminiden, Sonnenwende)": {
+      "n": 2,
+      "avg": 722
     }
   }
 }

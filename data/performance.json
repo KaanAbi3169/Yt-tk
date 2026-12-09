@@ -1166,6 +1166,14 @@
         "shares": 0,
         "watch_ms": 5560,
         "at": "2026-12-02T17:24:43.828739+01:00"
+      },
+      "7d": {
+        "views": 204,
+        "likes": 2,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 5570,
+        "at": "2026-12-09T06:02:07.550827+01:00"
       }
     },
     {
@@ -1182,6 +1190,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-12-02T17:24:43.831200+01:00"
+      },
+      "7d": {
+        "views": 70,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-09T06:02:07.552936+01:00"
       }
     },
     {
@@ -1400,6 +1414,74 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-12-08T07:53:53.604126+01:00"
+      }
+    },
+    {
+      "id": "N009",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Fiona, das Frühchen-Flusspferd: 13 kg Geburtsgewicht",
+      "hook_type": "Zahl-Schock",
+      "due": "2026-12-07T16:00:00+01:00",
+      "duration": 32.2,
+      "group": "kin-tiere",
+      "24h": {
+        "views": 210,
+        "likes": 12,
+        "comments": 1,
+        "shares": 0,
+        "watch_ms": 6230,
+        "at": "2026-12-09T06:02:07.546419+01:00"
+      }
+    },
+    {
+      "id": "N009",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Fiona, das Frühchen-Flusspferd: 13 kg Geburtsgewicht",
+      "hook_type": "Zahl-Schock",
+      "due": "2026-12-07T16:00:00+01:00",
+      "duration": 32.2,
+      "group": "kin-tiere",
+      "24h": {
+        "views": 997,
+        "likes": 18,
+        "comments": 0,
+        "at": "2026-12-09T06:02:07.548638+01:00"
+      }
+    },
+    {
+      "id": "N020",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrplan, Geminiden, Sonnenwende)",
+      "hook_type": "Du-Hook",
+      "due": "2026-12-07T10:00:00+01:00",
+      "duration": 33.2,
+      "group": "kin-saison",
+      "24h": {
+        "views": 229,
+        "likes": 7,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 7830,
+        "at": "2026-12-09T06:02:07.555075+01:00"
+      }
+    },
+    {
+      "id": "N020",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrplan, Geminiden, Sonnenwende)",
+      "hook_type": "Du-Hook",
+      "due": "2026-12-07T10:00:00+01:00",
+      "duration": 33.2,
+      "group": "kin-saison",
+      "24h": {
+        "views": 1080,
+        "likes": 20,
+        "comments": 0,
+        "at": "2026-12-09T06:02:07.557475+01:00"
       }
     }
   ]
