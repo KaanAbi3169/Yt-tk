@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "videos": [
     {
       "yt_id": "BibnA5CKqjE",
@@ -72,6 +72,16 @@
       "avg_pct": 48.1
     },
     {
+      "yt_id": "HmXWFwBOb9I",
+      "id": "N008",
+      "format": "wissen",
+      "hook": "Quiz",
+      "title": "Quiz: Wie viel Preisgeld gibt es für die Riemannsche Vermutung? 🧮 #shorts",
+      "views": 272,
+      "avg_s": 12.0,
+      "avg_pct": 31.9
+    },
+    {
       "yt_id": "r7IRIx8sKhM",
       "id": "W003",
       "format": "wissen",
@@ -127,9 +137,9 @@
       "format": "wissen",
       "hook": "Zahl-Schock",
       "title": "Geminiden 2026: Wann und wie viele Sternschnuppen? (13./14. Dezember) #shorts",
-      "views": 97,
+      "views": 105,
       "avg_s": 24.0,
-      "avg_pct": 65.4
+      "avg_pct": 65.2
     },
     {
       "yt_id": "Xq0z4czxIjI",
@@ -212,6 +222,16 @@
       "avg_pct": 36.5
     },
     {
+      "yt_id": "xahvW19OXug",
+      "id": "N019",
+      "format": "wissen",
+      "hook": "Du-Hook",
+      "title": "Bahn 2027: Fernverkehr bleibt vorerst gleich teuer (Fahrplanwechsel) #shorts",
+      "views": 42,
+      "avg_s": 14.0,
+      "avg_pct": 31.9
+    },
+    {
       "yt_id": "uX5CWBsnF20",
       "id": "X003",
       "format": "waswaerewenn",
@@ -220,16 +240,6 @@
       "views": 40,
       "avg_s": 15.0,
       "avg_pct": 38.9
-    },
-    {
-      "yt_id": "xahvW19OXug",
-      "id": "N019",
-      "format": "wissen",
-      "hook": "Du-Hook",
-      "title": "Bahn 2027: Fernverkehr bleibt vorerst gleich teuer (Fahrplanwechsel) #shorts",
-      "views": 38,
-      "avg_s": 14.0,
-      "avg_pct": 31.9
     },
     {
       "yt_id": "hPe3UuBCZ6Y",
@@ -242,12 +252,22 @@
       "avg_pct": 68.0
     },
     {
+      "yt_id": "9mh8mQ_esDo",
+      "id": "E006",
+      "format": "lang",
+      "hook": "Kinetic-Doku Alltag",
+      "title": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)",
+      "views": 34,
+      "avg_s": 321.0,
+      "avg_pct": 47.9
+    },
+    {
       "yt_id": "WwV00e-HCbc",
       "id": "N011",
       "format": "wissen",
       "hook": "Du machst einen Fehler",
       "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
-      "views": 32,
+      "views": 33,
       "avg_s": 48.0,
       "avg_pct": 131.5
     },
@@ -280,16 +300,6 @@
       "views": 29,
       "avg_s": 12.0,
       "avg_pct": 39.5
-    },
-    {
-      "yt_id": "9mh8mQ_esDo",
-      "id": "E006",
-      "format": "lang",
-      "hook": "Kinetic-Doku Alltag",
-      "title": "Das ändert sich 2027: Mindestlohn, Deutschlandticket, Steuern und mehr (alle Zahlen)",
-      "views": 28,
-      "avg_s": 299.0,
-      "avg_pct": 44.6
     },
     {
       "yt_id": "8QFcEvyX8BM",
@@ -377,9 +387,19 @@
       "format": "lang",
       "hook": "Kinetic-Doku Saison",
       "title": "Weihnachten in Zahlen: Baum, Markt, Glühwein, Geschenke und Adventskranz",
-      "views": 8,
-      "avg_s": 100.0,
-      "avg_pct": 14.2
+      "views": 9,
+      "avg_s": 91.0,
+      "avg_pct": 13.0
+    },
+    {
+      "yt_id": "ngkOvJVIy4Y",
+      "id": "N007",
+      "format": "wissen",
+      "hook": "Mythos aufdecken",
+      "title": "Schadet nächtliches Laden deinem Handy-Akku? Das sagen die Ratgeber #shorts",
+      "views": 6,
+      "avg_s": 19.0,
+      "avg_pct": 43.9
     },
     {
       "yt_id": "31KmU-6CMqs",
@@ -400,6 +420,16 @@
       "views": 3,
       "avg_s": 0.0,
       "avg_pct": 0.0
+    },
+    {
+      "yt_id": "Xs6T7Z0GDcQ",
+      "id": "E004",
+      "format": "lang",
+      "hook": "Kinetic-Doku KI",
+      "title": "KI-Chatbots in Zahlen: Wer hat wirklich wie viele Nutzer? (ChatGPT, Gemini, Claude)",
+      "views": 3,
+      "avg_s": 39.0,
+      "avg_pct": 5.4
     },
     {
       "yt_id": "vt7UasBfnQc",
@@ -442,16 +472,6 @@
       "avg_pct": 0.0
     },
     {
-      "yt_id": "Xs6T7Z0GDcQ",
-      "id": "E004",
-      "format": "lang",
-      "hook": "Kinetic-Doku KI",
-      "title": "KI-Chatbots in Zahlen: Wer hat wirklich wie viele Nutzer? (ChatGPT, Gemini, Claude)",
-      "views": 2,
-      "avg_s": 39.0,
-      "avg_pct": 5.4
-    },
-    {
       "yt_id": "fp1uKQaiFuw",
       "id": "–",
       "format": "–",
@@ -460,16 +480,6 @@
       "views": 2,
       "avg_s": 6.0,
       "avg_pct": 9.7
-    },
-    {
-      "yt_id": "ngkOvJVIy4Y",
-      "id": "N007",
-      "format": "wissen",
-      "hook": "Mythos aufdecken",
-      "title": "Schadet nächtliches Laden deinem Handy-Akku? Das sagen die Ratgeber #shorts",
-      "views": 2,
-      "avg_s": 35.0,
-      "avg_pct": 78.0
     },
     {
       "yt_id": "o-o69fu5XBA",
