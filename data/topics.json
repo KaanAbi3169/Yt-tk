@@ -1,1028 +1,1105 @@
 {
- "date": "2026-12-08",
- "test_share": 0.3,
- "slots_14d": {
-  "proven": 20,
-  "test": 8
- },
- "groups": [
-  {
-   "group": "wissen",
-   "n": 2,
-   "avg": 870
-  },
-  {
-   "group": "gta-news",
-   "n": 2,
-   "avg": 578
-  },
-  {
-   "group": "mythos",
-   "n": 6,
-   "avg": 536
-  },
-  {
-   "group": "3d-mythos",
-   "n": 2,
-   "avg": 490
-  },
-  {
-   "group": "horror",
-   "n": 2,
-   "avg": 446
-  },
-  {
-   "group": "waswaerewenn",
-   "n": 2,
-   "avg": 422
-  },
-  {
-   "group": "koerper",
-   "n": 2,
-   "avg": 407
-  },
-  {
-   "group": "physik-test",
-   "n": 1,
-   "avg": 329
-  },
-  {
-   "group": "kin-space",
-   "n": 2,
-   "avg": 320
-  },
-  {
-   "group": "kin-gaming",
-   "n": 4,
-   "avg": 310
-  },
-  {
-   "group": "kin-alltag",
-   "n": 2,
-   "avg": 306
-  },
-  {
-   "group": "was-waere-wenn-test",
-   "n": 4,
-   "avg": 301
-  },
-  {
-   "group": "3d-wissen",
-   "n": 6,
-   "avg": 245
-  },
-  {
-   "group": "kin-tech",
-   "n": 4,
-   "avg": 244
-  },
-  {
-   "group": "winter",
-   "n": 2,
-   "avg": 238
-  },
-  {
-   "group": "kin-musik",
-   "n": 2,
-   "avg": 167
-  },
-  {
-   "group": "kin-weltraum",
-   "n": 4,
-   "avg": 152
-  },
-  {
-   "group": "kin-saison",
-   "n": 6,
-   "avg": 148
-  },
-  {
-   "group": "kin-spar",
-   "n": 2,
-   "avg": 140
-  },
-  {
-   "group": "kin-news",
-   "n": 2,
-   "avg": 140
-  },
-  {
-   "group": "kin-ki",
-   "n": 2,
-   "avg": 107
-  }
- ],
- "open": 60,
- "items": [
-  {
-   "title": "Sojus (Rakete)",
-   "signal": "neu in den Top 1000 mit 13150 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-29",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "gut"
-  },
-  {
-   "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
-   "signal": "eigener Bestwert 1030 Aufrufe (W002)",
-   "kind": "fortsetzung",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "eigene-zahlen",
-   "fit": "gut"
-  },
-  {
-   "title": "Teil 2 zu: Tomaten gehören nicht in den Kühlschrank (Aroma-Gene, Textur, Ethylen)",
-   "signal": "eigener Bestwert 913 Aufrufe (W001)",
-   "kind": "fortsetzung",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "eigene-zahlen",
-   "fit": "gut"
-  },
-  {
-   "title": "Teil 2 zu: 24 Stunden jede Lüge als Piepen hören – Twist: man piept selbst",
-   "signal": "eigener Bestwert 793 Aufrufe (X001)",
-   "kind": "fortsetzung",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "eigene-zahlen",
-   "fit": "gut"
-  },
-  {
-   "title": "Schwarzhai",
-   "signal": "neu in den Top 1000 mit 11909 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-07",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "gut"
-  },
-  {
-   "title": "Hodgkin-Lymphom",
-   "signal": "neu in den Top 1000 mit 28059 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-24",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Mama ist die Best(i)e",
-   "signal": "neu in den Top 1000 mit 18022 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-24",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Bischofsbasilika von Philippopolis",
-   "signal": "neu in den Top 1000 mit 10657 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-24",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Projekt 20380",
-   "signal": "neu in den Top 1000 mit 10511 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-24",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Der talentierte Mr. F.",
-   "signal": "neu in den Top 1000 mit 17972 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-25",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Molybdän",
-   "signal": "neu in den Top 1000 mit 17657 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-25",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "St. Kilda (Schottland)",
-   "signal": "neu in den Top 1000 mit 17546 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-25",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Reichsverweser (Ungarn)",
-   "signal": "neu in den Top 1000 mit 13915 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-25",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Thanksgiving",
-   "signal": "Wikipedia-Aufrufe 5849 gestern, Faktor 3.9 gegen Schnitt 1483",
-   "kind": "steigend",
-   "added": "2026-11-26",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Chamäleon (2026)",
-   "signal": "neu in den Top 1000 mit 42416 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-26",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Wieslauftalbahn",
-   "signal": "neu in den Top 1000 mit 15081 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-26",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "The Band",
-   "signal": "neu in den Top 1000 mit 10674 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-26",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Kasachstan",
-   "signal": "Wikipedia-Aufrufe 5555 gestern, Faktor 5.3 gegen Schnitt 1054",
-   "kind": "steigend",
-   "added": "2026-11-27",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Azadi und Kulina",
-   "signal": "Wikipedia-Schnitt 5270 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-11-27",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Duran Duran",
-   "signal": "neu in den Top 1000 mit 21344 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-27",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Dianjunus rex",
-   "signal": "neu in den Top 1000 mit 11799 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-27",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "24 Türchen zu dir",
-   "signal": "neu in den Top 1000 mit 22727 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-28",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Frauenstraflager Flußbach",
-   "signal": "neu in den Top 1000 mit 13692 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-28",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Atze Schröder",
-   "signal": "neu in den Top 1000 mit 13250 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-28",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Crossair-Flug 3597",
-   "signal": "Wikipedia-Schnitt 7183 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-11-29",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Suhl",
-   "signal": "neu in den Top 1000 mit 16822 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-29",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Single Bells",
-   "signal": "neu in den Top 1000 mit 10367 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-29",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Parlamentswahl in Spanien 2026",
-   "signal": "Wikipedia-Aufrufe 27388 gestern, Faktor 22.2 gegen Schnitt 1233",
-   "kind": "steigend",
-   "added": "2026-11-30",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "The Beach Boys",
-   "signal": "neu in den Top 1000 mit 26390 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-30",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Wenn das Licht gefriert",
-   "signal": "neu in den Top 1000 mit 12887 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-30",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Sausage Dog Walk",
-   "signal": "neu in den Top 1000 mit 10291 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-30",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Spuren des Bösen",
-   "signal": "Wikipedia-Schnitt 6921 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Steirerstich",
-   "signal": "Wikipedia-Schnitt 6430 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Schachweltmeisterschaft 2026",
-   "signal": "Wikipedia-Schnitt 4094 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Berkshire Hathaway",
-   "signal": "neu in den Top 1000 mit 16642 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Streifenhörnchen",
-   "signal": "neu in den Top 1000 mit 13151 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Quinoa",
-   "signal": "neu in den Top 1000 mit 11955 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "The Wipers Times",
-   "signal": "neu in den Top 1000 mit 10255 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-03",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Steirerbiest",
-   "signal": "Wikipedia-Aufrufe 27094 gestern, Faktor 10.8 gegen Schnitt 2513",
-   "kind": "steigend",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Goonen",
-   "signal": "neu in den Top 1000 mit 21603 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Gesetz zur Bewahrung der Jugend vor Schund- und Schmutzschriften",
-   "signal": "neu in den Top 1000 mit 10894 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Apfelschnecken",
-   "signal": "neu in den Top 1000 mit 10244 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Dunkerque-Klasse",
-   "signal": "neu in den Top 1000 mit 29459 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-06",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Ultranet",
-   "signal": "neu in den Top 1000 mit 16459 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-06",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Der größte Wunsch",
-   "signal": "neu in den Top 1000 mit 11711 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-06",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Krampus",
-   "signal": "Wikipedia-Aufrufe 11563 gestern, Faktor 4.0 gegen Schnitt 2868",
-   "kind": "steigend",
-   "added": "2026-12-07",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Primeros",
-   "signal": "neu in den Top 1000 mit 19507 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-07",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Chișinău",
-   "signal": "neu in den Top 1000 mit 14295 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-07",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Sachsen-Anhalt",
-   "signal": "Wikipedia-Aufrufe 9139 gestern, Faktor 4.1 gegen Schnitt 2232",
-   "kind": "steigend",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Landtagswahl in Sachsen-Anhalt 2026",
-   "signal": "Wikipedia-Aufrufe 6768 gestern, Faktor 3.8 gegen Schnitt 1791",
-   "kind": "steigend",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "US5",
-   "signal": "Wikipedia-Schnitt 4449 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Ein Ticket zur Bescherung",
-   "signal": "neu in den Top 1000 mit 33448 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "764 (Netzwerk)",
-   "signal": "neu in den Top 1000 mit 17484 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Etowah County",
-   "signal": "neu in den Top 1000 mit 14373 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "Quincunx (Muster)",
-   "signal": "neu in den Top 1000 mit 13058 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "(1) Ceres",
-   "signal": "neu in den Top 1000 mit 10921 Aufrufen",
-   "kind": "neu",
-   "added": "2026-12-08",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "pruefen"
-  },
-  {
-   "title": "ChatGPT",
-   "signal": "Wikipedia-Schnitt 7662 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "zu breit"
-  },
-  {
-   "title": "Deutschland",
-   "signal": "Wikipedia-Schnitt 7428 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "zu breit"
-  },
-  {
-   "title": "James Bond",
-   "signal": "Wikipedia-Schnitt 5030 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "zu breit"
-  },
-  {
-   "title": "ZDF",
-   "signal": "Wikipedia-Schnitt 4459 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-12-05",
-   "status": "candidate",
-   "source": "radar",
-   "fit": "zu breit"
-  },
-  {
-   "title": "Riemannsche Vermutung",
-   "signal": "neu in den Top 1000 mit 30852 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-21",
-   "status": "produced",
-   "source": "radar",
-   "fit": "gut",
-   "video": "Q002"
-  },
-  {
-   "title": "Fiona (Flusspferd)",
-   "signal": "neu in den Top 1000 mit 17723 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-21",
-   "status": "produced",
-   "source": "radar",
-   "fit": "gut",
-   "video": "V001"
-  },
-  {
-   "title": "Artemis III: Landung auf 2028 verschoben",
-   "signal": "Nachrichtenlage 26.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-26",
-   "status": "produced",
-   "video": "N012",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Black Friday und Cyber Monday 2026: HDE-Prognose",
-   "signal": "Nachrichtenlage 26.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-26",
-   "status": "produced",
-   "video": "N013",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Spotify Wrapped 2026: Termin und Zahlen",
-   "signal": "Nachrichtenlage 26.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-26",
-   "status": "produced",
-   "video": "N014",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Gemini und ChatGPT: je 1 Mrd. Nutzer, andere Messung",
-   "signal": "Nachrichtenlage 26.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-26",
-   "status": "produced",
-   "video": "N015",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Weiße Weihnachten: DWD-Chancen nach Stadt",
-   "signal": "Nachrichtenlage 27.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-27",
-   "status": "produced",
-   "video": "N016",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr -37,4 %",
-   "signal": "Nachrichtenlage 27.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-27",
-   "status": "produced",
-   "video": "N017",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Nikolaus: Schokolade pro Kopf (Destatis)",
-   "signal": "Nachrichtenlage 27.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-27",
-   "status": "produced",
-   "video": "N018",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Bahn: Fahrplanwechsel 13.12., keine Preiserhöhung im Fernverkehr",
-   "signal": "Nachrichtenlage 27.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-27",
-   "status": "produced",
-   "video": "N019",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "KI-Chatbots in Zahlen (Langvideo)",
-   "signal": "Nachrichtenlage 27.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-27",
-   "status": "produced",
-   "video": "E004",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Dezember 2026: fünf Termine",
-   "signal": "Nachrichtenlage 28.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-28",
-   "status": "produced",
-   "video": "N020",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Geminiden 13./14.12.2026",
-   "signal": "Nachrichtenlage 28.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-28",
-   "status": "produced",
-   "video": "N021",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "GTA 6: Verkaufszahlen nur geschätzt",
-   "signal": "Nachrichtenlage 28.11. (Websuche)",
-   "kind": "aktuell",
-   "added": "2026-11-28",
-   "status": "produced",
-   "video": "N022",
-   "source": "websuche",
-   "fit": "gut"
-  },
-  {
-   "title": "Mythos: 2 Liter Wasser pro Tag (DGE 1,5 Liter)",
-   "signal": "Mythos-Gruppe hat in den eigenen Zahlen den hoechsten Index (1,90, n=8)",
-   "kind": "mythos",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N026",
-   "fit": "gut"
-  },
-  {
-   "title": "Mythos: Zucker macht Kinder hyperaktiv",
-   "signal": "Mythos-Gruppe (Index 1,90, n=8), Studienlage 12 und 31 Studien",
-   "kind": "mythos",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N027",
-   "fit": "gut"
-  },
-  {
-   "title": "Kapitel-Short: SLS und Orion Kosten pro Start (aus E005)",
-   "signal": "Kapitel-Short-Maker, Quelle Langvideo E005",
-   "kind": "kapitel",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N028",
-   "fit": "gut"
-  },
-  {
-   "title": "Kapitel-Short: Chinas Mondplan (aus E005)",
-   "signal": "Kapitel-Short-Maker, Quelle Langvideo E005",
-   "kind": "kapitel",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N029",
-   "fit": "gut"
-  },
-  {
-   "title": "Kapitel-Short: Beitragsbemessungsgrenzen 2027 (aus E006)",
-   "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
-   "kind": "kapitel",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N030",
-   "fit": "gut"
-  },
-  {
-   "title": "Kapitel-Short: Kindergeld und Freibetraege 2027 (aus E006)",
-   "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
-   "kind": "kapitel",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N031",
-   "fit": "gut"
-  },
-  {
-   "title": "Kapitel-Short: Strom und CO2-Preis 2027 (aus E006)",
-   "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
-   "kind": "kapitel",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N032",
-   "fit": "gut"
-  },
-  {
-   "title": "Artemis: Wann landen Menschen wieder auf dem Mond? (Langvideo)",
-   "signal": "Nachrichtenlage 29.11. (6 Websuchen)",
-   "kind": "aktuell",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "E005",
-   "fit": "gut"
-  },
-  {
-   "title": "Das aendert sich 2027 bei deinem Geld (Langvideo, Piper-Stimme)",
-   "signal": "Termin 1.1.2027 (6 Websuchen, 12 Quellen)",
-   "kind": "termin",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "E006",
-   "fit": "gut"
-  },
-  {
-   "title": "7 Alltagsmythen im Faktencheck (Langvideo, Piper)",
-   "signal": "Gruppe mythos Index 1,90 (n=8), 5 Websuchen, 16 Quellen",
-   "kind": "mythos",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "E007",
-   "fit": "gut"
-  },
-  {
-   "title": "Mythos Goldfisch hat ein Drei-Sekunden-Gedächtnis",
-   "signal": "eigene Analyse (Mythos-Check, Gruppe kin-mythos)",
-   "kind": "eigene",
-   "added": "2026-12-01",
-   "status": "produced",
-   "source": "eigene-analyse",
-   "fit": "gut",
-   "video": "N033"
-  },
-  {
-   "title": "Was wäre, wenn der Mond verschwindet",
-   "signal": "eigene Analyse (Was-wäre-wenn, Musteranalyse 30.11.)",
-   "kind": "eigene",
-   "added": "2026-12-02",
-   "status": "produced",
-   "source": "eigene-analyse",
-   "fit": "gut",
-   "video": "N034"
-  },
-  {
-   "title": "Mythos Chamäleons passen die Farbe an jeden Hintergrund an",
-   "signal": "eigene Analyse (Mythos-Check, Gruppe kin-mythos)",
-   "kind": "eigene",
-   "added": "2026-12-04",
-   "status": "produced",
-   "source": "eigene-analyse",
-   "fit": "gut",
-   "video": "N035"
-  },
-  {
-   "title": "Periodensystem",
-   "signal": "Wikipedia-Schnitt 4177 Aufrufe pro Tag (8 Tage)",
-   "kind": "dauerbrenner",
-   "added": "2026-11-19",
-   "status": "produced",
-   "source": "radar",
-   "video": "T002",
-   "angle": "Gallium schmilzt in der Hand, Mendelejews Vorhersage (1869, 1875)"
-  },
-  {
-   "title": "Voyager 1",
-   "signal": "Wikipedia-Aufrufe 17276 gestern, Faktor 7.9 gegen Schnitt 2199",
-   "kind": "steigend",
-   "added": "2026-11-19",
-   "status": "produced",
-   "source": "radar",
-   "video": "T003",
-   "angle": "Lichttag-Meilenstein am 18.11.2026"
-  },
-  {
-   "title": "Alicella gigantea",
-   "signal": "neu in den Top 1000 mit 14224 Aufrufen",
-   "kind": "neu",
-   "added": "2026-11-19",
-   "status": "produced",
-   "source": "radar",
-   "video": "T005",
-   "angle": "größter Flohkrebs, 34 cm, 3 Ozeane, 60 % der Weltmeere"
-  },
-  {
-   "title": "Schneeleopard",
-   "signal": "neu in den Top 1000 mit 7766 Aufrufen (Radar 18.11., unter der Listenschwelle)",
-   "kind": "neu",
-   "added": "2026-11-22",
-   "status": "produced",
-   "source": "analyse",
-   "video": "T004",
-   "angle": "kann nicht brüllen, Schwanz, Sprung; erstes echtes Bild"
-  },
-  {
-   "title": "Deutschlandticket ab 1.1.2027: 66,80 Euro",
-   "signal": "Preisbeschluss Ende September 2026, Preis gilt ab 1.1.2027 (Termin in 32 Tagen)",
-   "kind": "termin",
-   "added": "2026-11-30",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N023",
-   "angle": "66,80 statt 63 Euro, erstmals Preisformel, Jobticket 63,46, Semesterticket 40,08"
-  },
-  {
-   "title": "Weihnachtsgeld 2026: 52 Prozent",
-   "signal": "Böckler/WSI-Pressemitteilung 13.11.2026, 36 026 Befragte",
-   "kind": "saison",
-   "added": "2026-11-30",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N024",
-   "angle": "nur jeder Zweite bekommt Sonderzahlung, 48 % Rechnung, Tarifvertrag öfter"
-  },
-  {
-   "title": "Mindestlohn ab 1.1.2027: 14,60 Euro",
-   "signal": "Termin in 32 Tagen (Mindestlohnkommission Juni 2025, Verordnung), ZDFheute, Ärzteblatt, Tagesspiegel, DGB",
-   "kind": "termin",
-   "added": "2026-11-30",
-   "status": "produced",
-   "source": "tageszyklus",
-   "video": "N025",
-   "angle": "+0,70 Euro, rund 5 Prozent, Monatsrechnung 120 Euro brutto (eigene Rechnung)"
-  },
-  {
-   "title": "Mythos Fledermäuse sind blind",
-   "signal": "eigene Analyse (Mythos-/Was-wäre-wenn-Format)",
-   "kind": "eigene",
-   "added": "2026-12-08",
-   "status": "produced",
-   "source": "eigene-analyse",
-   "fit": "gut",
-   "video": "N036"
-  },
-  {
-   "title": "Was wäre, wenn die Sonne verschwindet",
-   "signal": "eigene Analyse (Mythos-/Was-wäre-wenn-Format)",
-   "kind": "eigene",
-   "added": "2026-12-08",
-   "status": "produced",
-   "source": "eigene-analyse",
-   "fit": "gut",
-   "video": "N037"
-  },
-  {
-   "title": "Mythos Der Mensch hat nur fünf Sinne",
-   "signal": "eigene Analyse (Mythos-/Was-wäre-wenn-Format)",
-   "kind": "eigene",
-   "added": "2026-12-08",
-   "status": "produced",
-   "source": "eigene-analyse",
-   "fit": "gut",
-   "video": "N038"
-  }
- ]
+  "date": "2026-12-09",
+  "test_share": 0.3,
+  "slots_14d": {
+    "proven": 20,
+    "test": 8
+  },
+  "groups": [
+    {
+      "group": "wissen",
+      "n": 2,
+      "avg": 870
+    },
+    {
+      "group": "gta-news",
+      "n": 2,
+      "avg": 578
+    },
+    {
+      "group": "mythos",
+      "n": 6,
+      "avg": 536
+    },
+    {
+      "group": "3d-mythos",
+      "n": 2,
+      "avg": 490
+    },
+    {
+      "group": "horror",
+      "n": 2,
+      "avg": 446
+    },
+    {
+      "group": "waswaerewenn",
+      "n": 2,
+      "avg": 422
+    },
+    {
+      "group": "koerper",
+      "n": 2,
+      "avg": 407
+    },
+    {
+      "group": "physik-test",
+      "n": 1,
+      "avg": 329
+    },
+    {
+      "group": "kin-space",
+      "n": 2,
+      "avg": 320
+    },
+    {
+      "group": "kin-gaming",
+      "n": 4,
+      "avg": 310
+    },
+    {
+      "group": "kin-alltag",
+      "n": 2,
+      "avg": 306
+    },
+    {
+      "group": "was-waere-wenn-test",
+      "n": 4,
+      "avg": 301
+    },
+    {
+      "group": "kin-mathe",
+      "n": 2,
+      "avg": 283
+    },
+    {
+      "group": "3d-wissen",
+      "n": 6,
+      "avg": 245
+    },
+    {
+      "group": "kin-tech",
+      "n": 4,
+      "avg": 244
+    },
+    {
+      "group": "winter",
+      "n": 2,
+      "avg": 238
+    },
+    {
+      "group": "kin-musik",
+      "n": 2,
+      "avg": 202
+    },
+    {
+      "group": "kin-weltraum",
+      "n": 4,
+      "avg": 156
+    },
+    {
+      "group": "kin-saison",
+      "n": 6,
+      "avg": 148
+    },
+    {
+      "group": "kin-spar",
+      "n": 2,
+      "avg": 140
+    },
+    {
+      "group": "kin-news",
+      "n": 2,
+      "avg": 140
+    },
+    {
+      "group": "kin-ki",
+      "n": 2,
+      "avg": 107
+    }
+  ],
+  "open": 68,
+  "items": [
+    {
+      "title": "Sojus (Rakete)",
+      "signal": "neu in den Top 1000 mit 13150 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "gut"
+    },
+    {
+      "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
+      "signal": "eigener Bestwert 1030 Aufrufe (W002)",
+      "kind": "fortsetzung",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "eigene-zahlen",
+      "fit": "gut"
+    },
+    {
+      "title": "Teil 2 zu: Tomaten gehören nicht in den Kühlschrank (Aroma-Gene, Textur, Ethylen)",
+      "signal": "eigener Bestwert 913 Aufrufe (W001)",
+      "kind": "fortsetzung",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "eigene-zahlen",
+      "fit": "gut"
+    },
+    {
+      "title": "Teil 2 zu: 24 Stunden jede Lüge als Piepen hören – Twist: man piept selbst",
+      "signal": "eigener Bestwert 793 Aufrufe (X001)",
+      "kind": "fortsetzung",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "eigene-zahlen",
+      "fit": "gut"
+    },
+    {
+      "title": "Schwarzhai",
+      "signal": "neu in den Top 1000 mit 11909 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-07",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "gut"
+    },
+    {
+      "title": "Thüringen",
+      "signal": "Wikipedia-Aufrufe 8351 gestern, Faktor 7.2 gegen Schnitt 1153",
+      "kind": "steigend",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "gut"
+    },
+    {
+      "title": "Der talentierte Mr. F.",
+      "signal": "neu in den Top 1000 mit 17972 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Molybdän",
+      "signal": "neu in den Top 1000 mit 17657 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "St. Kilda (Schottland)",
+      "signal": "neu in den Top 1000 mit 17546 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Reichsverweser (Ungarn)",
+      "signal": "neu in den Top 1000 mit 13915 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Thanksgiving",
+      "signal": "Wikipedia-Aufrufe 5849 gestern, Faktor 3.9 gegen Schnitt 1483",
+      "kind": "steigend",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Chamäleon (2026)",
+      "signal": "neu in den Top 1000 mit 42416 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Wieslauftalbahn",
+      "signal": "neu in den Top 1000 mit 15081 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "The Band",
+      "signal": "neu in den Top 1000 mit 10674 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Kasachstan",
+      "signal": "Wikipedia-Aufrufe 5555 gestern, Faktor 5.3 gegen Schnitt 1054",
+      "kind": "steigend",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Azadi und Kulina",
+      "signal": "Wikipedia-Schnitt 5270 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Duran Duran",
+      "signal": "neu in den Top 1000 mit 21344 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Dianjunus rex",
+      "signal": "neu in den Top 1000 mit 11799 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-27",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "24 Türchen zu dir",
+      "signal": "neu in den Top 1000 mit 22727 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-28",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Frauenstraflager Flußbach",
+      "signal": "neu in den Top 1000 mit 13692 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-28",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Atze Schröder",
+      "signal": "neu in den Top 1000 mit 13250 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-28",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Crossair-Flug 3597",
+      "signal": "Wikipedia-Schnitt 7183 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Suhl",
+      "signal": "neu in den Top 1000 mit 16822 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Single Bells",
+      "signal": "neu in den Top 1000 mit 10367 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-29",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Parlamentswahl in Spanien 2026",
+      "signal": "Wikipedia-Aufrufe 27388 gestern, Faktor 22.2 gegen Schnitt 1233",
+      "kind": "steigend",
+      "added": "2026-11-30",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "The Beach Boys",
+      "signal": "neu in den Top 1000 mit 26390 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-30",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Wenn das Licht gefriert",
+      "signal": "neu in den Top 1000 mit 12887 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-30",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sausage Dog Walk",
+      "signal": "neu in den Top 1000 mit 10291 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-30",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Spuren des Bösen",
+      "signal": "Wikipedia-Schnitt 6921 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Steirerstich",
+      "signal": "Wikipedia-Schnitt 6430 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Schachweltmeisterschaft 2026",
+      "signal": "Wikipedia-Schnitt 4094 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Berkshire Hathaway",
+      "signal": "neu in den Top 1000 mit 16642 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Streifenhörnchen",
+      "signal": "neu in den Top 1000 mit 13151 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Quinoa",
+      "signal": "neu in den Top 1000 mit 11955 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "The Wipers Times",
+      "signal": "neu in den Top 1000 mit 10255 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-03",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Steirerbiest",
+      "signal": "Wikipedia-Aufrufe 27094 gestern, Faktor 10.8 gegen Schnitt 2513",
+      "kind": "steigend",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Goonen",
+      "signal": "neu in den Top 1000 mit 21603 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Gesetz zur Bewahrung der Jugend vor Schund- und Schmutzschriften",
+      "signal": "neu in den Top 1000 mit 10894 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Apfelschnecken",
+      "signal": "neu in den Top 1000 mit 10244 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Dunkerque-Klasse",
+      "signal": "neu in den Top 1000 mit 29459 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-06",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Ultranet",
+      "signal": "neu in den Top 1000 mit 16459 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-06",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Der größte Wunsch",
+      "signal": "neu in den Top 1000 mit 11711 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-06",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Krampus",
+      "signal": "Wikipedia-Aufrufe 11563 gestern, Faktor 4.0 gegen Schnitt 2868",
+      "kind": "steigend",
+      "added": "2026-12-07",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Primeros",
+      "signal": "neu in den Top 1000 mit 19507 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-07",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Chișinău",
+      "signal": "neu in den Top 1000 mit 14295 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-07",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sachsen-Anhalt",
+      "signal": "Wikipedia-Aufrufe 9139 gestern, Faktor 4.1 gegen Schnitt 2232",
+      "kind": "steigend",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Landtagswahl in Sachsen-Anhalt 2026",
+      "signal": "Wikipedia-Aufrufe 6768 gestern, Faktor 3.8 gegen Schnitt 1791",
+      "kind": "steigend",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "US5",
+      "signal": "Wikipedia-Schnitt 4449 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Ein Ticket zur Bescherung",
+      "signal": "neu in den Top 1000 mit 33448 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "764 (Netzwerk)",
+      "signal": "neu in den Top 1000 mit 17484 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Etowah County",
+      "signal": "neu in den Top 1000 mit 14373 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Quincunx (Muster)",
+      "signal": "neu in den Top 1000 mit 13058 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "(1) Ceres",
+      "signal": "neu in den Top 1000 mit 10921 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-08",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Alternative für Deutschland",
+      "signal": "Wikipedia-Aufrufe 16003 gestern, Faktor 13.2 gegen Schnitt 1210",
+      "kind": "steigend",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Niedersachsen",
+      "signal": "Wikipedia-Aufrufe 5301 gestern, Faktor 4.2 gegen Schnitt 1262",
+      "kind": "steigend",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Bayern",
+      "signal": "Wikipedia-Aufrufe 5809 gestern, Faktor 3.7 gegen Schnitt 1554",
+      "kind": "steigend",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Kabinett Siegmund",
+      "signal": "neu in den Top 1000 mit 111790 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Tangermünde",
+      "signal": "neu in den Top 1000 mit 23036 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Ministerpräsident des Landes Sachsen-Anhalt",
+      "signal": "neu in den Top 1000 mit 21173 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Die Prinzen",
+      "signal": "neu in den Top 1000 mit 18848 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Ministerpräsident",
+      "signal": "neu in den Top 1000 mit 11819 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Landesregierung von Sachsen-Anhalt",
+      "signal": "neu in den Top 1000 mit 11699 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Wriezen",
+      "signal": "neu in den Top 1000 mit 10761 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Kabinett Schulze",
+      "signal": "neu in den Top 1000 mit 10495 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "ChatGPT",
+      "signal": "Wikipedia-Schnitt 7662 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Deutschland",
+      "signal": "Wikipedia-Schnitt 7428 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "James Bond",
+      "signal": "Wikipedia-Schnitt 5030 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "ZDF",
+      "signal": "Wikipedia-Schnitt 4459 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Riemannsche Vermutung",
+      "signal": "neu in den Top 1000 mit 30852 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-21",
+      "status": "produced",
+      "source": "radar",
+      "fit": "gut",
+      "video": "Q002"
+    },
+    {
+      "title": "Fiona (Flusspferd)",
+      "signal": "neu in den Top 1000 mit 17723 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-21",
+      "status": "produced",
+      "source": "radar",
+      "fit": "gut",
+      "video": "V001"
+    },
+    {
+      "title": "Artemis III: Landung auf 2028 verschoben",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N012",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Black Friday und Cyber Monday 2026: HDE-Prognose",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N013",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Spotify Wrapped 2026: Termin und Zahlen",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N014",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Gemini und ChatGPT: je 1 Mrd. Nutzer, andere Messung",
+      "signal": "Nachrichtenlage 26.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-26",
+      "status": "produced",
+      "video": "N015",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Weiße Weihnachten: DWD-Chancen nach Stadt",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N016",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Switch 2: 26,35 Mio. ausgeliefert, Hardware im Halbjahr -37,4 %",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N017",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Nikolaus: Schokolade pro Kopf (Destatis)",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N018",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Bahn: Fahrplanwechsel 13.12., keine Preiserhöhung im Fernverkehr",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "N019",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "KI-Chatbots in Zahlen (Langvideo)",
+      "signal": "Nachrichtenlage 27.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-27",
+      "status": "produced",
+      "video": "E004",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Dezember 2026: fünf Termine",
+      "signal": "Nachrichtenlage 28.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-28",
+      "status": "produced",
+      "video": "N020",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Geminiden 13./14.12.2026",
+      "signal": "Nachrichtenlage 28.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-28",
+      "status": "produced",
+      "video": "N021",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "GTA 6: Verkaufszahlen nur geschätzt",
+      "signal": "Nachrichtenlage 28.11. (Websuche)",
+      "kind": "aktuell",
+      "added": "2026-11-28",
+      "status": "produced",
+      "video": "N022",
+      "source": "websuche",
+      "fit": "gut"
+    },
+    {
+      "title": "Mythos: 2 Liter Wasser pro Tag (DGE 1,5 Liter)",
+      "signal": "Mythos-Gruppe hat in den eigenen Zahlen den hoechsten Index (1,90, n=8)",
+      "kind": "mythos",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N026",
+      "fit": "gut"
+    },
+    {
+      "title": "Mythos: Zucker macht Kinder hyperaktiv",
+      "signal": "Mythos-Gruppe (Index 1,90, n=8), Studienlage 12 und 31 Studien",
+      "kind": "mythos",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N027",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: SLS und Orion Kosten pro Start (aus E005)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E005",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N028",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Chinas Mondplan (aus E005)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E005",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N029",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Beitragsbemessungsgrenzen 2027 (aus E006)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N030",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Kindergeld und Freibetraege 2027 (aus E006)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N031",
+      "fit": "gut"
+    },
+    {
+      "title": "Kapitel-Short: Strom und CO2-Preis 2027 (aus E006)",
+      "signal": "Kapitel-Short-Maker, Quelle Langvideo E006",
+      "kind": "kapitel",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N032",
+      "fit": "gut"
+    },
+    {
+      "title": "Artemis: Wann landen Menschen wieder auf dem Mond? (Langvideo)",
+      "signal": "Nachrichtenlage 29.11. (6 Websuchen)",
+      "kind": "aktuell",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "E005",
+      "fit": "gut"
+    },
+    {
+      "title": "Das aendert sich 2027 bei deinem Geld (Langvideo, Piper-Stimme)",
+      "signal": "Termin 1.1.2027 (6 Websuchen, 12 Quellen)",
+      "kind": "termin",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "E006",
+      "fit": "gut"
+    },
+    {
+      "title": "7 Alltagsmythen im Faktencheck (Langvideo, Piper)",
+      "signal": "Gruppe mythos Index 1,90 (n=8), 5 Websuchen, 16 Quellen",
+      "kind": "mythos",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "E007",
+      "fit": "gut"
+    },
+    {
+      "title": "Mythos Goldfisch hat ein Drei-Sekunden-Gedächtnis",
+      "signal": "eigene Analyse (Mythos-Check, Gruppe kin-mythos)",
+      "kind": "eigene",
+      "added": "2026-12-01",
+      "status": "produced",
+      "source": "eigene-analyse",
+      "fit": "gut",
+      "video": "N033"
+    },
+    {
+      "title": "Was wäre, wenn der Mond verschwindet",
+      "signal": "eigene Analyse (Was-wäre-wenn, Musteranalyse 30.11.)",
+      "kind": "eigene",
+      "added": "2026-12-02",
+      "status": "produced",
+      "source": "eigene-analyse",
+      "fit": "gut",
+      "video": "N034"
+    },
+    {
+      "title": "Mythos Chamäleons passen die Farbe an jeden Hintergrund an",
+      "signal": "eigene Analyse (Mythos-Check, Gruppe kin-mythos)",
+      "kind": "eigene",
+      "added": "2026-12-04",
+      "status": "produced",
+      "source": "eigene-analyse",
+      "fit": "gut",
+      "video": "N035"
+    },
+    {
+      "title": "Mythos Fledermäuse sind blind",
+      "signal": "eigene Analyse (Mythos-/Was-wäre-wenn-Format)",
+      "kind": "eigene",
+      "added": "2026-12-08",
+      "status": "produced",
+      "source": "eigene-analyse",
+      "fit": "gut",
+      "video": "N036"
+    },
+    {
+      "title": "Was wäre, wenn die Sonne verschwindet",
+      "signal": "eigene Analyse (Mythos-/Was-wäre-wenn-Format)",
+      "kind": "eigene",
+      "added": "2026-12-08",
+      "status": "produced",
+      "source": "eigene-analyse",
+      "fit": "gut",
+      "video": "N037"
+    },
+    {
+      "title": "Mythos Der Mensch hat nur fünf Sinne",
+      "signal": "eigene Analyse (Mythos-/Was-wäre-wenn-Format)",
+      "kind": "eigene",
+      "added": "2026-12-08",
+      "status": "produced",
+      "source": "eigene-analyse",
+      "fit": "gut",
+      "video": "N038"
+    },
+    {
+      "title": "Periodensystem",
+      "signal": "Wikipedia-Schnitt 4177 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-11-19",
+      "status": "produced",
+      "source": "radar",
+      "video": "T002",
+      "angle": "Gallium schmilzt in der Hand, Mendelejews Vorhersage (1869, 1875)"
+    },
+    {
+      "title": "Voyager 1",
+      "signal": "Wikipedia-Aufrufe 17276 gestern, Faktor 7.9 gegen Schnitt 2199",
+      "kind": "steigend",
+      "added": "2026-11-19",
+      "status": "produced",
+      "source": "radar",
+      "video": "T003",
+      "angle": "Lichttag-Meilenstein am 18.11.2026"
+    },
+    {
+      "title": "Alicella gigantea",
+      "signal": "neu in den Top 1000 mit 14224 Aufrufen",
+      "kind": "neu",
+      "added": "2026-11-19",
+      "status": "produced",
+      "source": "radar",
+      "video": "T005",
+      "angle": "größter Flohkrebs, 34 cm, 3 Ozeane, 60 % der Weltmeere"
+    },
+    {
+      "title": "Schneeleopard",
+      "signal": "neu in den Top 1000 mit 7766 Aufrufen (Radar 18.11., unter der Listenschwelle)",
+      "kind": "neu",
+      "added": "2026-11-22",
+      "status": "produced",
+      "source": "analyse",
+      "video": "T004",
+      "angle": "kann nicht brüllen, Schwanz, Sprung; erstes echtes Bild"
+    },
+    {
+      "title": "Deutschlandticket ab 1.1.2027: 66,80 Euro",
+      "signal": "Preisbeschluss Ende September 2026, Preis gilt ab 1.1.2027 (Termin in 32 Tagen)",
+      "kind": "termin",
+      "added": "2026-11-30",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N023",
+      "angle": "66,80 statt 63 Euro, erstmals Preisformel, Jobticket 63,46, Semesterticket 40,08"
+    },
+    {
+      "title": "Weihnachtsgeld 2026: 52 Prozent",
+      "signal": "Böckler/WSI-Pressemitteilung 13.11.2026, 36 026 Befragte",
+      "kind": "saison",
+      "added": "2026-11-30",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N024",
+      "angle": "nur jeder Zweite bekommt Sonderzahlung, 48 % Rechnung, Tarifvertrag öfter"
+    },
+    {
+      "title": "Mindestlohn ab 1.1.2027: 14,60 Euro",
+      "signal": "Termin in 32 Tagen (Mindestlohnkommission Juni 2025, Verordnung), ZDFheute, Ärzteblatt, Tagesspiegel, DGB",
+      "kind": "termin",
+      "added": "2026-11-30",
+      "status": "produced",
+      "source": "tageszyklus",
+      "video": "N025",
+      "angle": "+0,70 Euro, rund 5 Prozent, Monatsrechnung 120 Euro brutto (eigene Rechnung)"
+    }
+  ]
 }
