@@ -1,10 +1,13 @@
 # Changelog
 
 ## Unreleased – Iteration 3 Gate-Änderung (Branch, nicht gemergt)
-### Änderung (Eigentümerfreigabe erteilt, QA-Review ausstehend)
-- `validate_strategy` akzeptiert optional `pooled_oos_trades` (oos_trades-Gate zählt gepoolte Trades) und `effective_dsr_prob` (deflated_sharpe-Gate nutzt die korrelationskorrigierte Effektiv-DSR aus `pooled_diagnostic`).
-- Ohne diese Parameter bleibt das Verhalten unverändert. Tests: `tests/test_validation_pooled_gate.py` (4 Tests).
-- Kein Kandidat erreicht derzeit effektiv DSR ≥ 0.90 (Fast 0.41, Slow 0.23). Diese Änderung allein macht keine Strategie handelbar.
+### Änderung (Eigentümerfreigabe erteilt; QA-Befunde behoben, erneutes Review ausstehend)
+- `validate_strategy`: optional `pooled_oos_trades` (oos_trades-Gate zählt gepoolte Trades) und `effective_dsr_prob` (deflated_sharpe-Gate nutzt die korrelationskorrigierte Effektiv-DSR). Beide nur gemeinsam; Mischmodus wird abgelehnt. `effective_dsr_prob` muss endlich und in [0, 1] sein.
+- Report: `details` enthält `pooled_mode`, `gate_trades`, `instrument_trades`, `dsr_source`.
+- Gepoolter Modus betrifft nur Trade-Zahl und DSR. oos_sharpe, profit_factor, max_drawdown und Benchmark bleiben Einzelinstrument-Werte.
+- `pooled_diagnostic`: Effektiv-DSR ohne Clamp; bei effektivem N < 30 ist der Wert NaN (vorher wurde N auf 30 angehoben, was die DSR zu günstig machte).
+- Ohne die neuen Parameter bleibt das Verhalten unverändert (Regression gegen b6e67e0 extern geprüft).
+- Tests: `tests/test_validation_pooled_gate.py`, `tests/test_pooled_diagnostic.py`.
 
 ## 0.4.1 – 2026-12-01 (Erweiterung – Teil 6: Intraday-Analyse 1h/4h)
 ### Analyse

@@ -42,6 +42,21 @@ class PooledReport:
         return {k: v for k, v in self.__dict__.items() if k != "per_symbol"}
 
 
+MIN_EFFECTIVE_N = 30
+
+
+def effective_dsr(pooled_sharpe: float, n_eff: float, n_variants: int, skew: float, kurt: float,
+                  ppy: int) -> float:
+    """Correlation-corrected DSR. NaN when the effective sample is below MIN_EFFECTIVE_N.
+
+    No clamping: raising a small effective N to 30 would inflate the probability, which is
+    the opposite of the correction this module exists to make.
+    """
+    if not np.isfinite(n_eff) or n_eff < MIN_EFFECTIVE_N:
+        return float("nan")
+    return float(deflated_sharpe_prob(pooled_sharpe, int(round(n_eff)), n_variants, skew, kurt, ppy))
+
+
 def _pf(rets: np.ndarray) -> float:
     gains = rets[rets > 0].sum()
     losses = -rets[rets < 0].sum()
@@ -84,7 +99,7 @@ def pooled_diagnostic(data: dict[str, pd.DataFrame], strategy: str, grid: dict, 
     skew = float(port.skew()) if n_obs > 2 else 0.0
     kurt = float(port.kurt() + 3) if n_obs > 3 else 3.0
     dsr_naive = deflated_sharpe_prob(pooled_sharpe, n_obs, n_variants, skew, kurt, ppy)
-    dsr_eff = deflated_sharpe_prob(pooled_sharpe, int(max(30, round(n_eff))), n_variants, skew, kurt, ppy)
+    dsr_eff = effective_dsr(pooled_sharpe, n_eff, n_variants, skew, kurt, ppy)
 
     return PooledReport(
         strategy=strategy, per_symbol=per, pooled_trades=int(len(all_tr)),

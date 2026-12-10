@@ -178,12 +178,22 @@ def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConf
                       effective_dsr_prob: float | None = None) -> ValidationReport:
     """Validate one strategy on one instrument.
 
-    Owner-approved pooled mode (Iteration 3): when `pooled_oos_trades` is given, the
-    oos_trades gate counts pooled trades across instruments instead of this instrument's
-    trades. When `effective_dsr_prob` is given, the deflated_sharpe gate uses it instead
-    of the naive daily-observation DSR. Both must come from pooled_diagnostic (which
-    corrects for cross-instrument correlation). With both None, behaviour is unchanged.
+    Owner-approved pooled mode (Iteration 3). Both pooled arguments must be given together or
+    not at all (mixed mode is refused):
+      - pooled_oos_trades: the oos_trades gate counts pooled trades across instruments.
+      - effective_dsr_prob: the deflated_sharpe gate uses this correlation-corrected value
+        from pooled_diagnostic instead of the naive per-instrument DSR. Must be finite, 0..1.
+    Scope of the pooled mode: only the trade count and the DSR are pooled. oos_sharpe,
+    profit_factor, max_drawdown and the benchmark gate remain single-instrument values.
+    With both None, behaviour is unchanged.
     """
+    if (pooled_oos_trades is None) != (effective_dsr_prob is None):
+        raise ValueError("pooled_oos_trades and effective_dsr_prob must be given together (mixed mode refused)")
+    if pooled_oos_trades is not None:
+        if isinstance(pooled_oos_trades, bool) or not isinstance(pooled_oos_trades, int) or pooled_oos_trades < 0:
+            raise ValueError("pooled_oos_trades must be a non-negative int")
+        if effective_dsr_prob is None or not math.isfinite(effective_dsr_prob) or not 0.0 <= effective_dsr_prob <= 1.0:
+            raise ValueError("effective_dsr_prob must be finite and within [0, 1]")
     cfg, crit = cfg or BTConfig(), crit or PromotionCriteria()
     probe = build(strat_name, **param_grid(grid)[0])
     la = lookahead_check(df, probe)
@@ -192,9 +202,10 @@ def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConf
     n_trials = total_variants_tested or wf.variants_tested
     rets = wf.oos_equity.pct_change().dropna()
     dsr = deflated_sharpe_prob(m["sharpe"], len(rets), n_trials, float(rets.skew()), float(rets.kurt() + 3), cfg.periods_per_year)
-    if effective_dsr_prob is not None:
-        dsr = effective_dsr_prob
-    trades_for_gate = pooled_oos_trades if pooled_oos_trades is not None else m["trades"]
+    pooled_mode = pooled_oos_trades is not None
+    if pooled_mode:
+        dsr = float(effective_dsr_prob)
+    trades_for_gate = pooled_oos_trades if pooled_mode else m["trades"]
     mc = monte_carlo(wf.oos_trades["ret"].to_numpy(float)) if len(wf.oos_trades) else {"insufficient_trades": True}
     bh = buy_and_hold(df.loc[wf.oos_equity.index], cfg)
     last_params = wf.chosen[-1]
@@ -214,6 +225,9 @@ def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConf
     }
     return ValidationReport(strat_name, all(gates.values()), gates, {
         "oos_metrics": m, "benchmark": {k: v for k, v in bh.items() if k != "equity"}, "deflated_sharpe_prob": dsr,
+        "pooled_mode": pooled_mode,
+        "gate_trades": trades_for_gate, "instrument_trades": m["trades"],
+        "dsr_source": "pooled_effective" if pooled_mode else "naive_per_instrument",
         "variants_tested": n_trials, "monte_carlo": mc, "sensitivity": {k: v for k, v in sens.items() if k != "variants"},
         "stress": st, "lookahead_problems": la, "chosen_params": wf.chosen,
         "note": "Paper (>= %d d) and shadow (>= %d d) trading still required after these gates." % (crit.min_paper_days, crit.min_shadow_days),
