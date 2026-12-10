@@ -1,4 +1,4 @@
-# Kandidaten-Strategien – Validierung 2026-12-10 08:00 UTC
+# Kandidaten-Strategien – Validierung 2026-12-10 08:05 UTC
 
 VORSCHLAG. Kandidaten aus `ats/research/candidate_strategies.py`, geprüft mit der **echten** Validierungs-Pipeline auf **echten** Kraken-Daten (ab 2018-01-01, reale Kosten: Maker-Einstieg/Taker-Ausstieg, Spread, Slippage, FX). Dieselben Promotion-Gates wie in der Produktion. Nichts ist verdrahtet; eine Aufnahme in `ats/strategies/` erfordert deine Freigabe.
 
@@ -17,19 +17,19 @@ Eine hohe Trefferquote allein ist kein Beweis. REJECTED bedeutet: kein belegter 
 
 | Symbol | Ergebnis | OOS-Trades | Sharpe | PF | MaxDD | DSR | nicht bestandene Gates |
 |---|:--:|--:|--:|--:|--:|--:|---|
-| XBTUSD | ❌ REJECTED | 28 | 1.13 | 3.53 | -3.9% | 0.66 | oos_trades,deflated_sharpe |
-| ETHUSD | ❌ REJECTED | 25 | 0.89 | 5.48 | -4.0% | 0.42 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
-| SOLUSD | ❌ REJECTED | 13 | 0.75 | 4.77 | -7.2% | 0.14 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj,parameter_stability |
+| XBTUSD | ❌ REJECTED | 28 | 1.13 | 3.53 | -3.9% | 0.65 | oos_trades,deflated_sharpe |
+| ETHUSD | ❌ REJECTED | 25 | 0.89 | 5.48 | -4.0% | 0.41 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
+| SOLUSD | ❌ REJECTED | 13 | 0.75 | 4.77 | -7.2% | 0.13 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj,parameter_stability |
 | XRPUSD | ❌ REJECTED | 26 | 0.49 | 2.73 | -9.8% | 0.11 | oos_trades,oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
 
 ## cand_vol_breakout
 
 | Symbol | Ergebnis | OOS-Trades | Sharpe | PF | MaxDD | DSR | nicht bestandene Gates |
 |---|:--:|--:|--:|--:|--:|--:|---|
-| XBTUSD | ❌ REJECTED | 33 | 0.89 | 3.21 | -3.0% | 0.42 | deflated_sharpe,beats_benchmark_risk_adj |
+| XBTUSD | ❌ REJECTED | 33 | 0.89 | 3.21 | -3.0% | 0.40 | deflated_sharpe,beats_benchmark_risk_adj |
 | ETHUSD | ❌ REJECTED | 30 | 0.15 | 1.24 | -3.7% | 0.02 | oos_sharpe,deflated_sharpe,monte_carlo,beats_benchmark_risk_adj,parameter_stability |
-| SOLUSD | ❌ REJECTED | 14 | 0.96 | 5.94 | -5.4% | 0.22 | oos_trades,deflated_sharpe,monte_carlo,beats_benchmark_risk_adj,parameter_stability |
-| XRPUSD | ❌ REJECTED | 32 | 0.36 | 1.82 | -6.2% | 0.06 | oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
+| SOLUSD | ❌ REJECTED | 14 | 0.96 | 5.94 | -5.4% | 0.21 | oos_trades,deflated_sharpe,monte_carlo,beats_benchmark_risk_adj,parameter_stability |
+| XRPUSD | ❌ REJECTED | 32 | 0.36 | 1.82 | -6.2% | 0.05 | oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
 
 ## cand_range_bollinger
 
@@ -44,19 +44,28 @@ Eine hohe Trefferquote allein ist kein Beweis. REJECTED bedeutet: kein belegter 
 
 | Symbol | Ergebnis | OOS-Trades | Sharpe | PF | MaxDD | DSR | nicht bestandene Gates |
 |---|:--:|--:|--:|--:|--:|--:|---|
-| XBTUSD | ❌ REJECTED | 26 | 0.85 | 2.83 | -3.9% | 0.39 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
+| XBTUSD | ❌ REJECTED | 26 | 0.85 | 2.83 | -3.9% | 0.37 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
 | ETHUSD | ❌ REJECTED | 23 | 0.49 | 2.70 | -3.4% | 0.12 | oos_trades,oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
-| SOLUSD | ❌ REJECTED | 10 | 0.88 | 6.01 | -4.4% | 0.19 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj,parameter_stability |
-| XRPUSD | ❌ REJECTED | 22 | 0.39 | 3.28 | -7.9% | 0.08 | oos_trades,oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
+| SOLUSD | ❌ REJECTED | 10 | 0.88 | 6.01 | -4.4% | 0.18 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj,parameter_stability |
+| XRPUSD | ❌ REJECTED | 22 | 0.39 | 3.28 | -7.9% | 0.07 | oos_trades,oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
 
 ## cand_breakout_confirmed
 
 | Symbol | Ergebnis | OOS-Trades | Sharpe | PF | MaxDD | DSR | nicht bestandene Gates |
 |---|:--:|--:|--:|--:|--:|--:|---|
-| XBTUSD | ❌ REJECTED | 20 | 0.81 | 3.29 | -3.0% | 0.35 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
-| ETHUSD | ❌ REJECTED | 21 | 0.48 | 2.69 | -3.2% | 0.12 | oos_trades,oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
-| SOLUSD | ❌ REJECTED | 9 | 0.73 | 5.79 | -7.9% | 0.13 | oos_trades,deflated_sharpe,monte_carlo,beats_benchmark_risk_adj,parameter_stability |
-| XRPUSD | ❌ REJECTED | 18 | 0.51 | 3.69 | -8.3% | 0.12 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
+| XBTUSD | ❌ REJECTED | 20 | 0.81 | 3.29 | -3.0% | 0.33 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
+| ETHUSD | ❌ REJECTED | 21 | 0.48 | 2.69 | -3.2% | 0.11 | oos_trades,oos_sharpe,deflated_sharpe,beats_benchmark_risk_adj |
+| SOLUSD | ❌ REJECTED | 9 | 0.73 | 5.79 | -7.9% | 0.12 | oos_trades,deflated_sharpe,monte_carlo,beats_benchmark_risk_adj,parameter_stability |
+| XRPUSD | ❌ REJECTED | 18 | 0.51 | 3.69 | -8.3% | 0.11 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
+
+## cand_breakout_slow
+
+| Symbol | Ergebnis | OOS-Trades | Sharpe | PF | MaxDD | DSR | nicht bestandene Gates |
+|---|:--:|--:|--:|--:|--:|--:|---|
+| XBTUSD | ❌ REJECTED | 17 | 0.94 | 4.80 | -4.6% | 0.45 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
+| ETHUSD | ❌ REJECTED | 17 | 0.61 | 5.38 | -8.9% | 0.19 | oos_trades,deflated_sharpe,beats_benchmark_risk_adj |
+| SOLUSD | ❌ REJECTED | 10 | 0.88 | 5.41 | -10.0% | 0.19 | oos_trades,deflated_sharpe,monte_carlo,beats_benchmark_risk_adj,parameter_stability |
+| XRPUSD | ❌ REJECTED | 21 | 0.22 | 1.70 | -13.7% | 0.03 | oos_trades,oos_sharpe,deflated_sharpe,monte_carlo,beats_benchmark_risk_adj,survives_stress |
 
 ---
 **Fazit (ehrlich):** Kein Kandidat besteht die Gates auf echten Daten nach Kosten. Das ist ein gültiges Ergebnis — die Kandidaten werden **nicht** aufgenommen und handeln nicht. Die bestehenden 5 Strategien sind ebenfalls REJECTED; nach aktuellen Kraken-Gebühren (0.40/0.80 %) zeigt keine der geprüften Regeln einen belegten Vorteil.

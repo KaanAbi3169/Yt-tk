@@ -119,8 +119,31 @@ class BreakoutConfirmed(Strategy):
         return self._frame(df, entry, df["close"] < lo, self.params["stop_atr"])
 
 
+@dataclass
+class BreakoutSlow(Strategy):
+    """Slow (long-horizon) Donchian breakout — classic Turtle-style trend following.
+
+    Iteration 2 hypothesis (pre-registered 2026-12-10): Iteration 1 showed the binding problem is not
+    the breakout rule itself but the fee hurdle. At Kraken Tier-1 fees a round-trip costs ~1.71 %
+    (spread + maker-in/taker-out + slippage), so a fast breakout whose average win is small is eaten by
+    costs even when the raw signal is real. A LONGER-horizon breakout (Donchian-55 entry / 20 exit, the
+    Turtle "System 2") makes fewer but much larger trades, so the average win is a larger multiple of
+    that fixed hurdle — fee AMORTISATION. This is a standard, literature-backed trend system, not fit to
+    any single loss, judged out-of-sample by the unchanged gates. Honest risk: the longer horizon means
+    few trades per instrument on daily data, so it may FAIL `oos_trades` (<30) — a valid, honest outcome
+    that would confirm the sample-size ceiling of single-instrument daily trend following."""
+    name: str = "cand_breakout_slow"
+    params: dict = field(default_factory=lambda: {"entry_n": 55, "exit_n": 20, "stop_atr": 2.0})
+    allowed_regimes: tuple = ("trend_up", "high_vol")
+
+    def generate(self, df):
+        hi = ind.donchian_high(df, self.params["entry_n"])
+        lo = ind.donchian_low(df, self.params["exit_n"])
+        return self._frame(df, df["close"] > hi, df["close"] < lo, self.params["stop_atr"])
+
+
 CANDIDATES = {s().name: s for s in (PullbackUptrend, BreakoutFast, VolatilityBreakout,
-                                    RangeBollinger, DualMomentum, BreakoutConfirmed)}
+                                    RangeBollinger, DualMomentum, BreakoutConfirmed, BreakoutSlow)}
 
 # Small parameter grids for walk-forward (kept tiny: variants multiply the selection-bias correction).
 GRIDS = {
@@ -130,4 +153,5 @@ GRIDS = {
     "cand_range_bollinger": {"n": [20], "k": [2.0, 2.5]},
     "cand_dual_momentum": {"lookback": [42, 63], "threshold": [0.05, 0.10]},
     "cand_breakout_confirmed": {"entry_n": [20], "atr_mult": [1.0, 1.1]},
+    "cand_breakout_slow": {"entry_n": [40, 55], "exit_n": [20]},
 }
