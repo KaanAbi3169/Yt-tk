@@ -173,7 +173,17 @@ class ValidationReport:
 
 def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConfig | None = None,
                       crit: PromotionCriteria | None = None, total_variants_tested: int | None = None,
-                      train_bars: int = 756, test_bars: int = 252) -> ValidationReport:
+                      train_bars: int = 756, test_bars: int = 252,
+                      pooled_oos_trades: int | None = None,
+                      effective_dsr_prob: float | None = None) -> ValidationReport:
+    """Validate one strategy on one instrument.
+
+    Owner-approved pooled mode (Iteration 3): when `pooled_oos_trades` is given, the
+    oos_trades gate counts pooled trades across instruments instead of this instrument's
+    trades. When `effective_dsr_prob` is given, the deflated_sharpe gate uses it instead
+    of the naive daily-observation DSR. Both must come from pooled_diagnostic (which
+    corrects for cross-instrument correlation). With both None, behaviour is unchanged.
+    """
     cfg, crit = cfg or BTConfig(), crit or PromotionCriteria()
     probe = build(strat_name, **param_grid(grid)[0])
     la = lookahead_check(df, probe)
@@ -182,6 +192,9 @@ def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConf
     n_trials = total_variants_tested or wf.variants_tested
     rets = wf.oos_equity.pct_change().dropna()
     dsr = deflated_sharpe_prob(m["sharpe"], len(rets), n_trials, float(rets.skew()), float(rets.kurt() + 3), cfg.periods_per_year)
+    if effective_dsr_prob is not None:
+        dsr = effective_dsr_prob
+    trades_for_gate = pooled_oos_trades if pooled_oos_trades is not None else m["trades"]
     mc = monte_carlo(wf.oos_trades["ret"].to_numpy(float)) if len(wf.oos_trades) else {"insufficient_trades": True}
     bh = buy_and_hold(df.loc[wf.oos_equity.index], cfg)
     last_params = wf.chosen[-1]
@@ -189,7 +202,7 @@ def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConf
     st = stress(df, build(strat_name, **last_params), cfg)
     gates = {
         "no_lookahead": not la,
-        "oos_trades": m["trades"] >= crit.min_oos_trades,
+        "oos_trades": trades_for_gate >= crit.min_oos_trades,
         "oos_sharpe": m["sharpe"] >= crit.min_oos_sharpe,
         "profit_factor": m["profit_factor"] >= crit.min_profit_factor,
         "max_drawdown": m["max_drawdown"] >= crit.max_oos_drawdown,

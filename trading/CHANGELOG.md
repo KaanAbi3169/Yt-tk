@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased – Iteration 3 Gate-Änderung (Branch, nicht gemergt)
+### Änderung (Eigentümerfreigabe erteilt, QA-Review ausstehend)
+- `validate_strategy` akzeptiert optional `pooled_oos_trades` (oos_trades-Gate zählt gepoolte Trades) und `effective_dsr_prob` (deflated_sharpe-Gate nutzt die korrelationskorrigierte Effektiv-DSR aus `pooled_diagnostic`).
+- Ohne diese Parameter bleibt das Verhalten unverändert. Tests: `tests/test_validation_pooled_gate.py` (4 Tests).
+- Kein Kandidat erreicht derzeit effektiv DSR ≥ 0.90 (Fast 0.41, Slow 0.23). Diese Änderung allein macht keine Strategie handelbar.
+
 ## 0.4.1 – 2026-12-01 (Erweiterung – Teil 6: Intraday-Analyse 1h/4h)
 ### Analyse
 - **Forecast-Kalibrierung auf Intraday-Bars** (`reports/forecast_calibration_intraday_20261201.md`): der bestehende, QA-geprüfte Forecasting-Code auf echten Kraken-1h- und -4h-Daten (XBTUSD/ETHUSD/SOLUSD), Horizonte 1h–30d, Skill gegen Klimatologie. **Ehrliches Negativergebnis:** auf allen Zeitrahmen/Horizonten **kein** positiver Skill (bestes +0.009 bei XBTUSD 24h = Rauschen). Auch auf kürzeren Zeitfenstern kein nachgewiesener Vorhersage-Vorteil. Kein neuer Code, keine Verdrahtung.
