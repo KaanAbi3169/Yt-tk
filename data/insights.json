@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T06:02:07.558468+01:00",
+  "updated": "2026-12-10T10:00:40.318566+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -72,13 +72,6 @@
       }
     ],
     [
-      "slot:tiktok:Tue 10",
-      {
-        "n": 2,
-        "avg": 621
-      }
-    ],
-    [
       "topic:GTA 6: Starttermin 19. November 2026 bestätigt (Konsolen, kein PC-Termin)",
       {
         "n": 2,
@@ -100,7 +93,14 @@
       }
     ],
     [
-      "hook:Mythos-Frage",
+      "slot:tiktok:Tue 10",
+      {
+        "n": 3,
+        "avg": 510
+      }
+    ],
+    [
+      "topic:Mythos: Wir nutzen nur 10 Prozent des Gehirns",
       {
         "n": 2,
         "avg": 490
@@ -119,7 +119,7 @@
       "slot:youtube:Wed 10",
       {
         "n": 3,
-        "avg": 79
+        "avg": 81
       }
     ],
     [
@@ -132,8 +132,8 @@
     [
       "slot:youtube:Tue 10",
       {
-        "n": 2,
-        "avg": 64
+        "n": 3,
+        "avg": 51
       }
     ],
     [
@@ -154,7 +154,7 @@
       "slot:youtube:Thu 10",
       {
         "n": 2,
-        "avg": 19
+        "avg": 30
       }
     ],
     [
@@ -201,8 +201,8 @@
       "avg": 1
     },
     "format:wissen": {
-      "n": 59,
-      "avg": 336
+      "n": 61,
+      "avg": 330
     },
     "hook:Du machst einen Fehler": {
       "n": 6,
@@ -261,16 +261,16 @@
       "avg": 446
     },
     "slot:tiktok:Tue 10": {
-      "n": 2,
-      "avg": 621
+      "n": 3,
+      "avg": 510
     },
     "topic:24 Stunden mit dem eigenen 10-jährigen Ich verbringen": {
       "n": 2,
       "avg": 446
     },
     "slot:youtube:Tue 10": {
-      "n": 2,
-      "avg": 64
+      "n": 3,
+      "avg": 51
     },
     "hook:drive-reserve": {
       "n": 7,
@@ -302,11 +302,11 @@
     },
     "slot:youtube:Wed 10": {
       "n": 3,
-      "avg": 79
+      "avg": 81
     },
     "hook:Mythos-Frage": {
-      "n": 2,
-      "avg": 490
+      "n": 4,
+      "avg": 324
     },
     "slot:tiktok:Thu 16": {
       "n": 3,
@@ -446,7 +446,7 @@
     },
     "slot:youtube:Thu 10": {
       "n": 2,
-      "avg": 19
+      "avg": 30
     },
     "topic:ChatGPT: über eine Milliarde Nutzer laut OpenAI": {
       "n": 2,
@@ -482,7 +482,7 @@
     },
     "hook:Du-Hook": {
       "n": 6,
-      "avg": 410
+      "avg": 414
     },
     "topic:Spotify Wrapped 2026: Termin unbestätigt, Zahlen": {
       "n": 2,
@@ -490,11 +490,11 @@
     },
     "topic:Nikolaus (6.12.): Schokolade in Deutschland, Destatis": {
       "n": 2,
-      "avg": 130
+      "avg": 134
     },
     "topic:Bahn: Fahrplanwechsel 13.12.2026, keine Preiserhöhung im Fernverkehr bis Mai 2027": {
       "n": 2,
-      "avg": 306
+      "avg": 317
     },
     "topic:Geminiden 13./14.12.2026: Mond, Rate, Unsicherheit": {
       "n": 2,
@@ -523,6 +523,10 @@
     "topic:Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrplan, Geminiden, Sonnenwende)": {
       "n": 2,
       "avg": 722
+    },
+    "topic:Mythos zwei Liter Wasser pro Tag (DGE 1,5 Liter, t3n, Tagesspiegel, DocCheck)": {
+      "n": 2,
+      "avg": 157
     }
   }
 }

@@ -1262,6 +1262,14 @@
         "shares": 0,
         "watch_ms": 5170,
         "at": "2026-12-03T21:43:48.955687+01:00"
+      },
+      "7d": {
+        "views": 216,
+        "likes": 8,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 5130,
+        "at": "2026-12-10T10:00:40.294007+01:00"
       }
     },
     {
@@ -1278,6 +1286,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-12-03T21:43:48.958436+01:00"
+      },
+      "7d": {
+        "views": 12,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-10T10:00:40.296607+01:00"
       }
     },
     {
@@ -1296,6 +1310,14 @@
         "shares": 0,
         "watch_ms": 4720,
         "at": "2026-12-05T03:39:16.420830+01:00"
+      },
+      "7d": {
+        "views": 518,
+        "likes": 14,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 4720,
+        "at": "2026-12-10T10:00:40.299306+01:00"
       }
     },
     {
@@ -1312,6 +1334,12 @@
         "likes": 0,
         "comments": 0,
         "at": "2026-12-05T03:39:16.423683+01:00"
+      },
+      "7d": {
+        "views": 46,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-10T10:00:40.302068+01:00"
       }
     },
     {
@@ -1482,6 +1510,40 @@
         "likes": 20,
         "comments": 0,
         "at": "2026-12-09T06:02:07.557475+01:00"
+      }
+    },
+    {
+      "id": "N026",
+      "platform": "tiktok",
+      "format": "wissen",
+      "topic": "Mythos zwei Liter Wasser pro Tag (DGE 1,5 Liter, t3n, Tagesspiegel, DocCheck)",
+      "hook_type": "Mythos-Frage",
+      "due": "2026-12-08T10:00:00+01:00",
+      "duration": 66.4,
+      "group": "kin-mythos",
+      "24h": {
+        "views": 269,
+        "likes": 4,
+        "comments": 0,
+        "shares": 0,
+        "watch_ms": 8210,
+        "at": "2026-12-10T10:00:40.312364+01:00"
+      }
+    },
+    {
+      "id": "N026",
+      "platform": "youtube",
+      "format": "wissen",
+      "topic": "Mythos zwei Liter Wasser pro Tag (DGE 1,5 Liter, t3n, Tagesspiegel, DocCheck)",
+      "hook_type": "Mythos-Frage",
+      "due": "2026-12-08T10:00:00+01:00",
+      "duration": 66.4,
+      "group": "kin-mythos",
+      "24h": {
+        "views": 25,
+        "likes": 0,
+        "comments": 0,
+        "at": "2026-12-10T10:00:40.316718+01:00"
       }
     }
   ]
