@@ -1,0 +1,15 @@
+{
+  "source": "TEXT TO QUANT connector (Free plan), run id 5693194d-ae4c-4337-8005-c06b96049cc4",
+  "run_date": "2026-12-10",
+  "asset": "ETHUSDT",
+  "timeframe": "1d",
+  "window": "2023-12-10 to 2026-12-10",
+  "strategy": "Entry: close crosses above highest high of previous 20 bars. Exit: close crosses below lowest low of previous 10 bars, or stop 2 x ATR(14).",
+  "costs": {"fees_per_side": 0.008, "slippage": 0.0005, "note": "Set by us to Kraken taker 0.80% per side plus 0.05% slippage, replacing the connector default of 0.05% fee."},
+  "result": {"grade": "F", "score": 14, "return_pct": -3.81, "cagr_pct": -1.29, "sharpe_daily": -0.26, "sharpe_ci95": [-1.48, 0.89], "max_drawdown_pct": -9.81, "profit_factor": 0.70, "pf_ci95": [0.15, 1.91], "trades": 19, "win_rate_pct": 31.6, "buy_and_hold_pct": -35.8},
+  "holdout": {"in_sample_return_pct": 0.27, "out_of_sample_return_pct": -4.07, "oos_trades": 5, "degradation": "overfit, edge reversed in last 30%"},
+  "walk_forward": {"windows": 6, "profitable": 3, "window_returns_pct": [0.08, 0.94, -0.54, 0.57, -3.85, -1.0]},
+  "regimes": {"trend_up_pnl": 7480, "quiet_range_pnl": -7256, "volatile_chop_pnl": -4036},
+  "honesty_flags": ["only 19 trades", "Monte Carlo not run", "single in-sample window", "not refit or optimised"],
+  "not_a_gate": "Connector grade is informational. Repo gates (effective DSR >= 0.90, Monte Carlo) are not replaced by it."
+}

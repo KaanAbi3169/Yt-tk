@@ -1,0 +1,15 @@
+{
+  "source": "TEXT TO QUANT connector (Free plan), run id 703c1637-aedd-4943-a573-a985e0ad5335",
+  "run_date": "2026-12-10",
+  "asset": "BTCUSDT",
+  "timeframe": "4h",
+  "window": "2023-12-10 to 2026-12-10",
+  "strategy": "Long only. Entry: close crosses above highest high of previous 20 bars. Exit: close crosses below lowest low of previous 10 bars, or stop 2 x ATR(14). Bar-close execution.",
+  "costs": {"fees_per_side": 0.008, "slippage": 0.0005, "note": "Kraken taker 0.80% per side plus 0.05% slippage."},
+  "result": {"grade": "F", "score": 8, "return_pct": -40.81, "cagr_pct": -16.03, "sharpe_daily": -1.21, "sharpe_ci95": [-2.66, 0.09], "max_drawdown_pct": -50.02, "profit_factor": 0.54, "pf_ci95": [0.20, 0.99], "trades": 103, "win_rate_pct": 20.4, "buy_and_hold_pct": 10.56},
+  "holdout": {"in_sample_return_pct": -26.34, "out_of_sample_return_pct": -19.64, "oos_trades": 31},
+  "walk_forward": {"windows": 6, "profitable": 1, "window_returns_pct": [2.26, -3.01, -12.01, -12.05, -15.0, -9.28]},
+  "regimes": {"trend_up_pnl": 21908, "trend_down_pnl": -4353, "quiet_range_pnl": -18972, "volatile_chop_pnl": -38832},
+  "honesty_flags": ["Monte Carlo not run", "single in-sample window", "not refit or optimised"],
+  "not_a_gate": "Connector grade is informational. Repo gates (effective DSR >= 0.90, Monte Carlo) are not replaced by it."
+}
