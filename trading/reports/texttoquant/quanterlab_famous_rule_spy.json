@@ -1,0 +1,32 @@
+{
+  "source": "QuanterLab (lab test famous_rule, 200-day line, SPY), two windows",
+  "run_date": "2026-12-10",
+  "rule": "Hold SPY while price is above its 200-day average, cash below.",
+  "runs": [
+    {
+      "window": "2023-12-11 to 2026-12-09",
+      "report_url": "https://quanterlab.com/r/VnpH_a6c340_PHZYgGqbYDSUzEk6CdUH",
+      "trades": 5,
+      "return_pct": 42,
+      "buy_and_hold_return_pct": 57,
+      "sharpe": 1.0,
+      "buy_and_hold_sharpe": 1.1,
+      "worst_drop_pct": -11,
+      "buy_and_hold_worst_drop_pct": -18,
+      "note": "QuanterLab: 5 trades is a small sample."
+    },
+    {
+      "window": "2020-01-02 to 2022-12-30",
+      "report_url": "https://quanterlab.com/r/mhG2qqRQrVsHF-fzxrc-cW4qMPQnemiv",
+      "trades": 12,
+      "return_pct": 6,
+      "buy_and_hold_return_pct": 18,
+      "sharpe": 0.2,
+      "buy_and_hold_sharpe": 0.4,
+      "worst_drop_pct": -21,
+      "buy_and_hold_worst_drop_pct": -32
+    }
+  ],
+  "limits": "Equity index ETF only. QuanterLab does not cover Kraken crypto pairs as far as the capability catalog shows. Results are historical, not advice.",
+  "not_a_gate": "These results do not replace the repository validation gates."
+}
