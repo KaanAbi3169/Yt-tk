@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import numbers
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -190,10 +191,15 @@ def validate_strategy(df: pd.DataFrame, strat_name: str, grid: dict, cfg: BTConf
     if (pooled_oos_trades is None) != (effective_dsr_prob is None):
         raise ValueError("pooled_oos_trades and effective_dsr_prob must be given together (mixed mode refused)")
     if pooled_oos_trades is not None:
-        if isinstance(pooled_oos_trades, bool) or not isinstance(pooled_oos_trades, int) or pooled_oos_trades < 0:
+        if isinstance(pooled_oos_trades, bool) or not isinstance(pooled_oos_trades, numbers.Integral) or pooled_oos_trades < 0:
             raise ValueError("pooled_oos_trades must be a non-negative int")
-        if effective_dsr_prob is None or not math.isfinite(effective_dsr_prob) or not 0.0 <= effective_dsr_prob <= 1.0:
-            raise ValueError("effective_dsr_prob must be finite and within [0, 1]")
+        pooled_oos_trades = int(pooled_oos_trades)
+        # Strict type check: bool is an int subclass and would silently become 1.0 (fail-open).
+        if (effective_dsr_prob is None or isinstance(effective_dsr_prob, bool)
+                or not isinstance(effective_dsr_prob, numbers.Real)
+                or not math.isfinite(float(effective_dsr_prob)) or not 0.0 <= float(effective_dsr_prob) <= 1.0):
+            raise ValueError("effective_dsr_prob must be a finite real number within [0, 1] (bool refused)")
+        effective_dsr_prob = float(effective_dsr_prob)
     cfg, crit = cfg or BTConfig(), crit or PromotionCriteria()
     probe = build(strat_name, **param_grid(grid)[0])
     la = lookahead_check(df, probe)

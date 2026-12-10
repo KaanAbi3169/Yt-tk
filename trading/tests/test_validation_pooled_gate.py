@@ -89,3 +89,35 @@ def test_effective_dsr_has_no_clamp_for_small_effective_n():
     assert math.isnan(effective_dsr(1.0, MIN_EFFECTIVE_N - 0.5, 42, 0.0, 3.0, 365))
     v = effective_dsr(1.0, 1256, 42, 0.0, 3.0, 365)
     assert 0.0 <= v <= 1.0 and math.isfinite(v)
+
+
+# ---- second QA round (fail-open type checks, boundary) ----
+import numpy as np
+
+
+def test_bool_effective_dsr_is_refused_fail_open(md):
+    # True would otherwise become 1.0 and pass the deflated_sharpe gate.
+    with pytest.raises(ValueError, match="bool refused"):
+        _run(md, pooled_oos_trades=92, effective_dsr_prob=True)
+
+
+def test_numpy_numbers_accepted_and_normalised(md):
+    rep = _run(md, pooled_oos_trades=np.int64(92), effective_dsr_prob=np.float32(0.95))
+    assert rep.details["gate_trades"] == 92 and isinstance(rep.details["gate_trades"], int)
+    assert rep.details["deflated_sharpe_prob"] == pytest.approx(0.95, abs=1e-6)
+
+
+def test_string_effective_dsr_refused(md):
+    with pytest.raises(ValueError):
+        _run(md, pooled_oos_trades=92, effective_dsr_prob="0.95")
+
+
+def test_effective_dsr_boundary_at_30():
+    assert math.isfinite(effective_dsr(1.0, 30.0, 42, 0.0, 3.0, 365))
+    assert math.isnan(effective_dsr(1.0, 29.99, 42, 0.0, 3.0, 365))
+
+
+def test_pooled_diagnostic_result_with_small_n_eff_is_nan():
+    from ats.research.pooled_diagnostic import PooledReport
+    rep = PooledReport(strategy="x", n_eff=12.0, dsr_effective=effective_dsr(1.0, 12.0, 42, 0.0, 3.0, 365))
+    assert math.isnan(rep.dsr_effective)
