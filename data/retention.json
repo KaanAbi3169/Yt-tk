@@ -1,6 +1,16 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "videos": [
+    {
+      "yt_id": "lduGxFDmlIQ",
+      "id": "N020",
+      "format": "wissen",
+      "hook": "Du-Hook",
+      "title": "Dezember 2026: 5 Termine (Wrapped, Nikolaus, Bahn, Geminiden, Sonnenwende) #shorts",
+      "views": 1071,
+      "avg_s": 21.0,
+      "avg_pct": 62.0
+    },
     {
       "yt_id": "BibnA5CKqjE",
       "id": "W002",
@@ -10,6 +20,16 @@
       "views": 1031,
       "avg_s": 16.0,
       "avg_pct": 49.9
+    },
+    {
+      "yt_id": "qy-SU2jNhWQ",
+      "id": "N009",
+      "format": "wissen",
+      "hook": "Zahl-Schock",
+      "title": "Fiona das Flusspferd: Mit 13 Kilo geboren, normal sind mindestens 25 🦛 #shorts",
+      "views": 996,
+      "avg_s": 15.0,
+      "avg_pct": 45.8
     },
     {
       "yt_id": "Y3aEen_GUUI",
@@ -52,6 +72,16 @@
       "avg_pct": 50.2
     },
     {
+      "yt_id": "HmXWFwBOb9I",
+      "id": "N008",
+      "format": "wissen",
+      "hook": "Quiz",
+      "title": "Quiz: Wie viel Preisgeld gibt es für die Riemannsche Vermutung? 🧮 #shorts",
+      "views": 336,
+      "avg_s": 13.0,
+      "avg_pct": 33.4
+    },
+    {
       "yt_id": "gLK5yfbT3CU",
       "id": "N005",
       "format": "wissen",
@@ -70,16 +100,6 @@
       "views": 279,
       "avg_s": 29.0,
       "avg_pct": 48.1
-    },
-    {
-      "yt_id": "HmXWFwBOb9I",
-      "id": "N008",
-      "format": "wissen",
-      "hook": "Quiz",
-      "title": "Quiz: Wie viel Preisgeld gibt es für die Riemannsche Vermutung? 🧮 #shorts",
-      "views": 272,
-      "avg_s": 12.0,
-      "avg_pct": 31.9
     },
     {
       "yt_id": "r7IRIx8sKhM",
@@ -227,9 +247,9 @@
       "format": "wissen",
       "hook": "Du-Hook",
       "title": "Bahn 2027: Fernverkehr bleibt vorerst gleich teuer (Fahrplanwechsel) #shorts",
-      "views": 42,
-      "avg_s": 14.0,
-      "avg_pct": 31.9
+      "views": 45,
+      "avg_s": 15.0,
+      "avg_pct": 36.3
     },
     {
       "yt_id": "uX5CWBsnF20",
@@ -247,7 +267,7 @@
       "format": "wissen",
       "hook": "drive-reserve",
       "title": "Stoßlüften oder Fenster kippen? Was wirklich besser ist 🪟 #shorts",
-      "views": 36,
+      "views": 37,
       "avg_s": 42.0,
       "avg_pct": 68.0
     },
@@ -377,9 +397,19 @@
       "format": "wissen",
       "hook": "Zahl-Schock",
       "title": "Nikolaus: So viel Schokolade stellt Deutschland her (Destatis) #shorts",
-      "views": 11,
+      "views": 12,
       "avg_s": 8.0,
       "avg_pct": 18.0
+    },
+    {
+      "yt_id": "ngkOvJVIy4Y",
+      "id": "N007",
+      "format": "wissen",
+      "hook": "Mythos aufdecken",
+      "title": "Schadet nächtliches Laden deinem Handy-Akku? Das sagen die Ratgeber #shorts",
+      "views": 10,
+      "avg_s": 20.0,
+      "avg_pct": 45.9
     },
     {
       "yt_id": "qg-GSqSv6Zo",
@@ -390,16 +420,6 @@
       "views": 9,
       "avg_s": 91.0,
       "avg_pct": 13.0
-    },
-    {
-      "yt_id": "ngkOvJVIy4Y",
-      "id": "N007",
-      "format": "wissen",
-      "hook": "Mythos aufdecken",
-      "title": "Schadet nächtliches Laden deinem Handy-Akku? Das sagen die Ratgeber #shorts",
-      "views": 6,
-      "avg_s": 19.0,
-      "avg_pct": 43.9
     },
     {
       "yt_id": "31KmU-6CMqs",
