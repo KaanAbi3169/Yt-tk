@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -10,6 +10,11 @@
       "group": "wissen",
       "n": 2,
       "avg": 870
+    },
+    {
+      "group": "kin-tiere",
+      "n": 2,
+      "avg": 688
     },
     {
       "group": "gta-news",
@@ -67,6 +72,11 @@
       "avg": 301
     },
     {
+      "group": "kin-saison",
+      "n": 8,
+      "avg": 292
+    },
+    {
       "group": "kin-mathe",
       "n": 2,
       "avg": 283
@@ -97,9 +107,9 @@
       "avg": 156
     },
     {
-      "group": "kin-saison",
-      "n": 6,
-      "avg": 148
+      "group": "kin-ki",
+      "n": 2,
+      "avg": 142
     },
     {
       "group": "kin-spar",
@@ -110,14 +120,9 @@
       "group": "kin-news",
       "n": 2,
       "avg": 140
-    },
-    {
-      "group": "kin-ki",
-      "n": 2,
-      "avg": 107
     }
   ],
-  "open": 68,
+  "open": 66,
   "items": [
     {
       "title": "Sojus (Rakete)",
@@ -174,40 +179,22 @@
       "fit": "gut"
     },
     {
-      "title": "Der talentierte Mr. F.",
-      "signal": "neu in den Top 1000 mit 17972 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-25",
+      "title": "Teil 2 zu: Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrpla",
+      "signal": "eigener Bestwert 1080 Aufrufe (N020)",
+      "kind": "fortsetzung",
+      "added": "2026-12-10",
       "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
+      "source": "eigene-zahlen",
+      "fit": "gut"
     },
     {
-      "title": "Molybdän",
-      "signal": "neu in den Top 1000 mit 17657 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-25",
+      "title": "Teil 2 zu: Fiona, das Frühchen-Flusspferd: 13 kg Geburtsgewicht",
+      "signal": "eigener Bestwert 997 Aufrufe (N009)",
+      "kind": "fortsetzung",
+      "added": "2026-12-10",
       "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "St. Kilda (Schottland)",
-      "signal": "neu in den Top 1000 mit 17546 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-25",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Reichsverweser (Ungarn)",
-      "signal": "neu in den Top 1000 mit 13915 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-25",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
+      "source": "eigene-zahlen",
+      "fit": "gut"
     },
     {
       "title": "Thanksgiving",
