@@ -90,8 +90,37 @@ class DualMomentum(Strategy):
         return self._frame(df, entry, roc < 0, self.params["stop_atr"])
 
 
+@dataclass
+class BreakoutConfirmed(Strategy):
+    """Donchian breakout confirmed by volatility expansion.
+
+    Iteration 1 hypothesis (pre-registered 2026-12-10): the plain fast Donchian breakout
+    (`cand_breakout_fast`) shows a real but thin edge on BTC (OOS Sharpe 1.13, PF 3.53, DSR 0.68) and
+    is rejected only on sample size (28 OOS trades < 30) and the deflated-Sharpe gate. Both are a
+    per-trade-QUALITY problem: breakout systems bleed on false breakouts in quiet/choppy tape. A
+    classic, literature-backed filter is to require the breakout to occur while volatility is EXPANDING
+    — today's ATR above its own longer baseline. Breakouts into rising volatility tend to follow
+    through; breakouts into flat/contracting volatility tend to fade. This is NOT fit to any single
+    loss; it is a standard regime filter, and it is judged out-of-sample by the unchanged gates. The
+    filter reduces trade count, so it may well FAIL `oos_trades` even harder — that is a valid, honest
+    outcome. The experiment tests whether confirmation lifts per-trade quality enough to matter."""
+    name: str = "cand_breakout_confirmed"
+    params: dict = field(default_factory=lambda: {"entry_n": 20, "exit_n": 10, "atr_base": 50,
+                                                  "atr_mult": 1.1, "stop_atr": 2.0})
+    allowed_regimes: tuple = ("trend_up", "high_vol", "range_bull")
+
+    def generate(self, df):
+        hi = ind.donchian_high(df, self.params["entry_n"])
+        lo = ind.donchian_low(df, self.params["exit_n"])
+        a = ind.atr(df, 14)
+        base = a.rolling(self.params["atr_base"], min_periods=self.params["atr_base"]).mean()
+        vol_expand = a > self.params["atr_mult"] * base      # all inputs <= t (known at close of t)
+        entry = (df["close"] > hi) & vol_expand
+        return self._frame(df, entry, df["close"] < lo, self.params["stop_atr"])
+
+
 CANDIDATES = {s().name: s for s in (PullbackUptrend, BreakoutFast, VolatilityBreakout,
-                                    RangeBollinger, DualMomentum)}
+                                    RangeBollinger, DualMomentum, BreakoutConfirmed)}
 
 # Small parameter grids for walk-forward (kept tiny: variants multiply the selection-bias correction).
 GRIDS = {
@@ -100,4 +129,5 @@ GRIDS = {
     "cand_vol_breakout": {"k": [1.0, 1.5], "ema_exit": [20]},
     "cand_range_bollinger": {"n": [20], "k": [2.0, 2.5]},
     "cand_dual_momentum": {"lookback": [42, 63], "threshold": [0.05, 0.10]},
+    "cand_breakout_confirmed": {"entry_n": [20], "atr_mult": [1.0, 1.1]},
 }
