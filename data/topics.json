@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -57,14 +57,14 @@
       "avg": 320
     },
     {
+      "group": "kin-alltag",
+      "n": 2,
+      "avg": 317
+    },
+    {
       "group": "kin-gaming",
       "n": 4,
       "avg": 310
-    },
-    {
-      "group": "kin-alltag",
-      "n": 2,
-      "avg": 306
     },
     {
       "group": "was-waere-wenn-test",
@@ -102,6 +102,11 @@
       "avg": 202
     },
     {
+      "group": "kin-mythos",
+      "n": 2,
+      "avg": 157
+    },
+    {
       "group": "kin-weltraum",
       "n": 4,
       "avg": 156
@@ -122,7 +127,7 @@
       "avg": 140
     }
   ],
-  "open": 66,
+  "open": 64,
   "items": [
     {
       "title": "Sojus (Rakete)",
@@ -195,42 +200,6 @@
       "status": "candidate",
       "source": "eigene-zahlen",
       "fit": "gut"
-    },
-    {
-      "title": "Thanksgiving",
-      "signal": "Wikipedia-Aufrufe 5849 gestern, Faktor 3.9 gegen Schnitt 1483",
-      "kind": "steigend",
-      "added": "2026-11-26",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Chamäleon (2026)",
-      "signal": "neu in den Top 1000 mit 42416 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-26",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Wieslauftalbahn",
-      "signal": "neu in den Top 1000 mit 15081 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-26",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "The Band",
-      "signal": "neu in den Top 1000 mit 10674 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-26",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
     },
     {
       "title": "Kasachstan",
@@ -678,6 +647,24 @@
       "signal": "neu in den Top 1000 mit 10495 Aufrufen",
       "kind": "neu",
       "added": "2026-12-09",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Handball-Europameisterschaft der Frauen 2026",
+      "signal": "Wikipedia-Schnitt 5013 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-11",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Prinzessin Dianas „Rachekleid“",
+      "signal": "neu in den Top 1000 mit 14918 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-11",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
