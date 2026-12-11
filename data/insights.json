@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T10:00:40.318566+01:00",
+  "updated": "2026-12-11T11:36:46.027290+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -112,7 +112,7 @@
       "slot:youtube:Fri 10",
       {
         "n": 1,
-        "avg": 107
+        "avg": 123
       }
     ],
     [
@@ -410,7 +410,7 @@
     },
     "hook:Zahl-Schock": {
       "n": 18,
-      "avg": 270
+      "avg": 271
     },
     "slot:tiktok:Tue 16": {
       "n": 2,
@@ -498,11 +498,11 @@
     },
     "topic:Geminiden 13./14.12.2026: Mond, Rate, Unsicherheit": {
       "n": 2,
-      "avg": 170
+      "avg": 179
     },
     "slot:youtube:Fri 10": {
       "n": 1,
-      "avg": 107
+      "avg": 123
     },
     "topic:Handy über Nacht laden: schadet das dem Akku?": {
       "n": 2,
