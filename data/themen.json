@@ -1,399 +1,286 @@
 {
-  "date": "2026-12-10",
-  "rising": [
-    {
-      "title": "Sachsen-Anhalt",
-      "views": 132615,
-      "avg_before": 3363,
-      "ratio": 39.4
-    },
-    {
-      "title": "Landtagswahl in Sachsen-Anhalt 2026",
-      "views": 37325,
-      "avg_before": 2604,
-      "ratio": 14.3
-    },
-    {
-      "title": "Alternative für Deutschland",
-      "views": 16003,
-      "avg_before": 1210,
-      "ratio": 13.2
-    },
-    {
-      "title": "Thüringen",
-      "views": 8351,
-      "avg_before": 1153,
-      "ratio": 7.2
-    },
-    {
-      "title": "Niedersachsen",
-      "views": 5301,
-      "avg_before": 1262,
-      "ratio": 4.2
-    },
-    {
-      "title": "Bayern",
-      "views": 5809,
-      "avg_before": 1554,
-      "ratio": 3.7
-    }
-  ],
+  "date": "2026-12-11",
+  "rising": [],
   "new": [
     {
-      "title": "Kabinett Siegmund",
-      "views": 111790
+      "title": "Prinzessin Dianas „Rachekleid“",
+      "views": 14918
     },
     {
-      "title": "Tangermünde",
-      "views": 23036
+      "title": "Wahl zum Ministerpräsidenten von Sachsen-Anhalt am 8. Dezember 2026",
+      "views": 10997
     },
     {
-      "title": "Ministerpräsident des Landes Sachsen-Anhalt",
-      "views": 21173
+      "title": "Fourth Party",
+      "views": 8788
     },
     {
-      "title": "Die Prinzen",
-      "views": 18848
+      "title": "Draisine (Laufmaschine)",
+      "views": 8467
     },
     {
-      "title": "Ministerpräsident",
-      "views": 11819
+      "title": "Haniel & Lueg",
+      "views": 7519
     },
     {
-      "title": "Landesregierung von Sachsen-Anhalt",
-      "views": 11699
-    },
-    {
-      "title": "Wriezen",
-      "views": 10761
-    },
-    {
-      "title": "Kabinett Schulze",
-      "views": 10495
-    },
-    {
-      "title": "Havelberg",
-      "views": 9614
-    },
-    {
-      "title": "Japanische Invasion Südostasiens",
-      "views": 9603
-    },
-    {
-      "title": "764 (Netzwerk)",
-      "views": 9041
-    },
-    {
-      "title": "Basfia succiniciproducens",
-      "views": 8194
-    },
-    {
-      "title": "Sachsen",
-      "views": 8114
-    },
-    {
-      "title": "Sekundarschule Comenius Stendal",
-      "views": 6760
-    },
-    {
-      "title": "Heimattreue Deutsche Jugend",
-      "views": 6721
-    },
-    {
-      "title": "Phoenix (Fernsehsender)",
-      "views": 6355
-    },
-    {
-      "title": "AfD Sachsen-Anhalt",
-      "views": 6289
-    },
-    {
-      "title": "Eagles",
-      "views": 6232
-    },
-    {
-      "title": "Baizuo",
-      "views": 5711
-    },
-    {
-      "title": "Klinefelter-Syndrom",
-      "views": 5702
-    },
-    {
-      "title": "Cornelia Froboess/Diskografie",
-      "views": 5349
-    },
-    {
-      "title": "Nancy Grace Roman Space Telescope",
-      "views": 5321
-    },
-    {
-      "title": "Endlich Gardasee!",
-      "views": 5314
-    },
-    {
-      "title": "Treffen von Rechtsextremisten in Potsdam 2023",
-      "views": 5227
-    },
-    {
-      "title": "Berliner Zeitung",
-      "views": 5205
+      "title": "Stihl",
+      "views": 5436
     }
   ],
   "evergreen": [
     {
       "title": "Sachsen-Anhalt",
-      "avg": 19520
+      "avg": 29772
     },
     {
       "title": "Tokio Hotel",
-      "avg": 15351
-    },
-    {
-      "title": "James Bond",
-      "avg": 8166
-    },
-    {
-      "title": "Deutschland",
-      "avg": 7727
+      "avg": 12530
     },
     {
       "title": "Landtagswahl in Sachsen-Anhalt 2026",
-      "avg": 6944
+      "avg": 8847
+    },
+    {
+      "title": "Deutschland",
+      "avg": 8115
+    },
+    {
+      "title": "James Bond",
+      "avg": 7779
     },
     {
       "title": "Krampus",
-      "avg": 5562
-    },
-    {
-      "title": "ChatGPT",
-      "avg": 5322
-    },
-    {
-      "title": "Riemannsche Vermutung",
-      "avg": 5288
-    },
-    {
-      "title": "Schachweltmeisterschaft 2026",
-      "avg": 4826
-    },
-    {
-      "title": "Xnxx.com",
-      "avg": 4696
-    },
-    {
-      "title": "ZDF",
-      "avg": 4529
-    },
-    {
-      "title": "US5",
-      "avg": 4112
-    },
-    {
-      "title": "ARD",
-      "avg": 3673
-    },
-    {
-      "title": "Periodensystem",
-      "avg": 3476
+      "avg": 5508
     },
     {
       "title": "Alternative für Deutschland",
-      "avg": 3059
+      "avg": 5409
     },
     {
-      "title": "Vereinigte Staaten",
-      "avg": 3029
+      "title": "Schachweltmeisterschaft 2026",
+      "avg": 5262
     },
     {
-      "title": "YouTube",
-      "avg": 2955
+      "title": "Handball-Europameisterschaft der Frauen 2026",
+      "avg": 5013
+    },
+    {
+      "title": "ZDF",
+      "avg": 4964
+    },
+    {
+      "title": "Xnxx.com",
+      "avg": 4281
+    },
+    {
+      "title": "ChatGPT",
+      "avg": 4176
+    },
+    {
+      "title": "Riemannsche Vermutung",
+      "avg": 4004
+    },
+    {
+      "title": "ARD",
+      "avg": 3850
+    },
+    {
+      "title": "US5",
+      "avg": 3794
+    },
+    {
+      "title": "Chanukka",
+      "avg": 3568
+    },
+    {
+      "title": "Periodensystem",
+      "avg": 3471
     },
     {
       "title": "Berlin",
-      "avg": 2871
-    },
-    {
-      "title": "Russland",
-      "avg": 2668
-    },
-    {
-      "title": "Theranos",
-      "avg": 2539
-    },
-    {
-      "title": "Österreich",
-      "avg": 2524
-    },
-    {
-      "title": "Die Tribute von Panem",
-      "avg": 2278
-    },
-    {
-      "title": "Schweiz",
-      "avg": 2268
-    },
-    {
-      "title": "Penis des Menschen",
-      "avg": 2227
+      "avg": 3224
     },
     {
       "title": "Thüringen",
-      "avg": 2181
+      "avg": 3084
+    },
+    {
+      "title": "YouTube",
+      "avg": 3009
+    },
+    {
+      "title": "Vereinigte Staaten",
+      "avg": 2985
+    },
+    {
+      "title": "Russland",
+      "avg": 2603
+    },
+    {
+      "title": "Bayern",
+      "avg": 2593
+    },
+    {
+      "title": "Österreich",
+      "avg": 2503
+    },
+    {
+      "title": "Theranos",
+      "avg": 2364
     }
   ],
-  "blocked": 9,
+  "blocked": 11,
   "days": 8,
-  "people_removed": 180,
+  "people_removed": 147,
   "youtube": [
     {
       "title": "2TON x FATLINDA - DOPAMINE",
       "channel": "2TONoffical",
-      "views": 2621462,
+      "views": 2991554,
       "category": "10"
     },
     {
-      "title": "Harry Potter and the Philosopher’s Stone | Official Final Trailer | HBO Max",
-      "channel": "HBO Max",
-      "views": 17670016,
+      "title": "SPACEBALLS 2: The New One Trailer German Deutsch (2027) Mel Brooks, Bill Pullman, Rick Moranis",
+      "channel": "KinoCheck",
+      "views": 567118,
       "category": "24"
     },
     {
       "title": "Protecting the Tomb of the Minecraft Mafia",
       "channel": "FlameFrags",
-      "views": 7690961,
+      "views": 8518449,
       "category": "20"
     },
     {
       "title": "N’MEKE E MEDINE  |  Adem Ramadani ",
       "channel": "Adem Ramadani",
-      "views": 538935,
+      "views": 649050,
       "category": "10"
     },
     {
-      "title": "Avengers: Doomsday | In Theaters December 18",
-      "channel": "Marvel Entertainment",
-      "views": 8326715,
-      "category": "24"
-    },
-    {
-      "title": "GTA 6 Without Breaking Any Laws!",
-      "channel": "MrBeast Gaming",
-      "views": 53943191,
-      "category": "20"
-    },
-    {
-      "title": "Meda ft.Lori - Boma ni zile",
-      "channel": "MEDA",
-      "views": 1177651,
-      "category": "10"
-    },
-    {
-      "title": "Sonic the Hedgehog 4 | Official Trailer (2027 movie)",
-      "channel": "Paramount Pictures",
-      "views": 10260678,
-      "category": "1"
-    },
-    {
-      "title": "I Explored Beyond the Minecraft Nether",
-      "channel": "Wemmbu",
-      "views": 11978685,
-      "category": "20"
-    },
-    {
-      "title": "Bujar Mustafa - Zinxhiri",
-      "channel": "BM Official",
-      "views": 2773510,
-      "category": "10"
-    },
-    {
-      "title": "SPIDER-MAN: Beyond the Spider-Verse Trailer German Deutsch (2027)",
-      "channel": "KinoCheck",
-      "views": 396037,
+      "title": "Harry Potter and the Philosopher’s Stone | Official Final Trailer | HBO Max",
+      "channel": "HBO Max",
+      "views": 21206718,
       "category": "24"
     },
     {
       "title": "ICH SUCHE ALLE MOB DROPS (XXL GROßPROJEKT START)",
       "channel": "BastiGHG",
-      "views": 579886,
+      "views": 709326,
+      "category": "20"
+    },
+    {
+      "title": "Meda ft.Lori - Boma ni zile",
+      "channel": "MEDA",
+      "views": 1280049,
+      "category": "10"
+    },
+    {
+      "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
+      "channel": "IGN",
+      "views": 2341374,
+      "category": "20"
+    },
+    {
+      "title": "GTA 6 Without Breaking Any Laws!",
+      "channel": "MrBeast Gaming",
+      "views": 56895179,
+      "category": "20"
+    },
+    {
+      "title": "Bujar Mustafa - Zinxhiri",
+      "channel": "BM Official",
+      "views": 2901629,
+      "category": "10"
+    },
+    {
+      "title": "Avengers: Doomsday | In Theaters December 18",
+      "channel": "Marvel Entertainment",
+      "views": 9712851,
+      "category": "24"
+    },
+    {
+      "title": "I Explored Beyond the Minecraft Nether",
+      "channel": "Wemmbu",
+      "views": 12752651,
       "category": "20"
     },
     {
       "title": "Mauvais Djo - 12 (Clip officiel)",
       "channel": "Mauvais djo",
-      "views": 4754746,
+      "views": 5056402,
       "category": "10"
     },
     {
-      "title": "Spaceballs: The New One | Teaser Trailer",
-      "channel": "Amazon MGM Studios",
-      "views": 4687541,
+      "title": "Sonic the Hedgehog 4 | Official Trailer (2027 movie)",
+      "channel": "Paramount Pictures",
+      "views": 14653705,
+      "category": "1"
+    },
+    {
+      "title": "THE GAME AWARDS 2026: Official 4K60 Livestream (TODAY - 7:30p ET/4:30p PT/12:30a GMT)",
+      "channel": "thegameawards",
+      "views": 13223494,
+      "category": "20"
+    },
+    {
+      "title": "Nina Chuba & Vicky Leandros ♫ Ich liebe das Leben (Wetten, dass..? am 05.12.2026)",
+      "channel": "Vicky Leandros",
+      "views": 907953,
+      "category": "10"
+    },
+    {
+      "title": "Knights of the Old Republic Remake™ | Announcement Trailer",
+      "channel": "Star Wars",
+      "views": 637165,
       "category": "24"
     },
     {
       "title": "😍🏆ROAD to TOP 1 Gold PYRAMIDE?! - XXXXL Pyramide in GOLD bauen! - How they build the Pyradmids",
       "channel": "Trymacs",
-      "views": 641560,
+      "views": 678330,
       "category": "20"
     },
     {
       "title": "Durim Malaj - SHEQERE (Official Music Video)",
       "channel": "Durim Malaj",
-      "views": 6443565,
+      "views": 6590878,
       "category": "10"
     },
     {
-      "title": "Star Wars: Starfighter | Teaser Trailer | In Theaters May 28, 2027",
-      "channel": "Star Wars",
-      "views": 23147659,
-      "category": "24"
+      "title": "The Best Game Awards 2026 Trailers",
+      "channel": "GameSpot",
+      "views": 408648,
+      "category": "20"
     },
     {
-      "title": "HE WON! HE WON! HE WON! UNBELIEVABLE!!!!!!!!!",
-      "channel": "GothamChess",
-      "views": 2035751,
-      "category": "24"
+      "title": "What's ACTUALLY Illegal in GTA 6?",
+      "channel": "Any Austin",
+      "views": 2646362,
+      "category": "20"
     },
     {
-      "title": "Nina Chuba & Vicky Leandros ♫ Ich liebe das Leben (Wetten, dass..? am 05.12.2026)",
-      "channel": "Vicky Leandros",
-      "views": 646267,
+      "title": "Bantu Nation - BLACK (Remix) (Official Video)",
+      "channel": "Bantu Nation ",
+      "views": 55890,
       "category": "10"
     },
     {
-      "title": "Godzilla x Kong: Supernova | Official Teaser Trailer",
-      "channel": "Warner Bros.",
-      "views": 18293163,
+      "title": "Spaceballs: The New One | Teaser Trailer",
+      "channel": "Amazon MGM Studios",
+      "views": 10866694,
       "category": "24"
     },
     {
-      "title": "Ich ERÖFFNE einen PAULBERGER SHOP auf der YOUTUBER INSEL!",
-      "channel": "iCrimax",
-      "views": 193444,
-      "category": "20"
-    },
-    {
-      "title": "Aida Doci & Ermal Fejzullahu - Oj Shoqni (Official Music Video)",
-      "channel": "AINA Entertainment",
-      "views": 3174816,
+      "title": "ER TRIFFT DIE DÜMMSTE AUSSAGE, DIE MAN ALS IMPOSTER TREFFEN KANN",
+      "channel": "LUCREW",
+      "views": 312410,
       "category": "24"
     },
     {
-      "title": "SPACEBALLS 2: THE NEW ONE Official Trailer (2027) Mel Brooks",
-      "channel": "KinoCheck.com",
-      "views": 979622,
-      "category": "24"
-    },
-    {
-      "title": "I Breached The Prison UNDETECTED in GTA 6...",
-      "channel": "HJDoogan",
-      "views": 3733639,
-      "category": "20"
-    },
-    {
-      "title": "FOREVER | UNTIL THE END ❤️ Kaelvar ft. Eira | Live Show Version | Nordic Love Anthem",
-      "channel": "Kaelvar Ironvoice",
-      "views": 5654691,
+      "title": "SCH - Romanée-Conti",
+      "channel": "SCH",
+      "views": 254469,
       "category": "10"
     }
   ]
