@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T11:36:46.027290+01:00",
+  "updated": "2026-12-12T11:43:49.200238+01:00",
   "top": [
     [
       "slot:youtube:Tue 18",
@@ -89,7 +89,7 @@
       "hook:Mythos aufdecken",
       {
         "n": 4,
-        "avg": 531
+        "avg": 532
       }
     ],
     [
@@ -161,7 +161,7 @@
       "slot:youtube:Sat 10",
       {
         "n": 2,
-        "avg": 15
+        "avg": 17
       }
     ],
     [
@@ -202,7 +202,7 @@
     },
     "format:wissen": {
       "n": 61,
-      "avg": 330
+      "avg": 331
     },
     "hook:Du machst einen Fehler": {
       "n": 6,
@@ -242,7 +242,7 @@
     },
     "hook:Mythos aufdecken": {
       "n": 4,
-      "avg": 531
+      "avg": 532
     },
     "slot:tiktok:Tue 18": {
       "n": 1,
@@ -466,7 +466,7 @@
     },
     "slot:youtube:Sat 10": {
       "n": 2,
-      "avg": 15
+      "avg": 17
     },
     "topic:Artemis III landet nicht auf dem Mond: NASA-Plan vom 23.10.2026": {
       "n": 2,
@@ -506,7 +506,7 @@
     },
     "topic:Handy über Nacht laden: schadet das dem Akku?": {
       "n": 2,
-      "avg": 131
+      "avg": 134
     },
     "hook:Quiz": {
       "n": 2,
