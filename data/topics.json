@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-12",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -102,14 +102,14 @@
       "avg": 202
     },
     {
+      "group": "kin-weltraum",
+      "n": 4,
+      "avg": 160
+    },
+    {
       "group": "kin-mythos",
       "n": 2,
       "avg": 157
-    },
-    {
-      "group": "kin-weltraum",
-      "n": 4,
-      "avg": 156
     },
     {
       "group": "kin-ki",
@@ -200,42 +200,6 @@
       "status": "candidate",
       "source": "eigene-zahlen",
       "fit": "gut"
-    },
-    {
-      "title": "Kasachstan",
-      "signal": "Wikipedia-Aufrufe 5555 gestern, Faktor 5.3 gegen Schnitt 1054",
-      "kind": "steigend",
-      "added": "2026-11-27",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Azadi und Kulina",
-      "signal": "Wikipedia-Schnitt 5270 Aufrufe pro Tag (8 Tage)",
-      "kind": "dauerbrenner",
-      "added": "2026-11-27",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Duran Duran",
-      "signal": "neu in den Top 1000 mit 21344 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-27",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Dianjunus rex",
-      "signal": "neu in den Top 1000 mit 11799 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-27",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
     },
     {
       "title": "24 Türchen zu dir",
@@ -665,6 +629,42 @@
       "signal": "neu in den Top 1000 mit 14918 Aufrufen",
       "kind": "neu",
       "added": "2026-12-11",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Immer wieder Weihnachten (2026)",
+      "signal": "Wikipedia-Aufrufe 24896 gestern, Faktor 15.4 gegen Schnitt 1614",
+      "kind": "steigend",
+      "added": "2026-12-12",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "PDC World Darts Championship 2027",
+      "signal": "Wikipedia-Aufrufe 9467 gestern, Faktor 6.0 gegen Schnitt 1588",
+      "kind": "steigend",
+      "added": "2026-12-12",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Figuren der Dune-Zyklen",
+      "signal": "Wikipedia-Aufrufe 5680 gestern, Faktor 3.2 gegen Schnitt 1798",
+      "kind": "steigend",
+      "added": "2026-12-12",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Achttausender",
+      "signal": "neu in den Top 1000 mit 26971 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-12",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
