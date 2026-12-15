@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "videos": [
     {
       "yt_id": "lduGxFDmlIQ",
@@ -7,7 +7,7 @@
       "format": "wissen",
       "hook": "Du-Hook",
       "title": "Dezember 2026: 5 Termine (Wrapped, Nikolaus, Bahn, Geminiden, Sonnenwende) #shorts",
-      "views": 1088,
+      "views": 1090,
       "avg_s": 21.0,
       "avg_pct": 61.8
     },
@@ -47,9 +47,9 @@
       "format": "–",
       "hook": "–",
       "title": "Wer ist der Vater von Linas Kind? Teil 1 #shorts",
-      "views": 479,
+      "views": 478,
       "avg_s": 46.0,
-      "avg_pct": 44.5
+      "avg_pct": 44.3
     },
     {
       "yt_id": "_b2t46trhqo",
@@ -122,6 +122,16 @@
       "avg_pct": 46.5
     },
     {
+      "yt_id": "X9fXCX7Fj6Y",
+      "id": "N021",
+      "format": "wissen",
+      "hook": "Zahl-Schock",
+      "title": "Geminiden 2026: Wann und wie viele Sternschnuppen? (13./14. Dezember) #shorts",
+      "views": 121,
+      "avg_s": 24.0,
+      "avg_pct": 63.5
+    },
+    {
       "yt_id": "zV-YWIko5FM",
       "id": "D022",
       "format": "wissen",
@@ -130,16 +140,6 @@
       "views": 120,
       "avg_s": 19.0,
       "avg_pct": 30.8
-    },
-    {
-      "yt_id": "X9fXCX7Fj6Y",
-      "id": "N021",
-      "format": "wissen",
-      "hook": "Zahl-Schock",
-      "title": "Geminiden 2026: Wann und wie viele Sternschnuppen? (13./14. Dezember) #shorts",
-      "views": 113,
-      "avg_s": 24.0,
-      "avg_pct": 63.9
     },
     {
       "yt_id": "Xq0z4czxIjI",
@@ -172,24 +172,14 @@
       "avg_pct": 47.0
     },
     {
-      "yt_id": "Y3aEen_GUUI",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "Das Internet ist 7 Tage weg – Teil 2 🌐 #shorts",
-      "views": 54,
-      "avg_s": 19.0,
-      "avg_pct": 45.8
-    },
-    {
       "yt_id": "xahvW19OXug",
       "id": "N019",
       "format": "wissen",
       "hook": "Du-Hook",
       "title": "Bahn 2027: Fernverkehr bleibt vorerst gleich teuer (Fahrplanwechsel) #shorts",
-      "views": 51,
+      "views": 52,
       "avg_s": 15.0,
-      "avg_pct": 36.3
+      "avg_pct": 35.6
     },
     {
       "yt_id": "ZwJD9H1ahO8",
@@ -267,7 +257,7 @@
       "format": "wissen",
       "hook": "Du machst einen Fehler",
       "title": "Wie viel Zucker steckt im Glühwein? Das zeigen Tests der Verbraucherschützer #shorts",
-      "views": 33,
+      "views": 35,
       "avg_s": 48.0,
       "avg_pct": 131.5
     },
@@ -337,9 +327,9 @@
       "format": "–",
       "hook": "–",
       "title": "Aufwachen im Jahr 1999 – mit deinem Handy von heute 📱 #shorts",
-      "views": 16,
-      "avg_s": 29.0,
-      "avg_pct": 47.9
+      "views": 17,
+      "avg_s": 26.0,
+      "avg_pct": 42.9
     },
     {
       "yt_id": "szP_rCoJBGE",
@@ -382,16 +372,6 @@
       "avg_pct": 54.3
     },
     {
-      "yt_id": "47q_wuXwNH0",
-      "id": "W001",
-      "format": "wissen",
-      "hook": "Du machst einen Fehler",
-      "title": "Tomaten im Kühlschrank? Darum ist das ein Fehler 🍅 #shorts",
-      "views": 10,
-      "avg_s": 25.0,
-      "avg_pct": 57.9
-    },
-    {
       "yt_id": "qg-GSqSv6Zo",
       "id": "E003",
       "format": "lang",
@@ -412,14 +392,24 @@
       "avg_pct": 4.1
     },
     {
+      "yt_id": "47q_wuXwNH0",
+      "id": "W001",
+      "format": "wissen",
+      "hook": "Du machst einen Fehler",
+      "title": "Tomaten im Kühlschrank? Darum ist das ein Fehler 🍅 #shorts",
+      "views": 4,
+      "avg_s": 40.0,
+      "avg_pct": 92.1
+    },
+    {
       "yt_id": "31KmU-6CMqs",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "Der Trick, mit dem dich Preise jeden Tag manipulieren 🧠 #shorts",
       "views": 3,
-      "avg_s": 25.0,
-      "avg_pct": 40.9
+      "avg_s": 27.0,
+      "avg_pct": 45.0
     },
     {
       "yt_id": "vt7UasBfnQc",
@@ -442,16 +432,6 @@
       "avg_pct": 2.6
     },
     {
-      "yt_id": "zKrJ1LMxy2E",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "Darum stinkt deine Waschmaschine – und so wirst du es los 🧺 #shorts",
-      "views": 3,
-      "avg_s": 33.0,
-      "avg_pct": 53.8
-    },
-    {
       "yt_id": "AMH4oCcPv_0",
       "id": "–",
       "format": "–",
@@ -472,11 +452,11 @@
       "avg_pct": 17.6
     },
     {
-      "yt_id": "6t884vuFjR8",
+      "yt_id": "Y3aEen_GUUI",
       "id": "–",
       "format": "–",
       "hook": "–",
-      "title": "Dieses Tier hat drei Herzen 🐙 #shorts",
+      "title": "Das Internet ist 7 Tage weg – Teil 2 🌐 #shorts",
       "views": 1,
       "avg_s": 0.0,
       "avg_pct": 0.0
@@ -497,6 +477,16 @@
       "format": "–",
       "hook": "–",
       "title": "IKEA Effekt erklärt #wissen #ikea #shorts #wissenswertes",
+      "views": 1,
+      "avg_s": 0.0,
+      "avg_pct": 0.0
+    },
+    {
+      "yt_id": "zKrJ1LMxy2E",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "Darum stinkt deine Waschmaschine – und so wirst du es los 🧺 #shorts",
       "views": 1,
       "avg_s": 0.0,
       "avg_pct": 0.0
