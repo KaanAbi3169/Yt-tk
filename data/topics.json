@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -74,12 +74,12 @@
     {
       "group": "kin-saison",
       "n": 8,
-      "avg": 292
+      "avg": 294
     },
     {
       "group": "kin-mathe",
       "n": 2,
-      "avg": 283
+      "avg": 294
     },
     {
       "group": "3d-wissen",
@@ -127,7 +127,7 @@
       "avg": 140
     }
   ],
-  "open": 61,
+  "open": 60,
   "items": [
     {
       "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
@@ -200,42 +200,6 @@
       "status": "candidate",
       "source": "radar",
       "fit": "gut"
-    },
-    {
-      "title": "Parlamentswahl in Spanien 2026",
-      "signal": "Wikipedia-Aufrufe 27388 gestern, Faktor 22.2 gegen Schnitt 1233",
-      "kind": "steigend",
-      "added": "2026-11-30",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "The Beach Boys",
-      "signal": "neu in den Top 1000 mit 26390 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-30",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Wenn das Licht gefriert",
-      "signal": "neu in den Top 1000 mit 12887 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-30",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Sausage Dog Walk",
-      "signal": "neu in den Top 1000 mit 10291 Aufrufen",
-      "kind": "neu",
-      "added": "2026-11-30",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
     },
     {
       "title": "Spuren des Bösen",
@@ -638,6 +602,33 @@
       "signal": "neu in den Top 1000 mit 12544 Aufrufen",
       "kind": "neu",
       "added": "2026-12-14",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Tell es-Sakan",
+      "signal": "neu in den Top 1000 mit 14580 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-15",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "G20",
+      "signal": "neu in den Top 1000 mit 13163 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-15",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Creuzburger Werratal-Hänge",
+      "signal": "neu in den Top 1000 mit 13047 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-15",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
