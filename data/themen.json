@@ -1,313 +1,302 @@
 {
-  "date": "2026-12-14",
-  "rising": [
-    {
-      "title": "PDC World Darts Championship 2027",
-      "views": 16537,
-      "avg_before": 4594,
-      "ratio": 3.6
-    }
-  ],
+  "date": "2026-12-15",
+  "rising": [],
   "new": [
     {
-      "title": "Seilbahnunfall von Cavalese (1976)",
-      "views": 28991
+      "title": "Tell es-Sakan",
+      "views": 14580
     },
     {
-      "title": "Tatort (Dortmund)",
-      "views": 18329
+      "title": "G20",
+      "views": 13163
+    },
+    {
+      "title": "Creuzburger Werratal-Hänge",
+      "views": 13047
+    },
+    {
+      "title": "Dirhinus",
+      "views": 9059
+    },
+    {
+      "title": "The Roxy Club",
+      "views": 7794
+    },
+    {
+      "title": "G20-Gipfel in Miami 2026",
+      "views": 7221
     },
     {
       "title": "Eisgrab – Das Haus am Gletscher",
-      "views": 12803
+      "views": 6909
     },
     {
-      "title": "Lawinenkatastrophe vom 13. Dezember 1916",
-      "views": 12544
+      "title": "Eurobanknoten",
+      "views": 6367
     },
     {
-      "title": "Explosionskatastrophe in Belgrad 2026",
-      "views": 9678
-    },
-    {
-      "title": "Seilbahnunfall von Cavalese (1998)",
-      "views": 9453
-    },
-    {
-      "title": "Päpstin Johanna",
-      "views": 8678
-    },
-    {
-      "title": "Juka (Mammut)",
-      "views": 7658
-    },
-    {
-      "title": "Luciafest",
-      "views": 6897
-    },
-    {
-      "title": "Serbien",
-      "views": 6557
+      "title": "Theresianische Militärakademie",
+      "views": 6077
     },
     {
       "title": "Nahe biti",
-      "views": 6529
+      "views": 5357
     }
   ],
   "evergreen": [
     {
+      "title": "Kabinett Siegmund",
+      "avg": 34655
+    },
+    {
       "title": "Sachsen-Anhalt",
-      "avg": 33597
+      "avg": 33979
     },
     {
       "title": "Landtagswahl in Sachsen-Anhalt 2026",
-      "avg": 9027
+      "avg": 8883
     },
     {
       "title": "Deutschland",
-      "avg": 8227
-    },
-    {
-      "title": "Tokio Hotel",
-      "avg": 7758
-    },
-    {
-      "title": "James Bond",
-      "avg": 7621
-    },
-    {
-      "title": "Alternative für Deutschland",
-      "avg": 6778
-    },
-    {
-      "title": "Tangermünde",
-      "avg": 6133
+      "avg": 8328
     },
     {
       "title": "PDC World Darts Championship 2027",
-      "avg": 6087
+      "avg": 7607
+    },
+    {
+      "title": "James Bond",
+      "avg": 7191
+    },
+    {
+      "title": "Alternative für Deutschland",
+      "avg": 7032
+    },
+    {
+      "title": "Die Prinzen",
+      "avg": 6771
     },
     {
       "title": "ZDF",
-      "avg": 5821
+      "avg": 6026
     },
     {
       "title": "Immer wieder Weihnachten (2026)",
-      "avg": 5734
+      "avg": 5823
+    },
+    {
+      "title": "Tangermünde",
+      "avg": 5648
     },
     {
       "title": "Handball-Europameisterschaft der Frauen 2026",
-      "avg": 5635
+      "avg": 5632
     },
     {
       "title": "Schachweltmeisterschaft 2026",
-      "avg": 5029
+      "avg": 5007
     },
     {
-      "title": "Krampus",
-      "avg": 4310
-    },
-    {
-      "title": "ARD",
-      "avg": 3793
+      "title": "Tokio Hotel",
+      "avg": 4340
     },
     {
       "title": "ChatGPT",
-      "avg": 3746
+      "avg": 3912
     },
     {
-      "title": "Sachsen",
-      "avg": 3492
+      "title": "Heimattreue Deutsche Jugend",
+      "avg": 3834
     },
     {
-      "title": "Magdeburg",
-      "avg": 3490
-    },
-    {
-      "title": "Periodensystem",
-      "avg": 3467
+      "title": "ARD",
+      "avg": 3811
     },
     {
       "title": "Berlin",
-      "avg": 3340
+      "avg": 3724
+    },
+    {
+      "title": "Periodensystem",
+      "avg": 3589
+    },
+    {
+      "title": "Magdeburg",
+      "avg": 3429
     },
     {
       "title": "Thüringen",
-      "avg": 3221
+      "avg": 3277
+    },
+    {
+      "title": "Sachsen",
+      "avg": 3275
     },
     {
       "title": "YouTube",
-      "avg": 3102
+      "avg": 3127
     },
     {
-      "title": "Vereinigte Staaten",
-      "avg": 2933
+      "title": "Krampus",
+      "avg": 3074
     },
     {
       "title": "Figuren der Dune-Zyklen",
-      "avg": 2909
-    },
-    {
-      "title": "Bayern",
-      "avg": 2844
-    },
-    {
-      "title": "Chanukka",
-      "avg": 2763
+      "avg": 3070
     }
   ],
-  "blocked": 8,
+  "blocked": 13,
   "days": 8,
-  "people_removed": 183,
+  "people_removed": 161,
   "youtube": [
     {
       "title": "2TON x FATLINDA - DOPAMINE",
       "channel": "2TONoffical",
-      "views": 3948219,
+      "views": 4342141,
       "category": "10"
     },
     {
-      "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
-      "channel": "IGN",
-      "views": 8114328,
-      "category": "20"
+      "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
+      "channel": "Warner Bros.",
+      "views": 11113791,
+      "category": "1"
     },
     {
       "title": "Ruby and Rey Love Story! (Brawl Stars Animation)",
       "channel": "Brawl Stars",
-      "views": 18918559,
-      "category": "20"
-    },
-    {
-      "title": "Durim Malaj - SOFRA (Official Music Video)",
-      "channel": "Durim Malaj",
-      "views": 1074438,
-      "category": "10"
-    },
-    {
-      "title": "SPACEBALLS 2: The New One Trailer German Deutsch (2027) Mel Brooks, Bill Pullman, Rick Moranis",
-      "channel": "KinoCheck",
-      "views": 812298,
-      "category": "24"
-    },
-    {
-      "title": "10,000 Minecraft Player War: END vs NETHER",
-      "channel": "Spoke",
-      "views": 7168862,
-      "category": "20"
-    },
-    {
-      "title": "N’MEKE E MEDINE  |  Adem Ramadani ",
-      "channel": "Adem Ramadani",
-      "views": 835716,
-      "category": "10"
-    },
-    {
-      "title": "Harry Potter and the Philosopher’s Stone | Official Final Trailer | HBO Max",
-      "channel": "HBO Max",
-      "views": 25437436,
-      "category": "24"
-    },
-    {
-      "title": "THE GAME AWARDS 2026: Official Livestream (The Weeknd, The Witcher 4, Lady Gaga, BioShock)",
-      "channel": "thegameawards",
-      "views": 20209038,
-      "category": "20"
-    },
-    {
-      "title": "Meda ft.Lori - Boma ni zile",
-      "channel": "MEDA",
-      "views": 1507697,
-      "category": "10"
-    },
-    {
-      "title": "The Best Game Awards 2026 Trailers",
-      "channel": "GameSpot",
-      "views": 1884230,
-      "category": "20"
-    },
-    {
-      "title": "New Gotham Chess Bot (It's Terrifying)",
-      "channel": "GothamChess",
-      "views": 8038027,
-      "category": "24"
-    },
-    {
-      "title": "Bantu Nation - BLACK (Remix) (Official Video)",
-      "channel": "Bantu Nation ",
-      "views": 444323,
-      "category": "10"
-    },
-    {
-      "title": "Avengers: Doomsday | In Theaters December 18",
-      "channel": "Marvel Entertainment",
-      "views": 13647570,
-      "category": "24"
-    },
-    {
-      "title": "🤯😱Wir MÜSSEN den VERLORENEN BITCOIN finden! - So ein GEILES NEUES GAME!  | Trymacs",
-      "channel": "Trymacs",
-      "views": 487909,
+      "views": 20143864,
       "category": "20"
     },
     {
       "title": "Bujar Mustafa - JORGAN",
       "channel": "BM Official",
-      "views": 180089,
+      "views": 524326,
       "category": "10"
     },
     {
-      "title": "Sonic the Hedgehog 4 | Official Trailer (2027 movie)",
-      "channel": "Paramount Pictures",
-      "views": 18611055,
-      "category": "1"
+      "title": "DER HERR DER RINGE: Die Jagd nach Gollum Teaser Trailer German Deutsch (2027) Andy Serkis",
+      "channel": "KinoCheck",
+      "views": 590081,
+      "category": "24"
     },
     {
-      "title": "Protecting the Tomb of the Minecraft Mafia",
-      "channel": "FlameFrags",
-      "views": 9897758,
+      "title": "10,000 Minecraft Player War: END vs NETHER",
+      "channel": "Spoke",
+      "views": 8297896,
       "category": "20"
     },
     {
-      "title": "SCH - Romanée-Conti",
-      "channel": "SCH",
-      "views": 736956,
+      "title": "Durim Malaj - SOFRA (Official Music Video)",
+      "channel": "Durim Malaj",
+      "views": 1554825,
       "category": "10"
     },
     {
-      "title": "Knights of the Old Republic Remake™ | Announcement Trailer",
-      "channel": "Star Wars",
-      "views": 2626103,
+      "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
+      "channel": "IGN",
+      "views": 8515542,
+      "category": "20"
+    },
+    {
+      "title": "KANN ICH _____ MONSTER BESIEGEN? (NEUES BATTLE FORMAT)",
+      "channel": "BastiGHG",
+      "views": 430374,
+      "category": "20"
+    },
+    {
+      "title": "N’MEKE E MEDINE  |  Adem Ramadani ",
+      "channel": "Adem Ramadani",
+      "views": 906786,
+      "category": "10"
+    },
+    {
+      "title": "LE SEIGNEUR DES ANNEAUX : LA TRAQUE DE GOLLUM Bande Annonce Teaser (2027)",
+      "channel": "FilmsActu",
+      "views": 386399,
+      "category": "1"
+    },
+    {
+      "title": "THE GAME AWARDS 2026: Official Livestream (The Weeknd, The Witcher 4, Lady Gaga, BioShock)",
+      "channel": "thegameawards",
+      "views": 23491627,
+      "category": "20"
+    },
+    {
+      "title": "Meda ft.Lori - Boma ni zile",
+      "channel": "MEDA",
+      "views": 1601982,
+      "category": "10"
+    },
+    {
+      "title": "Harry Potter and the Philosopher’s Stone | Official Final Trailer | HBO Max",
+      "channel": "HBO Max",
+      "views": 25854787,
+      "category": "24"
+    },
+    {
+      "title": "🤯😱Wir MÜSSEN den VERLORENEN BITCOIN finden! - So ein GEILES NEUES GAME!  | Trymacs",
+      "channel": "Trymacs",
+      "views": 693577,
+      "category": "20"
+    },
+    {
+      "title": "Bantu Nation - BLACK (Remix) (Official Video)",
+      "channel": "Bantu Nation ",
+      "views": 543246,
+      "category": "10"
+    },
+    {
+      "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
+      "channel": "Red Chillies Entertainment",
+      "views": 35468517,
       "category": "24"
     },
     {
       "title": "LE VRAI JEU DE L'ANNÉE ( Moonsweepers )",
       "channel": "Sylvain Lyve - Best Of Twitch",
-      "views": 326036,
+      "views": 481929,
       "category": "2"
+    },
+    {
+      "title": "SCH - Romanée-Conti",
+      "channel": "SCH",
+      "views": 873530,
+      "category": "10"
+    },
+    {
+      "title": "The Best Game Awards 2026 Trailers",
+      "channel": "GameSpot",
+      "views": 1912349,
+      "category": "20"
+    },
+    {
+      "title": "New Gotham Chess Bot (It's Terrifying)",
+      "channel": "GothamChess",
+      "views": 8900159,
+      "category": "24"
+    },
+    {
+      "title": "NOVEMBER KID - Echo",
+      "channel": "NOVEMBER KID",
+      "views": 2925719,
+      "category": "10"
+    },
+    {
+      "title": "Avengers: Doomsday | In Theaters December 18",
+      "channel": "Marvel Entertainment",
+      "views": 15001524,
+      "category": "24"
+    },
+    {
+      "title": "Protecting the Tomb of the Minecraft Mafia",
+      "channel": "FlameFrags",
+      "views": 10250817,
+      "category": "20"
     },
     {
       "title": "Mauvais Djo - 12 (Clip officiel)",
       "channel": "Mauvais djo",
-      "views": 6096435,
-      "category": "10"
-    },
-    {
-      "title": "The Simpsons: Hit & Run - Announce Trailer | PS5 Games",
-      "channel": "PlayStation",
-      "views": 4907220,
-      "category": "20"
-    },
-    {
-      "title": "Wie weit fliegt der NEUE 40-Tonnen LKW auf der XXL Sprungschanze? | BeamNG",
-      "channel": "Paluten",
-      "views": 454676,
-      "category": "20"
-    },
-    {
-      "title": "MORAD - PA MI [VIDEO OFICIAL]",
-      "channel": "M.D. L.R",
-      "views": 2175734,
+      "views": 6433519,
       "category": "10"
     }
   ]
