@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -14,7 +14,7 @@
     {
       "group": "kin-tiere",
       "n": 2,
-      "avg": 688
+      "avg": 704
     },
     {
       "group": "gta-news",
@@ -102,14 +102,14 @@
       "avg": 202
     },
     {
+      "group": "kin-mythos",
+      "n": 2,
+      "avg": 161
+    },
+    {
       "group": "kin-weltraum",
       "n": 4,
       "avg": 160
-    },
-    {
-      "group": "kin-mythos",
-      "n": 2,
-      "avg": 157
     },
     {
       "group": "kin-ki",
@@ -127,7 +127,7 @@
       "avg": 140
     }
   ],
-  "open": 60,
+  "open": 67,
   "items": [
     {
       "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
@@ -634,6 +634,60 @@
       "fit": "pruefen"
     },
     {
+      "title": "Rigaer 94",
+      "signal": "neu in den Top 1000 mit 28710 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-16",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Invictibellatrix",
+      "signal": "neu in den Top 1000 mit 21078 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-16",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Baiheliang",
+      "signal": "neu in den Top 1000 mit 17268 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-16",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Wendisch-Deutsche Doppelkirche",
+      "signal": "neu in den Top 1000 mit 17198 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-16",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Schiefer Turm von Pisa",
+      "signal": "neu in den Top 1000 mit 13538 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-16",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Lippenteller",
+      "signal": "neu in den Top 1000 mit 10204 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-16",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
       "title": "ChatGPT",
       "signal": "Wikipedia-Schnitt 7662 Aufrufe pro Tag (8 Tage)",
       "kind": "dauerbrenner",
@@ -665,6 +719,15 @@
       "signal": "Wikipedia-Schnitt 4459 Aufrufe pro Tag (8 Tage)",
       "kind": "dauerbrenner",
       "added": "2026-12-05",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "zu breit"
+    },
+    {
+      "title": "Berlin",
+      "signal": "Wikipedia-Aufrufe 17556 gestern, Faktor 4.5 gegen Schnitt 3887",
+      "kind": "steigend",
+      "added": "2026-12-16",
       "status": "candidate",
       "source": "radar",
       "fit": "zu breit"
