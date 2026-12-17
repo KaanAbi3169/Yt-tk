@@ -127,7 +127,7 @@
       "avg": 140
     }
   ],
-  "open": 67,
+  "open": 70,
   "items": [
     {
       "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
@@ -683,6 +683,33 @@
       "signal": "neu in den Top 1000 mit 10204 Aufrufen",
       "kind": "neu",
       "added": "2026-12-16",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Prange 2 – Man ist ja jetzt Paar",
+      "signal": "neu in den Top 1000 mit 16396 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-17",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Stadion von Philippopolis",
+      "signal": "neu in den Top 1000 mit 14346 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-17",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Rastertunnelmikroskop",
+      "signal": "neu in den Top 1000 mit 12660 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-17",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
