@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -127,35 +127,8 @@
       "avg": 140
     }
   ],
-  "open": 70,
+  "open": 63,
   "items": [
-    {
-      "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
-      "signal": "eigener Bestwert 1030 Aufrufe (W002)",
-      "kind": "fortsetzung",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "eigene-zahlen",
-      "fit": "gut"
-    },
-    {
-      "title": "Teil 2 zu: Tomaten gehören nicht in den Kühlschrank (Aroma-Gene, Textur, Ethylen)",
-      "signal": "eigener Bestwert 913 Aufrufe (W001)",
-      "kind": "fortsetzung",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "eigene-zahlen",
-      "fit": "gut"
-    },
-    {
-      "title": "Teil 2 zu: 24 Stunden jede Lüge als Piepen hören – Twist: man piept selbst",
-      "signal": "eigener Bestwert 793 Aufrufe (X001)",
-      "kind": "fortsetzung",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "eigene-zahlen",
-      "fit": "gut"
-    },
     {
       "title": "Schwarzhai",
       "signal": "neu in den Top 1000 mit 11909 Aufrufen",
@@ -202,67 +175,13 @@
       "fit": "gut"
     },
     {
-      "title": "Spuren des Bösen",
-      "signal": "Wikipedia-Schnitt 6921 Aufrufe pro Tag (8 Tage)",
-      "kind": "dauerbrenner",
-      "added": "2026-12-03",
+      "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
+      "signal": "eigener Bestwert 1030 Aufrufe (W002)",
+      "kind": "fortsetzung",
+      "added": "2026-12-18",
       "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Steirerstich",
-      "signal": "Wikipedia-Schnitt 6430 Aufrufe pro Tag (8 Tage)",
-      "kind": "dauerbrenner",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Schachweltmeisterschaft 2026",
-      "signal": "Wikipedia-Schnitt 4094 Aufrufe pro Tag (8 Tage)",
-      "kind": "dauerbrenner",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Berkshire Hathaway",
-      "signal": "neu in den Top 1000 mit 16642 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Streifenhörnchen",
-      "signal": "neu in den Top 1000 mit 13151 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Quinoa",
-      "signal": "neu in den Top 1000 mit 11955 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "The Wipers Times",
-      "signal": "neu in den Top 1000 mit 10255 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-03",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
+      "source": "eigene-zahlen",
+      "fit": "gut"
     },
     {
       "title": "Steirerbiest",
@@ -710,6 +629,24 @@
       "signal": "neu in den Top 1000 mit 12660 Aufrufen",
       "kind": "neu",
       "added": "2026-12-17",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Rote und Blaue Mauritius",
+      "signal": "neu in den Top 1000 mit 13575 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-18",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Nottebohm-Fall",
+      "signal": "neu in den Top 1000 mit 12434 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-18",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
