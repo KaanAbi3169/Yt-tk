@@ -1,314 +1,291 @@
 {
-  "date": "2026-12-17",
-  "rising": [
-    {
-      "title": "Handball-Europameisterschaft der Frauen 2026",
-      "views": 16674,
-      "avg_before": 6853,
-      "ratio": 2.4
-    }
-  ],
+  "date": "2026-12-18",
+  "rising": [],
   "new": [
     {
+      "title": "Rote und Blaue Mauritius",
+      "views": 13575
+    },
+    {
+      "title": "Nottebohm-Fall",
+      "views": 12434
+    },
+    {
+      "title": "Rechtsstreit zwischen Moses Pelham und Kraftwerk",
+      "views": 9227
+    },
+    {
+      "title": "FK Kauno Žalgiris",
+      "views": 8067
+    },
+    {
+      "title": "House of Lords",
+      "views": 6849
+    },
+    {
+      "title": "Zürcher Literaturstreit (Staiger)",
+      "views": 6532
+    },
+    {
       "title": "Prange 2 – Man ist ja jetzt Paar",
-      "views": 16396
-    },
-    {
-      "title": "Stadion von Philippopolis",
-      "views": 14346
-    },
-    {
-      "title": "Rastertunnelmikroskop",
-      "views": 12660
-    },
-    {
-      "title": "Prange – Man ist ja Nachbar",
-      "views": 8844
-    },
-    {
-      "title": "Invictibellatrix",
-      "views": 8037
-    },
-    {
-      "title": "Baiheliang",
-      "views": 7350
-    },
-    {
-      "title": "Nomada fucata",
-      "views": 7324
-    },
-    {
-      "title": "Republik Mahabad",
-      "views": 6456
-    },
-    {
-      "title": "Alabaster",
-      "views": 6031
-    },
-    {
-      "title": "Umkhonto we Sizwe",
-      "views": 5708
-    },
-    {
-      "title": "Königreich Ungarn",
-      "views": 5107
+      "views": 5233
     }
   ],
   "evergreen": [
     {
+      "title": "PDC World Darts Championship 2027",
+      "avg": 13122
+    },
+    {
       "title": "Sachsen-Anhalt",
-      "avg": 18251
+      "avg": 11621
     },
     {
       "title": "Kabinett Siegmund",
-      "avg": 17609
-    },
-    {
-      "title": "PDC World Darts Championship 2027",
-      "avg": 11189
-    },
-    {
-      "title": "Deutschland",
-      "avg": 8092
+      "avg": 9419
     },
     {
       "title": "Handball-Europameisterschaft der Frauen 2026",
-      "avg": 8081
+      "avg": 8461
+    },
+    {
+      "title": "Deutschland",
+      "avg": 7907
     },
     {
       "title": "James Bond",
-      "avg": 6597
+      "avg": 6374
     },
     {
       "title": "ZDF",
-      "avg": 6382
+      "avg": 6262
     },
     {
       "title": "Immer wieder Weihnachten (2026)",
-      "avg": 5918
+      "avg": 5988
     },
     {
       "title": "Berlin",
-      "avg": 5546
+      "avg": 5378
     },
     {
       "title": "Alternative für Deutschland",
-      "avg": 5497
-    },
-    {
-      "title": "Die Prinzen",
-      "avg": 4219
-    },
-    {
-      "title": "ChatGPT",
-      "avg": 3890
-    },
-    {
-      "title": "Landtagswahl in Sachsen-Anhalt 2026",
-      "avg": 3806
+      "avg": 4174
     },
     {
       "title": "Figuren der Dune-Zyklen",
-      "avg": 3658
+      "avg": 4158
     },
     {
-      "title": "Periodensystem",
-      "avg": 3531
-    },
-    {
-      "title": "PDC World Darts Championship",
-      "avg": 3477
-    },
-    {
-      "title": "ARD",
-      "avg": 3407
-    },
-    {
-      "title": "Kaliningrad",
-      "avg": 3201
-    },
-    {
-      "title": "YouTube",
-      "avg": 3167
-    },
-    {
-      "title": "PDC World Darts Championship 2026",
-      "avg": 3156
+      "title": "ChatGPT",
+      "avg": 3874
     },
     {
       "title": "Dune",
-      "avg": 3095
+      "avg": 3640
     },
     {
-      "title": "Vereinigte Staaten",
-      "avg": 2948
+      "title": "PDC World Darts Championship",
+      "avg": 3570
     },
     {
-      "title": "Tangermünde",
-      "avg": 2925
+      "title": "Periodensystem",
+      "avg": 3400
+    },
+    {
+      "title": "ARD",
+      "avg": 3267
     },
     {
       "title": "Marvel Cinematic Universe",
-      "avg": 2905
+      "avg": 3263
     },
     {
-      "title": "Heimattreue Deutsche Jugend",
-      "avg": 2803
+      "title": "PDC World Darts Championship 2026",
+      "avg": 3174
+    },
+    {
+      "title": "YouTube",
+      "avg": 3131
+    },
+    {
+      "title": "Vereinigte Staaten",
+      "avg": 2968
+    },
+    {
+      "title": "Kaliningrad",
+      "avg": 2927
+    },
+    {
+      "title": "Figuren aus dem Marvel-Universum",
+      "avg": 2750
+    },
+    {
+      "title": "Russland",
+      "avg": 2408
+    },
+    {
+      "title": "Landtagswahl in Sachsen-Anhalt 2026",
+      "avg": 2394
+    },
+    {
+      "title": "Krampus",
+      "avg": 2335
     }
   ],
-  "blocked": 14,
+  "blocked": 13,
   "days": 8,
-  "people_removed": 140,
+  "people_removed": 143,
   "youtube": [
     {
       "title": "Bujar Mustafa - JORGAN",
       "channel": "BM Official",
-      "views": 1108223,
+      "views": 1368605,
       "category": "10"
     },
     {
       "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
       "channel": "Warner Bros.",
-      "views": 16535967,
+      "views": 17326014,
       "category": "1"
     },
     {
       "title": "Ruby and Rey Love Story! (Brawl Stars Animation)",
       "channel": "Brawl Stars",
-      "views": 20857495,
-      "category": "20"
-    },
-    {
-      "title": "2TON x FERO - PRIME TIME",
-      "channel": "2TONoffical",
-      "views": 761491,
-      "category": "10"
-    },
-    {
-      "title": "DER HERR DER RINGE: Die Jagd nach Gollum Teaser Trailer German Deutsch (2027) Andy Serkis",
-      "channel": "KinoCheck",
-      "views": 1146327,
-      "category": "24"
-    },
-    {
-      "title": "😭🥰Ark Villa Abbruch?! - Ark START mit Eli, Hänno, Papaplatte, Zarbex, Rumathra, Rewi & GTime!",
-      "channel": "Trymacs",
-      "views": 712363,
-      "category": "20"
-    },
-    {
-      "title": "Durim Malaj - SOFRA (Official Music Video)",
-      "channel": "Durim Malaj",
-      "views": 2028966,
-      "category": "10"
-    },
-    {
-      "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
-      "channel": "Red Chillies Entertainment",
-      "views": 97266913,
-      "category": "24"
-    },
-    {
-      "title": "GIGA MEGA BEST OF DES 20 ANS DE WANKIL (Partie 3)",
-      "channel": "Wankil Studio - Laink et Terracid",
-      "views": 527755,
+      "views": 21065086,
       "category": "20"
     },
     {
       "title": "DON XHONI - HARAM",
       "channel": "DON XHONI",
-      "views": 299893,
+      "views": 1039815,
       "category": "24"
     },
     {
-      "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
-      "channel": "IGN",
-      "views": 8923602,
-      "category": "20"
+      "title": "DER HERR DER RINGE: Die Jagd nach Gollum Teaser Trailer German Deutsch (2027) Andy Serkis",
+      "channel": "KinoCheck",
+      "views": 1245512,
+      "category": "24"
     },
     {
-      "title": "10,000 Minecraft Player War: END vs NETHER",
-      "channel": "Spoke",
-      "views": 10193793,
+      "title": "Ich habe 100 Tage Sunkenland überlebt",
+      "channel": "Cornelius",
+      "views": 147202,
       "category": "20"
     },
     {
       "title": "Adri & Iliriana - Evladi Jem (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 60220,
+      "views": 635682,
       "category": "24"
+    },
+    {
+      "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
+      "channel": "Red Chillies Entertainment",
+      "views": 106340594,
+      "category": "24"
+    },
+    {
+      "title": "😭🥰Ark Villa Abbruch?! - Ark START mit Eli, Hänno, Papaplatte, Zarbex, Rumathra, Rewi & GTime!",
+      "channel": "Trymacs",
+      "views": 751368,
+      "category": "20"
+    },
+    {
+      "title": "2TON x FERO - PRIME TIME",
+      "channel": "2TONoffical",
+      "views": 983254,
+      "category": "10"
+    },
+    {
+      "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
+      "channel": "IGN",
+      "views": 9031886,
+      "category": "20"
+    },
+    {
+      "title": "GIGA MEGA BEST OF DES 20 ANS DE WANKIL (Partie 3)",
+      "channel": "Wankil Studio - Laink et Terracid",
+      "views": 686376,
+      "category": "20"
+    },
+    {
+      "title": "Durim Malaj - SOFRA (Official Music Video)",
+      "channel": "Durim Malaj",
+      "views": 2170877,
+      "category": "10"
     },
     {
       "title": "LE SEIGNEUR DES ANNEAUX : LA TRAQUE DE GOLLUM Bande Annonce Teaser (2027)",
       "channel": "FilmsActu",
-      "views": 649669,
+      "views": 690548,
       "category": "1"
     },
     {
-      "title": "KANN ICH _____ MONSTER BESIEGEN? (NEUES BATTLE FORMAT)",
-      "channel": "BastiGHG",
-      "views": 573506,
-      "category": "20"
+      "title": "I Secretly Made a Viral Game",
+      "channel": "Dani",
+      "views": 2732719,
+      "category": "24"
     },
     {
-      "title": "NOVEMBER KID - Echo",
-      "channel": "NOVEMBER KID",
-      "views": 4098397,
+      "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
+      "channel": "MEDA",
+      "views": 309631,
       "category": "10"
     },
     {
       "title": "Harry Potter and the Philosopher’s Stone | Official Final Trailer | HBO Max",
       "channel": "HBO Max",
-      "views": 26401949,
+      "views": 26593524,
       "category": "24"
     },
     {
-      "title": "Was Rockstar Lying About GTA6's Rooftops and Alleys?",
-      "channel": "Any Austin",
-      "views": 2833660,
+      "title": "10,000 Minecraft Player War: END vs NETHER",
+      "channel": "Spoke",
+      "views": 10763083,
       "category": "20"
     },
     {
-      "title": "N’MEKE E MEDINE  |  Adem Ramadani ",
-      "channel": "Adem Ramadani",
-      "views": 1015965,
+      "title": "CAPITAL BRA x SAMRA - KEINE REICHEN KINDER [Official Video]",
+      "channel": "Capital Bra",
+      "views": 150471,
       "category": "10"
     },
     {
       "title": "The Best Game Awards 2026 Trailers",
       "channel": "GameSpot",
-      "views": 1930129,
+      "views": 1934472,
       "category": "20"
     },
     {
-      "title": "THE GAME AWARDS 2026: Official Livestream (The Weeknd, The Witcher 4, Lady Gaga, BioShock)",
-      "channel": "thegameawards",
-      "views": 28437574,
+      "title": "Was Rockstar Lying About GTA6's Rooftops and Alleys?",
+      "channel": "Any Austin",
+      "views": 3608940,
       "category": "20"
     },
     {
-      "title": "OG Keemo - Februar (prod. by Funkvater Frank)",
-      "channel": "OG KEEMO ",
-      "views": 56840,
+      "title": "⁠BABASTARS - HIGH 9en",
+      "channel": "BABASTARS Official",
+      "views": 425159,
       "category": "10"
     },
     {
       "title": "Avengers: Doomsday | In Theaters December 18",
       "channel": "Marvel Entertainment",
-      "views": 18575926,
+      "views": 19886254,
       "category": "24"
     },
     {
-      "title": "DER ERSTE TAG IN DER ARK STREAMING VILLA MIT PAPAPLATTE, HÄNNO, TRYMACS, ZARBEX, REWI & RUMATHRA!🔥",
-      "channel": "EliasN97",
-      "views": 360566,
+      "title": "KANN ICH _____ MONSTER BESIEGEN? (NEUES BATTLE FORMAT)",
+      "channel": "BastiGHG",
+      "views": 603012,
       "category": "20"
     },
     {
-      "title": "Meda ft.Lori - Boma ni zile",
-      "channel": "MEDA",
-      "views": 1755737,
-      "category": "10"
+      "title": "Rita & Fidan - Kush u Martue (Official Music Video)",
+      "channel": "FIDAN & RITA",
+      "views": 729435,
+      "category": "24"
     }
   ]
 }
