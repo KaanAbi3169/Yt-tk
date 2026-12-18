@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "videos": [
     {
       "yt_id": "lduGxFDmlIQ",
@@ -27,7 +27,7 @@
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 665,
+      "views": 666,
       "avg_s": 31.0,
       "avg_pct": 84.0
     },
@@ -40,16 +40,6 @@
       "views": 478,
       "avg_s": 46.0,
       "avg_pct": 44.3
-    },
-    {
-      "yt_id": "_b2t46trhqo",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 366,
-      "avg_s": 14.0,
-      "avg_pct": 50.2
     },
     {
       "yt_id": "HmXWFwBOb9I",
@@ -72,22 +62,12 @@
       "avg_pct": 44.0
     },
     {
-      "yt_id": "IRBZaSBTLCU",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 186,
-      "avg_s": 15.0,
-      "avg_pct": 42.7
-    },
-    {
       "yt_id": "X9fXCX7Fj6Y",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 147,
+      "views": 150,
       "avg_s": 22.0,
       "avg_pct": 59.8
     },
@@ -127,7 +107,7 @@
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 88,
+      "views": 89,
       "avg_s": 19.0,
       "avg_pct": 51.1
     },
@@ -262,14 +242,14 @@
       "avg_pct": 37.3
     },
     {
-      "yt_id": "ZwJD9H1ahO8",
+      "yt_id": "IRBZaSBTLCU",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 20,
-      "avg_s": 312.0,
-      "avg_pct": 51.0
+      "views": 16,
+      "avg_s": 15.0,
+      "avg_pct": 42.0
     },
     {
       "yt_id": "6vsrPS2q0z4",
@@ -277,19 +257,9 @@
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 16,
-      "avg_s": 26.0,
-      "avg_pct": 42.2
-    },
-    {
-      "yt_id": "r7IRIx8sKhM",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
       "views": 15,
-      "avg_s": 18.0,
-      "avg_pct": 45.2
+      "avg_s": 28.0,
+      "avg_pct": 46.8
     },
     {
       "yt_id": "szP_rCoJBGE",
@@ -312,16 +282,6 @@
       "avg_pct": 48.4
     },
     {
-      "yt_id": "sIG9byeJjCc",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 13,
-      "avg_s": 8.0,
-      "avg_pct": 1.3
-    },
-    {
       "yt_id": "ZCBPtovT2BI",
       "id": "–",
       "format": "–",
@@ -342,6 +302,26 @@
       "avg_pct": 54.3
     },
     {
+      "yt_id": "_b2t46trhqo",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 10,
+      "avg_s": 12.0,
+      "avg_pct": 44.4
+    },
+    {
+      "yt_id": "ZwJD9H1ahO8",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 9,
+      "avg_s": 0.0,
+      "avg_pct": 0.0
+    },
+    {
       "yt_id": "qg-GSqSv6Zo",
       "id": "–",
       "format": "–",
@@ -350,6 +330,16 @@
       "views": 9,
       "avg_s": 91.0,
       "avg_pct": 13.0
+    },
+    {
+      "yt_id": "sIG9byeJjCc",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 8,
+      "avg_s": 8.0,
+      "avg_pct": 1.4
     },
     {
       "yt_id": "Xs6T7Z0GDcQ",
@@ -367,9 +357,9 @@
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 4,
-      "avg_s": 31.0,
-      "avg_pct": 93.5
+      "views": 3,
+      "avg_s": 30.0,
+      "avg_pct": 88.5
     },
     {
       "yt_id": "vt7UasBfnQc",
@@ -392,34 +382,14 @@
       "avg_pct": 2.6
     },
     {
-      "yt_id": "47q_wuXwNH0",
+      "yt_id": "FsDisott8XY",
       "id": "–",
       "format": "–",
       "hook": "–",
-      "title": "",
+      "title": "Ino zählt Äpfel 🍎 Zähl mit bis 3! | Kinderlied",
       "views": 2,
-      "avg_s": 38.0,
-      "avg_pct": 86.8
-    },
-    {
-      "yt_id": "AMH4oCcPv_0",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 2,
-      "avg_s": 0.0,
-      "avg_pct": 0.0
-    },
-    {
-      "yt_id": "a5Scwnd0yJg",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 2,
-      "avg_s": 0.0,
-      "avg_pct": 0.0
+      "avg_s": 10.0,
+      "avg_pct": 31.1
     },
     {
       "yt_id": "wZ9Cx01OoTw",
@@ -442,6 +412,16 @@
       "avg_pct": 8.1
     },
     {
+      "yt_id": "47q_wuXwNH0",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 1,
+      "avg_s": 0.0,
+      "avg_pct": 0.0
+    },
+    {
       "yt_id": "A9VodC7KnDo",
       "id": "–",
       "format": "–",
@@ -450,6 +430,26 @@
       "views": 1,
       "avg_s": 5.0,
       "avg_pct": 8.2
+    },
+    {
+      "yt_id": "AMH4oCcPv_0",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 1,
+      "avg_s": 0.0,
+      "avg_pct": 0.0
+    },
+    {
+      "yt_id": "a5Scwnd0yJg",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 1,
+      "avg_s": 0.0,
+      "avg_pct": 0.0
     },
     {
       "yt_id": "fp1uKQaiFuw",
