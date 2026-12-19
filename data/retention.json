@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "videos": [
     {
       "yt_id": "lduGxFDmlIQ",
@@ -97,9 +97,9 @@
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 120,
-      "avg_s": 19.0,
-      "avg_pct": 30.8
+      "views": 92,
+      "avg_s": 25.0,
+      "avg_pct": 40.7
     },
     {
       "yt_id": "Xq0z4czxIjI",
@@ -242,16 +242,6 @@
       "avg_pct": 37.3
     },
     {
-      "yt_id": "IRBZaSBTLCU",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 16,
-      "avg_s": 15.0,
-      "avg_pct": 42.0
-    },
-    {
       "yt_id": "6vsrPS2q0z4",
       "id": "–",
       "format": "–",
@@ -302,26 +292,6 @@
       "avg_pct": 54.3
     },
     {
-      "yt_id": "_b2t46trhqo",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 10,
-      "avg_s": 12.0,
-      "avg_pct": 44.4
-    },
-    {
-      "yt_id": "ZwJD9H1ahO8",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 9,
-      "avg_s": 0.0,
-      "avg_pct": 0.0
-    },
-    {
       "yt_id": "qg-GSqSv6Zo",
       "id": "–",
       "format": "–",
@@ -330,16 +300,6 @@
       "views": 9,
       "avg_s": 91.0,
       "avg_pct": 13.0
-    },
-    {
-      "yt_id": "sIG9byeJjCc",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 8,
-      "avg_s": 8.0,
-      "avg_pct": 1.4
     },
     {
       "yt_id": "Xs6T7Z0GDcQ",
@@ -352,14 +312,24 @@
       "avg_pct": 4.1
     },
     {
-      "yt_id": "BibnA5CKqjE",
+      "yt_id": "FsDisott8XY",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "Ino zählt Äpfel 🍎 Zähl mit bis 3! | Kinderlied",
+      "views": 4,
+      "avg_s": 13.0,
+      "avg_pct": 40.1
+    },
+    {
+      "yt_id": "IRBZaSBTLCU",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 3,
-      "avg_s": 30.0,
-      "avg_pct": 88.5
+      "views": 4,
+      "avg_s": 16.0,
+      "avg_pct": 45.1
     },
     {
       "yt_id": "vt7UasBfnQc",
@@ -382,14 +352,14 @@
       "avg_pct": 2.6
     },
     {
-      "yt_id": "FsDisott8XY",
+      "yt_id": "BibnA5CKqjE",
       "id": "–",
       "format": "–",
       "hook": "–",
-      "title": "Ino zählt Äpfel 🍎 Zähl mit bis 3! | Kinderlied",
+      "title": "",
       "views": 2,
-      "avg_s": 10.0,
-      "avg_pct": 31.1
+      "avg_s": 0.0,
+      "avg_pct": 0.0
     },
     {
       "yt_id": "wZ9Cx01OoTw",
