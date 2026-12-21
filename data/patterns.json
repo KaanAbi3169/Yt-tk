@@ -3,155 +3,169 @@
     {
       "id": "4m-eVwvfY-Q",
       "kind": "sonstiges",
-      "views": 232191,
+      "views": 290435,
       "duration": 66,
       "out": false
     },
     {
       "id": "9K9W5hWw1ZQ",
       "kind": "sonstiges",
-      "views": 42532,
+      "views": 45821,
       "duration": 42,
-      "out": true
-    },
-    {
-      "id": "8Tu4FAxKBHw",
-      "kind": "sonstiges",
-      "views": 45328,
-      "duration": 35,
       "out": true
     },
     {
       "id": "wxmU_Zwh5pM",
       "kind": "sonstiges",
-      "views": 30687,
+      "views": 31371,
+      "duration": 85,
+      "out": true
+    },
+    {
+      "id": "uu3S8JXhR-0",
+      "kind": "sonstiges",
+      "views": 33403,
+      "duration": 29,
+      "out": false
+    },
+    {
+      "id": "eXTpJfHnIxQ",
+      "kind": "sonstiges",
+      "views": 28986,
       "duration": 85,
       "out": true
     },
     {
       "id": "_7i--ZBEyX8",
       "kind": "liste",
-      "views": 67898,
+      "views": 67970,
       "duration": 6,
-      "out": true
-    },
-    {
-      "id": "vddfU-LdR_8",
-      "kind": "sonstiges",
-      "views": 22716,
-      "duration": 72,
-      "out": true
-    },
-    {
-      "id": "uu3S8JXhR-0",
-      "kind": "sonstiges",
-      "views": 29330,
-      "duration": 29,
-      "out": false
-    },
-    {
-      "id": "f5DcQr3UtVw",
-      "kind": "sonstiges",
-      "views": 29095,
-      "duration": 11,
       "out": true
     },
     {
       "id": "CMPzlQxm8xk",
       "kind": "sonstiges",
-      "views": 20762,
+      "views": 21257,
       "duration": 60,
       "out": true
     },
     {
-      "id": "rdZ8iD9Ma-s",
+      "id": "3sW7mdiEbdg",
       "kind": "sonstiges",
-      "views": 16602,
-      "duration": 31,
-      "out": false
+      "views": 18018,
+      "duration": 9,
+      "out": true
     },
     {
       "id": "bfVj-3y1kB4",
       "kind": "sonstiges",
-      "views": 13990,
+      "views": 13995,
       "duration": 64,
+      "out": true
+    },
+    {
+      "id": "FV7okFbZCo0",
+      "kind": "geschichte",
+      "views": 14607,
+      "duration": 35,
+      "out": true
+    },
+    {
+      "id": "0D-ahKpTNsU",
+      "kind": "geschichte",
+      "views": 13513,
+      "duration": 60,
       "out": true
     },
     {
       "id": "6-Fz-9HJF3o",
       "kind": "geschichte",
-      "views": 12336,
+      "views": 12339,
       "duration": 76,
       "out": true
     },
     {
       "id": "r-IDMD0cA_0",
       "kind": "mythos",
-      "views": 1558,
+      "views": 1560,
       "duration": 38,
+      "out": false
+    },
+    {
+      "id": "i-3IshNZnBk",
+      "kind": "mythos",
+      "views": 1332,
+      "duration": 42,
       "out": false
     },
     {
       "id": "Qv6gMH9Rpl0",
       "kind": "mythos",
-      "views": 1634,
+      "views": 1635,
       "duration": 44,
       "out": false
     },
     {
       "id": "ywkAZqOzjx4",
       "kind": "mythos",
-      "views": 1254,
+      "views": 1255,
       "duration": 56,
       "out": false
     },
     {
       "id": "X6oJ5wHzH4E",
       "kind": "mythos",
-      "views": 1138,
+      "views": 1149,
       "duration": 60,
-      "out": false
-    },
-    {
-      "id": "xTW1DiGiENE",
-      "kind": "mythos",
-      "views": 1290,
-      "duration": 37,
-      "out": false
-    },
-    {
-      "id": "IdbeVKFm_bs",
-      "kind": "mythos",
-      "views": 1108,
-      "duration": 34,
       "out": false
     },
     {
       "id": "HukCeqPKzK0",
       "kind": "mythos",
-      "views": 1248,
+      "views": 1250,
       "duration": 48,
+      "out": false
+    },
+    {
+      "id": "IdbeVKFm_bs",
+      "kind": "mythos",
+      "views": 1109,
+      "duration": 34,
       "out": false
     },
     {
       "id": "-tWjZ4eaEX8",
       "kind": "mythos",
-      "views": 1226,
+      "views": 1238,
       "duration": 57,
       "out": false
     },
     {
-      "id": "seuL-lowFf0",
+      "id": "KtHvfoPE0GU",
       "kind": "mythos",
-      "views": 1060,
-      "duration": 64,
+      "views": 1045,
+      "duration": 53,
       "out": false
     },
     {
       "id": "nso6iUb5lsQ",
       "kind": "mythos",
-      "views": 1246,
+      "views": 1247,
       "duration": 71,
+      "out": false
+    },
+    {
+      "id": "DoIm4o_BBI8",
+      "kind": "geschichte",
+      "views": 1235,
+      "duration": 22,
+      "out": false
+    },
+    {
+      "id": "QRGD-7KBdCs",
+      "kind": "mythos",
+      "views": 903,
+      "duration": 57,
       "out": false
     },
     {
@@ -162,24 +176,38 @@
       "out": false
     },
     {
+      "id": "sWKz7dg_PUk",
+      "kind": "mythos",
+      "views": 744,
+      "duration": 55,
+      "out": false
+    },
+    {
+      "id": "FAOSNcDWinw",
+      "kind": "sonstiges",
+      "views": 687,
+      "duration": 52,
+      "out": false
+    },
+    {
       "id": "YGOCAsDg5Uw",
       "kind": "mythos",
-      "views": 554,
+      "views": 557,
       "duration": 54,
       "out": false
     },
     {
       "id": "Ps5k2mzo6LA",
       "kind": "mythos",
-      "views": 880,
+      "views": 882,
       "duration": 49,
       "out": false
     },
     {
-      "id": "F4C6zP3EwY0",
+      "id": "LbAWsHqrMwk",
       "kind": "mythos",
-      "views": 856,
-      "duration": 73,
+      "views": 669,
+      "duration": 60,
       "out": false
     },
     {
@@ -192,7 +220,7 @@
     {
       "id": "dzjvs_IoS0M",
       "kind": "mythos",
-      "views": 1027,
+      "views": 1029,
       "duration": 56,
       "out": false
     },
@@ -213,8 +241,22 @@
     {
       "id": "3Yl0NkfaK6c",
       "kind": "mythos",
-      "views": 556,
+      "views": 562,
       "duration": 36,
+      "out": false
+    },
+    {
+      "id": "Ly8b-ehSL0A",
+      "kind": "mythos",
+      "views": 382,
+      "duration": 44,
+      "out": false
+    },
+    {
+      "id": "VDNRsP1QMCo",
+      "kind": "mythos",
+      "views": 965,
+      "duration": 29,
       "out": false
     },
     {
@@ -225,58 +267,72 @@
       "out": false
     },
     {
-      "id": "c7blL6WRYgM",
+      "id": "j_lBdCs-lAo",
       "kind": "mythos",
-      "views": 550,
-      "duration": 22,
+      "views": 341,
+      "duration": 59,
       "out": false
     },
     {
-      "id": "qX2HjqTItWk",
+      "id": "A6O7gSgrFes",
       "kind": "mythos",
-      "views": 740,
-      "duration": 27,
+      "views": 291,
+      "duration": 73,
+      "out": false
+    },
+    {
+      "id": "c7blL6WRYgM",
+      "kind": "mythos",
+      "views": 551,
+      "duration": 22,
       "out": false
     },
     {
       "id": "zTrxIxb_vgU",
       "kind": "mythos",
-      "views": 351,
+      "views": 354,
       "duration": 57,
       "out": false
     },
     {
-      "id": "as0G1igyEOs",
-      "kind": "mythos",
-      "views": 204,
-      "duration": 36,
+      "id": "SlxVy1SINkI",
+      "kind": "geschichte",
+      "views": 566,
+      "duration": 53,
       "out": false
     },
     {
       "id": "EU1mYBw7gU4",
       "kind": "geschichte",
-      "views": 233,
+      "views": 234,
       "duration": 47,
+      "out": false
+    },
+    {
+      "id": "9eH6BwzdvSk",
+      "kind": "mythos",
+      "views": 312,
+      "duration": 48,
       "out": false
     },
     {
       "id": "dIsOZYFDyxM",
       "kind": "mythos",
-      "views": 120,
+      "views": 123,
       "duration": 58,
       "out": false
     },
     {
       "id": "AKNTc2jqvcI",
       "kind": "geschichte",
-      "views": 197,
+      "views": 200,
       "duration": 50,
       "out": false
     },
     {
       "id": "t7fqxcexGSY",
       "kind": "mythos",
-      "views": 144,
+      "views": 145,
       "duration": 51,
       "out": false
     },
@@ -288,9 +344,16 @@
       "out": false
     },
     {
+      "id": "t9Fv-Mz5Pjg",
+      "kind": "mythos",
+      "views": 208,
+      "duration": 47,
+      "out": false
+    },
+    {
       "id": "DKyIOG5pwtA",
       "kind": "mythos",
-      "views": 156,
+      "views": 163,
       "duration": 73,
       "out": false
     },
@@ -309,13 +372,6 @@
       "out": false
     },
     {
-      "id": "LPGPS0BmJ40",
-      "kind": "mythos",
-      "views": 116,
-      "duration": 69,
-      "out": false
-    },
-    {
       "id": "2LRO29fyn_M",
       "kind": "mythos",
       "views": 264,
@@ -323,30 +379,16 @@
       "out": false
     },
     {
-      "id": "L9wS2Gyq2wc",
-      "kind": "mythos",
-      "views": 139,
-      "duration": 31,
-      "out": false
-    },
-    {
       "id": "35tHSLAuc0U",
       "kind": "geschichte",
-      "views": 74,
+      "views": 75,
       "duration": 58,
-      "out": false
-    },
-    {
-      "id": "sWKz7dg_PUk",
-      "kind": "mythos",
-      "views": 672,
-      "duration": 55,
       "out": false
     },
     {
       "id": "3zfPEaspIEM",
       "kind": "mythos",
-      "views": 126,
+      "views": 128,
       "duration": 23,
       "out": false
     },
@@ -360,204 +402,148 @@
     {
       "id": "zrziuWs6GH0",
       "kind": "geschichte",
-      "views": 79,
+      "views": 83,
       "duration": 73,
       "out": false
     },
     {
-      "id": "GQyZEPVvod0",
+      "id": "JHvoHG_ja_Y",
       "kind": "mythos",
-      "views": 80,
-      "duration": 49,
+      "views": 49,
+      "duration": 63,
       "out": false
     },
     {
       "id": "dcBXp9JAYEE",
       "kind": "mythos",
-      "views": 55,
-      "duration": 51,
-      "out": false
-    },
-    {
-      "id": "prVbItoirXU",
-      "kind": "mythos",
-      "views": 46,
-      "duration": 53,
-      "out": false
-    },
-    {
-      "id": "O_p8mgj1GAI",
-      "kind": "mythos",
-      "views": 162,
-      "duration": 29,
-      "out": false
-    },
-    {
-      "id": "ocLaMVkaH5M",
-      "kind": "mythos",
-      "views": 79,
-      "duration": 45,
-      "out": false
-    },
-    {
-      "id": "Sj-wrt1lc1g",
-      "kind": "mythos",
-      "views": 130,
-      "duration": 26,
-      "out": false
-    },
-    {
-      "id": "ku_qsB5e8EU",
-      "kind": "mythos",
-      "views": 69,
+      "views": 59,
       "duration": 51,
       "out": false
     },
     {
       "id": "tbOB0NwpdPk",
       "kind": "mythos",
-      "views": 103648,
+      "views": 105223,
       "duration": 74,
       "out": true
     },
     {
-      "id": "Eedn0FTzBzE",
-      "kind": "sonstiges",
-      "views": 9001,
-      "duration": 79,
+      "id": "73bcHrAYaQU",
+      "kind": "liste",
+      "views": 11587,
+      "duration": 53,
       "out": false
     },
     {
       "id": "Amf7BQemegg",
       "kind": "mythos",
-      "views": 7403,
+      "views": 7799,
       "duration": 25,
       "out": false
     },
     {
       "id": "qJdIPensArM",
       "kind": "sonstiges",
-      "views": 6807,
+      "views": 6818,
       "duration": 70,
-      "out": false
-    },
-    {
-      "id": "cYKAvwBpK6E",
-      "kind": "sonstiges",
-      "views": 3185,
-      "duration": 72,
-      "out": false
-    },
-    {
-      "id": "x2CcmqyAaRs",
-      "kind": "mythos",
-      "views": 3274,
-      "duration": 75,
       "out": false
     },
     {
       "id": "Uvqy9apCdps",
       "kind": "erklaerung",
-      "views": 3353,
+      "views": 3359,
       "duration": 31,
       "out": false
     },
     {
       "id": "15txCGWuVQ8",
       "kind": "sonstiges",
-      "views": 2897,
+      "views": 2999,
       "duration": 74,
       "out": false
     },
     {
       "id": "Z0PmUWG3mng",
       "kind": "erklaerung",
-      "views": 2645,
+      "views": 2656,
       "duration": 31,
-      "out": false
-    },
-    {
-      "id": "ARwJ3vzLhAs",
-      "kind": "sonstiges",
-      "views": 2696,
-      "duration": 20,
       "out": false
     },
     {
       "id": "v6Nn0hFjl50",
       "kind": "liste",
-      "views": 1967,
+      "views": 1973,
       "duration": 72,
       "out": false
     },
     {
       "id": "MM8KjzzziiU",
       "kind": "sonstiges",
-      "views": 1411,
+      "views": 1424,
       "duration": 64,
       "out": false
     },
     {
       "id": "yYTB_gSkt9U",
       "kind": "sonstiges",
-      "views": 1146,
+      "views": 1149,
       "duration": 69,
       "out": false
     },
     {
       "id": "kKEHSh3Bp6w",
       "kind": "liste",
-      "views": 1445,
+      "views": 1457,
+      "duration": 28,
+      "out": false
+    },
+    {
+      "id": "m5__Vrf3eG4",
+      "kind": "sonstiges",
+      "views": 1216,
+      "duration": 31,
+      "out": false
+    },
+    {
+      "id": "8b6mNnlztvw",
+      "kind": "sonstiges",
+      "views": 1047,
       "duration": 28,
       "out": false
     },
     {
       "id": "CGbUaXmHPwo",
       "kind": "sonstiges",
-      "views": 1159,
+      "views": 1167,
       "duration": 30,
       "out": false
     },
     {
-      "id": "s7_Ztaghw-I",
+      "id": "XX4vvXS6pE8",
       "kind": "sonstiges",
-      "views": 1030,
-      "duration": 20,
+      "views": 1034,
+      "duration": 90,
       "out": false
     },
     {
-      "id": "utaYmvqUsqY",
-      "kind": "liste",
-      "views": 986,
-      "duration": 20,
-      "out": false
-    },
-    {
-      "id": "WJeNgx0kHB4",
+      "id": "rQ81EFSIuy4",
       "kind": "sonstiges",
-      "views": 445,
-      "duration": 25,
+      "views": 265,
+      "duration": 58,
       "out": false
     },
     {
       "id": "8AeDCGGhxdY",
       "kind": "sonstiges",
-      "views": 317,
+      "views": 321,
       "duration": 7,
       "out": false
     },
     {
       "id": "5NRnhr0F47k",
       "kind": "sonstiges",
-      "views": 446,
+      "views": 449,
       "duration": 7,
-      "out": false
-    },
-    {
-      "id": "Qe9CmJXTrvc",
-      "kind": "sonstiges",
-      "views": 385,
-      "duration": 24,
       "out": false
     },
     {
@@ -570,22 +556,43 @@
     {
       "id": "ouMI67AKH-c",
       "kind": "sonstiges",
-      "views": 213,
+      "views": 218,
       "duration": 7,
       "out": false
     },
     {
-      "id": "qWgUkFBVTTg",
+      "id": "i0zid0GtuYg",
+      "kind": "liste",
+      "views": 55,
+      "duration": 52,
+      "out": false
+    },
+    {
+      "id": "9lH2t0nCHqY",
       "kind": "sonstiges",
-      "views": 58,
-      "duration": 22,
+      "views": 227,
+      "duration": 18,
+      "out": false
+    },
+    {
+      "id": "fRbeiJSflTM",
+      "kind": "liste",
+      "views": 23,
+      "duration": 71,
       "out": false
     },
     {
       "id": "-1IJZpVz66Y",
       "kind": "liste",
-      "views": 53,
+      "views": 54,
       "duration": 25,
+      "out": false
+    },
+    {
+      "id": "vwcnTIoRf4Q",
+      "kind": "liste",
+      "views": 14,
+      "duration": 69,
       "out": false
     },
     {
@@ -598,232 +605,253 @@
     {
       "id": "vFO9b3VdQ-o",
       "kind": "sonstiges",
-      "views": 4,
+      "views": 5,
       "duration": 67,
-      "out": false
-    },
-    {
-      "id": "2YwehKMIpNU",
-      "kind": "sonstiges",
-      "views": 2,
-      "duration": 7,
       "out": false
     },
     {
       "id": "x1J37qVSOkc",
       "kind": "sonstiges",
-      "views": 0,
+      "views": 17,
       "duration": 50,
       "out": false
     },
     {
-      "id": "vfFP__xuAQQ",
+      "id": "6a8jRhLtCIQ",
       "kind": "sonstiges",
-      "views": 423757,
-      "duration": 46,
+      "views": 4,
+      "duration": 63,
+      "out": false
+    },
+    {
+      "id": "2YwehKMIpNU",
+      "kind": "sonstiges",
+      "views": 4,
+      "duration": 7,
+      "out": false
+    },
+    {
+      "id": "CocHm3Wqo6s",
+      "kind": "liste",
+      "views": 1,
+      "duration": 35,
+      "out": false
+    },
+    {
+      "id": "ukhs0U1A8kg",
+      "kind": "sonstiges",
+      "views": 445150,
+      "duration": 60,
       "out": true
     },
     {
       "id": "k82_BqJdnfw",
       "kind": "sonstiges",
-      "views": 397706,
+      "views": 434832,
       "duration": 61,
       "out": true
     },
     {
-      "id": "ojPfASMVkIk",
+      "id": "vfFP__xuAQQ",
       "kind": "sonstiges",
-      "views": 404513,
-      "duration": 25,
+      "views": 432851,
+      "duration": 46,
       "out": true
     },
     {
-      "id": "ukhs0U1A8kg",
+      "id": "KMoU71Iy1W8",
       "kind": "sonstiges",
-      "views": 346262,
-      "duration": 60,
+      "views": 342994,
+      "duration": 66,
       "out": true
+    },
+    {
+      "id": "gu-Kc82cE6k",
+      "kind": "sonstiges",
+      "views": 256490,
+      "duration": 39,
+      "out": false
     },
     {
       "id": "G40svRe69aU",
       "kind": "sonstiges",
-      "views": 274908,
+      "views": 279030,
       "duration": 48,
       "out": false
     },
     {
-      "id": "78hLX4g6DX0",
-      "kind": "erklaerung",
-      "views": 222717,
-      "duration": 62,
-      "out": false
-    },
-    {
-      "id": "llIumFxgRaw",
-      "kind": "erklaerung",
-      "views": 80669,
-      "duration": 14,
-      "out": false
-    },
-    {
-      "id": "-7yX-POADtM",
-      "kind": "erklaerung",
-      "views": 44580,
-      "duration": 62,
-      "out": false
+      "id": "HcXa3yC3L_I",
+      "kind": "sonstiges",
+      "views": 128202,
+      "duration": 49,
+      "out": true
     },
     {
       "id": "iWCLBwRAROE",
       "kind": "erklaerung",
-      "views": 48879,
+      "views": 49141,
       "duration": 19,
-      "out": true
-    },
-    {
-      "id": "gj1YSTR4UGU",
-      "kind": "erklaerung",
-      "views": 31529,
-      "duration": 33,
       "out": true
     },
     {
       "id": "_2gKaxSWpuE",
       "kind": "erklaerung",
-      "views": 36424,
+      "views": 47765,
       "duration": 41,
+      "out": true
+    },
+    {
+      "id": "gj1YSTR4UGU",
+      "kind": "erklaerung",
+      "views": 31962,
+      "duration": 33,
       "out": true
     },
     {
       "id": "KZTDX5AiCLU",
       "kind": "erklaerung",
-      "views": 21281,
+      "views": 21323,
       "duration": 35,
       "out": false
     },
     {
       "id": "ByquvCwLZh4",
       "kind": "erklaerung",
-      "views": 12205,
+      "views": 12503,
       "duration": 9,
       "out": true
     },
     {
-      "id": "kseb6D0fMcY",
+      "id": "QLc4wlVCgoE",
       "kind": "erklaerung",
-      "views": 5808,
-      "duration": 37,
-      "out": false
-    },
-    {
-      "id": "k6Hakxduyfc",
-      "kind": "erklaerung",
-      "views": 5791,
-      "duration": 25,
+      "views": 9935,
+      "duration": 57,
       "out": false
     },
     {
       "id": "Mo4OX4ML2Yw",
       "kind": "erklaerung",
-      "views": 6182,
+      "views": 6211,
       "duration": 7,
       "out": false
     },
     {
       "id": "8-5CIxtbPLI",
       "kind": "erklaerung",
-      "views": 3823,
+      "views": 3830,
       "duration": 57,
       "out": false
     },
     {
       "id": "Ya9GRs4LieU",
       "kind": "erklaerung",
-      "views": 3454,
+      "views": 3629,
       "duration": 37,
       "out": false
     },
     {
-      "id": "gxmx9aN-86U",
+      "id": "2XcQWf8Glhc",
       "kind": "erklaerung",
-      "views": 106015,
-      "duration": 75,
-      "out": true
+      "views": 3785,
+      "duration": 30,
+      "out": false
     },
     {
       "id": "JArXf-aeRCE",
       "kind": "erklaerung",
-      "views": 78977,
+      "views": 79900,
       "duration": 69,
       "out": true
     },
     {
       "id": "9phs4uXIFXo",
       "kind": "erklaerung",
-      "views": 45436,
+      "views": 45487,
       "duration": 61,
       "out": true
     },
     {
-      "id": "NRq0chH8cKg",
-      "kind": "sonstiges",
-      "views": 15627,
-      "duration": 79,
-      "out": false
-    },
-    {
-      "id": "U8KzrQWWSiM",
-      "kind": "erklaerung",
-      "views": 8093,
-      "duration": 37,
-      "out": false
-    },
-    {
       "id": "53Myd017wHo",
       "kind": "erklaerung",
-      "views": 4461,
+      "views": 4511,
       "duration": 89,
       "out": false
     },
     {
       "id": "w01mA9ASsQE",
       "kind": "erklaerung",
-      "views": 4054,
+      "views": 4071,
       "duration": 78,
+      "out": false
+    },
+    {
+      "id": "R_8lpJW-eb4",
+      "kind": "erklaerung",
+      "views": 4663,
+      "duration": 41,
       "out": false
     },
     {
       "id": "-GO2BjaLoSA",
       "kind": "erklaerung",
-      "views": 3425,
+      "views": 3450,
       "duration": 68,
       "out": false
     },
     {
       "id": "LZ_aVXGwYBQ",
       "kind": "sonstiges",
-      "views": 4198,
+      "views": 4222,
       "duration": 32,
       "out": false
     },
     {
       "id": "QqImsSkEQKg",
       "kind": "erklaerung",
-      "views": 3477,
+      "views": 3478,
       "duration": 36,
+      "out": false
+    },
+    {
+      "id": "-GTjhbccLZM",
+      "kind": "mythos",
+      "views": 3817,
+      "duration": 62,
+      "out": false
+    },
+    {
+      "id": "lmgnEbybBWg",
+      "kind": "erklaerung",
+      "views": 3219,
+      "duration": 57,
       "out": false
     },
     {
       "id": "VCXmOcRDojU",
       "kind": "erklaerung",
-      "views": 2566,
+      "views": 2570,
       "duration": 36,
       "out": false
     },
     {
-      "id": "kMTHRaIKHFo",
+      "id": "ea-U7a2RHf4",
+      "kind": "erklaerung",
+      "views": 2488,
+      "duration": 42,
+      "out": false
+    },
+    {
+      "id": "PBiBObrdQ5E",
+      "kind": "erklaerung",
+      "views": 2015,
+      "duration": 65,
+      "out": false
+    },
+    {
+      "id": "Ky742hqSbBc",
       "kind": "sonstiges",
-      "views": 2144,
-      "duration": 49,
+      "views": 2462,
+      "duration": 90,
       "out": false
     },
     {
@@ -834,101 +862,45 @@
       "out": false
     },
     {
-      "id": "Ky742hqSbBc",
-      "kind": "sonstiges",
-      "views": 2450,
-      "duration": 90,
-      "out": false
-    },
-    {
-      "id": "PBiBObrdQ5E",
-      "kind": "erklaerung",
-      "views": 1981,
-      "duration": 65,
-      "out": false
-    },
-    {
-      "id": "X9TYBzYORiQ",
-      "kind": "erklaerung",
-      "views": 2047,
-      "duration": 80,
-      "out": false
-    },
-    {
-      "id": "ysYNI_iT7XY",
-      "kind": "sonstiges",
-      "views": 2129,
-      "duration": 41,
-      "out": false
-    },
-    {
-      "id": "EL2Km4yk7UM",
-      "kind": "erklaerung",
-      "views": 1848,
-      "duration": 56,
-      "out": false
-    },
-    {
       "id": "Pcx9o5wf9Z4",
       "kind": "sonstiges",
-      "views": 1869,
+      "views": 1892,
       "duration": 80,
-      "out": false
-    },
-    {
-      "id": "-5s5gw4sRDQ",
-      "kind": "sonstiges",
-      "views": 1811,
-      "duration": 86,
-      "out": false
-    },
-    {
-      "id": "O_IZpJMyRY0",
-      "kind": "erklaerung",
-      "views": 2033,
-      "duration": 75,
       "out": false
     },
     {
       "id": "OoVuIAqzNOI",
       "kind": "erklaerung",
-      "views": 1906,
+      "views": 1917,
       "duration": 77,
       "out": false
     },
     {
-      "id": "JrpDERnw4VY",
+      "id": "O_IZpJMyRY0",
       "kind": "erklaerung",
-      "views": 1929,
-      "duration": 47,
+      "views": 2044,
+      "duration": 75,
       "out": false
     },
     {
-      "id": "ZnVXar60nFk",
-      "kind": "sonstiges",
-      "views": 1918,
-      "duration": 38,
+      "id": "Od39K0B4w6I",
+      "kind": "erklaerung",
+      "views": 1983,
+      "duration": 44,
       "out": false
     },
     {
       "id": "IZmZgoHBMSI",
       "kind": "erklaerung",
-      "views": 1732,
+      "views": 1733,
       "duration": 69,
       "out": false
     },
     {
       "id": "IClcmzkB_HU",
       "kind": "erklaerung",
-      "views": 1743,
+      "views": 1748,
       "duration": 49,
-      "out": false
-    },
-    {
-      "id": "nuynCDlo8iI",
-      "kind": "erklaerung",
-      "views": 1771,
-      "duration": 39,
       "out": false
     },
     {
@@ -941,8 +913,29 @@
     {
       "id": "JUq3eLMmFjA",
       "kind": "erklaerung",
-      "views": 1768,
+      "views": 1769,
       "duration": 79,
+      "out": false
+    },
+    {
+      "id": "Pee51cHhIEI",
+      "kind": "erklaerung",
+      "views": 1768,
+      "duration": 69,
+      "out": false
+    },
+    {
+      "id": "-tndM-npaD4",
+      "kind": "erklaerung",
+      "views": 1657,
+      "duration": 39,
+      "out": false
+    },
+    {
+      "id": "lz33ncJV8KU",
+      "kind": "erklaerung",
+      "views": 1800,
+      "duration": 39,
       "out": false
     },
     {
@@ -955,77 +948,91 @@
     {
       "id": "3p7JfQ0cA-s",
       "kind": "erklaerung",
-      "views": 2058,
+      "views": 2097,
       "duration": 58,
-      "out": false
-    },
-    {
-      "id": "n-hKDGfjS34",
-      "kind": "erklaerung",
-      "views": 1340,
-      "duration": 79,
       "out": false
     },
     {
       "id": "puX3e9RNsn0",
       "kind": "erklaerung",
-      "views": 1340,
+      "views": 1381,
       "duration": 80,
       "out": false
     },
     {
-      "id": "Q1h1OUrGZFo",
+      "id": "n-hKDGfjS34",
       "kind": "erklaerung",
-      "views": 1744,
-      "duration": 84,
+      "views": 1348,
+      "duration": 79,
       "out": false
+    },
+    {
+      "id": "BOE99aQvhwQ",
+      "kind": "erklaerung",
+      "views": 1750,
+      "duration": 81,
+      "out": false
+    },
+    {
+      "id": "aOXU0HoX7FI",
+      "kind": "erklaerung",
+      "views": 1681,
+      "duration": 67,
+      "out": false
+    },
+    {
+      "id": "bXtV1jBIsjI",
+      "kind": "geschichte",
+      "views": 25559,
+      "duration": 61,
+      "out": true
     },
     {
       "id": "VVhTqXtvnNs",
       "kind": "geschichte",
-      "views": 2609,
+      "views": 2681,
       "duration": 76,
       "out": false
     },
     {
       "id": "JHf6LwrOGHY",
       "kind": "geschichte",
-      "views": 2836,
+      "views": 2851,
       "duration": 77,
-      "out": false
-    },
-    {
-      "id": "bXtV1jBIsjI",
-      "kind": "geschichte",
-      "views": 2192,
-      "duration": 61,
       "out": false
     },
     {
       "id": "rC5giFTfgJo",
       "kind": "geschichte",
-      "views": 2052,
+      "views": 2061,
       "duration": 66,
-      "out": false
-    },
-    {
-      "id": "5fSDWBZPgXk",
-      "kind": "geschichte",
-      "views": 1643,
-      "duration": 64,
       "out": false
     },
     {
       "id": "dixPAYLnBI0",
       "kind": "geschichte",
-      "views": 1514,
+      "views": 1708,
       "duration": 88,
+      "out": false
+    },
+    {
+      "id": "5fSDWBZPgXk",
+      "kind": "geschichte",
+      "views": 1658,
+      "duration": 64,
+      "out": false
+    },
+    {
+      "id": "fpAnwEWl6pw",
+      "kind": "liste",
+      "views": 1494,
+      "duration": 43,
       "out": false
     },
     {
       "id": "YulfaeGou70",
       "kind": "geschichte",
-      "views": 1237,
+      "views": 1260,
       "duration": 70,
       "out": false
     },
@@ -1039,133 +1046,161 @@
     {
       "id": "2OvI6MgQ2Ac",
       "kind": "geschichte",
-      "views": 1403,
+      "views": 1418,
       "duration": 88,
       "out": false
     },
     {
-      "id": "nOiiWW2yhZM",
+      "id": "NM7MUeXzqFI",
       "kind": "geschichte",
-      "views": 1277,
-      "duration": 41,
-      "out": false
-    },
-    {
-      "id": "UEmpJ-UCJ3M",
-      "kind": "geschichte",
-      "views": 1711,
-      "duration": 52,
+      "views": 1648,
+      "duration": 21,
       "out": false
     },
     {
       "id": "QvFeMMUWumo",
       "kind": "geschichte",
-      "views": 1247,
+      "views": 1293,
       "duration": 90,
+      "out": false
+    },
+    {
+      "id": "11GG1uVqJ6s",
+      "kind": "geschichte",
+      "views": 1235,
+      "duration": 31,
       "out": false
     },
     {
       "id": "E0hPA7dtVuY",
       "kind": "sonstiges",
-      "views": 1169,
+      "views": 1179,
       "duration": 81,
+      "out": false
+    },
+    {
+      "id": "W4EWXBObJPI",
+      "kind": "geschichte",
+      "views": 1118,
+      "duration": 37,
       "out": false
     },
     {
       "id": "_n_5m2LdKgI",
       "kind": "geschichte",
-      "views": 1379,
+      "views": 1381,
       "duration": 19,
       "out": false
     },
     {
       "id": "9ai2rDMRDmo",
       "kind": "sonstiges",
-      "views": 991,
+      "views": 993,
       "duration": 67,
       "out": false
     },
     {
-      "id": "W4EWXBObJPI",
+      "id": "DsFtfwKKe0M",
       "kind": "geschichte",
-      "views": 1108,
-      "duration": 37,
+      "views": 97,
+      "duration": 55,
+      "out": false
+    },
+    {
+      "id": "TBF6Kbv1-Jc",
+      "kind": "liste",
+      "views": 125,
+      "duration": 48,
+      "out": false
+    },
+    {
+      "id": "5kGk-xSNpco",
+      "kind": "geschichte",
+      "views": 1047,
+      "duration": 66,
       "out": false
     },
     {
       "id": "ocpjZL8z8FI",
       "kind": "geschichte",
-      "views": 700,
+      "views": 846,
       "duration": 82,
+      "out": false
+    },
+    {
+      "id": "J344VwSZZ7w",
+      "kind": "geschichte",
+      "views": 809,
+      "duration": 65,
+      "out": false
+    },
+    {
+      "id": "_Ww75VFwynE",
+      "kind": "geschichte",
+      "views": 1098,
+      "duration": 71,
       "out": false
     },
     {
       "id": "dWpX3JVTgXE",
       "kind": "geschichte",
-      "views": 392,
+      "views": 404,
       "duration": 80,
-      "out": false
-    },
-    {
-      "id": "ylV5zN0tFWQ",
-      "kind": "geschichte",
-      "views": 368,
-      "duration": 50,
-      "out": false
-    },
-    {
-      "id": "w2UXm0MHJ9U",
-      "kind": "geschichte",
-      "views": 271,
-      "duration": 55,
       "out": false
     },
     {
       "id": "ojvPymte_es",
       "kind": "geschichte",
-      "views": 323,
+      "views": 386,
       "duration": 28,
       "out": false
     },
     {
-      "id": "JoLunjiDiog",
-      "kind": "geschichte",
-      "views": 359,
-      "duration": 51,
+      "id": "9imtY7_MaYQ",
+      "kind": "liste",
+      "views": 269,
+      "duration": 45,
       "out": false
     },
     {
-      "id": "uJRp_-m3qyE",
+      "id": "JVKVky-e1sk",
       "kind": "geschichte",
-      "views": 345,
-      "duration": 61,
+      "views": 276,
+      "duration": 34,
       "out": false
     },
     {
       "id": "PdUQk4l6AhA",
       "kind": "geschichte",
-      "views": 280,
+      "views": 284,
       "duration": 61,
       "out": false
     },
     {
       "id": "DT9ogwYXEqk",
       "kind": "geschichte",
-      "views": 232,
+      "views": 234,
       "duration": 55,
       "out": false
     },
     {
       "id": "R6I1yIh0aNo",
       "kind": "geschichte",
-      "views": 270,
+      "views": 274,
       "duration": 80,
+      "out": false
+    },
+    {
+      "id": "acgbXgyMnyg",
+      "kind": "geschichte",
+      "views": 392,
+      "duration": 26,
       "out": false
     },
     {
       "id": "WLpLXg7hfmo",
       "kind": "geschichte",
-      "views": 296,
+      "views": 313,
       "duration": 38,
       "out": false
     },
@@ -1177,233 +1212,156 @@
       "out": false
     },
     {
-      "id": "MPVKPnQ-QvY",
-      "kind": "geschichte",
-      "views": 473,
-      "duration": 46,
-      "out": false
-    },
-    {
-      "id": "bLchqqTJGkA",
-      "kind": "liste",
-      "views": 156,
-      "duration": 44,
-      "out": false
-    },
-    {
-      "id": "q1jAjFvEmqM",
-      "kind": "geschichte",
-      "views": 173,
-      "duration": 31,
-      "out": false
-    },
-    {
-      "id": "GYgubDVpVnE",
-      "kind": "liste",
-      "views": 136,
-      "duration": 46,
-      "out": false
-    },
-    {
-      "id": "-ZlesGf37go",
-      "kind": "geschichte",
-      "views": 72,
-      "duration": 41,
-      "out": false
-    },
-    {
-      "id": "UG0W4JbKo4c",
+      "id": "q1YsK_gWFcI",
       "kind": "sonstiges",
-      "views": 1070227,
-      "duration": 31,
-      "out": true
-    },
-    {
-      "id": "912nNbx7cVo",
-      "kind": "erklaerung",
-      "views": 114939,
-      "duration": 34,
+      "views": 156663,
+      "duration": 47,
       "out": true
     },
     {
       "id": "1MISMPcM1yo",
       "kind": "liste",
-      "views": 92064,
+      "views": 92132,
       "duration": 17,
-      "out": true
-    },
-    {
-      "id": "RhkBNiZYhmU",
-      "kind": "sonstiges",
-      "views": 63690,
-      "duration": 26,
       "out": true
     },
     {
       "id": "jaOlmZJgXGg",
       "kind": "sonstiges",
-      "views": 20918,
+      "views": 20923,
       "duration": 10,
       "out": true
     },
     {
-      "id": "idqYsNrI2-M",
-      "kind": "mythos",
-      "views": 13516,
-      "duration": 17,
-      "out": false
-    },
-    {
-      "id": "GwYF3TQ7b20",
-      "kind": "sonstiges",
-      "views": 11408,
-      "duration": 70,
-      "out": false
-    },
-    {
       "id": "t3ibj-i8TGA",
       "kind": "sonstiges",
-      "views": 6286,
+      "views": 6303,
       "duration": 37,
       "out": false
     },
     {
-      "id": "HSStenzN8wQ",
+      "id": "XMe7zw1l5G4",
       "kind": "sonstiges",
-      "views": 1662,
-      "duration": 82,
+      "views": 2659,
+      "duration": 52,
       "out": false
     },
     {
       "id": "aUCqzzMZZt8",
       "kind": "erklaerung",
-      "views": 2177,
+      "views": 2181,
       "duration": 66,
       "out": false
     },
     {
-      "id": "liWwqczvQkc",
-      "kind": "erklaerung",
-      "views": 2089,
-      "duration": 57,
-      "out": false
-    },
-    {
-      "id": "VOB7aDgUWhU",
+      "id": "Aj6vyQJVkwI",
       "kind": "sonstiges",
-      "views": 1380,
-      "duration": 68,
-      "out": false
-    },
-    {
-      "id": "pMKhRRW1mBs",
-      "kind": "sonstiges",
-      "views": 1675,
-      "duration": 19,
-      "out": false
-    },
-    {
-      "id": "03Fwz58HHLM",
-      "kind": "erklaerung",
-      "views": 4791,
-      "duration": 41,
+      "views": 2525,
+      "duration": 38,
       "out": false
     },
     {
       "id": "ugkhTNfULlQ",
       "kind": "sonstiges",
-      "views": 1524,
+      "views": 1539,
       "duration": 56,
+      "out": false
+    },
+    {
+      "id": "EZJmUOIrttk",
+      "kind": "sonstiges",
+      "views": 1581,
+      "duration": 34,
       "out": false
     },
     {
       "id": "ozfgoWFj6SU",
       "kind": "mythos",
-      "views": 1178,
+      "views": 1198,
       "duration": 80,
+      "out": false
+    },
+    {
+      "id": "ASURaotaVdU",
+      "kind": "sonstiges",
+      "views": 1177,
+      "duration": 79,
       "out": false
     },
     {
       "id": "7kec0HF-oi4",
       "kind": "sonstiges",
-      "views": 1590,
+      "views": 1592,
       "duration": 42,
       "out": false
     },
     {
       "id": "qohNuMSYip8",
       "kind": "sonstiges",
-      "views": 1100,
+      "views": 1103,
       "duration": 89,
       "out": false
     },
     {
-      "id": "EZJmUOIrttk",
+      "id": "pEkru9FTzCA",
       "kind": "sonstiges",
-      "views": 1408,
-      "duration": 34,
-      "out": false
-    },
-    {
-      "id": "uxxIid17PAU",
-      "kind": "sonstiges",
-      "views": 1510,
-      "duration": 66,
+      "views": 1333,
+      "duration": 43,
       "out": false
     },
     {
       "id": "AIz4Wz74QrQ",
       "kind": "sonstiges",
-      "views": 1245,
+      "views": 1247,
       "duration": 31,
+      "out": false
+    },
+    {
+      "id": "wHsjlrQDSGs",
+      "kind": "sonstiges",
+      "views": 1151,
+      "duration": 88,
+      "out": false
+    },
+    {
+      "id": "xSD3NjlbKQs",
+      "kind": "sonstiges",
+      "views": 1116,
+      "duration": 31,
+      "out": false
+    },
+    {
+      "id": "uTO6rWE1sN0",
+      "kind": "sonstiges",
+      "views": 1101,
+      "duration": 79,
+      "out": false
+    },
+    {
+      "id": "cR_Zxo5OVLU",
+      "kind": "sonstiges",
+      "views": 1362,
+      "duration": 15,
       "out": false
     },
     {
       "id": "zbOVbFs2RBs",
       "kind": "sonstiges",
-      "views": 1198,
+      "views": 1199,
       "duration": 43,
-      "out": false
-    },
-    {
-      "id": "H3LEVXg0lEI",
-      "kind": "mythos",
-      "views": 857,
-      "duration": 61,
-      "out": false
-    },
-    {
-      "id": "zFtIDEaYM4o",
-      "kind": "liste",
-      "views": 1054,
-      "duration": 19,
-      "out": false
-    },
-    {
-      "id": "JRzt4z13hm4",
-      "kind": "sonstiges",
-      "views": 1159,
-      "duration": 41,
       "out": false
     },
     {
       "id": "_Co9f6khEGk",
       "kind": "liste",
-      "views": 1008,
+      "views": 1009,
       "duration": 19,
-      "out": false
-    },
-    {
-      "id": "KCyBjnNlSx8",
-      "kind": "sonstiges",
-      "views": 813,
-      "duration": 70,
       "out": false
     },
     {
       "id": "U9KKcKittSU",
       "kind": "sonstiges",
-      "views": 684,
+      "views": 700,
       "duration": 59,
       "out": false
     },
@@ -1417,36 +1375,36 @@
     {
       "id": "flbd4Ylo-0c",
       "kind": "sonstiges",
-      "views": 658,
+      "views": 661,
       "duration": 26,
-      "out": false
-    },
-    {
-      "id": "TNIZkIF8XG0",
-      "kind": "sonstiges",
-      "views": 708,
-      "duration": 71,
       "out": false
     },
     {
       "id": "3CjdJc1WNiQ",
       "kind": "sonstiges",
-      "views": 1003,
+      "views": 1004,
       "duration": 28,
       "out": false
     },
     {
       "id": "-NrSqO-Ip3I",
       "kind": "sonstiges",
-      "views": 515,
+      "views": 517,
       "duration": 83,
       "out": false
     },
     {
       "id": "amHT_fss38E",
       "kind": "sonstiges",
-      "views": 512,
+      "views": 516,
       "duration": 58,
+      "out": false
+    },
+    {
+      "id": "2-K7M6V3WfI",
+      "kind": "sonstiges",
+      "views": 659,
+      "duration": 74,
       "out": false
     },
     {
@@ -1459,7 +1417,7 @@
     {
       "id": "VgtqEgaCxYc",
       "kind": "sonstiges",
-      "views": 420,
+      "views": 428,
       "duration": 83,
       "out": false
     },
@@ -1473,21 +1431,21 @@
     {
       "id": "6P5nyK2x5LY",
       "kind": "erklaerung",
-      "views": 404,
+      "views": 407,
       "duration": 65,
       "out": false
     },
     {
-      "id": "4YSEzOXwVKU",
-      "kind": "liste",
-      "views": 455,
-      "duration": 40,
+      "id": "rm-QEuimUbk",
+      "kind": "sonstiges",
+      "views": 993,
+      "duration": 29,
       "out": false
     },
     {
       "id": "isoqHw7zGOc",
       "kind": "sonstiges",
-      "views": 323,
+      "views": 325,
       "duration": 47,
       "out": false
     },
@@ -1499,92 +1457,99 @@
       "out": false
     },
     {
+      "id": "fwf38SeUJpo",
+      "kind": "sonstiges",
+      "views": 274,
+      "duration": 81,
+      "out": false
+    },
+    {
       "id": "qtEI_nhdP2c",
       "kind": "sonstiges",
-      "views": 795,
+      "views": 796,
       "duration": 28,
       "out": false
     },
     {
-      "id": "fwf38SeUJpo",
-      "kind": "sonstiges",
-      "views": 268,
-      "duration": 81,
+      "id": "sizpO6v3EqA",
+      "kind": "erklaerung",
+      "views": 420,
+      "duration": 22,
       "out": false
     }
   ],
   "long": false,
-  "date": "2026-12-14",
-  "videos": 216,
+  "date": "2026-12-21",
+  "videos": 211,
   "outliers": 26,
-  "outlier_channels": 22,
+  "outlier_channels": 25,
   "outlier_summary": {
     "n": 26,
-    "title_len": 77.5,
-    "duration": 41.5,
-    "hashtags": 3.5,
+    "title_len": 80.0,
+    "duration": 54.5,
+    "hashtags": 3.0,
     "chapters": 0,
-    "question": 73,
-    "digit": 23,
-    "emoji": 35
+    "question": 62,
+    "digit": 27,
+    "emoji": 42
   },
   "rest_summary": {
-    "n": 190,
-    "title_len": 64.5,
-    "duration": 51.0,
-    "hashtags": 1.0,
+    "n": 185,
+    "title_len": 63,
+    "duration": 53,
+    "hashtags": 1,
     "chapters": 0,
-    "question": 54,
-    "digit": 35,
-    "emoji": 28
+    "question": 52,
+    "digit": 38,
+    "emoji": 26
   },
   "by_format": {
     "horror": {
-      "outliers": 0,
+      "outliers": 1,
       "videos": 33,
-      "median_views": null
+      "median_views": 25559
     },
     "waswaerewenn": {
       "outliers": 4,
-      "videos": 4,
-      "median_views": 401109
+      "videos": 5,
+      "median_views": 433841
     },
     "wissen": {
-      "outliers": 22,
-      "videos": 179,
-      "median_views": 43930
+      "outliers": 21,
+      "videos": 173,
+      "median_views": 31962
     }
   },
   "hours": [
     [
-      16,
-      3
-    ],
-    [
       13,
-      3
+      4
     ],
     [
-      11,
-      3
+      23,
+      2
+    ],
+    [
+      15,
+      2
     ],
     [
       22,
       2
     ],
     [
-      17,
+      18,
       2
     ]
   ],
   "weekdays": [
     [
-      "Montag",
+      "Sonntag",
       7
     ],
     [
-      "Sonntag",
-      5
+      "Dienstag",
+      4
     ],
     [
       "Donnerstag",
@@ -1597,63 +1562,39 @@
       9
     ],
     [
-      "#geldsparen",
-      3
-    ],
-    [
       "#wusstestduschon",
-      3
+      6
     ]
   ],
   "top": [
     {
-      "id": "UG0W4JbKo4c",
-      "format": "wissen",
-      "title": "Work-Life-Balance in der Schweiz #geldsparen #etf #investieren #finanzen #schwiizerdütsch #mundart",
-      "channel": "INDIFOX",
-      "views": 1070227,
-      "subs": 2170,
-      "ratio": 493.19,
-      "duration": 31
+      "id": "KMoU71Iy1W8",
+      "format": "waswaerewenn",
+      "title": "Was wäre, wenn du nochmal deinen ersten Füller kriegen würdest? (2000er) #nostalgie",
+      "channel": "Wenn du zurückkönntest",
+      "views": 342994,
+      "subs": 650,
+      "ratio": 342.99,
+      "duration": 66
     },
     {
       "id": "ukhs0U1A8kg",
       "format": "waswaerewenn",
       "title": "Was wäre, wenn Männer ihre Periode bekämen?",
       "channel": "Subject Zero DE",
-      "views": 346262,
-      "subs": 1290,
-      "ratio": 268.42,
+      "views": 445150,
+      "subs": 1630,
+      "ratio": 273.1,
       "duration": 60
-    },
-    {
-      "id": "ojPfASMVkIk",
-      "format": "waswaerewenn",
-      "title": "Was wäre, wenn alle Waffen Butterfly-Messer wären? 🦋 #waswärewenn #bundeswehr #shorts",
-      "channel": "Die Welt in 60Sekunden!?",
-      "views": 404513,
-      "subs": 1520,
-      "ratio": 266.13,
-      "duration": 25
-    },
-    {
-      "id": "gxmx9aN-86U",
-      "format": "wissen",
-      "title": "Warum bleiben diese Radfahrer mitten im Rennen stehen? Bahnsprint erklärt #shorts",
-      "channel": "Sportskizze",
-      "views": 106015,
-      "subs": 214,
-      "ratio": 106.02,
-      "duration": 75
     },
     {
       "id": "JArXf-aeRCE",
       "format": "wissen",
       "title": "Wie fliegt ein Airbus A380 mit 575 Tonnen? ✈️#tech  #erklärt #wissenswert  #mechanik",
       "channel": "Dinge Erklärt",
-      "views": 78977,
-      "subs": 354,
-      "ratio": 78.98,
+      "views": 79900,
+      "subs": 359,
+      "ratio": 79.9,
       "duration": 69
     },
     {
@@ -1661,100 +1602,120 @@
       "format": "wissen",
       "title": "Wie kann ein Segelboot schneller sein als der Wind? Die Physik erklärt #shorts",
       "channel": "Sportskizze",
-      "views": 45436,
-      "subs": 214,
-      "ratio": 45.44,
+      "views": 45487,
+      "subs": 227,
+      "ratio": 45.49,
       "duration": 61
-    },
-    {
-      "id": "8Tu4FAxKBHw",
-      "format": "wissen",
-      "title": "Wusstest du das schon? 🤔#wowforever #wowforever #worldofwarcraft #mmorpg #gaming #wowvideos",
-      "channel": "Mantiik3",
-      "views": 45328,
-      "subs": 963,
-      "ratio": 45.33,
-      "duration": 35
-    },
-    {
-      "id": "1MISMPcM1yo",
-      "format": "wissen",
-      "title": "312 CHF für eine Familie zum Skifahren in Zermatt. 🇨🇭 #schweiz #geldsparen #skifahren #zermatt",
-      "channel": "INDIFOX",
-      "views": 92064,
-      "subs": 2170,
-      "ratio": 42.43,
-      "duration": 17
-    },
-    {
-      "id": "9K9W5hWw1ZQ",
-      "format": "wissen",
-      "title": "wusstest du schon #Faunny #cat",
-      "channel": "uska",
-      "views": 42532,
-      "subs": 1070,
-      "ratio": 39.75,
-      "duration": 42
     },
     {
       "id": "_2gKaxSWpuE",
       "format": "wissen",
       "title": "Warum passiert das ausgerechnet mir? 🖤 Shi Heng Yi",
       "channel": "hdv.atash53",
-      "views": 36424,
-      "subs": 898,
-      "ratio": 36.42,
+      "views": 47765,
+      "subs": 1090,
+      "ratio": 43.82,
       "duration": 41
+    },
+    {
+      "id": "1MISMPcM1yo",
+      "format": "wissen",
+      "title": "312 CHF für eine Familie zum Skifahren in Zermatt. 🇨🇭 #schweiz #geldsparen #skifahren #zermatt",
+      "channel": "INDIFOX",
+      "views": 92132,
+      "subs": 2170,
+      "ratio": 42.46,
+      "duration": 17
+    },
+    {
+      "id": "q1YsK_gWFcI",
+      "format": "wissen",
+      "title": "Ich habe die Unordnung in ganz Deutschland gemeldet ☎️ #schweiz #deutschland #lidl #bünzli #comedy",
+      "channel": "Bireweichesouhund",
+      "views": 156663,
+      "subs": 6990,
+      "ratio": 22.41,
+      "duration": 47
     },
     {
       "id": "_7i--ZBEyX8",
       "format": "wissen",
       "title": "7 unglaubliche Fakten über den menschlichen Körper – Wusstest du das? 😱#WusstestDuSchon #witze",
       "channel": "Lebensimpuls",
-      "views": 67898,
-      "subs": 2900,
-      "ratio": 23.41,
+      "views": 67970,
+      "subs": 3150,
+      "ratio": 21.58,
       "duration": 6
-    },
-    {
-      "id": "912nNbx7cVo",
-      "format": "wissen",
-      "title": "AHV und Generationenvertrag: Wie wird die Rente finanziert? | UBS Finance 101",
-      "channel": "UBS Schweiz",
-      "views": 114939,
-      "subs": 5080,
-      "ratio": 22.63,
-      "duration": 34
     },
     {
       "id": "CMPzlQxm8xk",
       "format": "wissen",
       "title": "Wusstest du schon?​Angelina Jolies sechs Kinder führen heute völlig unterschiedliche Leben.​",
       "channel": "Tommney",
-      "views": 20762,
-      "subs": 267,
-      "ratio": 20.76,
+      "views": 21257,
+      "subs": 334,
+      "ratio": 21.26,
       "duration": 60
+    },
+    {
+      "id": "9K9W5hWw1ZQ",
+      "format": "wissen",
+      "title": "wusstest du schon #Faunny #cat",
+      "channel": "uska",
+      "views": 45821,
+      "subs": 2370,
+      "ratio": 19.33,
+      "duration": 42
+    },
+    {
+      "id": "3sW7mdiEbdg",
+      "format": "wissen",
+      "title": "Wusstest du das nicht schon gestern? 🐲 #comedy #familiencomedy #Lenabadteacher",
+      "channel": "Lenabadteacher",
+      "views": 18018,
+      "subs": 746,
+      "ratio": 18.02,
+      "duration": 9
     },
     {
       "id": "tbOB0NwpdPk",
       "format": "wissen",
       "title": "Diese Frau ist wirklich clever! #lifehacks #alltagstipps #clever #haushalt #tricks",
       "channel": "LeichtGelebt",
-      "views": 103648,
-      "subs": 5570,
-      "ratio": 18.61,
+      "views": 105223,
+      "subs": 6150,
+      "ratio": 17.11,
       "duration": 74
     },
     {
-      "id": "wxmU_Zwh5pM",
+      "id": "bfVj-3y1kB4",
       "format": "wissen",
-      "title": "Sie sitzt noch in der eingestürzten Eishalle fest! ❄️🚨 (Teil 2)",
-      "channel": "Wusstest du schon?",
-      "views": 30687,
-      "subs": 2040,
-      "ratio": 15.04,
-      "duration": 85
+      "title": "das warzenschwein #tiere #nature #wusstestduschon",
+      "channel": "clblgrow",
+      "views": 13995,
+      "subs": 25,
+      "ratio": 13.99,
+      "duration": 64
+    },
+    {
+      "id": "0D-ahKpTNsU",
+      "format": "wissen",
+      "title": "Der Vertrag, der eine Bank reingelegt hat #wahregeschichte  #wusstestduschon #shorts",
+      "channel": "Joni erklärt",
+      "views": 13513,
+      "subs": 232,
+      "ratio": 13.51,
+      "duration": 60
+    },
+    {
+      "id": "6-Fz-9HJF3o",
+      "format": "wissen",
+      "title": "Die Zwanzig zwischen Fuenf und Eins #darts  #geschichte  #kneipe  #wusstestduschon #deutsch #shorts",
+      "channel": "AhaBlitz",
+      "views": 12339,
+      "subs": 101,
+      "ratio": 12.34,
+      "duration": 76
     }
   ]
 }
