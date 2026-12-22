@@ -90,6 +90,7 @@ function pick(x, y) {
 }
 const fmt = c => (c / 100).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
 V.floatText = function (txt, wx, wz, cls) {
+  if (fxEl.children.length >= 8) return;          // bei Ereignis-Schwall (z. B. nach Rückkehr in die App) nicht fluten
   const p = new T.Vector3(wx, 3, wz).project(camera), el = document.createElement('div'); el.className = 'fl ' + (cls || '');
   el.textContent = txt; el.style.left = ((p.x + 1) / 2 * 100) + '%'; el.style.top = ((1 - p.y) / 2 * 100) + '%'; fxEl.appendChild(el); setTimeout(() => el.remove(), 1400);
 };
@@ -100,6 +101,7 @@ V.frame = function (dt, time) {
   camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
   Art.tick(time, S.lvl.bhkw);
   for (const e of S.ev) {
+    V.onEv && V.onEv(e);
     if (e.k === 'belt') { const it = items.find(x => x.t >= 1); if (it) { it.t = 0; it.i = e.i; it.m.material = itemMat[e.i]; it.m.visible = true; } }
     else if (e.k === 'earn' && e.why === 'sale') V.floatText('+' + fmt(e.c), C.PATHS.out.at(C.PATHS.out.dockS).x, 2, 'g');
   }
@@ -133,6 +135,6 @@ V.frame = function (dt, time) {
   truckMesh.forEach((m, id) => { if (!alive.has(id)) { scene.remove(m); truckMesh.delete(id); } });
   renderer.render(scene, camera);
 };
-V.trucks = truckMesh; V.camera = () => camera; V.cam = cam;
+V.info = () => renderer.info; V.trucks = truckMesh; V.camera = () => camera; V.cam = cam;
 root.View = V;
 })(window);

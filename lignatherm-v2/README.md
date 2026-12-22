@@ -39,3 +39,18 @@ PREVIEW_DIR=/tmp /tmp/bv/bin/python tools/blender/buildings.py            # alle
 node build.js
 ```
 Rückfall: lädt ein Modell nicht, bleibt die prozedurale Variante aus `src/art.js` sichtbar. Dynamische Teile (Holzstapel, Paletten, Dampf, Ausbaustufen) bleiben im Spiel erzeugt, weil sie vom Spielstand abhängen.
+
+## Spielmechanik (Stand jetzt)
+- Produktionskette Rundholz → Hackschnitzel → Fasern → Platten → Verkauf, LKW fahren nur vorwärts auf festen Strecken.
+- **Strom:** jede laufende Anlage zieht kW, Preis schwankt jede Minute (×0,8–1,6); Biomasse-Kraftwerk senkt die Kosten (−10 % je Stufe). Geld kann nie ins Minus rutschen.
+- **Störungen:** alle ca. 2–4 min steht eine Anlage; Antippen repariert sofort, sonst Selbstreparatur (90 s, mit „Instandhaltung“ schneller/seltener). Neue Spiele haben 2 min Schonzeit.
+- **Turbo ⚡:** 30 s ×1,5 Tempo bei doppeltem Strom, danach 150 s Pause.
+- **Aufträge:** Kundenbestellung mit Frist, Bonus bei Erfüllung (max. 3 offen).
+- **Labor:** Flex- (×1,9 Preis) und Aufdach-Platte (×3,4), Presse dafür 75 % / 50 % Tempo; Forschung bleibt beim Neuen Werk.
+- **Neues Werk (Prestige):** Anteile à +10 % Erlös.
+- **Tempo:** Kosten wachsen mit ×1,29–1,31 je Stufe, Leistung mit Meilensteinen ×1,35 alle 10 Stufen; der Test „Tempo“ stellt sicher, dass selbst die beste Spielweise nach 2 h nicht alles ausgebaut hat.
+- Ton: live erzeugt (WebAudio), abschaltbar unter System. Grafik reduziert sich automatisch, wenn die Bildrate dauerhaft unter ~28 fps fällt.
+
+## Tests (`./run_tests.sh`, groß: `FUZZ=20000 ./run_tests.sh`)
+Kern (22 Tests inkl. Fuzz mit Bilanzprüfung nach jedem Schritt) · UI-Angriffe (Dauerklick, doppelte Belohnung, Neuladen, manipulierter Spielstand) · Fahrzeuge im echten Renderer (kein Rückwärtsfahren, keine Überlappung, kein Ruckeln) · Kamera per Touch · Dauertest (≈10 h Spielzeit mit Bot, Bilanz, Objekt- und Speicherwachstum).
+Alle Browser-Tests laufen mit Software-Rendering: sie prüfen Logik und relative Werte, **keine** iPhone-Bildraten.

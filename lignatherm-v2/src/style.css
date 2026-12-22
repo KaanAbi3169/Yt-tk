@@ -46,3 +46,5 @@ body.so #labels{opacity:1}
 .card.ord.done{opacity:.6}.tag{display:inline-block;padding:2px 8px;border-radius:9px;background:#e8eef5;font-size:12px;margin-left:6px}
 .lab.s-broken{border-color:#b3261e;background:#5a1612;color:#fff}
 @media(max-width:480px){.mid{font-size:11px;max-width:48vw}#hint{display:none}}
+#tip{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:none;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px #0005;max-width:460px;margin:0 auto}
+#tip.on{display:flex;gap:12px;align-items:center}#tip p{margin:0;flex:1;font-size:14px}#tip button{border:0;border-radius:12px;background:#2e8b57;color:#fff;font:600 14px system-ui;padding:10px 14px}

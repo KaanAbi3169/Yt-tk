@@ -51,6 +51,8 @@ body.so #labels{opacity:1}
 .card.ord.done{opacity:.6}.tag{display:inline-block;padding:2px 8px;border-radius:9px;background:#e8eef5;font-size:12px;margin-left:6px}
 .lab.s-broken{border-color:#b3261e;background:#5a1612;color:#fff}
 @media(max-width:480px){.mid{font-size:11px;max-width:48vw}#hint{display:none}}
+#tip{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:7;display:none;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px #0005;max-width:460px;margin:0 auto}
+#tip.on{display:flex;gap:12px;align-items:center}#tip p{margin:0;flex:1;font-size:14px}#tip button{border:0;border-radius:12px;background:#2e8b57;color:#fff;font:600 14px system-ui;padding:10px 14px}
 </style></head>
 <body>
 <canvas id="gl"></canvas><div id="labels"></div><div id="fx"></div>
@@ -62,7 +64,7 @@ body.so #labels{opacity:1}
 <div id="sheet"><button id="sheetTog" aria-label="Menü">⌃</button>
  <nav id="tabs"><button data-t="werk">Werk</button><button data-t="auftr">Aufträge</button><button data-t="lab">Labor</button><button data-t="ziele">Ziele</button><button data-t="neu">Neues Werk</button><button data-t="sys">System</button></nav>
  <div id="sbody"></div></div>
-<div id="toast"></div><div id="modal"></div>
+<div id="tip"><p></p><button>Weiter</button></div><div id="toast"></div><div id="modal"></div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -3815,11 +3817,11 @@ function buyRes(S, k) { const r = RES[k]; if (!r || S.res[k]) return { ok: false
 function setProd(S, p) { if (!PROD[p] || (PROD[p].res && !S.res[PROD[p].res])) return { ok: false }; S.prod = p; return { ok: true }; }
 
 /* ---------- Werte ---------- */
-const mil = L => Math.pow(1.5, Math.floor(L / 10));
+const mil = L => Math.pow(1.35, Math.floor(L / 10));
 const RATE = {
-  chip: L => (0.6 + 0.25 * (L - 1)) * mil(L),
-  fiber: L => (0.5 + 0.2 * (L - 1)) * mil(L),
-  press: L => (0.4 + 0.16 * (L - 1)) * mil(L)
+  chip: L => (0.6 + 0.16 * (L - 1)) * mil(L),
+  fiber: L => (0.5 + 0.13 * (L - 1)) * mil(L),
+  press: L => (0.4 + 0.10 * (L - 1)) * mil(L)
 };
 const boostOn = S => S.boost.t > 0;
 const stageRate = (S, id) => RATE[id](S.lvl[id]) * (id === 'press' ? PROD[S.prod].spd : 1) * (boostOn(S) ? 1.5 : 1);
@@ -3833,11 +3835,11 @@ const DRAWK = { yard: 3, chip: 8, fiber: 10, press: 14, ship: 3 };
 const power = S => { let d = 0; for (const k in DRAWK) d += DRAWK[k] * S.lvl[k]; return d; };            // kW
 const energyPerSec = S => power(S) * 2 * S.ep * (1 - 0.1 * (S.lvl.bhkw - 1)) * (boostOn(S) ? 2 : 1);   // Cent/s
 const UP = {
-  yard: { name: 'Rundholzplatz', base: 8000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
-  chip: { name: 'Hackerei', base: 12000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
-  fiber: { name: 'Faserwerk', base: 25000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'fiber').toFixed(2)} → ${RATE.fiber(S.lvl.fiber + 1).toFixed(2)} /s` },
-  press: { name: 'Presse & Trockner', base: 40000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'press').toFixed(2)} → ${RATE.press(S.lvl.press + 1).toFixed(2)} /s` },
-  ship: { name: 'Versandlager', base: 10000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
+  yard: { name: 'Rundholzplatz', base: 8000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
+  chip: { name: 'Hackerei', base: 12000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
+  fiber: { name: 'Faserwerk', base: 25000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'fiber').toFixed(2)} → ${RATE.fiber(S.lvl.fiber + 1).toFixed(2)} /s` },
+  press: { name: 'Presse & Trockner', base: 40000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'press').toFixed(2)} → ${RATE.press(S.lvl.press + 1).toFixed(2)} /s` },
+  ship: { name: 'Versandlager', base: 10000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
   inT: { name: 'Anlieferung: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.inT} → ${S.lvl.inT + 1} LKW` },
   outT: { name: 'Abtransport: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.outT} → ${S.lvl.outT + 1} LKW` },
   bhkw: { name: 'Biomasse-Kraftwerk', base: 30000, g: 1.7, max: 7, eff: S => `Stromkosten −${10 * (S.lvl.bhkw - 1)} % → −${10 * S.lvl.bhkw} %` },
@@ -4106,6 +4108,37 @@ root.Core = { DT, VMAX, GAP, DOCKT, PRICE_WOOD, PRICE_BOARD, START_MONEY, STARTB
   yardCap, shipCap, truckCap, bufCap, boardPrice, revMult, PROD, RES, buyRes, setProd, repair, turbo, power, repairAuto, boostOn, save, load, offline, hash, audit, validate, MONEY_CAP };
 if (typeof module !== 'undefined') module.exports = root.Core;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* Klänge: alles live mit WebAudio erzeugt (keine Dateien). Stumm-Schalter wird gespeichert. */
+(function (root) {
+'use strict';
+const Sfx = { on: true, ctx: null };
+try { Sfx.on = localStorage.getItem('lignatherm2.mute') !== '1'; } catch (e) {}
+function ac() {
+  if (!Sfx.ctx) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return null; try { Sfx.ctx = new A(); } catch (e) { return null; } }
+  if (Sfx.ctx.state === 'suspended') Sfx.ctx.resume().catch(() => {});
+  return Sfx.ctx;
+}
+let last = {};
+function tone(name, f0, f1, dur, type, vol, delay, minGap) {
+  if (!Sfx.on) return; const now = performance.now(); if (last[name] && now - last[name] < (minGap || 60)) return; last[name] = now;
+  const c = ac(); if (!c) return; const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .08, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
+}
+Sfx.coin = () => { tone('coin', 880, 1320, .12, 'triangle', .07, 0, 120); tone('coin2', 1320, 1760, .16, 'triangle', .05, .07, 120); };
+Sfx.buy = () => { tone('buy', 330, 660, .14, 'square', .045, 0, 80); tone('buy2', 660, 990, .16, 'square', .035, .08, 80); };
+Sfx.no = () => tone('no', 180, 120, .18, 'sawtooth', .05, 0, 150);
+Sfx.alarm = () => { tone('al', 520, 380, .22, 'sawtooth', .06, 0, 500); tone('al2', 520, 380, .22, 'sawtooth', .06, .28, 500); };
+Sfx.fix = () => { tone('fix', 440, 880, .12, 'triangle', .06, 0, 200); tone('fix2', 660, 1320, .16, 'triangle', .05, .1, 200); };
+Sfx.turbo = () => tone('tb', 200, 900, .5, 'sawtooth', .05, 0, 300);
+Sfx.horn = () => { tone('hn', 196, 0, .25, 'square', .03, 0, 2000); tone('hn2', 247, 0, .25, 'square', .025, 0, 2000); };
+Sfx.win = () => [523, 659, 784, 1046].forEach((f, i) => tone('w' + i, f, 0, .2, 'triangle', .06, i * .1, 50));
+Sfx.set = on => { Sfx.on = on; try { localStorage.setItem('lignatherm2.mute', on ? '0' : '1'); } catch (e) {} if (on) ac(); };
+['pointerdown', 'keydown'].forEach(e => document.addEventListener(e, () => { if (Sfx.on) ac(); }, { once: false, passive: true }));
+root.Sfx = Sfx;
+})(window);
 
 /* Optik: Texturen (zur Laufzeit gezeichnet, keine Dateien), Gebäude, Fahrzeuge, Umgebung. Reine Zierde – kein Spielzustand. */
 (function (root) {
@@ -4483,6 +4516,7 @@ function pick(x, y) {
 }
 const fmt = c => (c / 100).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
 V.floatText = function (txt, wx, wz, cls) {
+  if (fxEl.children.length >= 8) return;          // bei Ereignis-Schwall (z. B. nach Rückkehr in die App) nicht fluten
   const p = new T.Vector3(wx, 3, wz).project(camera), el = document.createElement('div'); el.className = 'fl ' + (cls || '');
   el.textContent = txt; el.style.left = ((p.x + 1) / 2 * 100) + '%'; el.style.top = ((1 - p.y) / 2 * 100) + '%'; fxEl.appendChild(el); setTimeout(() => el.remove(), 1400);
 };
@@ -4493,6 +4527,7 @@ V.frame = function (dt, time) {
   camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
   Art.tick(time, S.lvl.bhkw);
   for (const e of S.ev) {
+    V.onEv && V.onEv(e);
     if (e.k === 'belt') { const it = items.find(x => x.t >= 1); if (it) { it.t = 0; it.i = e.i; it.m.material = itemMat[e.i]; it.m.visible = true; } }
     else if (e.k === 'earn' && e.why === 'sale') V.floatText('+' + fmt(e.c), C.PATHS.out.at(C.PATHS.out.dockS).x, 2, 'g');
   }
@@ -4526,7 +4561,7 @@ V.frame = function (dt, time) {
   truckMesh.forEach((m, id) => { if (!alive.has(id)) { scene.remove(m); truckMesh.delete(id); } });
   renderer.render(scene, camera);
 };
-V.trucks = truckMesh; V.camera = () => camera; V.cam = cam;
+V.info = () => renderer.info; V.trucks = truckMesh; V.camera = () => camera; V.cam = cam;
 root.View = V;
 })(window);
 
@@ -4547,19 +4582,35 @@ function start() {
   if (!S) S = C.fresh((Date.now() ^ 0x5bd1e995) >>> 0, Date.now());
   else { const r = C.offline(S, Date.now()); if (r.seconds > 30) note = 'Willkommen zurück! In ' + dur(r.seconds) + ' Abwesenheit (zu 50 % gewertet) wurden ' + r.sold + ' Platten verkauft. Kontostand: ' + (r.money >= 0 ? '+' : '−') + eur(Math.abs(r.money)) + ' (nach Holzkosten).'; }
   V.init($('gl'), S, $('labels'), $('fx'));
+  V.onEv = e => { if (e.k === 'earn' && (e.why === 'sale' || e.why === 'order')) root.Sfx.coin(); };
   V.onPick = i => { hl = i; tab = i >= 5 ? 'lab' : 'werk'; dirty = true; sheet(true); };
   buildChrome(); if (note) modal(note); sheet(false);
+  if (!raw) tutorial();
   root.addEventListener('resize', V.resize); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
   root.addEventListener('pagehide', persist);
   let last = performance.now();
   (function loop(now) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     if (!paused && !document.hidden) C.advance(S, dt * speed, 120);
-    V.frame(dt, now / 1000); hud(); if (dirty || now - lastRender > 500) { renderSheet(); dirty = false; lastRender = now; }
+    adapt(dt); V.frame(dt, now / 1000); hud(); if (dirty || now - lastRender > 500) { renderSheet(); dirty = false; lastRender = now; }
     if (S.t - lastSaveT > 10) persist();
     requestAnimationFrame(loop);
   })(last);
   root.__game = { S, C, V };      // nur für automatische Tests
+}
+const TIPS = ['Willkommen im Werk! Holz kommt per LKW, wird gehackt, zu Fasern verarbeitet, zu Dämmplatten gepresst und verkauft.',
+  'Steuerung: ein Finger fährt über die Karte, zwei Finger drehen, kippen und zoomen. Tippe ein Gebäude an, um es auszubauen.',
+  'Der rot markierte Engpass bremst alles: Baue zuerst ihn aus. Strom kostet Geld, Störungen tippst du an, ⚡ ist der Turbo.'];
+function tutorial() {
+  try { if (localStorage.getItem('lignatherm2.tut')) return; } catch (e) {}
+  let i = 0; const t = $('tip'), show = () => { t.querySelector('p').textContent = TIPS[i]; t.querySelector('button').textContent = i === TIPS.length - 1 ? 'Los geht’s' : 'Weiter'; t.classList.add('on'); };
+  t.querySelector('button').onclick = () => { i++; if (i >= TIPS.length) { t.classList.remove('on'); try { localStorage.setItem('lignatherm2.tut', '1'); } catch (e) {} } else show(); };
+  show();
+}
+let fAcc = 0, fN = 0, fCool = 0;
+function adapt(dt) {      // Bildrate zu niedrig (< ~28 fps im Mittel über 3 s) → Grafik eine Stufe runter, nie automatisch hoch
+  if (document.hidden || dt > 0.25) return; fAcc += dt; fN++; fCool -= dt;
+  if (fAcc >= 3) { const avg = fAcc / fN; fAcc = 0; fN = 0; if (avg > 0.036 && V.quality > 0 && fCool <= 0) { V.setQuality(V.quality - 1); fCool = 6; toast('Grafik automatisch reduziert'); dirty = true; } }
 }
 let lastRender = 0;
 function persist() { try { localStorage.setItem(KEY, C.save(S, Date.now())); lastSaveT = S.t; } catch (e) {} }
@@ -4567,8 +4618,8 @@ function persist() { try { localStorage.setItem(KEY, C.save(S, Date.now())); las
 function buildChrome() {
   $('spd').onclick = () => { if (paused) { paused = false; speed = 1; } else if (speed === 1) speed = 3; else { speed = 1; paused = true; } $('spd').textContent = paused ? '⏸' : '×' + speed; };
   $('rl').onclick = () => V.rotate(-Math.PI / 4); $('rr').onclick = () => V.rotate(Math.PI / 4); $('rc').onclick = () => V.reset();
-  $('tb').onclick = () => { const r = C.turbo(S); toast(r.ok ? 'Turbo: 30 s schneller, doppelter Stromverbrauch' : 'Turbo noch nicht bereit'); };
-  $('alert').onclick = () => { if (C.repair(S).ok) toast('Repariert'); };
+  $('tb').onclick = () => { const r = C.turbo(S); toast(r.ok ? 'Turbo: 30 s schneller, doppelter Stromverbrauch' : 'Turbo noch nicht bereit'); if (!r.ok) root.Sfx.no(); };
+  $('alert').onclick = () => { if (C.repair(S).ok) { toast('Repariert'); root.Sfx.fix(); } };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; dirty = true; sheet(true); });
   $('sheetTog').onclick = () => sheet(!$('sheet').classList.contains('open'));
 }
@@ -4581,7 +4632,9 @@ function netIncome() {       // gemessen: Erlöse minus Holzeinkauf der letzten 
   return dt > 20 ? ((b[1] - a[1]) - (b[2] - a[2])) / dt : null;
 }
 let net = null, netT = 0;
+let pBrk = null, pOrd = 0, pTurbo = false;
 function hud() {
+  if (S.brk && !pBrk) root.Sfx.alarm(); pBrk = S.brk; if (S.all.orders > pOrd) { if (pOrd >= 0) root.Sfx.win(); } pOrd = S.all.orders; if (C.boostOn(S) && !pTurbo) root.Sfx.turbo(); pTurbo = C.boostOn(S);
   $('money').textContent = eur(S.money);
   if (S.t - netT > 1) { netT = S.t; net = netIncome(); }
   $('inc').textContent = net === null ? 'Einkommen wird gemessen …' : '≈ ' + eur(Math.max(0, net)) + ' / s netto';
@@ -4607,7 +4660,7 @@ function renderSheet() {
     const bn = C.bottleneck(S);
     h += '<div class="info">Die Produktion ist nur so schnell wie ihr schwächstes Glied. Aktuell bremst: <b>' + bn.name + '</b>.</div>';
     h += '<h4>Produktion</h4>' + ['yard', 'chip', 'fiber', 'press', 'ship'].map(k => card(k, bn.key)).join('') + '<h4>Logistik</h4>' + ['inT', 'outT', 'cap'].map(k => card(k, bn.key)).join('');
-    h += '<div class="info small">Kosten steigen mit jeder Stufe schneller als der Ertrag. Alle 10 Stufen gibt es einen Leistungssprung (×1,5).</div>';
+    h += '<div class="info small">Kosten steigen mit jeder Stufe schneller als der Ertrag. Alle 10 Stufen gibt es einen Leistungssprung (×1,35).</div>';
   } else if (tab === 'auftr') {
     h += '<div class="info">Kunden bestellen Platten mit Frist. Alles, was du in dieser Zeit verkaufst, zählt für den Auftrag – dann gibt es einen Bonus obendrauf.</div>';
     h += S.orders.length ? S.orders.map(o => '<div class="card ord' + (o.done ? ' done' : '') + '"><div class="ct"><b>' + o.need + ' Platten liefern</b>' + (o.done ? '<span class="tag">✓ erledigt</span>' : '<span class="tag">' + dur(o.left) + '</span>') + '</div><div class="bar"><i style="width:' + Math.min(100, o.got / o.need * 100) + '%"></i></div><div class="ef">' + Math.min(o.got, o.need) + ' / ' + o.need + ' · Bonus ' + eur(o.rw) + '</div></div>').join('') : '<div class="info">Gerade keine Bestellung. Alle 45 s kommt eine neue (maximal 3 offen).</div>';
@@ -4628,6 +4681,7 @@ function renderSheet() {
       '<button class="buy' + (g >= 1 ? '' : ' no') + '" id="pre">Neues Werk gründen</button></div>';
   } else {
     h += '<div class="card"><div class="ct"><b>Spielstand</b></div><div class="ef">Wird alle 10 s und beim Schließen automatisch gespeichert und gegen Manipulation geprüft.</div><button class="buy" id="exp">Sicherung kopieren</button><button class="buy" id="imp">Sicherung einspielen</button></div>' +
+      '<div class="card"><div class="ct"><b>Ton</b></div><div class="seg"><button data-snd="1" class="' + (root.Sfx.on ? 'on' : '') + '">An</button><button data-snd="0" class="' + (root.Sfx.on ? '' : 'on') + '">Aus</button></div></div>' +
       '<div class="card"><div class="ct"><b>Grafik</b></div><div class="seg">' + ['Niedrig', 'Mittel', 'Hoch'].map((n, i) => '<button data-q="' + i + '" class="' + (V.quality === i ? 'on' : '') + '">' + n + '</button>').join('') + '</div></div>' +
       '<div class="card"><div class="ct"><b>Neu beginnen</b></div><div class="ef">Löscht alles, auch Anteile.</div><button class="buy dng" id="wipe">Alles löschen</button></div>';
   }
@@ -4639,10 +4693,11 @@ function modal(txt, yes, no) {
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.k) { const r = C.buy(S, t.dataset.k); if (!r.ok) toast(r.msg); else persist(); dirty = true; renderSheet(); }
-  else if (t.dataset.r) { const r = C.buyRes(S, t.dataset.r); toast(r.ok ? 'Erforscht!' : (r.msg || 'Nicht möglich')); dirty = true; renderSheet(); if (r.ok) persist(); }
+  if (t.dataset.k) { const r = C.buy(S, t.dataset.k); if (!r.ok) { toast(r.msg); root.Sfx.no(); } else { persist(); root.Sfx.buy(); } dirty = true; renderSheet(); }
+  else if (t.dataset.r) { const r = C.buyRes(S, t.dataset.r); toast(r.ok ? 'Erforscht!' : (r.msg || 'Nicht möglich')); r.ok ? root.Sfx.win() : root.Sfx.no(); dirty = true; renderSheet(); if (r.ok) persist(); }
   else if (t.dataset.p) { const r = C.setProd(S, t.dataset.p); if (r.ok) toast('Produktion umgestellt'); dirty = true; renderSheet(); persist(); }
-  else if (t.dataset.g) { const r = C.claim(S, t.dataset.g); if (r.ok) { toast('Belohnung erhalten'); persist(); } dirty = true; renderSheet(); }
+  else if (t.dataset.g) { const r = C.claim(S, t.dataset.g); if (r.ok) { toast('Belohnung erhalten'); persist(); root.Sfx.win(); } dirty = true; renderSheet(); }
+  else if (t.dataset.snd) { root.Sfx.set(t.dataset.snd === '1'); dirty = true; renderSheet(); }
   else if (t.dataset.q) { V.setQuality(+t.dataset.q); try { localStorage.setItem('lignatherm2.q', t.dataset.q); } catch (x) {} dirty = true; renderSheet(); }
   else if (t.id === 'pre' && !t.classList.contains('no')) modal('Neues Werk gründen? Geld, Stufen und Lager werden zurückgesetzt, du erhältst ' + C.prestigeGain(S) + ' Anteil(e).', () => { const r = C.prestige(S); if (r.ok) { persist(); toast('Neues Werk! +' + r.gain + ' Anteile'); } dirty = true; renderSheet(); });
   else if (t.id === 'wipe') modal('Wirklich alles löschen?', () => { try { localStorage.removeItem(KEY); } catch (x) {} location.reload(); });

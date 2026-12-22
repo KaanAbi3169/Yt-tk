@@ -115,6 +115,21 @@ t('Wirtschaft: gieriger Bot – Einkommen wächst, aber nicht explosiv; Zeitpunk
 });
 
 
+t('Tempo: selbst mit bester Spielweise nicht in 2 h durchgespielt', () => {
+  const S = C.fresh(3, 0), keys = Object.keys(C.UP); let e20 = 0, e30 = 0;
+  for (let t = 0; t < 7200; t += 5) {
+    if (S.brk) C.repair(S); C.turbo(S);
+    const b = C.bottleneck(S); let k = C.upMax(S, b.key) ? null : b.key;
+    if (k && S.money >= C.upCost(S, k)) C.buy(S, k); else if (!k) { const a = keys.filter(x => !C.upMax(S, x) && C.upCost(S, x) <= S.money).sort((x, y) => C.upCost(S, x) - C.upCost(S, y)); if (a.length) C.buy(S, a[0]); }
+    C.GOALS.forEach(g => C.claim(S, g.id)); C.advance(S, 5, 1e6);
+    if (t === 1200) e20 = S.earned; if (t === 1800) e30 = S.earned;
+  }
+  const rate = (e30 - e20) / 600 / 100, maxed = keys.filter(k => C.upMax(S, k)).length;
+  if (rate > 80) throw new Error('Einkommen min 20-30 zu hoch: ' + rate.toFixed(1) + ' €/s');
+  if (maxed > 3) throw new Error(maxed + ' von ' + keys.length + ' Upgrades nach 2 h schon auf Maximum');
+  const e = C.audit(S); if (e.length) throw new Error(e);
+});
+
 /* ---------- neue Mechaniken ---------- */
 t('Strom: kostet Geld, nie ins Minus, Konto passt, Kraftwerk senkt Kosten', () => {
   const run = lvl => { const S = C.fresh(5, 0); S.lvl.bhkw = lvl; S.helpT = 1e9; C.advance(S, 120, 1e6); return S; };

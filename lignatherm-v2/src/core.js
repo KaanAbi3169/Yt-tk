@@ -112,11 +112,11 @@ function buyRes(S, k) { const r = RES[k]; if (!r || S.res[k]) return { ok: false
 function setProd(S, p) { if (!PROD[p] || (PROD[p].res && !S.res[PROD[p].res])) return { ok: false }; S.prod = p; return { ok: true }; }
 
 /* ---------- Werte ---------- */
-const mil = L => Math.pow(1.5, Math.floor(L / 10));
+const mil = L => Math.pow(1.35, Math.floor(L / 10));
 const RATE = {
-  chip: L => (0.6 + 0.25 * (L - 1)) * mil(L),
-  fiber: L => (0.5 + 0.2 * (L - 1)) * mil(L),
-  press: L => (0.4 + 0.16 * (L - 1)) * mil(L)
+  chip: L => (0.6 + 0.16 * (L - 1)) * mil(L),
+  fiber: L => (0.5 + 0.13 * (L - 1)) * mil(L),
+  press: L => (0.4 + 0.10 * (L - 1)) * mil(L)
 };
 const boostOn = S => S.boost.t > 0;
 const stageRate = (S, id) => RATE[id](S.lvl[id]) * (id === 'press' ? PROD[S.prod].spd : 1) * (boostOn(S) ? 1.5 : 1);
@@ -130,11 +130,11 @@ const DRAWK = { yard: 3, chip: 8, fiber: 10, press: 14, ship: 3 };
 const power = S => { let d = 0; for (const k in DRAWK) d += DRAWK[k] * S.lvl[k]; return d; };            // kW
 const energyPerSec = S => power(S) * 2 * S.ep * (1 - 0.1 * (S.lvl.bhkw - 1)) * (boostOn(S) ? 2 : 1);   // Cent/s
 const UP = {
-  yard: { name: 'Rundholzplatz', base: 8000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
-  chip: { name: 'Hackerei', base: 12000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
-  fiber: { name: 'Faserwerk', base: 25000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'fiber').toFixed(2)} → ${RATE.fiber(S.lvl.fiber + 1).toFixed(2)} /s` },
-  press: { name: 'Presse & Trockner', base: 40000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'press').toFixed(2)} → ${RATE.press(S.lvl.press + 1).toFixed(2)} /s` },
-  ship: { name: 'Versandlager', base: 10000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
+  yard: { name: 'Rundholzplatz', base: 8000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
+  chip: { name: 'Hackerei', base: 12000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
+  fiber: { name: 'Faserwerk', base: 25000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'fiber').toFixed(2)} → ${RATE.fiber(S.lvl.fiber + 1).toFixed(2)} /s` },
+  press: { name: 'Presse & Trockner', base: 40000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'press').toFixed(2)} → ${RATE.press(S.lvl.press + 1).toFixed(2)} /s` },
+  ship: { name: 'Versandlager', base: 10000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
   inT: { name: 'Anlieferung: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.inT} → ${S.lvl.inT + 1} LKW` },
   outT: { name: 'Abtransport: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.outT} → ${S.lvl.outT + 1} LKW` },
   bhkw: { name: 'Biomasse-Kraftwerk', base: 30000, g: 1.7, max: 7, eff: S => `Stromkosten −${10 * (S.lvl.bhkw - 1)} % → −${10 * S.lvl.bhkw} %` },
