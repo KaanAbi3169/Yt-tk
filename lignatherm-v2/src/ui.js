@@ -34,6 +34,7 @@ function persist() { try { localStorage.setItem(KEY, C.save(S, Date.now())); las
 
 function buildChrome() {
   $('spd').onclick = () => { if (paused) { paused = false; speed = 1; } else if (speed === 1) speed = 3; else { speed = 1; paused = true; } $('spd').textContent = paused ? '⏸' : '×' + speed; };
+  $('rl').onclick = () => V.rotate(-Math.PI / 4); $('rr').onclick = () => V.rotate(Math.PI / 4); $('rc').onclick = () => V.reset();
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; dirty = true; sheet(true); });
   $('sheetTog').onclick = () => sheet(!$('sheet').classList.contains('open'));
 }
