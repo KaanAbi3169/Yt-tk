@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-22",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -127,17 +127,8 @@
       "avg": 140
     }
   ],
-  "open": 63,
+  "open": 62,
   "items": [
-    {
-      "title": "Schwarzhai",
-      "signal": "neu in den Top 1000 mit 11909 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-07",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "gut"
-    },
     {
       "title": "Thüringen",
       "signal": "Wikipedia-Aufrufe 8351 gestern, Faktor 7.2 gegen Schnitt 1153",
@@ -182,60 +173,6 @@
       "status": "candidate",
       "source": "eigene-zahlen",
       "fit": "gut"
-    },
-    {
-      "title": "Dunkerque-Klasse",
-      "signal": "neu in den Top 1000 mit 29459 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-06",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Ultranet",
-      "signal": "neu in den Top 1000 mit 16459 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-06",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Der größte Wunsch",
-      "signal": "neu in den Top 1000 mit 11711 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-06",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Krampus",
-      "signal": "Wikipedia-Aufrufe 11563 gestern, Faktor 4.0 gegen Schnitt 2868",
-      "kind": "steigend",
-      "added": "2026-12-07",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Primeros",
-      "signal": "neu in den Top 1000 mit 19507 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-07",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Chișinău",
-      "signal": "neu in den Top 1000 mit 14295 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-07",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
     },
     {
       "title": "Sachsen-Anhalt",
@@ -656,6 +593,60 @@
       "signal": "Wikipedia-Schnitt 4718 Aufrufe pro Tag (8 Tage)",
       "kind": "dauerbrenner",
       "added": "2026-12-20",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sonnenwende",
+      "signal": "Wikipedia-Aufrufe 7369 gestern, Faktor 4.9 gegen Schnitt 1502",
+      "kind": "steigend",
+      "added": "2026-12-22",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Raunacht",
+      "signal": "Wikipedia-Aufrufe 7118 gestern, Faktor 3.2 gegen Schnitt 2236",
+      "kind": "steigend",
+      "added": "2026-12-22",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Handball-Europameisterschaft der Frauen",
+      "signal": "Wikipedia-Aufrufe 5882 gestern, Faktor 2.8 gegen Schnitt 2094",
+      "kind": "steigend",
+      "added": "2026-12-22",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Marvel Cinematic Universe",
+      "signal": "Wikipedia-Schnitt 4147 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-22",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Busboykott von Montgomery",
+      "signal": "neu in den Top 1000 mit 20781 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-22",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Swift-Klasse",
+      "signal": "neu in den Top 1000 mit 11087 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-22",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
