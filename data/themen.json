@@ -1,317 +1,319 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "rising": [
     {
       "title": "Sonnenwende",
-      "views": 7369,
-      "avg_before": 1502,
-      "ratio": 4.9
+      "views": 13166,
+      "avg_before": 2340,
+      "ratio": 5.6
     },
     {
       "title": "Raunacht",
-      "views": 7118,
-      "avg_before": 2236,
-      "ratio": 3.2
-    },
-    {
-      "title": "Handball-Europameisterschaft der Frauen",
-      "views": 5882,
-      "avg_before": 2094,
-      "ratio": 2.8
+      "views": 10460,
+      "avg_before": 3012,
+      "ratio": 3.5
     }
   ],
   "new": [
     {
-      "title": "Busboykott von Montgomery",
-      "views": 20781
+      "title": "General Dynamics F-111",
+      "views": 37801
+    },
+    {
+      "title": "Gunung Inerie",
+      "views": 18113
+    },
+    {
+      "title": "Dahlmanns letzte Bescherung",
+      "views": 9392
+    },
+    {
+      "title": "The Four Seasons",
+      "views": 8184
+    },
+    {
+      "title": "Fredonian Rebellion",
+      "views": 8173
+    },
+    {
+      "title": "No Angels",
+      "views": 8029
+    },
+    {
+      "title": "Discovery-Expedition",
+      "views": 7939
     },
     {
       "title": "Swift-Klasse",
-      "views": 11087
+      "views": 6674
     },
     {
-      "title": "Yehliu",
-      "views": 7778
+      "title": "Yalda-Nacht",
+      "views": 6144
     },
     {
-      "title": "Alamut (Festung)",
-      "views": 7519
+      "title": "Wintersonnenwende",
+      "views": 5604
     },
     {
-      "title": "Assassinen",
-      "views": 7368
-    },
-    {
-      "title": "NSU Ro 80",
-      "views": 7152
-    },
-    {
-      "title": "Felix Murot",
-      "views": 6611
-    },
-    {
-      "title": "Alta Badia",
-      "views": 5194
-    },
-    {
-      "title": "Experimental Breeder Reactor I",
-      "views": 5050
+      "title": "Sportler des Jahres 2026 (Deutschland)",
+      "views": 5604
     }
   ],
   "evergreen": [
     {
       "title": "PDC World Darts Championship 2027",
-      "avg": 17085
+      "avg": 17881
     },
     {
       "title": "Handball-Europameisterschaft der Frauen 2026",
-      "avg": 11958
+      "avg": 11647
     },
     {
       "title": "Rigaer 94",
-      "avg": 8469
+      "avg": 7613
     },
     {
       "title": "Deutschland",
-      "avg": 7561
-    },
-    {
-      "title": "James Bond",
-      "avg": 6284
-    },
-    {
-      "title": "Sachsen-Anhalt",
-      "avg": 6072
+      "avg": 7500
     },
     {
       "title": "ZDF",
-      "avg": 6032
+      "avg": 5934
+    },
+    {
+      "title": "James Bond",
+      "avg": 5926
     },
     {
       "title": "Figuren der Dune-Zyklen",
-      "avg": 5339
-    },
-    {
-      "title": "Berlin",
-      "avg": 5126
+      "avg": 5655
     },
     {
       "title": "Dune",
-      "avg": 4802
+      "avg": 5201
     },
     {
-      "title": "Unternehmensgruppe Theo Müller",
-      "avg": 4324
+      "title": "Sachsen-Anhalt",
+      "avg": 5131
+    },
+    {
+      "title": "Berlin",
+      "avg": 5101
     },
     {
       "title": "PDC World Darts Championship",
-      "avg": 4198
-    },
-    {
-      "title": "Eisgrab – Das Haus am Gletscher",
-      "avg": 4185
+      "avg": 4382
     },
     {
       "title": "Marvel Cinematic Universe",
-      "avg": 4147
-    },
-    {
-      "title": "Kabinett Siegmund",
-      "avg": 3791
-    },
-    {
-      "title": "ChatGPT",
-      "avg": 3586
-    },
-    {
-      "title": "Figuren aus dem Marvel-Universum",
-      "avg": 3523
-    },
-    {
-      "title": "PDC World Darts Championship 2026",
-      "avg": 3319
-    },
-    {
-      "title": "Periodensystem",
-      "avg": 3023
-    },
-    {
-      "title": "YouTube",
-      "avg": 3012
-    },
-    {
-      "title": "Vereinigte Staaten",
-      "avg": 2866
+      "avg": 4318
     },
     {
       "title": "Raunacht",
-      "avg": 2846
+      "avg": 3943
+    },
+    {
+      "title": "Sonnenwende",
+      "avg": 3693
+    },
+    {
+      "title": "Figuren aus dem Marvel-Universum",
+      "avg": 3649
+    },
+    {
+      "title": "ChatGPT",
+      "avg": 3629
+    },
+    {
+      "title": "Unternehmensgruppe Theo Müller",
+      "avg": 3483
+    },
+    {
+      "title": "PDC World Darts Championship 2026",
+      "avg": 3289
+    },
+    {
+      "title": "Kabinett Siegmund",
+      "avg": 3242
+    },
+    {
+      "title": "YouTube",
+      "avg": 2966
+    },
+    {
+      "title": "Periodensystem",
+      "avg": 2953
+    },
+    {
+      "title": "Vereinigte Staaten",
+      "avg": 2864
     },
     {
       "title": "ARD",
-      "avg": 2842
+      "avg": 2687
     },
     {
       "title": "Alternative für Deutschland",
-      "avg": 2744
+      "avg": 2496
     },
     {
-      "title": "Deutsche Frauen-Handballnationalmannschaft",
-      "avg": 2611
+      "title": "Russland",
+      "avg": 2307
     }
   ],
-  "blocked": 11,
+  "blocked": 13,
   "days": 8,
-  "people_removed": 163,
+  "people_removed": 148,
   "youtube": [
     {
       "title": "DON XHONI - HARAM",
       "channel": "DON XHONI",
-      "views": 2931427,
+      "views": 3546791,
       "category": "24"
     },
     {
-      "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
-      "channel": "Warner Bros.",
-      "views": 19684663,
+      "title": "The Legend of Zelda – Official Trailer",
+      "channel": "Nintendo of America",
+      "views": 8468878,
       "category": "1"
     },
     {
       "title": "100,000 Player Minecraft War: Nether VS Overworld",
       "channel": "Parrot",
-      "views": 10546664,
+      "views": 11358622,
       "category": "20"
     },
     {
       "title": "Adri & Iliriana - Evladi Jem (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 2157697,
+      "views": 3337333,
       "category": "24"
     },
     {
-      "title": "DER HERR DER RINGE: Die Jagd nach Gollum Teaser Trailer German Deutsch (2027) Andy Serkis",
+      "title": "THE LEGEND OF ZELDA Trailer German Deutsch (2027)",
       "channel": "KinoCheck",
-      "views": 1472113,
+      "views": 306244,
       "category": "24"
     },
     {
       "title": "Ruby and Rey Love Story! (Brawl Stars Animation)",
       "channel": "Brawl Stars",
-      "views": 21515674,
+      "views": 21553799,
       "category": "20"
     },
     {
       "title": "Bujar Mustafa - JORGAN",
       "channel": "BM Official",
-      "views": 2075237,
+      "views": 2245559,
       "category": "10"
     },
     {
-      "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
-      "channel": "Red Chillies Entertainment",
-      "views": 131016800,
-      "category": "24"
+      "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
+      "channel": "Warner Bros.",
+      "views": 20034627,
+      "category": "1"
     },
     {
       "title": "GTA 6 - LE JEU LE PLUS SURNOTÉ DE L'HISTOIRE",
       "channel": "Sheshounet",
-      "views": 1639164,
+      "views": 1722797,
       "category": "20"
     },
     {
       "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
       "channel": "MEDA",
-      "views": 870649,
+      "views": 1073302,
       "category": "10"
     },
     {
-      "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
-      "channel": "IGN",
-      "views": 9234573,
-      "category": "20"
+      "title": "THE LEGEND OF ZELDA Bande Annonce VF (2027)",
+      "channel": "FilmsActu",
+      "views": 168563,
+      "category": "1"
     },
     {
-      "title": "ICH MUSS ALLE MOB DROPS SAMMELN... (XXL 20 STUNDEN FOLGE)",
-      "channel": "BastiGHG",
-      "views": 646703,
+      "title": "Minecraft Speedrunner VS 6 Hunters FINALE REMATCH",
+      "channel": "Dream",
+      "views": 4873319,
       "category": "20"
     },
     {
       "title": "2TON x FERO - PRIME TIME",
       "channel": "2TONoffical",
-      "views": 1543602,
+      "views": 1673697,
       "category": "10"
     },
     {
-      "title": "The Pitt Season 3 | Official Trailer | HBO Max",
-      "channel": "HBO Max",
-      "views": 760215,
+      "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
+      "channel": "Red Chillies Entertainment",
+      "views": 132560110,
       "category": "24"
     },
     {
-      "title": "I Secretly Made a Viral Game",
-      "channel": "Dani",
-      "views": 11620093,
-      "category": "24"
+      "title": "ICH MUSS ALLE MOB DROPS SAMMELN... (XXL 20 STUNDEN FOLGE)",
+      "channel": "BastiGHG",
+      "views": 688405,
+      "category": "20"
     },
     {
       "title": "Durim Malaj - SOFRA (Official Music Video)",
       "channel": "Durim Malaj",
-      "views": 2506976,
+      "views": 2586876,
       "category": "10"
     },
     {
-      "title": "LE SEIGNEUR DES ANNEAUX : LA TRAQUE DE GOLLUM Bande Annonce Teaser (2027)",
-      "channel": "FilmsActu",
-      "views": 749138,
+      "title": "Film The Legend of Zelda Direct – 22/12/2026",
+      "channel": "Nintendo France",
+      "views": 177008,
       "category": "1"
     },
     {
-      "title": "Le jeu vidéo le plus addictif du monde (probablement™)",
-      "channel": "Kombo",
-      "views": 1165166,
-      "category": "20"
+      "title": "I Secretly Made a Viral Game",
+      "channel": "Dani",
+      "views": 12747306,
+      "category": "24"
     },
     {
       "title": "Dafina Zeqiri x Kidda - Sinner",
       "channel": "Dafina Zeqiri",
-      "views": 1028245,
+      "views": 1306504,
       "category": "10"
     },
     {
-      "title": "『チェンソーマン 刺客篇』ティザーPV③／Chainsaw Man –  Assassins Arc Official Trailer 3",
-      "channel": "MAPPA CHANNEL",
-      "views": 8845190,
-      "category": "1"
+      "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
+      "channel": "IGN",
+      "views": 9273831,
+      "category": "20"
     },
     {
-      "title": "$100 Every Second You Survive 6 Stars",
-      "channel": "MrBeast Gaming",
-      "views": 30506447,
+      "title": "Le jeu vidéo le plus addictif du monde (probablement™)",
+      "channel": "Kombo",
+      "views": 1303975,
       "category": "20"
     },
     {
       "title": "Rita & Fidan - Kush u Martue (Official Music Video)",
       "channel": "FIDAN & RITA",
-      "views": 1417420,
+      "views": 1542590,
       "category": "24"
     },
     {
-      "title": "ONE PIECE FILM GOD VALLEY Teaser Trailer",
-      "channel": "ONE PIECE Official - ENG",
-      "views": 3745533,
-      "category": "1"
+      "title": "Lee Know \"KNOW\" Trailer",
+      "channel": "JYP Entertainment",
+      "views": 1091994,
+      "category": "10"
     },
     {
-      "title": "Ich habe 100 Tage Sunkenland überlebt und das ist passiert",
-      "channel": "Cornelius",
-      "views": 529290,
+      "title": "$100 Every Second You Survive 6 Stars",
+      "channel": "MrBeast Gaming",
+      "views": 33985982,
       "category": "20"
     },
     {
       "title": "Don Phenom X Bujar Mustafa - Boma Hallall",
       "channel": "Don Phenom",
-      "views": 809445,
+      "views": 1658924,
       "category": "10"
     }
   ]
