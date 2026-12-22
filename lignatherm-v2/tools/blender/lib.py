@@ -13,6 +13,7 @@ PAL = {  # Name: (Farbe, Rauheit, Metall)
  'wood': ('#b88a52', .8, 0), 'bark': ('#7a4f28', .95, 0), 'logend': ('#c99a5b', .85, 0), 'board': ('#d9b36c', .8, 0), 'wrap': ('#eef2f3', .3, 0),
  'rubber': ('#17191c', .9, 0), 'lamp': ('#fff2c2', .5, 0), 'asphalt': ('#3e434a', 1, 0), 'cab_blue': ('#2f6fa8', .35, .2), 'cab_red': ('#c9372a', .35, .2),
  'fiber': ('#e7dcc0', .95, 0), 'chips': ('#c9a46a', 1, 0), 'green': ('#3f8a47', .9, 0),
+ 'acc_green': ('#3f7d4a', .5, 0), 'leaf_a': ('#5aa650', .9, 0), 'leaf_b': ('#478f45', .9, 0), 'leaf_c': ('#6dba5a', .9, 0), 'pine': ('#2f6b3f', .9, 0), 'pine_b': ('#3d7d48', .9, 0), 'flower': ('#e8c547', .8, 0),
 }
 def hexc(h): h = h.lstrip('#'); return [pow(int(h[i:i+2], 16) / 255, 2.2) for i in (0, 2, 4)] + [1]
 _mats = {}
