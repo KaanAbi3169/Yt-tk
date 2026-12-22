@@ -222,7 +222,7 @@ A.decorate = function () {
   if (A.vegG) { sc.remove(A.vegG); A.vegG = null; }
   if (A.glb.lamp && A.lampG) { sc.remove(A.lampG); inst('lamp', A.lampPos.map(x => ({ x, z: .45, r: 0, s: 1 }))); }
   const put = (name, x, z, ry) => { const m = A.glb[name]; if (!m) return null; const g = new T.Group(); g.add(prep(m.clone(true))); g.position.set(x, 0, z); g.rotation.y = ry || 0; sc.add(g); return g; };
-  const PL = root.Plant, gb = put('bhkw', PL.KW.x, PL.KW.z, 0), gl = put('labor', PL.LAB.x, PL.LAB.z, 0); put('s_filter', PL.FI.x, PL.FI.z, 0);
+  const PL = root.Plant, gb = put('bhkw', PL.KW.x, PL.KW.z, 0), gl = put('labor', PL.LAB.x, PL.LAB.z, 0); put('s_filter', PL.FI.x, PL.FI.z, 0); put('s_brennstoff', PL.BR.x, PL.BR.z, 0);
   if (gb) A.extra.push({ g: gb, i: 5, x: PL.KW.x, y: 13.2, z: PL.KW.z }); if (gl) A.extra.push({ g: gl, i: 6, x: PL.LAB.x, y: 13, z: PL.LAB.z });
   // Rauch am Schornstein des Kraftwerks (Mündung laut Modell bei x 2,25 / y 11,6 / z −1,9)
   const sm = new T.MeshStandardMaterial({ color: 0xf2f2f2, transparent: true, opacity: .6, roughness: 1, depthWrite: false });

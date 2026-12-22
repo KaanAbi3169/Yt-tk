@@ -21,7 +21,7 @@ V.init = function (cv, state, lab, fx) {
   const c = d.shadow.camera; c.left = -80; c.right = 80; c.top = 60; c.bottom = -60; c.near = 5; c.far = 200; d.target.position.set(4, 0, -10); scene.add(d.target); d.shadow.bias = -0.0005; d.shadow.normalBias = 0.04; scene.add(d); V.sun = d;
   Art.makeWorld(scene);
   for (let i = 0; i < 5; i++) { const b = Art.makeBuilding(i, scene); bld.push(b); const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = '<b></b><i></i>'; labelsEl.appendChild(el); labels.push(el); }
-  Plant.build(scene); Plant.buildWorkers(scene);
+  Plant.build(scene); Plant.buildWorkers(scene); Plant.buildLab();
   V.setQuality(V.quality); V.resize(); bindInput();
   Art.loadModels(n => { Art.infos.forEach(Art.swap); Art.decorate(); V.models = n; Art.extra.forEach(() => { const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = '<b></b><i></i>'; labelsEl.appendChild(el); labels.push(el); }); });
 };

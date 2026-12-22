@@ -8,7 +8,7 @@ const P = {};
 const V3 = (x, y, z) => new T.Vector3(x, y, z);
 const SH = [0, -1, 0, -1, 0];                                    // Verschiebung der Modelle (siehe tools/blender/buildings3.py)
 const Wp = (i, x, yb, z) => V3(C.BX[i] + x, z, -4 - (yb + SH[i]));   // Modell-Koordinate (Blender x,y,z) → Welt
-P.KW = { x: 4, z: -30 }; P.FI = { x: 20, z: -29 }; P.LAB = { x: 36, z: -27 };
+P.KW = { x: 4, z: -30 }; P.BR = { x: -16, z: -27 }; P.FI = { x: 20, z: -29 }; P.LAB = { x: 36, z: -27 };
 
 /* ---------- Geometrie zusammenführen (wenige Draw-Calls) ---------- */
 function bake(geo, m) { const g = geo.clone(); g.applyMatrix4(m); return g; }
@@ -35,7 +35,7 @@ const mats = {
   belt: new T.MeshStandardMaterial({ color: 0x3b4652, roughness: .85, metalness: .1 }),
   rail: new T.MeshStandardMaterial({ color: 0xf2c200, roughness: .6 })
 };
-const FLOW = { chips: 0x8a5a2b, fiber: 0xffc83d, steam: 0x7fdcff, air: 0x4da3ff, plate: 0xf3d9a0 };
+const FLOW = { fuel: 0x5b3a1a, chips: 0x8a5a2b, fiber: 0xffc83d, steam: 0x7fdcff, air: 0x4da3ff, plate: 0xf3d9a0 };
 const lines = [], acc = { steam: [], fiber: [], air: [], belt: [], steel: [], rail: [] }, dotGeo = new T.BoxGeometry(.6, .5, .6);
 
 function polyLine(pts, kind, flow, stage, o) {
@@ -62,7 +62,7 @@ function polyLine(pts, kind, flow, stage, o) {
   // Laufweg für die Materialpunkte
   const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + pts[k].distanceTo(pts[k - 1]));
   const total = cum[cum.length - 1], count = Math.max(3, Math.round(total / (o.gap || 4)));
-  const mesh = new T.InstancedMesh(dotGeo, new T.MeshStandardMaterial({ color: FLOW[flow], roughness: .6, emissive: FLOW[flow], emissiveIntensity: flow === 'chips' || flow === 'plate' ? .05 : .55 }), count);
+  const mesh = new T.InstancedMesh(dotGeo, new T.MeshStandardMaterial({ color: FLOW[flow], roughness: .6, emissive: FLOW[flow], emissiveIntensity: flow === 'chips' || flow === 'plate' || flow === 'fuel' ? .05 : .55 }), count);
   mesh.castShadow = false; mesh.frustumCulled = false; mesh.visible = false; grp.add(mesh);
   lines.push({ pts, cum, total, mesh, count, stage, flow, belt: kind === 'belt', speed: o.speed || 5, skip: o.skip || 0 });
   return grp;
@@ -83,6 +83,11 @@ P.build = function (scene) {
   const s0 = V3(P.KW.x - 3.5, 5.5, P.KW.z + 3.9), kx = C.BX[2] + 1.2, ko = Wp(2, 1.2, 3.6, 8.95), pr = Wp(3, -.1, 0, 8.0);
   g.add(polyLine([s0, V3(s0.x, 12.6, s0.z), V3(kx, 12.6, s0.z), V3(kx, 12.6, ko.z), V3(kx, ko.y, ko.z)], 'steam', 'steam', 2, { r: .27, speed: 6, gap: 3.5 }));
   g.add(polyLine([V3(kx, 12.6, -17.5), V3(pr.x, 12.6, -17.5), V3(pr.x, 12.6, pr.z), pr], 'steam', 'steam', 3, { r: .25, speed: 6, gap: 3.5, skip: 1 }));
+  // 3b) Dampf zum Trockner (Wärmetauscher) und Brennstoff von der Brennstoff-Annahme zur Energieanlage
+  const wt = Wp(2, 3.2, -3.0, 2.8), tx = wt.x;
+  g.add(polyLine([V3(kx, 12.6, ko.z), V3(tx, 12.6, ko.z), V3(tx, 12.6, wt.z), V3(tx, wt.y, wt.z)], 'steam', 'steam', 2, { r: .22, speed: 6, gap: 3.5, skip: 2 }));
+  const bo = V3(P.BR.x + 4.6, 6.2, P.BR.z - 7.4);
+  g.add(polyLine([bo, V3(bo.x, 6.2, P.KW.z), V3(P.KW.x - 2.0, 4.5, P.KW.z)], 'belt', 'fuel', 2, { speed: 4, gap: 3, supportAll: true }));
   // 4) Absaugung zu den Gewebefiltern
   const fz = P.FI.z - 1.0, ft = (dx) => V3(P.FI.x + dx, 6.6, fz);
   const ab1 = Wp(2, 3.3, 5.6, 4.9), ab2 = Wp(3, 3.2, 4.6, 4.7), ab3 = Wp(4, -3.2, 0, 8.3);
@@ -123,7 +128,19 @@ P.buildWorkers = function (scene) {
 };
 const WALK = .1;                                                   // z der Laufzone vor den Hallen
 function plan(w, x, z) { w.path = []; if (Math.abs(w.z - WALK) > .3) w.path.push([w.x, WALK]); w.path.push([x, WALK]); w.path.push([x, z]); }
+P.buildLab = function () {
+  const w = new T.Group(), up = new T.Mesh(workerGeo(0xffffff), wmat); w.add(up); w.scale.setScalar(1.15); P.wgroup.add(w);
+  P.lab = { g: w, up, x: P.LAB.x + 6, z: P.LAB.z + 5, path: [], wait: 2, t: 0, st: 0 };
+};
+function updateLab(time, dt, S) {                            // Laborant holt Proben am Ausgang der Presse/Säge und geht zurück ins Labor
+  const L = P.lab; if (!L) return; L.g.visible = true;
+  if (!L.path.length) { L.wait -= dt; if (L.wait <= 0) { L.st ^= 1; const tx = L.st ? C.BX[4] + 2 : P.LAB.x + 6; if (L.st) L.path = [[P.LAB.x + 6, -20], [P.LAB.x + 6, .1], [tx, .1], [tx, -.6]]; else L.path = [[tx, .1], [P.LAB.x + 6, .1], [P.LAB.x + 6, -20], [P.LAB.x + 6, P.LAB.z + 5]]; L.wait = L.st ? 5 : 20; } L.up.rotation.z = 0; return; }
+  const t = L.path[0], dx = t[0] - L.x, dz = t[1] - L.z, d = Math.hypot(dx, dz), v = 2.6 * dt;
+  if (d <= v) { L.x = t[0]; L.z = t[1]; L.path.shift(); } else { L.x += dx / d * v; L.z += dz / d * v; L.g.rotation.y = Math.atan2(dx, dz); }
+  L.up.rotation.z = Math.sin(time * 6) * .05; L.g.position.set(L.x, Math.abs(Math.sin(time * 6)) * .05, L.z);
+}
 P.updateWorkers = function (time, dt, S) {
+  updateLab(time, dt, S);
   const keys = ['yard', 'chip', 'fiber', 'press', 'ship'], brk = S.brk;
   for (const w of P.workers) {
     const lv = S.lvl[keys[w.st]], show = w.k < 2 + Math.min(2, Math.floor(lv / 10));

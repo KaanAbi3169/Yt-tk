@@ -73,6 +73,24 @@ def annahme():
     g.cyl('steel_dark', -4.0, -3.7, 0, .06, 4.2, 8); g.box('red_white', -4.0, -3.7, 4.2, .3, .25, .8, bev=.03); g.box('lamp', -4.0, -3.7, 4.4, .24, .05, .22, bev=0)
     g.finish('s_annahme'); return 's_annahme'
 
+def brennstoff():
+    g = lib.reset(); H = 5.0
+    g.box('concrete', 0, 0, 0, 9.0, 8.4, .22, bev=.03)
+    for sx in (-1, 1): g.box('concrete', sx * 3.05, .3, .22, .5, 5.2, 2.0, bev=.04)
+    g.box('concrete', 0, 2.75, .22, 6.6, .5, 2.4, bev=.04); g.box('dark', 0, .2, .22, 5.5, 4.6, .12, bev=0)
+    for k in range(9): g.box('steel_dark', 0, -1.9 + k * .52, .34, 5.4, .1, .05, bev=0)
+    g.cyl('bark', 0, .6, .34, 2.1, 1.5, 24, r2=.3)
+    for k, (x, y, r) in enumerate(((-1.2, -.6, .5), (1.1, 1.2, .45), (-.4, 1.4, .4))): g.cyl('wood', x, y, 1.1 + k * .05, r, .5, 10, axis='y')
+    for sx in (-1, 1):
+        for sy in (-1, 1): g.box('white', sx * 3.9, sy * 3.2, .22, .3, .3, H, bev=.03)
+    g.prism('roof_brown', 0, 0, H + .1, 8.4, 7.6, 1.2, over=.3)
+    g.box('acc_brown', 0, -3.55, H - .85, 8.4, .2, .85, bev=.03); g.text('white', 'BRENNSTOFF-ANNAHME', 0, -3.67, H - .55, .46, depth=.04)
+    for k in range(7): g.box('yellow' if k % 2 == 0 else 'black', -2.7 + k * .9, -2.92, .22, .9, .35, .1, bev=0)
+    conveyor(g, (0, 3.0, 1.0), (0, 6.3, 5.9)); g.box('conv', 0, 6.7, 5.7, 1.1, 1.1, .3, bev=.05)
+    conveyor(g, (0, 7.4, 6.2), (4.6, 7.4, 6.2))
+    for x in (1.2, 3.0): g.box('steel_dark', x, 7.4, 0, .22, .22, 6.0, bev=0)
+    g.finish('s_brennstoff'); return 's_brennstoff'
+
 def silos():
     g = lib.reset(); H = 3.8
     g.hall('wall_blue', 'plinth', 'acc_blue', W=7, D=3.2, H=H)
@@ -187,7 +205,7 @@ def filteranlage():
     g.box('acc_orange', 0, -3.55, 1.0, 8.8, .15, .8, bev=.03); g.text('white', 'GEWEBEFILTER 1-4', 0, -3.65, 1.3, .4, depth=.04)
     g.finish('s_filter'); return 's_filter'
 
-BUILD = {'annahme': annahme, 'silos': silos, 'refiner': refiner, 'form': form, 'ship': ship, 'filter': filteranlage}
+BUILD = {'brennstoff': brennstoff, 'annahme': annahme, 'silos': silos, 'refiner': refiner, 'form': form, 'ship': ship, 'filter': filteranlage}
 if __name__ == '__main__':
     for n in (sys.argv[1:] or list(BUILD)):
         nm = BUILD[n](); lib.export(os.path.join(OUT, nm + '.glb'))
