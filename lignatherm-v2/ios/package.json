@@ -1,0 +1,20 @@
+{
+  "name": "lignatherm-werk-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor-Huelle fuer Lignatherm Werk (iOS)",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "build:web": "node ../build.js && node ../pwa/build_pwa.js",
+    "cap:add": "cap add ios",
+    "cap:sync": "npm run build:web && cap sync ios",
+    "cap:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

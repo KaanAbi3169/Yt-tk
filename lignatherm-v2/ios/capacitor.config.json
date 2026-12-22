@@ -1,0 +1,14 @@
+{
+  "appId": "de.lignatherm.werk",
+  "appName": "Lignatherm Werk",
+  "webDir": "../pwa/dist",
+  "backgroundColor": "#1f2a37",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1f2a37",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "server": {
+    "iosScheme": "capacitor"
+  }
+}
