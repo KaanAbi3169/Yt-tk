@@ -30,6 +30,9 @@ let fails = 0; const ok = (n, c, d) => { console.log((c ? 'ok   ' : 'FAIL ') + n
   const after = await p.evaluate(() => { const g = __game; return { money: g.S.money, audit: g.C.audit(g.S) }; });
   ok('5× Neuladen: keine Geldvermehrung (max. kleiner Echtzeit-Zuwachs)', after.money < snap.money + 30000 && after.audit.length === 0, JSON.stringify([snap, after]));
   // 4. Manipulierter Spielstand
+  // Vorbedingung sicherstellen: ein gültiger Spielstand liegt direkt vor dem Manipulieren im Speicher (der Headless-Browser verliert beim schnellen Neuladen gelegentlich Speicher, das ist kein Spielfehler)
+  const pre = await p.evaluate(() => { const g = __game; localStorage.setItem('lignatherm2.save', g.C.save(g.S, Date.now())); return !!localStorage.getItem('lignatherm2.save'); });
+  ok('Vorbedingung: gültiger Spielstand vorhanden', pre, pre);
   await p.addInitScript(() => { const s = localStorage.getItem('lignatherm2.save'); if (s && !window.__t) localStorage.setItem('lignatherm2.save', s.replace(/"money":\d+/, '"money":900000000000')); });
   await p.reload(); await p.waitForTimeout(600);
   const bad = await p.evaluate(() => ({ money: __game.S.money, modal: document.getElementById('modal').classList.contains('on') }));

@@ -4347,7 +4347,7 @@ A.swap = function (info) {
   info.g.children.slice().forEach(c => { if (!info.keep.has(c)) info.g.remove(c); });
   info.g.add(prep(t.clone(true)));
 };
-A.puffs = [];
+A.puffs = []; A.extra = [];
 // Blender-Modelle in die Welt setzen: Bäume/Büsche/Lampen als Instanzen, Kraftwerk und Labor hinter dem Zaun
 A.decorate = function () {
   const sc = A.scene; if (!sc || A.decorated || !A.glb.tree_a) return; A.decorated = true;
@@ -4370,13 +4370,14 @@ A.decorate = function () {
   if (A.vegG) { sc.remove(A.vegG); A.vegG = null; }
   if (A.glb.lamp && A.lampG) { sc.remove(A.lampG); inst('lamp', A.lampPos.map(x => ({ x, z: .45, r: 0, s: 1 }))); }
   const put = (name, x, z, ry) => { const m = A.glb[name]; if (!m) return null; const g = new T.Group(); g.add(prep(m.clone(true))); g.position.set(x, 0, z); g.rotation.y = ry || 0; sc.add(g); return g; };
-  put('bhkw', -6, -19, 0); put('labor', 15, -17.5, 0);
+  const gb = put('bhkw', -6, -19, 0), gl = put('labor', 15, -17.5, 0);
+  if (gb) A.extra.push({ g: gb, i: 5, x: -6, y: 13.2, z: -19 }); if (gl) A.extra.push({ g: gl, i: 6, x: 15, y: 13, z: -17.5 });
   // Rauch am Schornstein des Kraftwerks (Mündung laut Modell bei x 2,25 / y 11,6 / z −1,9)
   const sm = new T.MeshStandardMaterial({ color: 0xf2f2f2, transparent: true, opacity: .6, roughness: 1, depthWrite: false });
-  for (let k = 0; k < 6; k++) { const s2 = new T.Mesh(new T.SphereGeometry(.7, 8, 6), sm.clone()); s2.userData.ph = k / 6; sc.add(s2); A.puffs.push(s2); }
+  for (let k = 0; k < 14; k++) { const s2 = new T.Mesh(new T.SphereGeometry(.7, 8, 6), sm.clone()); s2.userData.ph = (k % 7) / 7; s2.userData.k = k; sc.add(s2); A.puffs.push(s2); }
 };
-A.tick = function (time) {
-  for (const s2 of A.puffs) { const u = (time * 0.12 + s2.userData.ph) % 1; s2.position.set(-6 + 2.25 + u * 5, 11.6 + u * 9, -19 - 1.9 + u * 2); s2.scale.setScalar(.6 + u * 2.4); s2.material.opacity = .55 * (1 - u); }
+A.tick = function (time, lvl) {
+  for (const s2 of A.puffs) { s2.visible = s2.userData.k < 3 + (lvl || 1) * 1.5; if (!s2.visible) continue; const u = (time * 0.12 + s2.userData.ph) % 1; s2.position.set(-6 + 2.25 + u * 5, 11.6 + u * 9, -19 - 1.9 + u * 2); s2.scale.setScalar(.6 + u * 2.4); s2.material.opacity = .55 * (1 - u); }
 };
 A.loadModels = function (done) {
   const data = root.MODELDATA || {}, names = Object.keys(data); let left = names.length; if (!left) return done && done(0);
@@ -4423,7 +4424,7 @@ V.init = function (cv, state, lab, fx) {
   const ig = new T.BoxGeometry(.75, .5, .75);
   for (let k = 0; k < 80; k++) { const m = new T.Mesh(ig, itemMat[0]); m.visible = false; m.castShadow = true; scene.add(m); items.push({ m, t: 1, i: 0 }); }
   V.setQuality(V.quality); V.resize(); bindInput();
-  Art.loadModels(n => { Art.infos.forEach(Art.swap); Art.decorate(); V.models = n; });
+  Art.loadModels(n => { Art.infos.forEach(Art.swap); Art.decorate(); V.models = n; Art.extra.forEach(() => { const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = '<b></b><i></i>'; labelsEl.appendChild(el); labels.push(el); }); });
 };
 V.setQuality = function (q) {
   V.quality = q; const dpr = root.devicePixelRatio || 1;
@@ -4477,6 +4478,7 @@ function pick(x, y) {
   const r = canvas.getBoundingClientRect(), v = new T.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
   const rc = new T.Raycaster(); rc.setFromCamera(v, camera); let best = -1, bd = 1e9;
   bld.forEach((b, i) => { const hit = rc.intersectObject(b.g, true)[0]; if (hit && hit.distance < bd) { bd = hit.distance; best = i; } });
+  Art.extra.forEach(e => { const hit = rc.intersectObject(e.g, true)[0]; if (hit && hit.distance < bd) { bd = hit.distance; best = e.i; } });
   V.sel = best; V.onPick && V.onPick(best);
 }
 const fmt = c => (c / 100).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
@@ -4489,7 +4491,7 @@ V.frame = function (dt, time) {
   cam.az += (cam.taz - cam.az) * Math.min(1, dt * 9);
   camera.position.set(cam.tx + Math.sin(cam.az) * Math.sin(cam.pol) * cam.dist, Math.cos(cam.pol) * cam.dist, cam.tz + Math.cos(cam.az) * Math.sin(cam.pol) * cam.dist);
   camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
-  Art.tick(time);
+  Art.tick(time, S.lvl.bhkw);
   for (const e of S.ev) {
     if (e.k === 'belt') { const it = items.find(x => x.t >= 1); if (it) { it.t = 0; it.i = e.i; it.m.material = itemMat[e.i]; it.m.visible = true; } }
     else if (e.k === 'earn' && e.why === 'sale') V.floatText('+' + fmt(e.c), C.PATHS.out.at(C.PATHS.out.dockS).x, 2, 'g');
@@ -4507,6 +4509,12 @@ V.frame = function (dt, time) {
     const st = C.stageStatus(S, i), L = labels[i]; v3.set(C.BX[i], i === 2 || i === 3 ? 12 : 8, -4).project(camera);
     L.style.display = v3.z > 1 ? 'none' : ''; L.style.left = ((v3.x + 1) / 2 * 100) + '%'; L.style.top = ((1 - v3.y) / 2 * 100) + '%'; L.className = 'lab s-' + st + (V.sel === i ? ' sel' : '');
     L.firstChild.textContent = C.STAGES[i].name + ' · ' + lv; L.lastChild.textContent = i === 0 ? S.buf[0] + ' / ' + C.yardCap(S) : i === 4 ? S.buf[3] + ' / ' + C.shipCap(S) : STATLAB[st];
+  });
+  Art.extra.forEach((e, k) => {
+    const L = labels[5 + k]; if (!L) return; v3.set(e.x, e.y, e.z).project(camera);
+    L.style.display = v3.z > 1 ? 'none' : ''; L.style.left = ((v3.x + 1) / 2 * 100) + '%'; L.style.top = ((1 - v3.y) / 2 * 100) + '%'; L.className = 'lab s-run' + (V.sel === e.i ? ' sel' : '');
+    if (e.i === 5) { L.firstChild.textContent = 'Kraftwerk · ' + S.lvl.bhkw; L.lastChild.textContent = 'Strom −' + (10 * (S.lvl.bhkw - 1)) + ' %'; }
+    else { const n = (S.res.flex ? 1 : 0) + (S.res.dach ? 1 : 0); L.firstChild.textContent = 'Labor'; L.lastChild.textContent = 'Forschung ' + n + ' / 2'; }
   });
   const alive = new Set();
   for (const t of S.trucks) {
@@ -4539,7 +4547,7 @@ function start() {
   if (!S) S = C.fresh((Date.now() ^ 0x5bd1e995) >>> 0, Date.now());
   else { const r = C.offline(S, Date.now()); if (r.seconds > 30) note = 'Willkommen zurück! In ' + dur(r.seconds) + ' Abwesenheit (zu 50 % gewertet) wurden ' + r.sold + ' Platten verkauft. Kontostand: ' + (r.money >= 0 ? '+' : '−') + eur(Math.abs(r.money)) + ' (nach Holzkosten).'; }
   V.init($('gl'), S, $('labels'), $('fx'));
-  V.onPick = i => { hl = i; tab = 'werk'; dirty = true; sheet(true); };
+  V.onPick = i => { hl = i; tab = i >= 5 ? 'lab' : 'werk'; dirty = true; sheet(true); };
   buildChrome(); if (note) modal(note); sheet(false);
   root.addEventListener('resize', V.resize); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
   root.addEventListener('pagehide', persist);
@@ -4587,7 +4595,7 @@ function hud() {
 function card(k, bn) {
   const u = C.UP[k], max = C.upMax(S, k), c = C.upCost(S, k), can = !max && S.money >= c;
   let when = ''; if (!max && !can) { when = net && net > 0.01 ? 'in ' + dur((c - S.money) / 100 / net) : 'zu teuer'; }
-  return '<div class="card' + (bn === k ? ' bn' : '') + (hl >= 0 && ['yard', 'chip', 'fiber', 'press', 'ship'][hl] === k ? ' hl' : '') + '"><div class="ct"><b>' + u.name + '</b><span class="lv">Stufe ' + S.lvl[k] + (max ? ' (max)' : '') + '</span>' + (bn === k ? '<em>Engpass</em>' : '') + '</div>' +
+  return '<div class="card' + (bn === k ? ' bn' : '') + (hl >= 0 && ['yard', 'chip', 'fiber', 'press', 'ship', 'bhkw', 'bhkw'][hl] === k ? ' hl' : '') + '"><div class="ct"><b>' + u.name + '</b><span class="lv">Stufe ' + S.lvl[k] + (max ? ' (max)' : '') + '</span>' + (bn === k ? '<em>Engpass</em>' : '') + '</div>' +
     '<div class="ef">' + (max ? 'Höchste Stufe erreicht' : u.eff(S)) + '</div>' +
     (max ? '' : '<button class="buy' + (can ? '' : ' no') + '" data-k="' + k + '"><span>' + eur(c) + '</span><small>' + (can ? 'Kaufen' : when) + '</small></button>') + '</div>';
 }

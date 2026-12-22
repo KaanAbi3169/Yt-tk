@@ -238,7 +238,7 @@ A.swap = function (info) {
   info.g.children.slice().forEach(c => { if (!info.keep.has(c)) info.g.remove(c); });
   info.g.add(prep(t.clone(true)));
 };
-A.puffs = [];
+A.puffs = []; A.extra = [];
 // Blender-Modelle in die Welt setzen: Bäume/Büsche/Lampen als Instanzen, Kraftwerk und Labor hinter dem Zaun
 A.decorate = function () {
   const sc = A.scene; if (!sc || A.decorated || !A.glb.tree_a) return; A.decorated = true;
@@ -261,13 +261,14 @@ A.decorate = function () {
   if (A.vegG) { sc.remove(A.vegG); A.vegG = null; }
   if (A.glb.lamp && A.lampG) { sc.remove(A.lampG); inst('lamp', A.lampPos.map(x => ({ x, z: .45, r: 0, s: 1 }))); }
   const put = (name, x, z, ry) => { const m = A.glb[name]; if (!m) return null; const g = new T.Group(); g.add(prep(m.clone(true))); g.position.set(x, 0, z); g.rotation.y = ry || 0; sc.add(g); return g; };
-  put('bhkw', -6, -19, 0); put('labor', 15, -17.5, 0);
+  const gb = put('bhkw', -6, -19, 0), gl = put('labor', 15, -17.5, 0);
+  if (gb) A.extra.push({ g: gb, i: 5, x: -6, y: 13.2, z: -19 }); if (gl) A.extra.push({ g: gl, i: 6, x: 15, y: 13, z: -17.5 });
   // Rauch am Schornstein des Kraftwerks (Mündung laut Modell bei x 2,25 / y 11,6 / z −1,9)
   const sm = new T.MeshStandardMaterial({ color: 0xf2f2f2, transparent: true, opacity: .6, roughness: 1, depthWrite: false });
-  for (let k = 0; k < 6; k++) { const s2 = new T.Mesh(new T.SphereGeometry(.7, 8, 6), sm.clone()); s2.userData.ph = k / 6; sc.add(s2); A.puffs.push(s2); }
+  for (let k = 0; k < 14; k++) { const s2 = new T.Mesh(new T.SphereGeometry(.7, 8, 6), sm.clone()); s2.userData.ph = (k % 7) / 7; s2.userData.k = k; sc.add(s2); A.puffs.push(s2); }
 };
-A.tick = function (time) {
-  for (const s2 of A.puffs) { const u = (time * 0.12 + s2.userData.ph) % 1; s2.position.set(-6 + 2.25 + u * 5, 11.6 + u * 9, -19 - 1.9 + u * 2); s2.scale.setScalar(.6 + u * 2.4); s2.material.opacity = .55 * (1 - u); }
+A.tick = function (time, lvl) {
+  for (const s2 of A.puffs) { s2.visible = s2.userData.k < 3 + (lvl || 1) * 1.5; if (!s2.visible) continue; const u = (time * 0.12 + s2.userData.ph) % 1; s2.position.set(-6 + 2.25 + u * 5, 11.6 + u * 9, -19 - 1.9 + u * 2); s2.scale.setScalar(.6 + u * 2.4); s2.material.opacity = .55 * (1 - u); }
 };
 A.loadModels = function (done) {
   const data = root.MODELDATA || {}, names = Object.keys(data); let left = names.length; if (!left) return done && done(0);

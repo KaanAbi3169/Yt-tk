@@ -15,7 +15,7 @@ function start() {
   if (!S) S = C.fresh((Date.now() ^ 0x5bd1e995) >>> 0, Date.now());
   else { const r = C.offline(S, Date.now()); if (r.seconds > 30) note = 'Willkommen zurück! In ' + dur(r.seconds) + ' Abwesenheit (zu 50 % gewertet) wurden ' + r.sold + ' Platten verkauft. Kontostand: ' + (r.money >= 0 ? '+' : '−') + eur(Math.abs(r.money)) + ' (nach Holzkosten).'; }
   V.init($('gl'), S, $('labels'), $('fx'));
-  V.onPick = i => { hl = i; tab = 'werk'; dirty = true; sheet(true); };
+  V.onPick = i => { hl = i; tab = i >= 5 ? 'lab' : 'werk'; dirty = true; sheet(true); };
   buildChrome(); if (note) modal(note); sheet(false);
   root.addEventListener('resize', V.resize); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
   root.addEventListener('pagehide', persist);
@@ -63,7 +63,7 @@ function hud() {
 function card(k, bn) {
   const u = C.UP[k], max = C.upMax(S, k), c = C.upCost(S, k), can = !max && S.money >= c;
   let when = ''; if (!max && !can) { when = net && net > 0.01 ? 'in ' + dur((c - S.money) / 100 / net) : 'zu teuer'; }
-  return '<div class="card' + (bn === k ? ' bn' : '') + (hl >= 0 && ['yard', 'chip', 'fiber', 'press', 'ship'][hl] === k ? ' hl' : '') + '"><div class="ct"><b>' + u.name + '</b><span class="lv">Stufe ' + S.lvl[k] + (max ? ' (max)' : '') + '</span>' + (bn === k ? '<em>Engpass</em>' : '') + '</div>' +
+  return '<div class="card' + (bn === k ? ' bn' : '') + (hl >= 0 && ['yard', 'chip', 'fiber', 'press', 'ship', 'bhkw', 'bhkw'][hl] === k ? ' hl' : '') + '"><div class="ct"><b>' + u.name + '</b><span class="lv">Stufe ' + S.lvl[k] + (max ? ' (max)' : '') + '</span>' + (bn === k ? '<em>Engpass</em>' : '') + '</div>' +
     '<div class="ef">' + (max ? 'Höchste Stufe erreicht' : u.eff(S)) + '</div>' +
     (max ? '' : '<button class="buy' + (can ? '' : ' no') + '" data-k="' + k + '"><span>' + eur(c) + '</span><small>' + (can ? 'Kaufen' : when) + '</small></button>') + '</div>';
 }

@@ -31,7 +31,7 @@ V.init = function (cv, state, lab, fx) {
   const ig = new T.BoxGeometry(.75, .5, .75);
   for (let k = 0; k < 80; k++) { const m = new T.Mesh(ig, itemMat[0]); m.visible = false; m.castShadow = true; scene.add(m); items.push({ m, t: 1, i: 0 }); }
   V.setQuality(V.quality); V.resize(); bindInput();
-  Art.loadModels(n => { Art.infos.forEach(Art.swap); Art.decorate(); V.models = n; });
+  Art.loadModels(n => { Art.infos.forEach(Art.swap); Art.decorate(); V.models = n; Art.extra.forEach(() => { const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = '<b></b><i></i>'; labelsEl.appendChild(el); labels.push(el); }); });
 };
 V.setQuality = function (q) {
   V.quality = q; const dpr = root.devicePixelRatio || 1;
@@ -85,6 +85,7 @@ function pick(x, y) {
   const r = canvas.getBoundingClientRect(), v = new T.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
   const rc = new T.Raycaster(); rc.setFromCamera(v, camera); let best = -1, bd = 1e9;
   bld.forEach((b, i) => { const hit = rc.intersectObject(b.g, true)[0]; if (hit && hit.distance < bd) { bd = hit.distance; best = i; } });
+  Art.extra.forEach(e => { const hit = rc.intersectObject(e.g, true)[0]; if (hit && hit.distance < bd) { bd = hit.distance; best = e.i; } });
   V.sel = best; V.onPick && V.onPick(best);
 }
 const fmt = c => (c / 100).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €';
@@ -97,7 +98,7 @@ V.frame = function (dt, time) {
   cam.az += (cam.taz - cam.az) * Math.min(1, dt * 9);
   camera.position.set(cam.tx + Math.sin(cam.az) * Math.sin(cam.pol) * cam.dist, Math.cos(cam.pol) * cam.dist, cam.tz + Math.cos(cam.az) * Math.sin(cam.pol) * cam.dist);
   camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
-  Art.tick(time);
+  Art.tick(time, S.lvl.bhkw);
   for (const e of S.ev) {
     if (e.k === 'belt') { const it = items.find(x => x.t >= 1); if (it) { it.t = 0; it.i = e.i; it.m.material = itemMat[e.i]; it.m.visible = true; } }
     else if (e.k === 'earn' && e.why === 'sale') V.floatText('+' + fmt(e.c), C.PATHS.out.at(C.PATHS.out.dockS).x, 2, 'g');
@@ -115,6 +116,12 @@ V.frame = function (dt, time) {
     const st = C.stageStatus(S, i), L = labels[i]; v3.set(C.BX[i], i === 2 || i === 3 ? 12 : 8, -4).project(camera);
     L.style.display = v3.z > 1 ? 'none' : ''; L.style.left = ((v3.x + 1) / 2 * 100) + '%'; L.style.top = ((1 - v3.y) / 2 * 100) + '%'; L.className = 'lab s-' + st + (V.sel === i ? ' sel' : '');
     L.firstChild.textContent = C.STAGES[i].name + ' · ' + lv; L.lastChild.textContent = i === 0 ? S.buf[0] + ' / ' + C.yardCap(S) : i === 4 ? S.buf[3] + ' / ' + C.shipCap(S) : STATLAB[st];
+  });
+  Art.extra.forEach((e, k) => {
+    const L = labels[5 + k]; if (!L) return; v3.set(e.x, e.y, e.z).project(camera);
+    L.style.display = v3.z > 1 ? 'none' : ''; L.style.left = ((v3.x + 1) / 2 * 100) + '%'; L.style.top = ((1 - v3.y) / 2 * 100) + '%'; L.className = 'lab s-run' + (V.sel === e.i ? ' sel' : '');
+    if (e.i === 5) { L.firstChild.textContent = 'Kraftwerk · ' + S.lvl.bhkw; L.lastChild.textContent = 'Strom −' + (10 * (S.lvl.bhkw - 1)) + ' %'; }
+    else { const n = (S.res.flex ? 1 : 0) + (S.res.dach ? 1 : 0); L.firstChild.textContent = 'Labor'; L.lastChild.textContent = 'Forschung ' + n + ' / 2'; }
   });
   const alive = new Set();
   for (const t of S.trucks) {
