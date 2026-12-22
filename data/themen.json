@@ -1,282 +1,317 @@
 {
-  "date": "2026-12-20",
-  "rising": [],
+  "date": "2026-12-22",
+  "rising": [
+    {
+      "title": "Sonnenwende",
+      "views": 7369,
+      "avg_before": 1502,
+      "ratio": 4.9
+    },
+    {
+      "title": "Raunacht",
+      "views": 7118,
+      "avg_before": 2236,
+      "ratio": 3.2
+    },
+    {
+      "title": "Handball-Europameisterschaft der Frauen",
+      "views": 5882,
+      "avg_before": 2094,
+      "ratio": 2.8
+    }
+  ],
   "new": [
     {
-      "title": "Goldene Urne",
-      "views": 9886
+      "title": "Busboykott von Montgomery",
+      "views": 20781
     },
     {
-      "title": "RMC Group",
-      "views": 7800
+      "title": "Swift-Klasse",
+      "views": 11087
     },
     {
-      "title": "Die Zauberflöte",
-      "views": 7424
+      "title": "Yehliu",
+      "views": 7778
     },
     {
-      "title": "Cholera",
-      "views": 5622
+      "title": "Alamut (Festung)",
+      "views": 7519
     },
     {
-      "title": "Tristan da Cunha",
-      "views": 5070
+      "title": "Assassinen",
+      "views": 7368
+    },
+    {
+      "title": "NSU Ro 80",
+      "views": 7152
+    },
+    {
+      "title": "Felix Murot",
+      "views": 6611
+    },
+    {
+      "title": "Alta Badia",
+      "views": 5194
+    },
+    {
+      "title": "Experimental Breeder Reactor I",
+      "views": 5050
     }
   ],
   "evergreen": [
     {
       "title": "PDC World Darts Championship 2027",
-      "avg": 16063
+      "avg": 17085
     },
     {
       "title": "Handball-Europameisterschaft der Frauen 2026",
-      "avg": 10129
+      "avg": 11958
+    },
+    {
+      "title": "Rigaer 94",
+      "avg": 8469
     },
     {
       "title": "Deutschland",
-      "avg": 7567
-    },
-    {
-      "title": "Sachsen-Anhalt",
-      "avg": 7119
+      "avg": 7561
     },
     {
       "title": "James Bond",
-      "avg": 6382
+      "avg": 6284
+    },
+    {
+      "title": "Sachsen-Anhalt",
+      "avg": 6072
     },
     {
       "title": "ZDF",
-      "avg": 6291
-    },
-    {
-      "title": "Berlin",
-      "avg": 5128
+      "avg": 6032
     },
     {
       "title": "Figuren der Dune-Zyklen",
-      "avg": 4770
+      "avg": 5339
     },
     {
-      "title": "Unternehmensgruppe Theo Müller",
-      "avg": 4718
-    },
-    {
-      "title": "Kabinett Siegmund",
-      "avg": 4668
+      "title": "Berlin",
+      "avg": 5126
     },
     {
       "title": "Dune",
-      "avg": 4258
+      "avg": 4802
+    },
+    {
+      "title": "Unternehmensgruppe Theo Müller",
+      "avg": 4324
+    },
+    {
+      "title": "PDC World Darts Championship",
+      "avg": 4198
     },
     {
       "title": "Eisgrab – Das Haus am Gletscher",
       "avg": 4185
     },
     {
-      "title": "PDC World Darts Championship",
-      "avg": 4089
+      "title": "Marvel Cinematic Universe",
+      "avg": 4147
     },
     {
-      "title": "Marvel Cinematic Universe",
-      "avg": 3849
+      "title": "Kabinett Siegmund",
+      "avg": 3791
     },
     {
       "title": "ChatGPT",
-      "avg": 3602
-    },
-    {
-      "title": "PDC World Darts Championship 2026",
-      "avg": 3294
+      "avg": 3586
     },
     {
       "title": "Figuren aus dem Marvel-Universum",
-      "avg": 3254
+      "avg": 3523
+    },
+    {
+      "title": "PDC World Darts Championship 2026",
+      "avg": 3319
     },
     {
       "title": "Periodensystem",
-      "avg": 3028
-    },
-    {
-      "title": "Alternative für Deutschland",
-      "avg": 3022
+      "avg": 3023
     },
     {
       "title": "YouTube",
-      "avg": 2990
-    },
-    {
-      "title": "ARD",
-      "avg": 2969
-    },
-    {
-      "title": "Immer wieder Weihnachten (2026)",
-      "avg": 2967
+      "avg": 3012
     },
     {
       "title": "Vereinigte Staaten",
-      "avg": 2875
+      "avg": 2866
     },
     {
-      "title": "Russland",
-      "avg": 2303
+      "title": "Raunacht",
+      "avg": 2846
     },
     {
-      "title": "Penis des Menschen",
-      "avg": 2285
+      "title": "ARD",
+      "avg": 2842
+    },
+    {
+      "title": "Alternative für Deutschland",
+      "avg": 2744
+    },
+    {
+      "title": "Deutsche Frauen-Handballnationalmannschaft",
+      "avg": 2611
     }
   ],
-  "blocked": 14,
+  "blocked": 11,
   "days": 8,
-  "people_removed": 168,
+  "people_removed": 163,
   "youtube": [
     {
       "title": "DON XHONI - HARAM",
       "channel": "DON XHONI",
-      "views": 2267903,
+      "views": 2931427,
       "category": "24"
     },
     {
       "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
       "channel": "Warner Bros.",
-      "views": 19065056,
+      "views": 19684663,
       "category": "1"
     },
     {
       "title": "100,000 Player Minecraft War: Nether VS Overworld",
       "channel": "Parrot",
-      "views": 8883789,
+      "views": 10546664,
       "category": "20"
     },
     {
       "title": "Adri & Iliriana - Evladi Jem (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 1304752,
+      "views": 2157697,
       "category": "24"
     },
     {
       "title": "DER HERR DER RINGE: Die Jagd nach Gollum Teaser Trailer German Deutsch (2027) Andy Serkis",
       "channel": "KinoCheck",
-      "views": 1414117,
+      "views": 1472113,
       "category": "24"
     },
     {
       "title": "Ruby and Rey Love Story! (Brawl Stars Animation)",
       "channel": "Brawl Stars",
-      "views": 21453451,
+      "views": 21515674,
       "category": "20"
     },
     {
       "title": "Bujar Mustafa - JORGAN",
       "channel": "BM Official",
-      "views": 1868362,
+      "views": 2075237,
       "category": "10"
     },
     {
       "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
       "channel": "Red Chillies Entertainment",
-      "views": 128113863,
+      "views": 131016800,
       "category": "24"
     },
     {
       "title": "GTA 6 - LE JEU LE PLUS SURNOTÉ DE L'HISTOIRE",
       "channel": "Sheshounet",
-      "views": 1454690,
+      "views": 1639164,
       "category": "20"
     },
     {
-      "title": "2TON x FERO - PRIME TIME",
-      "channel": "2TONoffical",
-      "views": 1380278,
+      "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
+      "channel": "MEDA",
+      "views": 870649,
       "category": "10"
     },
     {
       "title": "The Witcher 4 - Official Story Trailer | The Game Awards 2026",
       "channel": "IGN",
-      "views": 9181894,
+      "views": 9234573,
       "category": "20"
+    },
+    {
+      "title": "ICH MUSS ALLE MOB DROPS SAMMELN... (XXL 20 STUNDEN FOLGE)",
+      "channel": "BastiGHG",
+      "views": 646703,
+      "category": "20"
+    },
+    {
+      "title": "2TON x FERO - PRIME TIME",
+      "channel": "2TONoffical",
+      "views": 1543602,
+      "category": "10"
+    },
+    {
+      "title": "The Pitt Season 3 | Official Trailer | HBO Max",
+      "channel": "HBO Max",
+      "views": 760215,
+      "category": "24"
     },
     {
       "title": "I Secretly Made a Viral Game",
       "channel": "Dani",
-      "views": 9739163,
+      "views": 11620093,
       "category": "24"
     },
     {
-      "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
-      "channel": "MEDA",
-      "views": 645679,
+      "title": "Durim Malaj - SOFRA (Official Music Video)",
+      "channel": "Durim Malaj",
+      "views": 2506976,
       "category": "10"
     },
     {
       "title": "LE SEIGNEUR DES ANNEAUX : LA TRAQUE DE GOLLUM Bande Annonce Teaser (2027)",
       "channel": "FilmsActu",
-      "views": 738269,
-      "category": "1"
-    },
-    {
-      "title": "ICH MUSS ALLE MOB DROPS SAMMELN... (XXL 20 STUNDEN FOLGE)",
-      "channel": "BastiGHG",
-      "views": 558845,
-      "category": "20"
-    },
-    {
-      "title": "Durim Malaj - SOFRA (Official Music Video)",
-      "channel": "Durim Malaj",
-      "views": 2405202,
-      "category": "10"
-    },
-    {
-      "title": "『チェンソーマン 刺客篇』ティザーPV③／Chainsaw Man –  Assassins Arc Official Trailer 3",
-      "channel": "MAPPA CHANNEL",
-      "views": 6242625,
+      "views": 749138,
       "category": "1"
     },
     {
       "title": "Le jeu vidéo le plus addictif du monde (probablement™)",
       "channel": "Kombo",
-      "views": 869880,
+      "views": 1165166,
       "category": "20"
     },
     {
       "title": "Dafina Zeqiri x Kidda - Sinner",
       "channel": "Dafina Zeqiri",
-      "views": 589781,
+      "views": 1028245,
       "category": "10"
     },
     {
-      "title": "ONE PIECE FILM GOD VALLEY Teaser Trailer",
-      "channel": "ONE PIECE Official - ENG",
-      "views": 1984618,
+      "title": "『チェンソーマン 刺客篇』ティザーPV③／Chainsaw Man –  Assassins Arc Official Trailer 3",
+      "channel": "MAPPA CHANNEL",
+      "views": 8845190,
       "category": "1"
     },
     {
-      "title": "Ich habe 100 Tage Sunkenland überlebt und das ist passiert",
-      "channel": "Cornelius",
-      "views": 448783,
+      "title": "$100 Every Second You Survive 6 Stars",
+      "channel": "MrBeast Gaming",
+      "views": 30506447,
       "category": "20"
     },
     {
       "title": "Rita & Fidan - Kush u Martue (Official Music Video)",
       "channel": "FIDAN & RITA",
-      "views": 1247417,
+      "views": 1417420,
       "category": "24"
     },
     {
-      "title": "Harry Potter and the Philosopher’s Stone | Official Final Trailer | HBO Max",
-      "channel": "HBO Max",
-      "views": 27341019,
-      "category": "24"
+      "title": "ONE PIECE FILM GOD VALLEY Teaser Trailer",
+      "channel": "ONE PIECE Official - ENG",
+      "views": 3745533,
+      "category": "1"
     },
     {
-      "title": "$100 Every Second You Survive 6 Stars",
-      "channel": "MrBeast Gaming",
-      "views": 22395616,
+      "title": "Ich habe 100 Tage Sunkenland überlebt und das ist passiert",
+      "channel": "Cornelius",
+      "views": 529290,
       "category": "20"
     },
     {
       "title": "Don Phenom X Bujar Mustafa - Boma Hallall",
       "channel": "Don Phenom",
-      "views": 565426,
+      "views": 809445,
       "category": "10"
     }
   ]
