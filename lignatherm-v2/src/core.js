@@ -70,12 +70,13 @@ function rnd(S) {
 /* ---------- Zustand ---------- */
 function newGame(seed, now) {
   return {
-    v: 2, rng: (seed >>> 0) || 1, t: 0, acc: 0, nextId: 1,
+    v: 3, rng: (seed >>> 0) || 1, t: 0, acc: 0, nextId: 1,
     money: START_MONEY, m0: START_MONEY, earned: 0, spent: 0, lifeEarn: 0,
-    shares: 0, lvl: { yard: 1, chip: 1, fiber: 1, press: 1, ship: 1, inT: 1, outT: 1, cap: 1 },
+    shares: 0, lvl: { yard: 1, chip: 1, fiber: 1, press: 1, ship: 1, inT: 1, outT: 1, cap: 1, bhkw: 1, maint: 1 },
+    prod: 'std', boardVal: 0, res: { flex: 0, dach: 0 }, orders: [], oT: 20, eAcc: 0, eDebt: 0, ep: 1, epT: 60, brk: null, brkT: 0, boost: { t: 0, cd: 0 }, helpT: 0,
     buf: [20, 0, 0, 0], prog: [0, 0, 0, 0],
-    cnt: { bought: 0, chips: 0, fibers: 0, boards: 0, sold: 0 },     // seit letztem Neustart (Bilanz)
-    all: { sold: 0, earned: 0 },                                      // über alle Neustarts
+    cnt: { bought: 0, chips: 0, fibers: 0, boards: 0, sold: 0, vp: 0, vs: 0 },     // seit letztem Neustart (Bilanz)
+    all: { sold: 0, earned: 0, orders: 0, helped: 0 },                                      // über alle Neustarts
     claimed: {}, mk: 1, mkTrend: 0, mkT: 0, trucks: [], spawnIn: 0, spawnOut: 0,
     savedAt: now || 0, ev: []
   };
@@ -97,6 +98,19 @@ function spend(S, c) {
   S.money -= c; S.spent += c; return true;
 }
 
+/* ---------- Produkte & Forschung ---------- */
+const PROD = {
+  std: { name: 'Standard-Dämmplatte', price: 1000, spd: 1, res: null },
+  flex: { name: 'Flex-Dämmplatte', price: 1900, spd: 0.75, res: 'flex' },
+  dach: { name: 'Aufdach-Dämmplatte', price: 3400, spd: 0.5, res: 'dach' }
+};
+const RES = {
+  flex: { name: 'Flex-Dämmplatte', cost: 200000, desc: 'Verkaufspreis ×1,9, Presse arbeitet mit 75 % Tempo' },
+  dach: { name: 'Aufdach-Dämmplatte', cost: 2500000, desc: 'Verkaufspreis ×3,4, Presse arbeitet mit 50 % Tempo' }
+};
+function buyRes(S, k) { const r = RES[k]; if (!r || S.res[k]) return { ok: false }; if (!spend(S, r.cost)) return { ok: false, msg: 'Zu wenig Geld' }; S.res[k] = 1; return { ok: true }; }
+function setProd(S, p) { if (!PROD[p] || (PROD[p].res && !S.res[PROD[p].res])) return { ok: false }; S.prod = p; return { ok: true }; }
+
 /* ---------- Werte ---------- */
 const mil = L => Math.pow(1.5, Math.floor(L / 10));
 const RATE = {
@@ -104,13 +118,17 @@ const RATE = {
   fiber: L => (0.5 + 0.2 * (L - 1)) * mil(L),
   press: L => (0.4 + 0.16 * (L - 1)) * mil(L)
 };
-const stageRate = (S, id) => RATE[id](S.lvl[id]);
+const boostOn = S => S.boost.t > 0;
+const stageRate = (S, id) => RATE[id](S.lvl[id]) * (id === 'press' ? PROD[S.prod].spd : 1) * (boostOn(S) ? 1.5 : 1);
 const yardCap = S => 40 + 20 * S.lvl.yard;
 const shipCap = S => 40 + 20 * S.lvl.ship;
 const truckCap = S => 8 + 4 * (S.lvl.cap - 1);
 const bufCap = (S, i) => i === 0 ? yardCap(S) : i === 3 ? shipCap(S) : BUF_MID;
 const revMult = S => 1 + 0.1 * S.shares;
-const boardPrice = S => Math.round(PRICE_BOARD * S.mk * revMult(S));
+const boardPrice = S => Math.round(PROD[S.prod].price * S.mk * revMult(S));
+const DRAWK = { yard: 3, chip: 8, fiber: 10, press: 14, ship: 3 };
+const power = S => { let d = 0; for (const k in DRAWK) d += DRAWK[k] * S.lvl[k]; return d; };            // kW
+const energyPerSec = S => power(S) * 2 * S.ep * (1 - 0.1 * (S.lvl.bhkw - 1)) * (boostOn(S) ? 2 : 1);   // Cent/s
 const UP = {
   yard: { name: 'Rundholzplatz', base: 8000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
   chip: { name: 'Hackerei', base: 12000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
@@ -119,6 +137,8 @@ const UP = {
   ship: { name: 'Versandlager', base: 10000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
   inT: { name: 'Anlieferung: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.inT} → ${S.lvl.inT + 1} LKW` },
   outT: { name: 'Abtransport: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.outT} → ${S.lvl.outT + 1} LKW` },
+  bhkw: { name: 'Biomasse-Kraftwerk', base: 30000, g: 1.7, max: 7, eff: S => `Stromkosten −${10 * (S.lvl.bhkw - 1)} % → −${10 * S.lvl.bhkw} %` },
+  maint: { name: 'Instandhaltung', base: 25000, g: 1.6, max: 6, eff: S => `Störungen seltener, Selbstreparatur ${repairAuto(S)} s → ${repairAuto({ lvl: { maint: S.lvl.maint + 1 } })} s` },
   cap: { name: 'Ladekapazität', base: 20000, g: 1.6, max: CAP_MAX, eff: S => `${truckCap(S)} → ${truckCap(S) + 4} je LKW` }
 };
 const upCost = (S, k) => Math.round(UP[k].base * Math.pow(UP[k].g, S.lvl[k] - 1));
@@ -153,16 +173,17 @@ function claim(S, id) {
 const prestigeGain = S => Math.floor(Math.sqrt(S.lifeEarn / 2000000));   // je 20.000 € Umsatz²
 function prestige(S) {
   const g = prestigeGain(S); if (g < 1) return { ok: false };
-  const keep = { shares: S.shares + g, claimed: S.claimed, all: S.all, rng: S.rng, nextId: S.nextId, savedAt: S.savedAt };
+  const keep = { res: S.res, shares: S.shares + g, claimed: S.claimed, all: S.all, rng: S.rng, nextId: S.nextId, savedAt: S.savedAt };
   const N = fresh(keep.rng, keep.savedAt);
   Object.keys(N).forEach(k => { S[k] = N[k]; });
-  S.shares = keep.shares; S.claimed = keep.claimed; S.all = keep.all; S.nextId = keep.nextId;
+  S.res = keep.res; S.shares = keep.shares; S.claimed = keep.claimed; S.all = keep.all; S.nextId = keep.nextId;
   return { ok: true, gain: g };
 }
 
 /* ---------- Simulation ---------- */
 function stageStatus(S, i) {         // 'run' | 'starved' | 'blocked' | 'idle'
   if (i < 1 || i > 3) return 'idle';
+  if (S.brk === i) return 'broken';
   if (S.buf[i - 1] < 1) return 'starved';
   if (S.buf[i] >= bufCap(S, i)) return 'blocked';
   return 'run';
@@ -170,6 +191,7 @@ function stageStatus(S, i) {         // 'run' | 'starved' | 'blocked' | 'idle'
 function produce(S) {
   for (let k = 1; k <= 3; k++) {
     const id = STAGES[k].id, rate = stageRate(S, id);
+    if (S.brk === k) continue;
     if (S.buf[k - 1] >= 1 && S.buf[k] < bufCap(S, k)) S.prog[k] = Math.min(S.prog[k] + rate * DT, 4);
     else S.prog[k] = Math.min(S.prog[k], 1);
     while (S.prog[k] >= 1 && S.buf[k - 1] >= 1 && S.buf[k] < bufCap(S, k)) {
@@ -195,7 +217,7 @@ function trucksStep(S) {
             if (n > 0 && spend(S, n * PRICE_WOOD)) { S.buf[0] += n; S.cnt.bought += n; }
           } else if (T.cargo > 0) {
             const n = T.cargo; T.cargo = 0;
-            S.cnt.sold += n; S.all.sold += n; earn(S, n * boardPrice(S), 'sale');
+            S.cnt.sold += n; S.all.sold += n; earn(S, n * boardPrice(S), 'sale'); orderSold(S, n);
           }
           T.state = 'go'; T.v = 0;
         }
@@ -243,8 +265,45 @@ function market(S) {
     S.mkTrend = Math.sign(S.mk - old);
   }
 }
+/* ---------- Strom, Aufträge, Störungen, Turbo ---------- */
+const repairAuto = S => Math.round(90 * Math.pow(0.8, S.lvl.maint - 1));
+const faultEvery = S => 150 * (1 + 0.25 * (S.lvl.maint - 1));
+function energyStep(S) {
+  let d = DRAWK.yard * S.lvl.yard + DRAWK.ship * S.lvl.ship;
+  for (let k = 1; k <= 3; k++) if (stageStatus(S, k) === 'run') d += DRAWK[STAGES[k].id] * S.lvl[STAGES[k].id];
+  S.eAcc += d * 2 * S.ep * (1 - 0.1 * (S.lvl.bhkw - 1)) * (boostOn(S) ? 2 : 1) * DT;
+  const c = Math.floor(S.eAcc);
+  if (c >= 1) { S.eAcc -= c; const pay = Math.min(c, S.money); if (pay > 0) { S.money -= pay; S.spent += pay; S.cnt.vs += pay; } }   // nie ins Minus, nie Sackgasse
+  S.epT -= DT;
+  if (S.epT <= 0) { S.epT = 60; S.ep = Math.round((0.8 + rnd(S) * 0.8) * 100) / 100; }
+}
+function orderSold(S, n) {
+  for (const o of S.orders) { if (o.got >= o.need) continue; const t = Math.min(n, o.need - o.got); o.got += t; n -= t; if (n <= 0) break; }
+  for (const o of S.orders.filter(o => o.got >= o.need && !o.done)) { o.done = true; earn(S, o.rw, 'order'); S.all.orders++; }
+}
+function ordersStep(S) {
+  for (const o of S.orders) o.left -= DT;
+  S.orders = S.orders.filter(o => !(o.done && o.left < -3) && !(!o.done && o.left <= 0));
+  S.oT -= DT;
+  if (S.oT <= 0) {
+    S.oT = 45;
+    if (S.orders.filter(o => !o.done).length < 3) {
+      const base = Math.max(6, Math.round(stageRate(S, 'press') * 25));
+      const need = Math.max(4, Math.round(base * (0.8 + rnd(S) * 0.8)));
+      S.orders.push({ id: S.nextId++, need, got: 0, left: 150, rw: Math.round(need * boardPrice(S) * (0.5 + rnd(S) * 0.4)), done: false });
+    }
+  }
+}
+function faultStep(S) {
+  if (S.brk) { S.brkT -= DT; if (S.brkT <= 0) S.brk = null; return; }
+  S.helpT -= DT;
+  if (S.helpT <= 0) { S.helpT = faultEvery(S) * (0.7 + rnd(S) * 0.6); S.brk = 1 + Math.floor(rnd(S) * 3); S.brkT = repairAuto(S); }
+}
+function repair(S) { if (!S.brk) return { ok: false }; S.brk = null; S.brkT = 0; S.all.helped++; return { ok: true }; }
+function turbo(S) { if (S.boost.t > 0 || S.boost.cd > 0) return { ok: false }; S.boost.t = 30; S.boost.cd = 150; return { ok: true }; }
+function timersStep(S) { if (S.boost.t > 0) S.boost.t = Math.max(0, S.boost.t - DT); else if (S.boost.cd > 0) S.boost.cd = Math.max(0, S.boost.cd - DT); }
 function step(S) {
-  market(S); produce(S); trucksStep(S); spawn(S); S.t += DT;
+  market(S); faultStep(S); energyStep(S); produce(S); trucksStep(S); spawn(S); ordersStep(S); timersStep(S); S.t += DT;
 }
 function advance(S, sec, maxSteps) {
   S.acc += sec; let n = 0, mx = maxSteps || 600;
@@ -274,7 +333,10 @@ function hash(S) { return fnv(JSON.stringify(plain(S))); }
 function save(S, now) { S.savedAt = now; const body = JSON.stringify(plain(S)); return fnv(body) + ':' + body; }
 const isInt = x => Number.isInteger(x);
 function validate(S) {
-  if (!S || S.v !== 2) return false;
+  if (!S || S.v !== 3) return false;
+  if (!S.res || !S.boost || !Array.isArray(S.orders) || !PROD[S.prod] || !Number.isFinite(S.eAcc) || !Number.isFinite(S.ep) || S.ep < 0.5 || S.ep > 2) return false;
+  if (PROD[S.prod].res && !S.res[PROD[S.prod].res]) return false;
+  if (!(S.boost.t >= 0 && S.boost.cd >= 0 && S.boost.t <= 30 && S.boost.cd <= 150)) return false;
   const nums = [S.money, S.m0, S.earned, S.spent, S.lifeEarn, S.shares, S.t, S.mk, S.rng, S.nextId];
   if (!nums.every(Number.isFinite)) return false;
   if (![S.money, S.m0, S.earned, S.spent, S.lifeEarn, S.shares].every(isInt) || S.money < 0 || S.money > MONEY_CAP) return false;
@@ -288,11 +350,17 @@ function validate(S) {
   const c = S.cnt; if (!c || !Object.values(c).every(x => isInt(x) && x >= 0)) return false;
   return true;
 }
+function migrate(S) {
+  const N = newGame(1, 0);
+  S.v = 3; S.lvl.bhkw = 1; S.lvl.maint = 1;
+  ['prod', 'boardVal', 'res', 'orders', 'oT', 'eAcc', 'eDebt', 'ep', 'epT', 'brk', 'brkT', 'boost', 'helpT'].forEach(k => { S[k] = N[k]; });
+  S.cnt.vp = 0; S.cnt.vs = 0; S.all.orders = 0; S.all.helped = 0;
+}
 function load(str) {
   try {
     const i = str.indexOf(':'); if (i < 0) return null;
     const body = str.slice(i + 1); if (fnv(body) !== str.slice(0, i)) return null;
-    const S = JSON.parse(body); S.ev = []; if (Array.isArray(S.trucks)) S.trucks.forEach(t => { if (t && !Number.isFinite(t.ps)) t.ps = t.s; });
+    const S = JSON.parse(body); if (S && S.v === 2) migrate(S); S.ev = []; if (Array.isArray(S.trucks)) S.trucks.forEach(t => { if (t && !Number.isFinite(t.ps)) t.ps = t.s; });
     return validate(S) ? S : null;
   } catch (e) { return null; }
 }
@@ -324,12 +392,14 @@ function audit(S) {
     if (l.length > (dir === 'in' ? S.lvl.inT : S.lvl.outT)) e.push('zu viele LKW');
     if (l.filter(t => t.state === 'dock').length > 1) e.push('zwei LKW am Dock');
   }
+  if (S.cnt.vs > S.spent) e.push('Strom-Konto');
+  if (S.brk && ![1, 2, 3].includes(S.brk)) e.push('Störung');
   if (S.mk < 0.7 - 1e-9 || S.mk > 1.4 + 1e-9) e.push('Markt');
   return e;
 }
 
 root.Core = { DT, VMAX, GAP, DOCKT, PRICE_WOOD, PRICE_BOARD, START_MONEY, STARTBUF, PATHS, BX, STAGES, UP, GOALS, LVL_MAX,
   fresh, rnd, earn, spend, buy, upCost, upMax, claim, prestige, prestigeGain, step, advance, stageStatus, stageRate, bottleneck,
-  yardCap, shipCap, truckCap, bufCap, boardPrice, revMult, save, load, offline, hash, audit, validate, MONEY_CAP };
+  yardCap, shipCap, truckCap, bufCap, boardPrice, revMult, PROD, RES, buyRes, setProd, repair, turbo, power, repairAuto, boostOn, save, load, offline, hash, audit, validate, MONEY_CAP };
 if (typeof module !== 'undefined') module.exports = root.Core;
 })(typeof window !== 'undefined' ? window : globalThis);

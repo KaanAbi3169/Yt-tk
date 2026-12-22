@@ -35,6 +35,8 @@ function persist() { try { localStorage.setItem(KEY, C.save(S, Date.now())); las
 function buildChrome() {
   $('spd').onclick = () => { if (paused) { paused = false; speed = 1; } else if (speed === 1) speed = 3; else { speed = 1; paused = true; } $('spd').textContent = paused ? '⏸' : '×' + speed; };
   $('rl').onclick = () => V.rotate(-Math.PI / 4); $('rr').onclick = () => V.rotate(Math.PI / 4); $('rc').onclick = () => V.reset();
+  $('tb').onclick = () => { const r = C.turbo(S); toast(r.ok ? 'Turbo: 30 s schneller, doppelter Stromverbrauch' : 'Turbo noch nicht bereit'); };
+  $('alert').onclick = () => { if (C.repair(S).ok) toast('Repariert'); };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; dirty = true; sheet(true); });
   $('sheetTog').onclick = () => sheet(!$('sheet').classList.contains('open'));
 }
@@ -52,7 +54,10 @@ function hud() {
   if (S.t - netT > 1) { netT = S.t; net = netIncome(); }
   $('inc').textContent = net === null ? 'Einkommen wird gemessen …' : '≈ ' + eur(Math.max(0, net)) + ' / s netto';
   const tr = S.mkTrend > 0 ? '▲' : S.mkTrend < 0 ? '▼' : '■';
-  $('mk').textContent = 'Plattenpreis ' + tr + ' ' + eur(C.boardPrice(S)); $('mk').className = S.mkTrend > 0 ? 'up' : S.mkTrend < 0 ? 'dn' : '';
+  $('mk').textContent = 'Plattenpreis ' + tr + ' ' + eur(C.boardPrice(S)) + ' · Strom ' + (S.ep > 1.2 ? '▲' : S.ep < 1 ? '▼' : '■') + ' ' + num1(S.ep) + '×'; $('mk').className = S.mkTrend > 0 ? 'up' : S.mkTrend < 0 ? 'dn' : '';
+  const al = $('alert'); if (S.brk) { al.classList.add('on'); al.textContent = '⚠ Störung: ' + C.STAGES[S.brk].name + ' steht – antippen zum Reparieren (' + Math.ceil(S.brkT) + ' s)'; } else al.classList.remove('on');
+  const tb = $('tb'); tb.className = C.boostOn(S) ? 'on' : S.boost.cd > 0 ? 'cd' : ''; tb.innerHTML = '⚡' + (C.boostOn(S) ? '<small>' + Math.ceil(S.boost.t) + '</small>' : S.boost.cd > 0 ? '<small>' + Math.ceil(S.boost.cd) + '</small>' : '');
+  $('mk').title = 'Strom ' + S.ep;
   const b = C.bottleneck(S); $('hint').innerHTML = '<span>Engpass</span> ' + b.name + ' · ' + num1(b.rate) + ' Platten/s';
 }
 function card(k, bn) {
@@ -71,6 +76,17 @@ function renderSheet() {
     h += '<div class="info">Die Produktion ist nur so schnell wie ihr schwächstes Glied. Aktuell bremst: <b>' + bn.name + '</b>.</div>';
     h += '<h4>Produktion</h4>' + ['yard', 'chip', 'fiber', 'press', 'ship'].map(k => card(k, bn.key)).join('') + '<h4>Logistik</h4>' + ['inT', 'outT', 'cap'].map(k => card(k, bn.key)).join('');
     h += '<div class="info small">Kosten steigen mit jeder Stufe schneller als der Ertrag. Alle 10 Stufen gibt es einen Leistungssprung (×1,5).</div>';
+  } else if (tab === 'auftr') {
+    h += '<div class="info">Kunden bestellen Platten mit Frist. Alles, was du in dieser Zeit verkaufst, zählt für den Auftrag – dann gibt es einen Bonus obendrauf.</div>';
+    h += S.orders.length ? S.orders.map(o => '<div class="card ord' + (o.done ? ' done' : '') + '"><div class="ct"><b>' + o.need + ' Platten liefern</b>' + (o.done ? '<span class="tag">✓ erledigt</span>' : '<span class="tag">' + dur(o.left) + '</span>') + '</div><div class="bar"><i style="width:' + Math.min(100, o.got / o.need * 100) + '%"></i></div><div class="ef">' + Math.min(o.got, o.need) + ' / ' + o.need + ' · Bonus ' + eur(o.rw) + '</div></div>').join('') : '<div class="info">Gerade keine Bestellung. Alle 45 s kommt eine neue (maximal 3 offen).</div>';
+    h += '<div class="info small">Erfüllte Aufträge insgesamt: ' + S.all.orders + '</div>';
+  } else if (tab === 'lab') {
+    h += '<div class="info">Forschung ist dauerhaft (bleibt auch bei einem Neuen Werk). Höherwertige Produkte bringen mehr Geld je Platte, die Presse arbeitet dafür langsamer.</div>';
+    h += Object.keys(C.PROD).map(k => { const p = C.PROD[k], has = !p.res || S.res[p.res], on = S.prod === k, r = p.res && C.RES[p.res];
+      return '<div class="card' + (on ? ' hl' : '') + '"><div class="ct"><b>' + p.name + '</b>' + (on ? '<em>in Produktion</em>' : '') + '</div><div class="ef">Preis ×' + (p.price / 1000).toFixed(1).replace('.', ',') + ' · Pressen-Tempo ' + Math.round(p.spd * 100) + ' %' + (r && !has ? '<br>' + r.desc : '') + '</div>' +
+        (has ? (on ? '' : '<button class="buy" data-p="' + k + '"><span>Produzieren</span></button>') : '<button class="buy' + (S.money >= r.cost ? '' : ' no') + '" data-r="' + p.res + '"><span>' + eur(r.cost) + '</span><small>Erforschen</small></button>') + '</div>'; }).join('');
+    h += '<h4>Energie</h4><div class="card"><div class="ct"><b>Stromverbrauch</b><span class="lv">' + C.power(S) + ' kW</span></div><div class="ef">Strompreis aktuell ×' + num1(S.ep) + ' (wechselt jede Minute). Bisherige Stromkosten: ' + eur(S.cnt.vs) + '</div></div>';
+    h += ['bhkw', 'maint'].map(k => card(k, '')).join('');
   } else if (tab === 'ziele') {
     h += C.GOALS.map(g => { const ok = g.test(S), cl = S.claimed[g.id]; return '<div class="card goal' + (cl ? ' done' : '') + '"><div class="ct"><b>' + g.text + '</b></div><div class="ef">Belohnung ' + eur(g.rw) + '</div>' + (cl ? '<div class="ok">✓ erledigt</div>' : '<button class="claim' + (ok ? '' : ' no') + '" data-g="' + g.id + '">' + (ok ? 'Abholen' : 'noch nicht') + '</button>') + '</div>'; }).join('');
   } else if (tab === 'neu') {
@@ -92,6 +108,8 @@ function modal(txt, yes, no) {
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.k) { const r = C.buy(S, t.dataset.k); if (!r.ok) toast(r.msg); else persist(); dirty = true; renderSheet(); }
+  else if (t.dataset.r) { const r = C.buyRes(S, t.dataset.r); toast(r.ok ? 'Erforscht!' : (r.msg || 'Nicht möglich')); dirty = true; renderSheet(); if (r.ok) persist(); }
+  else if (t.dataset.p) { const r = C.setProd(S, t.dataset.p); if (r.ok) toast('Produktion umgestellt'); dirty = true; renderSheet(); persist(); }
   else if (t.dataset.g) { const r = C.claim(S, t.dataset.g); if (r.ok) { toast('Belohnung erhalten'); persist(); } dirty = true; renderSheet(); }
   else if (t.dataset.q) { V.setQuality(+t.dataset.q); try { localStorage.setItem('lignatherm2.q', t.dataset.q); } catch (x) {} dirty = true; renderSheet(); }
   else if (t.id === 'pre' && !t.classList.contains('no')) modal('Neues Werk gründen? Geld, Stufen und Lager werden zurückgesetzt, du erhältst ' + C.prestigeGain(S) + ' Anteil(e).', () => { const r = C.prestige(S); if (r.ok) { persist(); toast('Neues Werk! +' + r.gain + ' Anteile'); } dirty = true; renderSheet(); });

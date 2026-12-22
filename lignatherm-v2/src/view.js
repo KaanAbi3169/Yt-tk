@@ -86,7 +86,7 @@ V.floatText = function (txt, wx, wz, cls) {
   const p = new T.Vector3(wx, 3, wz).project(camera), el = document.createElement('div'); el.className = 'fl ' + (cls || '');
   el.textContent = txt; el.style.left = ((p.x + 1) / 2 * 100) + '%'; el.style.top = ((1 - p.y) / 2 * 100) + '%'; fxEl.appendChild(el); setTimeout(() => el.remove(), 1400);
 };
-const STATLAB = { run: 'läuft', starved: 'wartet auf Material', blocked: 'Ausgang voll', idle: '' };
+const STATLAB = { run: 'läuft', starved: 'wartet auf Material', blocked: 'Ausgang voll', broken: '⚠ Störung', idle: '' };
 V.frame = function (dt, time) {
   cam.az += (cam.taz - cam.az) * Math.min(1, dt * 9);
   camera.position.set(cam.tx + Math.sin(cam.az) * Math.sin(cam.pol) * cam.dist, Math.cos(cam.pol) * cam.dist, cam.tz + Math.cos(cam.az) * Math.sin(cam.pol) * cam.dist);
@@ -104,7 +104,7 @@ V.frame = function (dt, time) {
     if (i === 4) { const n = Math.ceil(b.dyn.length * S.buf[3] / C.shipCap(S)); b.dyn.forEach((m, k) => { m.visible = k < n; }); }
     if (i === 1 && b.pile) b.pile.scale.setScalar(.25 + .75 * S.buf[1] / 30);
     if (i === 2 && b.dyn2) { const n = Math.ceil(b.dyn2.length * S.buf[2] / 30); b.dyn2.forEach((m, k) => { m.visible = k < n; }); }
-    b.steam.forEach(s => { const u = (time * 0.35 + s.userData.ph) % 1; s.position.set(s.userData.x + Math.sin(u * 6) * 0.3, s.userData.y + u * 4, s.userData.z); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = 0.6 * (1 - u); s.visible = S.buf[2] > 0 && S.buf[3] < C.shipCap(S); });
+    b.steam.forEach(s => { const u = (time * 0.35 + s.userData.ph) % 1; s.position.set(s.userData.x + Math.sin(u * 6) * 0.3, s.userData.y + u * 4, s.userData.z); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = 0.6 * (1 - u); s.visible = S.buf[2] > 0 && S.buf[3] < C.shipCap(S) && !S.brk; });
     const st = C.stageStatus(S, i), L = labels[i]; v3.set(C.BX[i], i === 2 || i === 3 ? 12 : 8, -4).project(camera);
     L.style.display = v3.z > 1 ? 'none' : ''; L.style.left = ((v3.x + 1) / 2 * 100) + '%'; L.style.top = ((1 - v3.y) / 2 * 100) + '%'; L.className = 'lab s-' + st + (V.sel === i ? ' sel' : '');
     L.firstChild.textContent = C.STAGES[i].name + ' · ' + lv; L.lastChild.textContent = i === 0 ? S.buf[0] + ' / ' + C.yardCap(S) : i === 4 ? S.buf[3] + ' / ' + C.shipCap(S) : STATLAB[st];

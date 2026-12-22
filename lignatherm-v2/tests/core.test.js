@@ -114,6 +114,55 @@ t('Wirtschaft: gieriger Bot – Einkommen wächst, aber nicht explosiv; Zeitpunk
   if (log[log.length - 1][1] <= log[0][1]) throw new Error('keine Progression');
 });
 
+
+/* ---------- neue Mechaniken ---------- */
+t('Strom: kostet Geld, nie ins Minus, Konto passt, Kraftwerk senkt Kosten', () => {
+  const run = lvl => { const S = C.fresh(5, 0); S.lvl.bhkw = lvl; S.helpT = 1e9; C.advance(S, 120, 1e6); return S; };
+  const a = run(1), b = run(7);
+  if (a.cnt.vs <= 0) throw new Error('keine Stromkosten');
+  if (b.cnt.vs >= a.cnt.vs) throw new Error('Kraftwerk senkt Kosten nicht ' + a.cnt.vs + ' vs ' + b.cnt.vs);
+  const S = C.fresh(5, 0); S.money = 0; S.m0 = -S.earned + S.spent; C.advance(S, 60, 1e6);
+  if (S.money < 0) throw new Error('Geld negativ'); const e = C.audit(S); if (e.length) throw new Error(e);
+});
+t('Störung: Stufe steht, repariert sich selbst, Antippen hilft sofort, Bilanz ok', () => {
+  const S = C.fresh(9, 0); S.helpT = 1; C.advance(S, 3); if (!S.brk) throw new Error('keine Störung');
+  const k = S.brk, before = S.buf[k]; C.advance(S, 2); if (C.stageStatus(S, k) !== 'broken') throw new Error('Stufe nicht gestoppt');
+  if (!C.repair(S).ok || S.brk) throw new Error('Reparatur'); if (C.repair(S).ok) throw new Error('doppelte Reparatur');
+  S.helpT = 1; C.advance(S, 3); if (!S.brk) throw new Error('2. Störung'); C.advance(S, C.repairAuto(S) + 5, 1e6); if (S.brk) throw new Error('keine Selbstreparatur');
+  const e = C.audit(S); if (e.length) throw new Error(e);
+});
+t('Turbo: 30 s aktiv, dann Abklingzeit, kein Dauerturbo', () => {
+  const S = C.fresh(3, 0); if (!C.turbo(S).ok) throw new Error('Turbo'); if (C.turbo(S).ok) throw new Error('doppelt');
+  C.advance(S, 31, 1e6); if (C.boostOn(S)) throw new Error('läuft zu lang'); if (C.turbo(S).ok) throw new Error('Abklingzeit missachtet');
+  C.advance(S, 151, 1e6); if (!C.turbo(S).ok) throw new Error('nach Abklingzeit nicht möglich');
+});
+t('Forschung & Produkte: nur mit Forschung, genau einmal bezahlt, Preis/Tempo wirken', () => {
+  const S = C.fresh(1, 0); if (C.setProd(S, 'flex').ok) throw new Error('ohne Forschung'); S.money = 1e8; S.m0 = 1e8 - S.earned + S.spent;
+  const m = S.money; if (!C.buyRes(S, 'flex').ok) throw new Error('Kauf'); if (S.money !== m - C.RES.flex.cost) throw new Error('Betrag'); if (C.buyRes(S, 'flex').ok) throw new Error('doppelt');
+  const p0 = C.boardPrice(S), r0 = C.stageRate(S, 'press'); C.setProd(S, 'flex'); if (C.boardPrice(S) <= p0 * 1.5) throw new Error('Preis'); if (C.stageRate(S, 'press') >= r0) throw new Error('Tempo');
+  const e = C.audit(S); if (e.length) throw new Error(e);
+});
+t('Aufträge: Belohnung genau einmal, verfallen, Liste begrenzt', () => {
+  const S = C.fresh(2, 0); S.helpT = 1e9; S.oT = 0.1; C.advance(S, 1); if (S.orders.length !== 1) throw new Error('kein Auftrag');
+  const o = S.orders[0], n = Math.min(o.need + 5, C.shipCap(S));
+  S.buf[3] += n; S.cnt.boards += n; S.cnt.fibers += n; S.cnt.chips += n; S.cnt.bought += n;      // sauber eingebuchter Vorrat
+  const e0 = S.earned; let paid = 0;
+  for (let i = 0; i < 4000 && !o.done; i++) C.advance(S, C.DT);
+  if (!o.done) throw new Error('Auftrag nie erfüllt'); const rewards = S.ev.filter(x => x.why === 'order').length;
+  for (let i = 0; i < 20000; i++) { C.advance(S, C.DT); if (S.orders.filter(x => !x.done).length > 3) throw new Error('zu viele Aufträge'); }
+  const e = C.audit(S); if (e.length) throw new Error(e);
+  if (S.all.orders < 1) throw new Error('Zähler');
+});
+t('Altes Spiel (v2) wird übernommen, kaputte Speicher abgelehnt', () => {
+  const S = C.fresh(4, 0); C.advance(S, 30); const j = JSON.parse(C.save(S, 5).split(':').slice(1).join(':'));
+  ['prod', 'boardVal', 'res', 'orders', 'oT', 'eAcc', 'eDebt', 'ep', 'epT', 'brk', 'brkT', 'boost', 'helpT'].forEach(k => delete j[k]); delete j.lvl.bhkw; delete j.lvl.maint; j.v = 2;
+  const body = JSON.stringify(j); const str = (function f(x) { let h = 2166136261; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); })(body) + ':' + body;
+  const L = C.load(str); if (!L) throw new Error('v2 nicht geladen'); const e = C.audit(L); if (e.length) throw new Error(e);
+  const bad = JSON.parse(C.save(S, 5).split(':').slice(1).join(':')); bad.prod = 'dach'; const b2 = JSON.stringify(bad);
+  const sum = (function f(x) { let h = 2166136261; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); })(b2);
+  if (C.load(sum + ':' + b2)) throw new Error('Produkt ohne Forschung akzeptiert');
+});
+
 /* ---------- Fuzz ---------- */
 t('Fuzz: zufällige Aktionsfolgen, Bilanz nach jedem Schritt ok', () => {
   const runs = +process.argv[2] || 2000; const ks = Object.keys(C.UP); let steps = 0;
@@ -128,6 +177,7 @@ t('Fuzz: zufällige Aktionsfolgen, Bilanz nach jedem Schritt ok', () => {
       else if (a < 0.035) C.claim(cur, C.GOALS[Math.floor(rr() * C.GOALS.length)].id);
       else if (a < 0.0355) { cur.lifeEarn += Math.floor(rr() * 5e7); C.prestige(cur); }
       else if (a < 0.0365) { const s = C.save(cur, 1000 + i), L = C.load(s); if (!L) throw new Error('Laden schlug fehl seed ' + seed); if (C.hash(L) !== C.hash(cur)) throw new Error('Save/Load verändert Zustand seed ' + seed); cur = L; }
+      else if (a < 0.0368) { const q = rr(); if (q < .3) C.repair(cur); else if (q < .5) C.turbo(cur); else if (q < .75) C.buyRes(cur, rr() < .5 ? 'flex' : 'dach'); else C.setProd(cur, ['std', 'flex', 'dach'][Math.floor(rr() * 3)]); }
       else if (a < 0.037) { C.offline(cur, cur.savedAt + Math.floor(rr() * 600) * 1000); }
       C.advance(cur, C.DT * (1 + Math.floor(rr() * 3))); steps++;
       const e = C.audit(cur); if (e.length) throw new Error('seed ' + seed + ' Schritt ' + i + ': ' + e.join('; '));

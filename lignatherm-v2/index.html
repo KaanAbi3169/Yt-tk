@@ -42,15 +42,25 @@ button.buy small{font-weight:600;font-size:11px;opacity:.9}button.no{background:
 .mb{background:#fff;border-radius:16px;padding:18px;max-width:380px;width:100%}.mb p{margin:0 0 14px}.mb div{display:flex;gap:8px;justify-content:flex-end}
 body.so #labels{opacity:1}
 #camb{position:fixed;right:10px;top:calc(76px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;z-index:5}#camb button{width:46px;height:46px;border-radius:14px;border:0;background:#1f2a37d9;color:#fff;font-size:22px}
+
+#tb{position:relative;font-size:22px}#tb.cd{opacity:.45}#tb.on{background:#c7782f;color:#fff;box-shadow:0 0 14px #c7782f}
+#tb small{position:absolute;bottom:2px;left:0;right:0;font-size:10px;line-height:1}
+#alert{position:fixed;top:calc(72px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;border:0;border-radius:14px;padding:10px 16px;font:600 14px system-ui;background:#b3261e;color:#fff;box-shadow:0 4px 16px #0006;display:none}
+#alert.on{display:block;animation:pul 1s infinite}@keyframes pul{50%{background:#e0463c}}
+.card .bar{height:6px;border-radius:3px;background:#dfe5ec;margin:6px 0;overflow:hidden}.card .bar i{display:block;height:100%;background:#2e8b57}
+.card.ord.done{opacity:.6}.tag{display:inline-block;padding:2px 8px;border-radius:9px;background:#e8eef5;font-size:12px;margin-left:6px}
+.lab.s-broken{border-color:#b3261e;background:#5a1612;color:#fff}
+@media(max-width:480px){.mid{font-size:11px;max-width:48vw}#hint{display:none}}
 </style></head>
 <body>
 <canvas id="gl"></canvas><div id="labels"></div><div id="fx"></div>
 <header id="top"><div class="mny"><div id="money">0 €</div><div id="inc"></div></div>
  <div class="mid"><div id="mk"></div><div id="hint"></div></div>
  <button id="spd" aria-label="Tempo">×1</button></header>
-<div id="camb"><button id="rl" aria-label="Links drehen">⟲</button><button id="rr" aria-label="Rechts drehen">⟳</button><button id="rc" aria-label="Ansicht zurücksetzen">◎</button></div>
+<div id="camb"><button id="rl" aria-label="Links drehen">⟲</button><button id="rr" aria-label="Rechts drehen">⟳</button><button id="rc" aria-label="Ansicht zurücksetzen">◎</button><button id="tb" aria-label="Turbo">⚡</button></div>
+<button id="alert"></button>
 <div id="sheet"><button id="sheetTog" aria-label="Menü">⌃</button>
- <nav id="tabs"><button data-t="werk">Werk</button><button data-t="ziele">Ziele</button><button data-t="neu">Neues Werk</button><button data-t="sys">System</button></nav>
+ <nav id="tabs"><button data-t="werk">Werk</button><button data-t="auftr">Aufträge</button><button data-t="lab">Labor</button><button data-t="ziele">Ziele</button><button data-t="neu">Neues Werk</button><button data-t="sys">System</button></nav>
  <div id="sbody"></div></div>
 <div id="toast"></div><div id="modal"></div>
 <script>/**
@@ -3763,12 +3773,13 @@ function rnd(S) {
 /* ---------- Zustand ---------- */
 function newGame(seed, now) {
   return {
-    v: 2, rng: (seed >>> 0) || 1, t: 0, acc: 0, nextId: 1,
+    v: 3, rng: (seed >>> 0) || 1, t: 0, acc: 0, nextId: 1,
     money: START_MONEY, m0: START_MONEY, earned: 0, spent: 0, lifeEarn: 0,
-    shares: 0, lvl: { yard: 1, chip: 1, fiber: 1, press: 1, ship: 1, inT: 1, outT: 1, cap: 1 },
+    shares: 0, lvl: { yard: 1, chip: 1, fiber: 1, press: 1, ship: 1, inT: 1, outT: 1, cap: 1, bhkw: 1, maint: 1 },
+    prod: 'std', boardVal: 0, res: { flex: 0, dach: 0 }, orders: [], oT: 20, eAcc: 0, eDebt: 0, ep: 1, epT: 60, brk: null, brkT: 0, boost: { t: 0, cd: 0 }, helpT: 0,
     buf: [20, 0, 0, 0], prog: [0, 0, 0, 0],
-    cnt: { bought: 0, chips: 0, fibers: 0, boards: 0, sold: 0 },     // seit letztem Neustart (Bilanz)
-    all: { sold: 0, earned: 0 },                                      // über alle Neustarts
+    cnt: { bought: 0, chips: 0, fibers: 0, boards: 0, sold: 0, vp: 0, vs: 0 },     // seit letztem Neustart (Bilanz)
+    all: { sold: 0, earned: 0, orders: 0, helped: 0 },                                      // über alle Neustarts
     claimed: {}, mk: 1, mkTrend: 0, mkT: 0, trucks: [], spawnIn: 0, spawnOut: 0,
     savedAt: now || 0, ev: []
   };
@@ -3790,6 +3801,19 @@ function spend(S, c) {
   S.money -= c; S.spent += c; return true;
 }
 
+/* ---------- Produkte & Forschung ---------- */
+const PROD = {
+  std: { name: 'Standard-Dämmplatte', price: 1000, spd: 1, res: null },
+  flex: { name: 'Flex-Dämmplatte', price: 1900, spd: 0.75, res: 'flex' },
+  dach: { name: 'Aufdach-Dämmplatte', price: 3400, spd: 0.5, res: 'dach' }
+};
+const RES = {
+  flex: { name: 'Flex-Dämmplatte', cost: 200000, desc: 'Verkaufspreis ×1,9, Presse arbeitet mit 75 % Tempo' },
+  dach: { name: 'Aufdach-Dämmplatte', cost: 2500000, desc: 'Verkaufspreis ×3,4, Presse arbeitet mit 50 % Tempo' }
+};
+function buyRes(S, k) { const r = RES[k]; if (!r || S.res[k]) return { ok: false }; if (!spend(S, r.cost)) return { ok: false, msg: 'Zu wenig Geld' }; S.res[k] = 1; return { ok: true }; }
+function setProd(S, p) { if (!PROD[p] || (PROD[p].res && !S.res[PROD[p].res])) return { ok: false }; S.prod = p; return { ok: true }; }
+
 /* ---------- Werte ---------- */
 const mil = L => Math.pow(1.5, Math.floor(L / 10));
 const RATE = {
@@ -3797,13 +3821,17 @@ const RATE = {
   fiber: L => (0.5 + 0.2 * (L - 1)) * mil(L),
   press: L => (0.4 + 0.16 * (L - 1)) * mil(L)
 };
-const stageRate = (S, id) => RATE[id](S.lvl[id]);
+const boostOn = S => S.boost.t > 0;
+const stageRate = (S, id) => RATE[id](S.lvl[id]) * (id === 'press' ? PROD[S.prod].spd : 1) * (boostOn(S) ? 1.5 : 1);
 const yardCap = S => 40 + 20 * S.lvl.yard;
 const shipCap = S => 40 + 20 * S.lvl.ship;
 const truckCap = S => 8 + 4 * (S.lvl.cap - 1);
 const bufCap = (S, i) => i === 0 ? yardCap(S) : i === 3 ? shipCap(S) : BUF_MID;
 const revMult = S => 1 + 0.1 * S.shares;
-const boardPrice = S => Math.round(PRICE_BOARD * S.mk * revMult(S));
+const boardPrice = S => Math.round(PROD[S.prod].price * S.mk * revMult(S));
+const DRAWK = { yard: 3, chip: 8, fiber: 10, press: 14, ship: 3 };
+const power = S => { let d = 0; for (const k in DRAWK) d += DRAWK[k] * S.lvl[k]; return d; };            // kW
+const energyPerSec = S => power(S) * 2 * S.ep * (1 - 0.1 * (S.lvl.bhkw - 1)) * (boostOn(S) ? 2 : 1);   // Cent/s
 const UP = {
   yard: { name: 'Rundholzplatz', base: 8000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
   chip: { name: 'Hackerei', base: 12000, g: 1.20, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
@@ -3812,6 +3840,8 @@ const UP = {
   ship: { name: 'Versandlager', base: 10000, g: 1.22, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
   inT: { name: 'Anlieferung: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.inT} → ${S.lvl.inT + 1} LKW` },
   outT: { name: 'Abtransport: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.outT} → ${S.lvl.outT + 1} LKW` },
+  bhkw: { name: 'Biomasse-Kraftwerk', base: 30000, g: 1.7, max: 7, eff: S => `Stromkosten −${10 * (S.lvl.bhkw - 1)} % → −${10 * S.lvl.bhkw} %` },
+  maint: { name: 'Instandhaltung', base: 25000, g: 1.6, max: 6, eff: S => `Störungen seltener, Selbstreparatur ${repairAuto(S)} s → ${repairAuto({ lvl: { maint: S.lvl.maint + 1 } })} s` },
   cap: { name: 'Ladekapazität', base: 20000, g: 1.6, max: CAP_MAX, eff: S => `${truckCap(S)} → ${truckCap(S) + 4} je LKW` }
 };
 const upCost = (S, k) => Math.round(UP[k].base * Math.pow(UP[k].g, S.lvl[k] - 1));
@@ -3846,16 +3876,17 @@ function claim(S, id) {
 const prestigeGain = S => Math.floor(Math.sqrt(S.lifeEarn / 2000000));   // je 20.000 € Umsatz²
 function prestige(S) {
   const g = prestigeGain(S); if (g < 1) return { ok: false };
-  const keep = { shares: S.shares + g, claimed: S.claimed, all: S.all, rng: S.rng, nextId: S.nextId, savedAt: S.savedAt };
+  const keep = { res: S.res, shares: S.shares + g, claimed: S.claimed, all: S.all, rng: S.rng, nextId: S.nextId, savedAt: S.savedAt };
   const N = fresh(keep.rng, keep.savedAt);
   Object.keys(N).forEach(k => { S[k] = N[k]; });
-  S.shares = keep.shares; S.claimed = keep.claimed; S.all = keep.all; S.nextId = keep.nextId;
+  S.res = keep.res; S.shares = keep.shares; S.claimed = keep.claimed; S.all = keep.all; S.nextId = keep.nextId;
   return { ok: true, gain: g };
 }
 
 /* ---------- Simulation ---------- */
 function stageStatus(S, i) {         // 'run' | 'starved' | 'blocked' | 'idle'
   if (i < 1 || i > 3) return 'idle';
+  if (S.brk === i) return 'broken';
   if (S.buf[i - 1] < 1) return 'starved';
   if (S.buf[i] >= bufCap(S, i)) return 'blocked';
   return 'run';
@@ -3863,6 +3894,7 @@ function stageStatus(S, i) {         // 'run' | 'starved' | 'blocked' | 'idle'
 function produce(S) {
   for (let k = 1; k <= 3; k++) {
     const id = STAGES[k].id, rate = stageRate(S, id);
+    if (S.brk === k) continue;
     if (S.buf[k - 1] >= 1 && S.buf[k] < bufCap(S, k)) S.prog[k] = Math.min(S.prog[k] + rate * DT, 4);
     else S.prog[k] = Math.min(S.prog[k], 1);
     while (S.prog[k] >= 1 && S.buf[k - 1] >= 1 && S.buf[k] < bufCap(S, k)) {
@@ -3888,7 +3920,7 @@ function trucksStep(S) {
             if (n > 0 && spend(S, n * PRICE_WOOD)) { S.buf[0] += n; S.cnt.bought += n; }
           } else if (T.cargo > 0) {
             const n = T.cargo; T.cargo = 0;
-            S.cnt.sold += n; S.all.sold += n; earn(S, n * boardPrice(S), 'sale');
+            S.cnt.sold += n; S.all.sold += n; earn(S, n * boardPrice(S), 'sale'); orderSold(S, n);
           }
           T.state = 'go'; T.v = 0;
         }
@@ -3936,8 +3968,45 @@ function market(S) {
     S.mkTrend = Math.sign(S.mk - old);
   }
 }
+/* ---------- Strom, Aufträge, Störungen, Turbo ---------- */
+const repairAuto = S => Math.round(90 * Math.pow(0.8, S.lvl.maint - 1));
+const faultEvery = S => 150 * (1 + 0.25 * (S.lvl.maint - 1));
+function energyStep(S) {
+  let d = DRAWK.yard * S.lvl.yard + DRAWK.ship * S.lvl.ship;
+  for (let k = 1; k <= 3; k++) if (stageStatus(S, k) === 'run') d += DRAWK[STAGES[k].id] * S.lvl[STAGES[k].id];
+  S.eAcc += d * 2 * S.ep * (1 - 0.1 * (S.lvl.bhkw - 1)) * (boostOn(S) ? 2 : 1) * DT;
+  const c = Math.floor(S.eAcc);
+  if (c >= 1) { S.eAcc -= c; const pay = Math.min(c, S.money); if (pay > 0) { S.money -= pay; S.spent += pay; S.cnt.vs += pay; } }   // nie ins Minus, nie Sackgasse
+  S.epT -= DT;
+  if (S.epT <= 0) { S.epT = 60; S.ep = Math.round((0.8 + rnd(S) * 0.8) * 100) / 100; }
+}
+function orderSold(S, n) {
+  for (const o of S.orders) { if (o.got >= o.need) continue; const t = Math.min(n, o.need - o.got); o.got += t; n -= t; if (n <= 0) break; }
+  for (const o of S.orders.filter(o => o.got >= o.need && !o.done)) { o.done = true; earn(S, o.rw, 'order'); S.all.orders++; }
+}
+function ordersStep(S) {
+  for (const o of S.orders) o.left -= DT;
+  S.orders = S.orders.filter(o => !(o.done && o.left < -3) && !(!o.done && o.left <= 0));
+  S.oT -= DT;
+  if (S.oT <= 0) {
+    S.oT = 45;
+    if (S.orders.filter(o => !o.done).length < 3) {
+      const base = Math.max(6, Math.round(stageRate(S, 'press') * 25));
+      const need = Math.max(4, Math.round(base * (0.8 + rnd(S) * 0.8)));
+      S.orders.push({ id: S.nextId++, need, got: 0, left: 150, rw: Math.round(need * boardPrice(S) * (0.5 + rnd(S) * 0.4)), done: false });
+    }
+  }
+}
+function faultStep(S) {
+  if (S.brk) { S.brkT -= DT; if (S.brkT <= 0) S.brk = null; return; }
+  S.helpT -= DT;
+  if (S.helpT <= 0) { S.helpT = faultEvery(S) * (0.7 + rnd(S) * 0.6); S.brk = 1 + Math.floor(rnd(S) * 3); S.brkT = repairAuto(S); }
+}
+function repair(S) { if (!S.brk) return { ok: false }; S.brk = null; S.brkT = 0; S.all.helped++; return { ok: true }; }
+function turbo(S) { if (S.boost.t > 0 || S.boost.cd > 0) return { ok: false }; S.boost.t = 30; S.boost.cd = 150; return { ok: true }; }
+function timersStep(S) { if (S.boost.t > 0) S.boost.t = Math.max(0, S.boost.t - DT); else if (S.boost.cd > 0) S.boost.cd = Math.max(0, S.boost.cd - DT); }
 function step(S) {
-  market(S); produce(S); trucksStep(S); spawn(S); S.t += DT;
+  market(S); faultStep(S); energyStep(S); produce(S); trucksStep(S); spawn(S); ordersStep(S); timersStep(S); S.t += DT;
 }
 function advance(S, sec, maxSteps) {
   S.acc += sec; let n = 0, mx = maxSteps || 600;
@@ -3967,7 +4036,10 @@ function hash(S) { return fnv(JSON.stringify(plain(S))); }
 function save(S, now) { S.savedAt = now; const body = JSON.stringify(plain(S)); return fnv(body) + ':' + body; }
 const isInt = x => Number.isInteger(x);
 function validate(S) {
-  if (!S || S.v !== 2) return false;
+  if (!S || S.v !== 3) return false;
+  if (!S.res || !S.boost || !Array.isArray(S.orders) || !PROD[S.prod] || !Number.isFinite(S.eAcc) || !Number.isFinite(S.ep) || S.ep < 0.5 || S.ep > 2) return false;
+  if (PROD[S.prod].res && !S.res[PROD[S.prod].res]) return false;
+  if (!(S.boost.t >= 0 && S.boost.cd >= 0 && S.boost.t <= 30 && S.boost.cd <= 150)) return false;
   const nums = [S.money, S.m0, S.earned, S.spent, S.lifeEarn, S.shares, S.t, S.mk, S.rng, S.nextId];
   if (!nums.every(Number.isFinite)) return false;
   if (![S.money, S.m0, S.earned, S.spent, S.lifeEarn, S.shares].every(isInt) || S.money < 0 || S.money > MONEY_CAP) return false;
@@ -3981,11 +4053,17 @@ function validate(S) {
   const c = S.cnt; if (!c || !Object.values(c).every(x => isInt(x) && x >= 0)) return false;
   return true;
 }
+function migrate(S) {
+  const N = newGame(1, 0);
+  S.v = 3; S.lvl.bhkw = 1; S.lvl.maint = 1;
+  ['prod', 'boardVal', 'res', 'orders', 'oT', 'eAcc', 'eDebt', 'ep', 'epT', 'brk', 'brkT', 'boost', 'helpT'].forEach(k => { S[k] = N[k]; });
+  S.cnt.vp = 0; S.cnt.vs = 0; S.all.orders = 0; S.all.helped = 0;
+}
 function load(str) {
   try {
     const i = str.indexOf(':'); if (i < 0) return null;
     const body = str.slice(i + 1); if (fnv(body) !== str.slice(0, i)) return null;
-    const S = JSON.parse(body); S.ev = []; if (Array.isArray(S.trucks)) S.trucks.forEach(t => { if (t && !Number.isFinite(t.ps)) t.ps = t.s; });
+    const S = JSON.parse(body); if (S && S.v === 2) migrate(S); S.ev = []; if (Array.isArray(S.trucks)) S.trucks.forEach(t => { if (t && !Number.isFinite(t.ps)) t.ps = t.s; });
     return validate(S) ? S : null;
   } catch (e) { return null; }
 }
@@ -4017,13 +4095,15 @@ function audit(S) {
     if (l.length > (dir === 'in' ? S.lvl.inT : S.lvl.outT)) e.push('zu viele LKW');
     if (l.filter(t => t.state === 'dock').length > 1) e.push('zwei LKW am Dock');
   }
+  if (S.cnt.vs > S.spent) e.push('Strom-Konto');
+  if (S.brk && ![1, 2, 3].includes(S.brk)) e.push('Störung');
   if (S.mk < 0.7 - 1e-9 || S.mk > 1.4 + 1e-9) e.push('Markt');
   return e;
 }
 
 root.Core = { DT, VMAX, GAP, DOCKT, PRICE_WOOD, PRICE_BOARD, START_MONEY, STARTBUF, PATHS, BX, STAGES, UP, GOALS, LVL_MAX,
   fresh, rnd, earn, spend, buy, upCost, upMax, claim, prestige, prestigeGain, step, advance, stageStatus, stageRate, bottleneck,
-  yardCap, shipCap, truckCap, bufCap, boardPrice, revMult, save, load, offline, hash, audit, validate, MONEY_CAP };
+  yardCap, shipCap, truckCap, bufCap, boardPrice, revMult, PROD, RES, buyRes, setProd, repair, turbo, power, repairAuto, boostOn, save, load, offline, hash, audit, validate, MONEY_CAP };
 if (typeof module !== 'undefined') module.exports = root.Core;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4365,7 +4445,7 @@ V.floatText = function (txt, wx, wz, cls) {
   const p = new T.Vector3(wx, 3, wz).project(camera), el = document.createElement('div'); el.className = 'fl ' + (cls || '');
   el.textContent = txt; el.style.left = ((p.x + 1) / 2 * 100) + '%'; el.style.top = ((1 - p.y) / 2 * 100) + '%'; fxEl.appendChild(el); setTimeout(() => el.remove(), 1400);
 };
-const STATLAB = { run: 'läuft', starved: 'wartet auf Material', blocked: 'Ausgang voll', idle: '' };
+const STATLAB = { run: 'läuft', starved: 'wartet auf Material', blocked: 'Ausgang voll', broken: '⚠ Störung', idle: '' };
 V.frame = function (dt, time) {
   cam.az += (cam.taz - cam.az) * Math.min(1, dt * 9);
   camera.position.set(cam.tx + Math.sin(cam.az) * Math.sin(cam.pol) * cam.dist, Math.cos(cam.pol) * cam.dist, cam.tz + Math.cos(cam.az) * Math.sin(cam.pol) * cam.dist);
@@ -4383,7 +4463,7 @@ V.frame = function (dt, time) {
     if (i === 4) { const n = Math.ceil(b.dyn.length * S.buf[3] / C.shipCap(S)); b.dyn.forEach((m, k) => { m.visible = k < n; }); }
     if (i === 1 && b.pile) b.pile.scale.setScalar(.25 + .75 * S.buf[1] / 30);
     if (i === 2 && b.dyn2) { const n = Math.ceil(b.dyn2.length * S.buf[2] / 30); b.dyn2.forEach((m, k) => { m.visible = k < n; }); }
-    b.steam.forEach(s => { const u = (time * 0.35 + s.userData.ph) % 1; s.position.set(s.userData.x + Math.sin(u * 6) * 0.3, s.userData.y + u * 4, s.userData.z); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = 0.6 * (1 - u); s.visible = S.buf[2] > 0 && S.buf[3] < C.shipCap(S); });
+    b.steam.forEach(s => { const u = (time * 0.35 + s.userData.ph) % 1; s.position.set(s.userData.x + Math.sin(u * 6) * 0.3, s.userData.y + u * 4, s.userData.z); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = 0.6 * (1 - u); s.visible = S.buf[2] > 0 && S.buf[3] < C.shipCap(S) && !S.brk; });
     const st = C.stageStatus(S, i), L = labels[i]; v3.set(C.BX[i], i === 2 || i === 3 ? 12 : 8, -4).project(camera);
     L.style.display = v3.z > 1 ? 'none' : ''; L.style.left = ((v3.x + 1) / 2 * 100) + '%'; L.style.top = ((1 - v3.y) / 2 * 100) + '%'; L.className = 'lab s-' + st + (V.sel === i ? ' sel' : '');
     L.firstChild.textContent = C.STAGES[i].name + ' · ' + lv; L.lastChild.textContent = i === 0 ? S.buf[0] + ' / ' + C.yardCap(S) : i === 4 ? S.buf[3] + ' / ' + C.shipCap(S) : STATLAB[st];
@@ -4439,6 +4519,8 @@ function persist() { try { localStorage.setItem(KEY, C.save(S, Date.now())); las
 function buildChrome() {
   $('spd').onclick = () => { if (paused) { paused = false; speed = 1; } else if (speed === 1) speed = 3; else { speed = 1; paused = true; } $('spd').textContent = paused ? '⏸' : '×' + speed; };
   $('rl').onclick = () => V.rotate(-Math.PI / 4); $('rr').onclick = () => V.rotate(Math.PI / 4); $('rc').onclick = () => V.reset();
+  $('tb').onclick = () => { const r = C.turbo(S); toast(r.ok ? 'Turbo: 30 s schneller, doppelter Stromverbrauch' : 'Turbo noch nicht bereit'); };
+  $('alert').onclick = () => { if (C.repair(S).ok) toast('Repariert'); };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; dirty = true; sheet(true); });
   $('sheetTog').onclick = () => sheet(!$('sheet').classList.contains('open'));
 }
@@ -4456,7 +4538,10 @@ function hud() {
   if (S.t - netT > 1) { netT = S.t; net = netIncome(); }
   $('inc').textContent = net === null ? 'Einkommen wird gemessen …' : '≈ ' + eur(Math.max(0, net)) + ' / s netto';
   const tr = S.mkTrend > 0 ? '▲' : S.mkTrend < 0 ? '▼' : '■';
-  $('mk').textContent = 'Plattenpreis ' + tr + ' ' + eur(C.boardPrice(S)); $('mk').className = S.mkTrend > 0 ? 'up' : S.mkTrend < 0 ? 'dn' : '';
+  $('mk').textContent = 'Plattenpreis ' + tr + ' ' + eur(C.boardPrice(S)) + ' · Strom ' + (S.ep > 1.2 ? '▲' : S.ep < 1 ? '▼' : '■') + ' ' + num1(S.ep) + '×'; $('mk').className = S.mkTrend > 0 ? 'up' : S.mkTrend < 0 ? 'dn' : '';
+  const al = $('alert'); if (S.brk) { al.classList.add('on'); al.textContent = '⚠ Störung: ' + C.STAGES[S.brk].name + ' steht – antippen zum Reparieren (' + Math.ceil(S.brkT) + ' s)'; } else al.classList.remove('on');
+  const tb = $('tb'); tb.className = C.boostOn(S) ? 'on' : S.boost.cd > 0 ? 'cd' : ''; tb.innerHTML = '⚡' + (C.boostOn(S) ? '<small>' + Math.ceil(S.boost.t) + '</small>' : S.boost.cd > 0 ? '<small>' + Math.ceil(S.boost.cd) + '</small>' : '');
+  $('mk').title = 'Strom ' + S.ep;
   const b = C.bottleneck(S); $('hint').innerHTML = '<span>Engpass</span> ' + b.name + ' · ' + num1(b.rate) + ' Platten/s';
 }
 function card(k, bn) {
@@ -4475,6 +4560,17 @@ function renderSheet() {
     h += '<div class="info">Die Produktion ist nur so schnell wie ihr schwächstes Glied. Aktuell bremst: <b>' + bn.name + '</b>.</div>';
     h += '<h4>Produktion</h4>' + ['yard', 'chip', 'fiber', 'press', 'ship'].map(k => card(k, bn.key)).join('') + '<h4>Logistik</h4>' + ['inT', 'outT', 'cap'].map(k => card(k, bn.key)).join('');
     h += '<div class="info small">Kosten steigen mit jeder Stufe schneller als der Ertrag. Alle 10 Stufen gibt es einen Leistungssprung (×1,5).</div>';
+  } else if (tab === 'auftr') {
+    h += '<div class="info">Kunden bestellen Platten mit Frist. Alles, was du in dieser Zeit verkaufst, zählt für den Auftrag – dann gibt es einen Bonus obendrauf.</div>';
+    h += S.orders.length ? S.orders.map(o => '<div class="card ord' + (o.done ? ' done' : '') + '"><div class="ct"><b>' + o.need + ' Platten liefern</b>' + (o.done ? '<span class="tag">✓ erledigt</span>' : '<span class="tag">' + dur(o.left) + '</span>') + '</div><div class="bar"><i style="width:' + Math.min(100, o.got / o.need * 100) + '%"></i></div><div class="ef">' + Math.min(o.got, o.need) + ' / ' + o.need + ' · Bonus ' + eur(o.rw) + '</div></div>').join('') : '<div class="info">Gerade keine Bestellung. Alle 45 s kommt eine neue (maximal 3 offen).</div>';
+    h += '<div class="info small">Erfüllte Aufträge insgesamt: ' + S.all.orders + '</div>';
+  } else if (tab === 'lab') {
+    h += '<div class="info">Forschung ist dauerhaft (bleibt auch bei einem Neuen Werk). Höherwertige Produkte bringen mehr Geld je Platte, die Presse arbeitet dafür langsamer.</div>';
+    h += Object.keys(C.PROD).map(k => { const p = C.PROD[k], has = !p.res || S.res[p.res], on = S.prod === k, r = p.res && C.RES[p.res];
+      return '<div class="card' + (on ? ' hl' : '') + '"><div class="ct"><b>' + p.name + '</b>' + (on ? '<em>in Produktion</em>' : '') + '</div><div class="ef">Preis ×' + (p.price / 1000).toFixed(1).replace('.', ',') + ' · Pressen-Tempo ' + Math.round(p.spd * 100) + ' %' + (r && !has ? '<br>' + r.desc : '') + '</div>' +
+        (has ? (on ? '' : '<button class="buy" data-p="' + k + '"><span>Produzieren</span></button>') : '<button class="buy' + (S.money >= r.cost ? '' : ' no') + '" data-r="' + p.res + '"><span>' + eur(r.cost) + '</span><small>Erforschen</small></button>') + '</div>'; }).join('');
+    h += '<h4>Energie</h4><div class="card"><div class="ct"><b>Stromverbrauch</b><span class="lv">' + C.power(S) + ' kW</span></div><div class="ef">Strompreis aktuell ×' + num1(S.ep) + ' (wechselt jede Minute). Bisherige Stromkosten: ' + eur(S.cnt.vs) + '</div></div>';
+    h += ['bhkw', 'maint'].map(k => card(k, '')).join('');
   } else if (tab === 'ziele') {
     h += C.GOALS.map(g => { const ok = g.test(S), cl = S.claimed[g.id]; return '<div class="card goal' + (cl ? ' done' : '') + '"><div class="ct"><b>' + g.text + '</b></div><div class="ef">Belohnung ' + eur(g.rw) + '</div>' + (cl ? '<div class="ok">✓ erledigt</div>' : '<button class="claim' + (ok ? '' : ' no') + '" data-g="' + g.id + '">' + (ok ? 'Abholen' : 'noch nicht') + '</button>') + '</div>'; }).join('');
   } else if (tab === 'neu') {
@@ -4496,6 +4592,8 @@ function modal(txt, yes, no) {
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.k) { const r = C.buy(S, t.dataset.k); if (!r.ok) toast(r.msg); else persist(); dirty = true; renderSheet(); }
+  else if (t.dataset.r) { const r = C.buyRes(S, t.dataset.r); toast(r.ok ? 'Erforscht!' : (r.msg || 'Nicht möglich')); dirty = true; renderSheet(); if (r.ok) persist(); }
+  else if (t.dataset.p) { const r = C.setProd(S, t.dataset.p); if (r.ok) toast('Produktion umgestellt'); dirty = true; renderSheet(); persist(); }
   else if (t.dataset.g) { const r = C.claim(S, t.dataset.g); if (r.ok) { toast('Belohnung erhalten'); persist(); } dirty = true; renderSheet(); }
   else if (t.dataset.q) { V.setQuality(+t.dataset.q); try { localStorage.setItem('lignatherm2.q', t.dataset.q); } catch (x) {} dirty = true; renderSheet(); }
   else if (t.id === 'pre' && !t.classList.contains('no')) modal('Neues Werk gründen? Geld, Stufen und Lager werden zurückgesetzt, du erhältst ' + C.prestigeGain(S) + ' Anteil(e).', () => { const r = C.prestige(S); if (r.ok) { persist(); toast('Neues Werk! +' + r.gain + ' Anteile'); } dirty = true; renderSheet(); });

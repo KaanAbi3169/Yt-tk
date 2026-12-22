@@ -16,9 +16,10 @@ let fails = 0; const ok = (n, c, d) => { console.log((c ? 'ok   ' : 'FAIL ') + n
   ok('Dauerklick: es wurde etwas gekauft, aber nur im Rahmen des Geldes', st.money < m0 && st.money >= 0, st.money);
   // 2. Ziele doppelt abholen
   await p.evaluate(() => { __game.S.all.sold = 100; }); await p.click('#tabs [data-t=ziele]'); await p.waitForTimeout(300);
-  const g0 = await p.evaluate(() => __game.S.money);
+  const g0 = await p.evaluate(() => __game.S.earned);
   for (let r = 0; r < 20; r++) await p.evaluate(() => document.querySelectorAll('button.claim[data-g=s50]').forEach(b => b.click()));
-  const g1 = await p.evaluate(() => __game.S.money);
+  // gemessen an den Einnahmen (earned): Geld sinkt nebenbei durch Stromkosten, das ist kein Fehler der Belohnung
+  const g1 = await p.evaluate(() => __game.S.earned);
   ok('Ziel: Belohnung genau einmal (+200 €)', g1 - g0 >= 20000 && g1 - g0 < 20000 + 3000, g1 - g0);
   // 3. Neuladen verdoppelt nichts
   await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

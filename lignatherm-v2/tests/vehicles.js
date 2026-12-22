@@ -7,7 +7,8 @@ const { chromium } = require('playwright'); const path = require('path');
   const p = await b.newPage({ viewport: { width: 500, height: 360 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForTimeout(800);
-  await p.evaluate(() => { const g = __game; g.S.lvl.inT = 3; g.S.lvl.outT = 3; g.S.money += 1e7; g.S.m0 += 1e7; g.C.advance(g.S, 60, 1000);
+  await p.evaluate(() => { const g = __game; g.S.lvl.inT = 3; g.S.lvl.outT = 3; g.S.helpT = 1e9; // Störungen aus: der Test misst Fahrverhalten, nicht Produktion
+    g.S.money += 1e7; g.S.m0 += 1e7; g.C.advance(g.S, 60, 1000);
     window.__rec = []; (function s() { const g = __game, o = []; g.V.trucks.forEach((m, id) => o.push([id, m.position.x, m.position.z, m.rotation.y, m.visible])); __rec.push([g.S.t, o]); requestAnimationFrame(s); })(); });
   await p.waitForTimeout(40000);
   const rec = await p.evaluate(() => __rec); await b.close();
