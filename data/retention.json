@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "videos": [
     {
       "yt_id": "lduGxFDmlIQ",
@@ -122,16 +122,6 @@
       "avg_pct": 36.5
     },
     {
-      "yt_id": "uX5CWBsnF20",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 40,
-      "avg_s": 15.0,
-      "avg_pct": 38.9
-    },
-    {
       "yt_id": "WwV00e-HCbc",
       "id": "–",
       "format": "–",
@@ -172,16 +162,6 @@
       "avg_pct": 48.3
     },
     {
-      "yt_id": "vX09wkjSaL8",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 29,
-      "avg_s": 12.0,
-      "avg_pct": 39.5
-    },
-    {
       "yt_id": "07OLL0jSOEA",
       "id": "–",
       "format": "–",
@@ -210,6 +190,16 @@
       "views": 23,
       "avg_s": 14.0,
       "avg_pct": 37.3
+    },
+    {
+      "yt_id": "uX5CWBsnF20",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 18,
+      "avg_s": 24.0,
+      "avg_pct": 59.6
     },
     {
       "yt_id": "6vsrPS2q0z4",
@@ -262,16 +252,6 @@
       "avg_pct": 54.3
     },
     {
-      "yt_id": "LbDLZw0tG70",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 10,
-      "avg_s": 17.0,
-      "avg_pct": 44.2
-    },
-    {
       "yt_id": "qg-GSqSv6Zo",
       "id": "–",
       "format": "–",
@@ -292,6 +272,16 @@
       "avg_pct": 40.1
     },
     {
+      "yt_id": "LbDLZw0tG70",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 5,
+      "avg_s": 7.0,
+      "avg_pct": 19.1
+    },
+    {
       "yt_id": "Xs6T7Z0GDcQ",
       "id": "–",
       "format": "–",
@@ -302,14 +292,14 @@
       "avg_pct": 4.1
     },
     {
-      "yt_id": "Xq0z4czxIjI",
+      "yt_id": "vX09wkjSaL8",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 4,
-      "avg_s": 27.0,
-      "avg_pct": 69.6
+      "views": 5,
+      "avg_s": 4.0,
+      "avg_pct": 15.0
     },
     {
       "yt_id": "vt7UasBfnQc",
@@ -363,6 +353,16 @@
     },
     {
       "yt_id": "BibnA5CKqjE",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 1,
+      "avg_s": 0.0,
+      "avg_pct": 0.0
+    },
+    {
+      "yt_id": "Xq0z4czxIjI",
       "id": "–",
       "format": "–",
       "hook": "–",
