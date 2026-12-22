@@ -212,7 +212,9 @@ A.makeWorld = function (scene) {
   // Bordstein-Streifen entlang der Plaza
   box(scene, 68, .2, .3, mat(0xd8dadb), 1, 0, .9, false);
   // Lampen
-  for (let x = -34; x <= 36; x += 7) { if (Math.abs(x + 15) < 4.5 || Math.abs(x - 16) < 4.5) continue; lamp(scene, x, .45, 1); }
+  const lampG = new T.Group(); A.lampPos = [];
+  for (let x = -34; x <= 36; x += 7) { if (Math.abs(x + 15) < 4.5 || Math.abs(x - 16) < 4.5) continue; lamp(lampG, x, .45, 1); A.lampPos.push(x); }
+  scene.add(lampG); A.lampG = lampG; A.vegG = null;
   // Zäune hinter dem Werk
   fence(scene, -30, -9.6, 33, -9.6);
   // Bäume und Büsche (feste Verteilung)
@@ -225,7 +227,7 @@ A.makeWorld = function (scene) {
     else for (let c = 0; c < 3; c++) { const cn = new T.Mesh(new T.ConeGeometry(1.7 - c * .35, h * .5, 8), mm); cn.position.set(x, h * .35 + c * h * .22 + h * .2, z); cn.castShadow = true; tr.add(cn); }
   }
   for (let k = 0; k < 60; k++) { const x = -40 + rnd() * 80, z = -9 + rnd() * 3 - 1.5; if (z > -9.3) continue; const b = new T.Mesh(new T.IcosahedronGeometry(.6 + rnd() * .5, 1), leaf[k % 4]); b.position.set(x, .4, -11 - rnd() * 2); b.castShadow = true; tr.add(b); }
-  scene.add(tr);
+  scene.add(tr); A.vegG = tr; A.scene = scene;
   // Himmel (Verlauf)
   const sc = cv(16, 256), g = sc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#6fb2e8'); gr.addColorStop(.55, '#bfe0f3'); gr.addColorStop(1, '#e8f2f6'); g.fillStyle = gr; g.fillRect(0, 0, 16, 256);
   const st = new T.CanvasTexture(sc); st.encoding = T.sRGBEncoding; scene.background = st;
@@ -235,6 +237,37 @@ A.swap = function (info) {
   const t = A.glb[BNAME[info.idx]]; if (!t || info.swapped) return; info.swapped = true;
   info.g.children.slice().forEach(c => { if (!info.keep.has(c)) info.g.remove(c); });
   info.g.add(prep(t.clone(true)));
+};
+A.puffs = [];
+// Blender-Modelle in die Welt setzen: Bäume/Büsche/Lampen als Instanzen, Kraftwerk und Labor hinter dem Zaun
+A.decorate = function () {
+  const sc = A.scene; if (!sc || A.decorated || !A.glb.tree_a) return; A.decorated = true;
+  const inst = (name, list) => {
+    const root3 = A.glb[name]; if (!root3 || !list.length) return; root3.updateMatrixWorld(true);
+    root3.traverse(m => { if (!m.isMesh) return; const im = new T.InstancedMesh(m.geometry, m.material, list.length), mm = new T.Matrix4(), q = new T.Matrix4();
+      list.forEach((o, i) => { q.makeRotationY(o.r).setPosition(o.x, 0, o.z); q.multiply(new T.Matrix4().makeScale(o.s, o.s, o.s)); mm.multiplyMatrices(q, m.matrixWorld); im.setMatrixAt(i, mm); });
+      im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; sc.add(im); });
+  };
+  let sd = 11; const r = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  const A_ = [], B_ = [], K_ = [];
+  for (let k = 0; k < 150; k++) {
+    const x = -78 + r() * 156, z = -72 + r() * 124;
+    if (z > -11 && z < 25 && Math.abs(x) < 48) continue;                       // Werk, Straßen
+    if (z < -10.5 && z > -28 && x > -20 && x < 26) continue;                    // Platz für Kraftwerk und Labor
+    (k % 3 === 0 ? A_ : B_).push({ x, z, r: r() * 6.28, s: .9 + r() * .6 });
+  }
+  for (let k = 0; k < 70; k++) K_.push({ x: -44 + r() * 90, z: -11.5 - r() * 2.5, r: r() * 6.28, s: .8 + r() * .7 });
+  inst('tree_a', A_); inst('tree_b', B_); inst('bush', K_);
+  if (A.vegG) { sc.remove(A.vegG); A.vegG = null; }
+  if (A.glb.lamp && A.lampG) { sc.remove(A.lampG); inst('lamp', A.lampPos.map(x => ({ x, z: .45, r: 0, s: 1 }))); }
+  const put = (name, x, z, ry) => { const m = A.glb[name]; if (!m) return null; const g = new T.Group(); g.add(prep(m.clone(true))); g.position.set(x, 0, z); g.rotation.y = ry || 0; sc.add(g); return g; };
+  put('bhkw', -6, -19, 0); put('labor', 15, -17.5, 0);
+  // Rauch am Schornstein des Kraftwerks (Mündung laut Modell bei x 2,25 / y 11,6 / z −1,9)
+  const sm = new T.MeshStandardMaterial({ color: 0xf2f2f2, transparent: true, opacity: .6, roughness: 1, depthWrite: false });
+  for (let k = 0; k < 6; k++) { const s2 = new T.Mesh(new T.SphereGeometry(.7, 8, 6), sm.clone()); s2.userData.ph = k / 6; sc.add(s2); A.puffs.push(s2); }
+};
+A.tick = function (time) {
+  for (const s2 of A.puffs) { const u = (time * 0.12 + s2.userData.ph) % 1; s2.position.set(-6 + 2.25 + u * 5, 11.6 + u * 9, -19 - 1.9 + u * 2); s2.scale.setScalar(.6 + u * 2.4); s2.material.opacity = .55 * (1 - u); }
 };
 A.loadModels = function (done) {
   const data = root.MODELDATA || {}, names = Object.keys(data); let left = names.length; if (!left) return done && done(0);

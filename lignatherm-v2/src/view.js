@@ -31,7 +31,7 @@ V.init = function (cv, state, lab, fx) {
   const ig = new T.BoxGeometry(.75, .5, .75);
   for (let k = 0; k < 80; k++) { const m = new T.Mesh(ig, itemMat[0]); m.visible = false; m.castShadow = true; scene.add(m); items.push({ m, t: 1, i: 0 }); }
   V.setQuality(V.quality); V.resize(); bindInput();
-  Art.loadModels(n => { Art.infos.forEach(Art.swap); V.models = n; });
+  Art.loadModels(n => { Art.infos.forEach(Art.swap); Art.decorate(); V.models = n; });
 };
 V.setQuality = function (q) {
   V.quality = q; const dpr = root.devicePixelRatio || 1;
@@ -97,6 +97,7 @@ V.frame = function (dt, time) {
   cam.az += (cam.taz - cam.az) * Math.min(1, dt * 9);
   camera.position.set(cam.tx + Math.sin(cam.az) * Math.sin(cam.pol) * cam.dist, Math.cos(cam.pol) * cam.dist, cam.tz + Math.cos(cam.az) * Math.sin(cam.pol) * cam.dist);
   camera.lookAt(cam.tx, 0, cam.tz); camera.updateMatrixWorld();
+  Art.tick(time);
   for (const e of S.ev) {
     if (e.k === 'belt') { const it = items.find(x => x.t >= 1); if (it) { it.t = 0; it.i = e.i; it.m.material = itemMat[e.i]; it.m.visible = true; } }
     else if (e.k === 'earn' && e.why === 'sale') V.floatText('+' + fmt(e.c), C.PATHS.out.at(C.PATHS.out.dockS).x, 2, 'g');

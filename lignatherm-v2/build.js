@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const r = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 let t = r('src/template.html');
 // nur Modelle einbetten, die das Spiel wirklich benutzt (die übrigen liegen für spätere Ausbaustufen bereit)
-const USED = ['platz', 'hackerei', 'faserwerk', 'presse', 'versand', 'truck_in', 'truck_out'];
+const USED = ['platz', 'hackerei', 'faserwerk', 'presse', 'versand', 'truck_in', 'truck_out', 'bhkw', 'labor', 'tree_a', 'tree_b', 'bush', 'lamp'];
 const models = fs.existsSync(path.join(__dirname, 'models')) ? fs.readdirSync(path.join(__dirname, 'models')).filter(f => f.endsWith('.glb') && USED.includes(f.slice(0, -4))).sort() : [];
 const md = 'window.MODELDATA={' + models.map(f => JSON.stringify(f.replace('.glb', '')) + ':"' + fs.readFileSync(path.join(__dirname, 'models', f)).toString('base64') + '"').join(',') + '};\n';
 const app = md + ['core.js', 'art.js', 'view.js', 'ui.js'].map(f => r('src/' + f)).join('\n');
