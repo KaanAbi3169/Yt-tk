@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -127,7 +127,7 @@
       "avg": 140
     }
   ],
-  "open": 62,
+  "open": 57,
   "items": [
     {
       "title": "Thüringen",
@@ -173,78 +173,6 @@
       "status": "candidate",
       "source": "eigene-zahlen",
       "fit": "gut"
-    },
-    {
-      "title": "Sachsen-Anhalt",
-      "signal": "Wikipedia-Aufrufe 9139 gestern, Faktor 4.1 gegen Schnitt 2232",
-      "kind": "steigend",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Landtagswahl in Sachsen-Anhalt 2026",
-      "signal": "Wikipedia-Aufrufe 6768 gestern, Faktor 3.8 gegen Schnitt 1791",
-      "kind": "steigend",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "US5",
-      "signal": "Wikipedia-Schnitt 4449 Aufrufe pro Tag (8 Tage)",
-      "kind": "dauerbrenner",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Ein Ticket zur Bescherung",
-      "signal": "neu in den Top 1000 mit 33448 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "764 (Netzwerk)",
-      "signal": "neu in den Top 1000 mit 17484 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Etowah County",
-      "signal": "neu in den Top 1000 mit 14373 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Quincunx (Muster)",
-      "signal": "neu in den Top 1000 mit 13058 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "(1) Ceres",
-      "signal": "neu in den Top 1000 mit 10921 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-08",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
     },
     {
       "title": "Alternative für Deutschland",
@@ -647,6 +575,33 @@
       "signal": "neu in den Top 1000 mit 11087 Aufrufen",
       "kind": "neu",
       "added": "2026-12-22",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sachsen-Anhalt",
+      "signal": "Wikipedia-Schnitt 5131 Aufrufe pro Tag (8 Tage)",
+      "kind": "dauerbrenner",
+      "added": "2026-12-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "General Dynamics F-111",
+      "signal": "neu in den Top 1000 mit 37801 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Gunung Inerie",
+      "signal": "neu in den Top 1000 mit 18113 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-23",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
