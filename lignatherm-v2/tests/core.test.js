@@ -131,6 +131,7 @@ t('Störung: Stufe steht, repariert sich selbst, Antippen hilft sofort, Bilanz o
   S.helpT = 1; C.advance(S, 3); if (!S.brk) throw new Error('2. Störung'); C.advance(S, C.repairAuto(S) + 5, 1e6); if (S.brk) throw new Error('keine Selbstreparatur');
   const e = C.audit(S); if (e.length) throw new Error(e);
 });
+t('Neues Spiel: die ersten 2 Minuten ohne Störung', () => { const S = C.fresh(11, 0); C.advance(S, 100, 1e6); if (S.brk) throw new Error('zu früh'); });
 t('Turbo: 30 s aktiv, dann Abklingzeit, kein Dauerturbo', () => {
   const S = C.fresh(3, 0); if (!C.turbo(S).ok) throw new Error('Turbo'); if (C.turbo(S).ok) throw new Error('doppelt');
   C.advance(S, 31, 1e6); if (C.boostOn(S)) throw new Error('läuft zu lang'); if (C.turbo(S).ok) throw new Error('Abklingzeit missachtet');
