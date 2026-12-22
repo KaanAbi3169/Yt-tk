@@ -27,11 +27,13 @@ const { chromium } = require('playwright'); const path = require('path');
   await p.waitForTimeout(150); const c3 = (await scr()).c;
   ok('2 Finger spreizen: näher ran', c3.dist < c2.dist * 0.8, c2.dist + ' → ' + c3.dist);
   ok('2 Finger spreizen: Karte wird nicht verschoben', Math.hypot(c3.tx - c2.tx, c3.tz - c2.tz) < 0.01, JSON.stringify([c2.tx, c3.tx]));
-  // 2 Finger drehen (Drehbewegung)
-  const c4 = (await scr()).c; await touch('touchStart', [[150, 400], [250, 400]]);
+  // 2 Finger drehen (Uhrzeigersinn): wie ein Kopf, der sich dreht – die Kamera folgt den Fingern, die Karte wandert gegenläufig (so gewünscht)
+  const rel = () => p.evaluate(() => { const V = __game.V, cam = V.camera(), c = V.cam, T = cam.position.constructor; const q0 = new T(c.tx, 0, c.tz).project(cam), q1 = new T(c.tx + 10, 0, c.tz).project(cam); return Math.atan2(-(q1.y - q0.y), q1.x - q0.x); });
+  const c4 = (await scr()).c, ang0 = await rel(); await touch('touchStart', [[150, 400], [250, 400]]);
   for (let i = 1; i <= 10; i++) { const w = i * 0.08, cx = 200, cy = 400, r = 50; await touch('touchMove', [[cx - r * Math.cos(w), cy - r * Math.sin(w)], [cx + r * Math.cos(w), cy + r * Math.sin(w)]]); } await touch('touchEnd', []);
-  await p.waitForTimeout(150); const c5 = (await scr()).c;
+  await p.waitForTimeout(300); const c5 = (await scr()).c, ang1 = await rel(); let dA = ang1 - ang0; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI;
   ok('2 Finger drehen: Ansicht dreht sich', Math.abs(c5.az - c4.az) > 0.3, c4.az + ' → ' + c5.az);
+  ok('2 Finger im Uhrzeigersinn: die Kamera dreht mit den Fingern (Karte scheint gegenläufig)', dA > 0.3, 'Winkeländerung ' + dA.toFixed(2));
   // 2 Finger hoch → neigen
   const c6 = (await scr()).c; await touch('touchStart', [[150, 500], [250, 500]]); for (let i = 1; i <= 10; i++) await touch('touchMove', [[150, 500 - i * 12], [250, 500 - i * 12]]); await touch('touchEnd', []);
   await p.waitForTimeout(150); const c7 = (await scr()).c;

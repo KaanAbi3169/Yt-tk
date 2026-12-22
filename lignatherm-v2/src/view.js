@@ -69,7 +69,7 @@ function bindInput() {
       else pan(dx, dy);                                                                                 // Finger / linke Taste = fahren
     } else if (pts.size === 2) {
       const m = midOf(); let da = m.a - ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-      cam.az -= da; cam.taz = cam.az; cam.pol -= (m.y - mid.y) * 0.006;
+      cam.az += da; cam.taz = cam.az; /* Kamera dreht mit den Fingern */ cam.pol -= (m.y - mid.y) * 0.006;
       if (pinch > 0 && m.d > 0) cam.dist *= pinch / m.d;
       mid = m; pinch = m.d; ang = m.a;
     }
