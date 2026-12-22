@@ -16,11 +16,13 @@ let fails = 0; const ok = (n, c, d) => { console.log((c ? 'ok   ' : 'FAIL ') + n
   ok('Dauerklick: es wurde etwas gekauft, aber nur im Rahmen des Geldes', st.money < m0 && st.money >= 0, st.money);
   // 2. Ziele doppelt abholen
   await p.evaluate(() => { __game.S.all.sold = 100; }); await p.click('#tabs [data-t=ziele]'); await p.waitForTimeout(300);
+  // Simulation kurz anhalten: gemessen wird nur die Belohnung, nicht nebenher laufende Verkäufe/Aufträge
+  await p.evaluate(() => { window.__adv = __game.C.advance; __game.C.advance = () => {}; });
   const g0 = await p.evaluate(() => __game.S.earned);
   for (let r = 0; r < 20; r++) await p.evaluate(() => document.querySelectorAll('button.claim[data-g=s50]').forEach(b => b.click()));
   // gemessen an den Einnahmen (earned): Geld sinkt nebenbei durch Stromkosten, das ist kein Fehler der Belohnung
-  const g1 = await p.evaluate(() => __game.S.earned);
-  ok('Ziel: Belohnung genau einmal (+200 €)', g1 - g0 >= 20000 && g1 - g0 < 20000 + 3000, g1 - g0);
+  const g1 = await p.evaluate(() => { const e = __game.S.earned; __game.C.advance = window.__adv; return e; });
+  ok('Ziel: Belohnung genau einmal (+200 €)', g1 - g0 === 20000, g1 - g0);
   // 3. Neuladen verdoppelt nichts
   await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   const snap = await p.evaluate(() => { const g = __game; g.C; localStorage.setItem('lignatherm2.save', g.C.save(g.S, Date.now())); return { money: g.S.money, t: g.S.t, sold: g.S.cnt.sold }; });
