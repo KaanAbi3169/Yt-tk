@@ -7,4 +7,5 @@ export NODE_PATH="$(npm root -g)"
 node tests/ui.js
 node tests/vehicles.js
 node tests/camera.js
+node tests/plant.js
 node tests/soak.js

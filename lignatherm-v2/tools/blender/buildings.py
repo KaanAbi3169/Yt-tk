@@ -141,10 +141,11 @@ def truck(kind):
         g.box('wall_white', 0, .85, .9, 2.1, 3.5, 2.25, bev=.05); g.box('acc_red', 0, .85, 1.55, 2.14, 3.54, .18, bev=.02); g.box('steel', 0, 2.62, 1.0, 1.7, .05, 2.0, bev=0)
         g.text('acc_red', 'LIGNATHERM', 1.07, .85, 2.35, .42, rz=math.pi / 2, depth=.03); g.text('acc_red', 'LIGNATHERM', -1.07, .85, 2.35, .42, rz=-math.pi / 2, depth=.03)
         g.text('dark', 'HOLZFASER-DÄMMSTOFFE', 1.07, .85, 1.95, .17, rz=math.pi / 2, depth=.02); g.text('dark', 'HOLZFASER-DÄMMSTOFFE', -1.07, .85, 1.95, .17, rz=-math.pi / 2, depth=.02)
-    else:
-        g.box('wood', 0, .85, .9, 2.1, 3.5, .18, bev=.02)
-        for sx in (-1, 1):
-            for yy in (-.7, .85, 2.4): g.box('steel_dark', sx * .98, yy, 1.05, .08, .08, 1.5, bev=.01)
+    else:   # Hackschnitzel-Mulde (Schubboden-Auflieger, oben offen); die Ladung kommt als Haufen aus dem Spiel
+        g.box('acc_blue', 0, .85, .9, 2.2, 3.7, .2, bev=.03)
+        for sx in (-1.05, 1.05): g.box('wall_white', sx, .85, 1.05, .1, 3.7, 1.55, bev=.03); g.box('acc_blue', sx, .85, 2.45, .16, 3.7, .12, bev=.02)
+        g.box('wall_white', 0, 2.65, 1.05, 2.2, .1, 1.55, bev=.03); g.box('wall_white', 0, -.95, 1.05, 2.2, .1, 1.55, bev=.03)
+        g.text('white', 'HACKSCHNITZEL', 1.12, .85, 1.7, .34, rz=math.pi / 2, depth=.03); g.text('white', 'HACKSCHNITZEL', -1.12, .85, 1.7, .34, rz=-math.pi / 2, depth=.03)
     g.finish('truck_' + kind); return 'truck_' + kind
 BUILD.update({'faserwerk': faserwerk, 'presse': presse, 'versand': versand, 'platz': platz, 'truck_in': lambda: truck('in'), 'truck_out': lambda: truck('out')})
 

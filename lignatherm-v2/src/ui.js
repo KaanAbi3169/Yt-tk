@@ -31,7 +31,7 @@ function start() {
   })(last);
   root.__game = { S, C, V };      // nur für automatische Tests
 }
-const TIPS = ['Willkommen im Werk! Holz kommt per LKW, wird gehackt, zu Fasern verarbeitet, zu Dämmplatten gepresst und verkauft.',
+const TIPS = ['Willkommen im Werk! Hackschnitzel kommen per LKW, werden gesiebt, im Refiner zerfasert, getrocknet, beleimt, gepresst und als Dämmplatten verkauft.',
   'Steuerung: ein Finger fährt über die Karte, zwei Finger drehen, kippen und zoomen. Tippe ein Gebäude an, um es auszubauen.',
   'Der rot markierte Engpass bremst alles: Baue zuerst ihn aus. Strom kostet Geld, Störungen tippst du an, ⚡ ist der Turbo.'];
 function tutorial() {

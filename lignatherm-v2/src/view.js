@@ -2,20 +2,14 @@
    Fahrzeuge werden aus der Bogenlänge s der Kernlogik positioniert (Interpolation zwischen zwei Schritten). */
 (function (root) {
 'use strict';
-const C = root.Core, T = root.THREE, Art = root.Art;
+const C = root.Core, T = root.THREE, Art = root.Art, Plant = root.Plant;
 const V = { sel: -1, onPick: null, quality: 2 };
 let renderer, scene, camera, S, canvas, labelsEl, fxEl;
 const cam = { tx: 1, tz: 2, dist: 58, az: 0.35, pol: 0.95, taz: 0.35 };
 const bld = [], belts = [], items = [], labels = [], truckMesh = new Map();
 const ITEMCOL = [0x8a5a2b, 0xc9a46a, 0xe8dcc0, 0xd9b36c];
-const itemMat = ITEMCOL.map(c => Art.mat(c));
 
-function belt(i) {
-  const x0 = C.BX[i] + 4.1, x1 = C.BX[i + 1] - 4.1, L = x1 - x0, m = (x0 + x1) / 2;
-  Art.box(scene, L, .3, 1.2, Art.mat(0x2b3036), m, .15, -4, false);
-  Art.box(scene, L, .1, .12, Art.mat(0xf2c200), m, .45, -4.6, false); Art.box(scene, L, .1, .12, Art.mat(0xf2c200), m, .45, -3.4, false);
-  belts.push({ x0, x1 });
-}
+
 V.init = function (cv, state, lab, fx) {
   canvas = cv; S = state; labelsEl = lab; fxEl = fx;
   renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -23,13 +17,11 @@ V.init = function (cv, state, lab, fx) {
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   scene = new T.Scene(); scene.fog = new T.Fog(0xd5e8f1, 120, 300); camera = new T.PerspectiveCamera(38, 1, 1, 500);
   scene.add(new T.HemisphereLight(0xdcecff, 0x6f7f55, 0.7));
-  const d = new T.DirectionalLight(0xfff0d2, 1.15); d.position.set(-26, 42, 30); d.castShadow = true; d.shadow.mapSize.set(2048, 2048);
-  const c = d.shadow.camera; c.left = -52; c.right = 52; c.top = 34; c.bottom = -34; c.near = 5; c.far = 140; d.shadow.bias = -0.0005; d.shadow.normalBias = 0.04; scene.add(d); V.sun = d;
+  const d = new T.DirectionalLight(0xfff0d2, 1.15); d.position.set(-22, 56, 24); d.castShadow = true; d.shadow.mapSize.set(2048, 2048);
+  const c = d.shadow.camera; c.left = -80; c.right = 80; c.top = 60; c.bottom = -60; c.near = 5; c.far = 200; d.target.position.set(4, 0, -10); scene.add(d.target); d.shadow.bias = -0.0005; d.shadow.normalBias = 0.04; scene.add(d); V.sun = d;
   Art.makeWorld(scene);
   for (let i = 0; i < 5; i++) { const b = Art.makeBuilding(i, scene); bld.push(b); const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = '<b></b><i></i>'; labelsEl.appendChild(el); labels.push(el); }
-  for (let i = 0; i < 4; i++) belt(i);
-  const ig = new T.BoxGeometry(.75, .5, .75);
-  for (let k = 0; k < 80; k++) { const m = new T.Mesh(ig, itemMat[0]); m.visible = false; m.castShadow = true; scene.add(m); items.push({ m, t: 1, i: 0 }); }
+  Plant.build(scene); Plant.buildWorkers(scene);
   V.setQuality(V.quality); V.resize(); bindInput();
   Art.loadModels(n => { Art.infos.forEach(Art.swap); Art.decorate(); V.models = n; Art.extra.forEach(() => { const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = '<b></b><i></i>'; labelsEl.appendChild(el); labels.push(el); }); });
 };
@@ -42,7 +34,7 @@ V.setQuality = function (q) {
 };
 V.fit = function () {
   const port = (canvas.clientWidth || root.innerWidth) < (canvas.clientHeight || root.innerHeight);
-  if (port) Object.assign(cam, { tx: 2, tz: 3, az: 1.42, taz: 1.42, pol: 0.72, dist: 108 }); else Object.assign(cam, { tx: 1, tz: 2, az: 0.3, taz: 0.3, pol: 0.95, dist: 58 });
+  if (port) Object.assign(cam, { tx: 8, tz: -8, az: 1.42, taz: 1.42, pol: 0.72, dist: 178 }); else Object.assign(cam, { tx: 4, tz: -5, az: 0.3, taz: 0.3, pol: 0.95, dist: 88 });
 };
 V.resize = function () {
   const w = canvas.clientWidth || root.innerWidth, h = canvas.clientHeight || root.innerHeight;
@@ -51,7 +43,7 @@ V.resize = function () {
 };
 V.rotate = d => { cam.taz += d; };
 V.reset = () => V.fit();
-function clampCam() { cam.dist = Math.min(150, Math.max(18, cam.dist)); cam.pol = Math.min(1.25, Math.max(0.35, cam.pol)); cam.tx = Math.min(36, Math.max(-36, cam.tx)); cam.tz = Math.min(16, Math.max(-14, cam.tz)); }
+function clampCam() { cam.dist = Math.min(190, Math.max(18, cam.dist)); cam.pol = Math.min(1.25, Math.max(0.35, cam.pol)); cam.tx = Math.min(46, Math.max(-34, cam.tx)); cam.tz = Math.min(16, Math.max(-34, cam.tz)); }
 function pan(dx, dy) {
   const k = cam.dist * 0.0016, rx = Math.cos(cam.az), rz = -Math.sin(cam.az), fx = -Math.sin(cam.az), fz = -Math.cos(cam.az);
   cam.tx += -rx * dx * k + fx * dy * k * 1.5; cam.tz += -rz * dx * k + fz * dy * k * 1.5;
@@ -102,20 +94,18 @@ V.frame = function (dt, time) {
   Art.tick(time, S.lvl.bhkw);
   for (const e of S.ev) {
     V.onEv && V.onEv(e);
-    if (e.k === 'belt') { const it = items.find(x => x.t >= 1); if (it) { it.t = 0; it.i = e.i; it.m.material = itemMat[e.i]; it.m.visible = true; } }
-    else if (e.k === 'earn' && e.why === 'sale') V.floatText('+' + fmt(e.c), C.PATHS.out.at(C.PATHS.out.dockS).x, 2, 'g');
+    if (e.k === 'earn' && e.why === 'sale') V.floatText('+' + fmt(e.c), C.PATHS.out.at(C.PATHS.out.dockS).x, 2, 'g');
   }
   S.ev.length = 0;
-  for (const it of items) if (it.t < 1) { it.t += dt / 1.1; const b = belts[it.i]; if (it.t >= 1) { it.m.visible = false; continue; } it.m.position.set(b.x0 + (b.x1 - b.x0) * it.t, .6, -4); }
+  Plant.update(time, dt, S);
   const keys = ['yard', 'chip', 'fiber', 'press', 'ship'], v3 = new T.Vector3();
   bld.forEach((b, i) => {
     const lv = S.lvl[keys[i]]; b.annex.forEach(a => { a[1].visible = lv >= a[0]; });
-    if (i === 0) { const n = Math.ceil(b.dyn.length * S.buf[0] / C.yardCap(S)); b.dyn.forEach((m, k) => { m.visible = k < n; }); }
+    if (i === 0) { const f = S.buf[0] / C.yardCap(S); b.pile.visible = S.buf[0] > 0; b.pile.scale.set(.35 + .65 * f, .45 + .55 * f, .35 + .65 * f); }
     if (i === 4) { const n = Math.ceil(b.dyn.length * S.buf[3] / C.shipCap(S)); b.dyn.forEach((m, k) => { m.visible = k < n; }); }
-    if (i === 1 && b.pile) b.pile.scale.setScalar(.25 + .75 * S.buf[1] / 30);
     if (i === 2 && b.dyn2) { const n = Math.ceil(b.dyn2.length * S.buf[2] / 30); b.dyn2.forEach((m, k) => { m.visible = k < n; }); }
     b.steam.forEach(s => { const u = (time * 0.35 + s.userData.ph) % 1; s.position.set(s.userData.x + Math.sin(u * 6) * 0.3, s.userData.y + u * 4, s.userData.z); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = 0.6 * (1 - u); s.visible = S.buf[2] > 0 && S.buf[3] < C.shipCap(S) && !S.brk; });
-    const st = C.stageStatus(S, i), L = labels[i]; v3.set(C.BX[i], i === 2 || i === 3 ? 12 : 8, -4).project(camera);
+    const st = C.stageStatus(S, i), L = labels[i]; v3.set(C.BX[i], [8.8, 12.8, 10.8, 9.8, 9.8][i], -4).project(camera);
     L.style.display = v3.z > 1 ? 'none' : ''; L.style.left = ((v3.x + 1) / 2 * 100) + '%'; L.style.top = ((1 - v3.y) / 2 * 100) + '%'; L.className = 'lab s-' + st + (V.sel === i ? ' sel' : '');
     L.firstChild.textContent = C.STAGES[i].name + ' · ' + lv; L.lastChild.textContent = i === 0 ? S.buf[0] + ' / ' + C.yardCap(S) : i === 4 ? S.buf[3] + ' / ' + C.shipCap(S) : STATLAB[st];
   });

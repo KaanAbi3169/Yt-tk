@@ -95,73 +95,35 @@ function pallet(p, x, y, z) { box(p, 1.5, .14, 1.1, mat(0xb88a52), x, y, z, fals
 
 /* ---------- Gebäude ---------- */
 A.infos = [];
-const BNAME = ['platz', 'hackerei', 'faserwerk', 'presse', 'versand'];
+const BNAME = ['s_annahme', 's_silos', 's_refiner', 's_form', 's_ship'];
 A.glb = {};
+// Platzhalter bis die Blender-Modelle geladen sind (sie liegen eingebettet vor, das dauert Sekundenbruchteile) + bewegliche Teile
 A.makeBuilding = function (i, parent) {
   const g = new T.Group(); g.position.set(C.BX[i], 0, -4); parent.add(g);
-  const info = { g, annex: [], dyn: null, steam: [] }; const W = 7, D = 6;
-  const bl = new T.Mesh(new T.PlaneGeometry(W + 7, D + 7), new T.MeshBasicMaterial({ map: tex(blobTex()), transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.y = .03; g.add(bl);
-  box(g, W + 1.8, .22, D + 1.8, mat(0xb9bcbd), 0, 0, 0, false);
-  if (i === 0) {                 // Rundholzplatz
-    const gv = box(g, W + 1.6, .1, D + 1.6, new T.MeshStandardMaterial({ map: tex(gravelTex(), [3, 3]), roughness: 1 }), 0, .2, 0, false);
-    const bark = new T.MeshStandardMaterial({ map: tex(barkTex()), roughness: .9 }), ring = new T.MeshStandardMaterial({ map: tex(ringTex()), roughness: .8 });
-    const lg = new T.CylinderGeometry(.4, .4, 5.4, 14), logs = [];
-    const rows = [6, 5, 4, 3, 2];
-    rows.forEach((n, row) => { for (let k = 0; k < n; k++) { const m = new T.Mesh(lg, [bark, ring, ring]); m.rotation.z = Math.PI / 2; m.position.set(-.2, .65 + row * .7, -.4 + (k - (n - 1) / 2) * .8); m.castShadow = true; m.receiveShadow = true; g.add(m); logs.push(m); } });
-    info.dyn = logs;
-    [[-3.9, -3.5], [-3.9, 3.5], [3.9, -3.5], [3.9, 3.5]].forEach(q => box(g, .4, 6, .4, red, q[0], .2, q[1]));
-    box(g, .6, .6, 7.6, red, -3.9, 6.2, 0); box(g, .6, .6, 7.6, red, 3.9, 6.2, 0); box(g, 8.4, .5, .7, red, 0, 6.5, 0);
-    box(g, 1.3, 1.1, 1.5, mat(0xf2c200), 1, 5.2, 0); box(g, 1.1, .6, .05, mat(0x9fd0ea, { metalness: .3 }), 1, 5.5, .76, false); pipe(g, [1, 5.2, 0], [1, 3.4, 0], .04, dark);
-    box(g, .9, .5, .9, dark, 1, 3.0, 0);
-    hall(g, -2.2, 3.0, 3.2, 2.5, 2.0, { wall: '#d6dde2', trim: '#e8eaec', accent: '#7a4f28', plinth: '#6a7077', front: { sign: 'RUNDHOLZ', win: { n: 1, y: 1, h: .9, w: 1 } }, side: {}, roof: '#6c747b' });
-    fence(g, -4.6, 2.2, -4.6, -4.2); fence(g, -4.6, -4.2, 4.6, -4.2); fence(g, 4.6, -4.2, 4.6, 2.2);
-  } else if (i === 1) {          // Hackerei
-    const o = { wall: '#c8d3dc', trim: '#e9ecef', accent: '#2f6fa8', stripe: '#2f6fa8', plinth: '#5e666d', roof: '#6e7a84', front: { sign: 'HACKEREI', win: { n: 2, y: 1.7, h: 1.1, w: 1.1 }, doors: [{ x: 5.2, w: 1.6, h: 2 }] }, side: { win: { n: 2, y: 1.8, h: 1.1, w: 1 } }, back: { win: { n: 3, y: 1.8, h: 1.1, w: 1 } } };
-    hall(g, 0, 0, W, 5, D, o); gable(g, 0, 5.22, 0, W + .4, 1.3, D + .4, 0x6e7a84);
-    slab(g, [-7.4, .9, -.6], [-3.4, 4.9, -.6], 1.0, .25, dark); slab(g, [-7.4, 1.1, -.6], [-3.4, 5.1, -.6], 1.2, .1, yellow);      // Förderband schräg
-    for (let k = 0; k < 4; k++) box(g, .12, 1 + k, .12, dark, -7 + k * 1.1, 0, -.6, false);
-    cyl(g, 1, 2.6, metal, 2, 6.4, 0, 20); cyl(g, 1, 1.5, metal, 2, 5, 0, 20, .4);
-    pipe(g, [2, 9, 0], [.2, 9.6, 0], .22, metal); pipe(g, [.2, 9.6, 0], [.2, 6.3, 0], .22, metal);
-    box(g, 1.4, 1, 1.4, mat(0xaab2b9, { metalness: .5 }), -2, 6.4, 1.2); box(g, 1.1, .9, 1.1, mat(0xaab2b9, { metalness: .5 }), 2.6, 6.4, -1.8);
-    const cone = new T.Mesh(new T.ConeGeometry(1.1, 1.3, 16), mat(0xc9a46a)); cone.position.set(-5.2, .65, 1.6); cone.castShadow = true; g.add(cone); info.pile = cone;
-    cyl(g, .18, 3, metal, -3, 6.7, -2, 10);
-  } else if (i === 2) {          // Faserwerk
-    const o = { wall: '#b9d6d2', trim: '#e9f1f0', accent: '#2d8a7e', stripe: '#2d8a7e', plinth: '#4f6360', roof: '#66827e', front: { sign: 'FASERWERK', win: { n: 3, y: 1.9, h: 1.2, w: 1 }, doors: [{ x: 3.1, w: 1.6, h: 2 }] }, side: { win: { n: 2, y: 2, h: 1.2, w: 1 } }, back: { win: { n: 3, y: 2, h: 1.2, w: 1 } } };
-    hall(g, 0, 0, W + 1, 4.6, D, o);
-    const rm = new T.MeshStandardMaterial({ map: tex(roofTex('#66827e')), roughness: .5, metalness: .3 });
-    for (let k = 0; k < 3; k++) { const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(2.7, 0); s.lineTo(2.7, 1.5); s.closePath(); const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: D + .1, bevelEnabled: false }), [mat(0x9fb9b5), rm]); m.position.set(-4 + k * 2.7, 4.7, -D / 2); m.castShadow = true; g.add(m);
-      box(g, .08, 1.3, D - .6, mat(0xbfe6f5, { emissive: 0x2a6d86, emissiveIntensity: .35, metalness: .2, roughness: .2 }), -4 + k * 2.7 + 2.7, 4.8, 0, false); }
-    silo(g, -5.7, -1.7, 1.15, 7, 0xe3e7ea, '#c9d0d5'); silo(g, -5.7, 1.5, 1.15, 5.8, 0xe3e7ea, '#c9d0d5');
-    stack(g, 3.9, -2, .7, 11); pipe(g, [-5.7, 6, -1.7], [-5.7, 6, 1.5], .15, metal); pipe(g, [-4.5, 6.5, -1.7], [-.5, 5.4, -1.7], .2, metal);
-    for (let k = 0; k < 4; k++) box(g, 1.6, 1.0, 1.6, mat(0xd9c9a6), 5.0 + (k % 2) * 0, .22 + Math.floor(k / 2) * 1.0, -2.2 + (k % 2) * 0, false).visible = false;
-    const bales = []; for (let k = 0; k < 6; k++) { const bm = box(g, 1.3, .9, .9, mat(0xe7dcc0), 5.1, .22 + Math.floor(k / 3) * .9, -1.9 + (k % 3) * .95); bales.push(bm); } info.dyn2 = bales;
-  } else if (i === 3) {          // Presse & Trockner
-    const o = { wall: '#e1c8a2', trim: '#f2e8d6', accent: '#c7782f', stripe: '#c7782f', plinth: '#6a5a47', roof: '#86705a', front: { sign: 'PRESSE & TROCKNER', win: { n: 2, y: 1.9, h: 1.1, w: 1.1 }, doors: [{ x: -2.5, w: 1.6, h: 2 }] }, side: { win: { n: 2, y: 1.9, h: 1.1, w: 1 } }, back: { win: { n: 3, y: 1.9, h: 1.1, w: 1 } } };
-    hall(g, 0, 0, W + 1.5, 4.6, D, o);
-    box(g, W + 1.2, 1.2, 2.2, mat(0xa9b1b8, { metalness: .55, roughness: .4 }), 0, 4.8, .6);          // Trockner-Tunnel auf dem Dach
-    for (let k = 0; k < 6; k++) box(g, .1, 1.2, 2.25, dark, -3.6 + k * 1.45, 4.8, .6, false);
-    stack(g, -2.6, -1.6, .55, 10); stack(g, -1.0, -1.6, .55, 8.5);
-    for (let k = 0; k < 8; k++) { const s = new T.Mesh(new T.SphereGeometry(.5, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .6, depthWrite: false })); s.userData = { x: k < 4 ? -2.6 : -1.0, y: k < 4 ? 10.4 : 8.9, z: -1.6, ph: (k % 4) / 4 }; g.add(s); info.steam.push(s); }
-    box(g, 1.8, 1.4, 1.8, mat(0x9aa2a9, { metalness: .5 }), 3, 4.8, -1.5); cyl(g, .6, .25, dark, 3, 6.2, -1.5, 14);
-    pipe(g, [3, 4.8, -2.4], [-2.6, 6.4, -1.6], .12, metal);
-  } else {                       // Versandlager
-    const o = { wall: '#e4e8eb', trim: '#f4f6f7', accent: '#c9372a', stripe: '#c9372a', plinth: '#5f666c', roof: '#8c969d', front: { sign: 'VERSAND', win: { n: 1, y: 2.3, h: 1, w: 1, dx: 2.6 }, doors: [{ x: 1.6, w: 1.9, h: 2.6 }, { x: 3.6, w: 1.9, h: 2.6 }, { x: 5.6, w: 1.9, h: 2.6 }], signX: 3.4 }, side: { win: { n: 2, y: 2, h: 1.2, w: 1 } }, back: { win: { n: 3, y: 2, h: 1.2, w: 1 } } };
-    hall(g, 0, 0, W + 2, 4.2, D, o);
-    box(g, 2, .25, 1.6, mat(0x39424b), -3.2, 3.0, D / 2 + .8); [-3.9, -2.5].forEach(x => box(g, .1, 3, .1, dark, x, 0, D / 2 + 1.5, false));
-    const st = []; const wrap = mat(0xf0f3f4, { roughness: .35, metalness: .1 });
-    for (let pl = 0; pl < 8; pl++) { const px = 4.9 + (pl % 4) * 1.75, pz = -2.2 + Math.floor(pl / 4) * 1.5; pallet(g, px, .22, pz); for (let k = 0; k < 5; k++) { const b = box(g, 1.4, .3, 1.0, k % 2 ? wrap : mat(0xdcb878), px, .36 + k * .3, pz); st.push(b); } }
+  const info = { g, annex: [], dyn: null, steam: [] };
+  const bl = new T.Mesh(new T.PlaneGeometry(14, 13), new T.MeshBasicMaterial({ map: tex(blobTex()), transparent: true, depthWrite: false })); bl.rotation.x = -Math.PI / 2; bl.position.y = .03; g.add(bl);
+  box(g, 7, 4, 6, mat([0xc9a46a, 0xc8d3dc, 0xb9d6d2, 0xe1c8a2, 0xe4e8eb][i]), 0, 0, 0);
+  const puff = (x, y, z, n) => { for (let k = 0; k < n; k++) { const s2 = new T.Mesh(new T.SphereGeometry(.5, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .6, depthWrite: false })); s2.userData = { x, y, z, ph: k / n }; g.add(s2); info.steam.push(s2); } };
+  if (i === 0) {                 // Annahmebunker: Hackschnitzel-Haufen wächst mit dem Lager
+    const mound = new T.Mesh(new T.ConeGeometry(2.2, 1.9, 24), mat(0xc9a46a, { roughness: 1 })); mound.position.set(0, .34 + .95, -.9); mound.castShadow = true; g.add(mound); info.pile = mound; info.dyn = [mound];
+  } else if (i === 2) {          // Kocher + Trockner: Dampf, Faserballen
+    puff(1.2, 9.2, -3.6, 4); puff(-2.3, 9.0, -1.6, 3);
+    const bales = []; for (let k = 0; k < 6; k++) bales.push(box(g, 1.3, .9, .9, mat(0xe7dcc0), 6.0, .22 + Math.floor(k / 3) * .9, -1.9 + (k % 3) * .95)); info.dyn2 = bales;
+  } else if (i === 3) {          // Presse: Prozessdampf
+    puff(-.1, 8.4, -3, 4); puff(3.4, 7.2, -3.5, 3);
+  } else if (i === 4) {          // Lager: Paletten mit Dämmplatten (Menge = Lagerstand)
+    const st = [], wrap = mat(0xf0f3f4, { roughness: .35, metalness: .1 });
+    for (let pl = 0; pl < 8; pl++) { const px = 7.0 + (pl % 4) * 1.75, pz = -2.2 + Math.floor(pl / 4) * 1.5; pallet(g, px, .22, pz); for (let k = 0; k < 5; k++) st.push(box(g, 1.4, .3, 1.0, k % 2 ? wrap : mat(0xdcb878), px, .36 + k * .3, pz)); }
     info.dyn = st.sort((a, b) => a.position.y - b.position.y);
-    const fk = new T.Group(); box(fk, .9, .9, 1.5, mat(0xf2a900), 0, .3, 0); box(fk, .1, 2, .1, dark, 0, 0, .9, false); box(fk, .8, .08, .9, dark, 0, .3, 1.2, false); fk.position.set(-2.8, 0, D / 2 + 1.7); fk.rotation.y = .4; g.add(fk);
   }
-  // Ausbaustufen: sichtbare Anbauten
-  const lvlKeys = ['yard', 'chip', 'fiber', 'press', 'ship'];
+  // Ausbaustufen (Stufe 5/10/15/20): Büro, Zusatzsilos, Solarfläche, Parkplatz
   const ax = new T.Group(); g.add(ax);
-  const a1 = hall(ax, W / 2 + 2.2, 0, 2.6, 2.6, 3.2, { wall: '#d9dee2', trim: '#eef0f2', accent: '#2b8fe0', front: { sign: 'BÜRO', win: { n: 1, y: 1.2, h: .9, w: .9 } }, side: { win: { n: 1, y: 1.2, h: .9, w: .8 } } }); a1.position.z = D / 2 - 1.8; a1.position.x = W / 2 + 1.8; a1.visible = false;
-  const a2 = new T.Group(); a2.visible = false; g.add(a2); cyl(a2, .9, 3.2, mat(0xe3e7ea, { metalness: .4 }), -W / 2 - 1.6, 0, D / 2 - 1, 18); cyl(a2, .9, 3.2, mat(0xe3e7ea, { metalness: .4 }), -W / 2 - 1.6, 0, D / 2 - 3, 18);
-  const a3 = new T.Group(); a3.visible = false; g.add(a3); box(a3, W - 1.4, .12, 2.4, mat(0x16275a, { metalness: .6, roughness: .25 }), 0, 4.9 + (i === 3 || i === 2 ? .2 : 0), D / 2 - 1.8 - (i === 3 ? 2.5 : 0), false).rotation.x = -.18;
-  const a4 = new T.Group(); a4.visible = false; g.add(a4); [-1.6, 0, 1.6].forEach(x => box(a4, 1, .15, 1, mat(0x16275a, { metalness: .6, roughness: .25 }), x, .25, -D / 2 - 1.8, false));
+  const a1 = hall(ax, 0, 0, 2.6, 2.6, 3.2, { wall: '#d9dee2', trim: '#eef0f2', accent: '#2b8fe0', front: { sign: 'BÜRO', win: { n: 1, y: 1.2, h: .9, w: .9 } }, side: { win: { n: 1, y: 1.2, h: .9, w: .8 } } }); a1.position.set(-6.6, 1.3, 2.2); a1.visible = false;
+  const a2 = new T.Group(); a2.visible = false; g.add(a2); cyl(a2, .9, 3.2, mat(0xe3e7ea, { metalness: .4 }), -7.2, 0, 2.2, 18); cyl(a2, .9, 3.2, mat(0xe3e7ea, { metalness: .4 }), -7.2, 0, -.2, 18);
+  const a3 = new T.Group(); a3.visible = false; g.add(a3); [0, 1, 2].forEach(k => box(a3, 3.2, .12, 1.6, mat(0x16275a, { metalness: .6, roughness: .25 }), 7.4, .9, -3.4 - k * 1.9, false).rotation.x = -.35);
+  const a4 = new T.Group(); a4.visible = false; g.add(a4); [-2, 0, 2].forEach(x => box(a4, 1.3, .15, 1.3, mat(0x16275a, { metalness: .6, roughness: .25 }), x, .25, 5.0, false));
   info.annex = [[5, a1], [10, a2], [15, a3], [20, a4]];
-  info.keep = new Set([bl, ax, a2, a3, a4].concat(info.dyn || [], info.dyn2 || [], info.steam, info.pile ? [info.pile] : []));
+  info.keep = new Set([bl, ax, a2, a3, a4].concat(info.dyn || [], info.dyn2 || [], info.steam));
   info.idx = i; A.infos.push(info);
   return info;
 };
@@ -171,8 +133,7 @@ const sideCache = {};
 A.makeTruck = function (dir) {
   const tm = A.glb['truck_' + dir];
   if (tm) { const g = new T.Group(); g.add(prep(tm.clone(true))); const cargo = new T.Group(); cargo.position.set(0, 1.1, .85 * 0 - .85); g.add(cargo);
-    if (dir === 'in') { const lg = new T.CylinderGeometry(.3, .3, 3.2, 10), bark = new T.MeshStandardMaterial({ map: tex(barkTex()), roughness: .9 }), ring = new T.MeshStandardMaterial({ map: tex(ringTex()), roughness: .8 });
-      for (let k = 0; k < 6; k++) { const l = new T.Mesh(lg, [bark, ring, ring]); l.rotation.x = Math.PI / 2; l.position.set(-.6 + (k % 3) * .6, .3 + Math.floor(k / 3) * .55, 0); l.castShadow = true; cargo.add(l); } }
+    if (dir === 'in') { const h = new T.Mesh(new T.SphereGeometry(1, 14, 8), mat(0xc9a46a, { roughness: 1 })); h.scale.set(1.0, .55, 1.7); h.position.set(0, .35, 0); h.castShadow = true; cargo.add(h); }
     g.userData.cargo = cargo; return g; }
   const g = new T.Group(), body = dir === 'in' ? 0x2f6fa8 : 0xc9372a, M = c => mat(c);
   const cab = box(g, 2.0, 1.55, 1.5, M(body), 0, .55, 1.65); box(g, 1.95, .5, 1.3, M(body), 0, .35, 2.05);
@@ -184,8 +145,7 @@ A.makeTruck = function (dir) {
   const cargo = new T.Group(); cargo.position.set(0, .95, -.9); g.add(cargo);
   if (dir === 'in') {
     [-1, 1].forEach(x => [-2.2, 0, 2.2].forEach(z => box(cargo, .1, 1.6, .1, dark, x * .95, 0, z * .75)));
-    const lg = new T.CylinderGeometry(.3, .3, 3.2, 10), bark = new T.MeshStandardMaterial({ map: tex(barkTex()), roughness: .9 }), ring = new T.MeshStandardMaterial({ map: tex(ringTex()), roughness: .8 });
-    for (let k = 0; k < 6; k++) { const l = new T.Mesh(lg, [bark, ring, ring]); l.rotation.x = Math.PI / 2; l.position.set(-.6 + (k % 3) * .6, .3 + Math.floor(k / 3) * .55, 0); l.castShadow = true; cargo.add(l); }
+    const h = new T.Mesh(new T.SphereGeometry(1, 14, 8), mat(0xc9a46a, { roughness: 1 })); h.scale.set(1.0, .55, 1.7); h.position.set(0, .3, 0); cargo.add(h);
   } else {
     if (!sideCache.out) sideCache.out = new T.MeshStandardMaterial({ map: tex(truckSideTex('#c9372a')), roughness: .6 });
     const sm = sideCache.out, trl = new T.Mesh(new T.BoxGeometry(2.1, 2.2, 3.3), [sm, sm, mat(0xe9ecef), mat(0x333333), mat(0xe9ecef), mat(0xe9ecef)]); trl.position.set(0, 2.0, -.9); trl.castShadow = true; g.add(trl);
@@ -206,27 +166,29 @@ function ribbon(path, w, m) {
 }
 A.makeWorld = function (scene) {
   const grass = new T.Mesh(new T.PlaneGeometry(500, 500), new T.MeshStandardMaterial({ map: tex(grassTex(), [90, 90]), roughness: 1 })); grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; scene.add(grass);
-  const pz = new T.Mesh(new T.PlaneGeometry(68, 11), new T.MeshStandardMaterial({ map: tex(plazaTex(), [17, 3]), roughness: .95 })); pz.rotation.x = -Math.PI / 2; pz.position.set(1, .04, -3.2); pz.receiveShadow = true; scene.add(pz);
+  const pz = new T.Mesh(new T.PlaneGeometry(118, 11), new T.MeshStandardMaterial({ map: tex(plazaTex(), [30, 3]), roughness: .95 })); pz.rotation.x = -Math.PI / 2; pz.position.set(3, .04, -3.2); pz.receiveShadow = true; scene.add(pz);
   const am = new T.MeshStandardMaterial({ map: tex(asphaltTex()), roughness: .95 });
   scene.add(ribbon(C.PATHS.in, 4.6, am)); scene.add(ribbon(C.PATHS.out, 4.6, am));
   // Bordstein-Streifen entlang der Plaza
-  box(scene, 68, .2, .3, mat(0xd8dadb), 1, 0, .9, false);
+  box(scene, 118, .2, .3, mat(0xd8dadb), 3, 0, .9, false);
   // Lampen
   const lampG = new T.Group(); A.lampPos = [];
-  for (let x = -34; x <= 36; x += 7) { if (Math.abs(x + 15) < 4.5 || Math.abs(x - 16) < 4.5) continue; lamp(lampG, x, .45, 1); A.lampPos.push(x); }
+  for (let x = -56; x <= 60; x += 7) { if (Math.abs(x + 23.5) < 4.5 || Math.abs(x - 29) < 4.5) continue; lamp(lampG, x, .45, 1); A.lampPos.push(x); }
   scene.add(lampG); A.lampG = lampG; A.vegG = null;
   // Zäune hinter dem Werk
-  fence(scene, -30, -9.6, 33, -9.6);
+  const fz = -38; fence(scene, -52, fz, 56, fz); fence(scene, -52, fz, -52, 8); fence(scene, 56, fz, 56, 8);
+  // Hofflächen hinter den Hallen (Schotter, Rohrbrücke)
+  const yard = new T.Mesh(new T.PlaneGeometry(112, 31), new T.MeshStandardMaterial({ map: tex(gravelTex(), [28, 8]), roughness: 1 })); yard.rotation.x = -Math.PI / 2; yard.position.set(2, .035, -22.5); yard.receiveShadow = true; scene.add(yard);
   // Bäume und Büsche (feste Verteilung)
   const tr = new T.Group(); seed = 7;
   const leaf = [0x2f6b3a, 0x3d8044, 0x4f9150, 0x2a5e35].map(c => mat(c, { roughness: .9 }));
   for (let k = 0; k < 120; k++) {
-    const x = -75 + rnd() * 150, z = -70 + rnd() * 120; if (z > -11 && z < 16 && Math.abs(x) < 46) continue; if (z > 16 && z < 25 && Math.abs(x) < 46) continue;
+    const x = -75 + rnd() * 150, z = -70 + rnd() * 120; if (z > -40 && z < 25 && Math.abs(x) < 60) continue;
     const h = 3 + rnd() * 3.5, mm = leaf[k % 4]; cyl(tr, .22 + rnd() * .1, h * .45, mat(0x6b4a2b), x, 0, z, 6);
     if (k % 3 === 0) { const s = new T.Mesh(new T.IcosahedronGeometry(1.4 + rnd(), 1), mm); s.scale.y = .9; s.position.set(x, h * .55 + 1, z); s.castShadow = true; tr.add(s); }
     else for (let c = 0; c < 3; c++) { const cn = new T.Mesh(new T.ConeGeometry(1.7 - c * .35, h * .5, 8), mm); cn.position.set(x, h * .35 + c * h * .22 + h * .2, z); cn.castShadow = true; tr.add(cn); }
   }
-  for (let k = 0; k < 60; k++) { const x = -40 + rnd() * 80, z = -9 + rnd() * 3 - 1.5; if (z > -9.3) continue; const b = new T.Mesh(new T.IcosahedronGeometry(.6 + rnd() * .5, 1), leaf[k % 4]); b.position.set(x, .4, -11 - rnd() * 2); b.castShadow = true; tr.add(b); }
+  for (let k = 0; k < 60; k++) { const x = -50 + rnd() * 100, z = -41; if (z > -9.3) continue; const b = new T.Mesh(new T.IcosahedronGeometry(.6 + rnd() * .5, 1), leaf[k % 4]); b.position.set(x, .4, -11 - rnd() * 2); b.castShadow = true; tr.add(b); }
   scene.add(tr); A.vegG = tr; A.scene = scene;
   // Himmel (Verlauf)
   const sc = cv(16, 256), g = sc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#6fb2e8'); gr.addColorStop(.55, '#bfe0f3'); gr.addColorStop(1, '#e8f2f6'); g.fillStyle = gr; g.fillRect(0, 0, 16, 256);
@@ -252,30 +214,29 @@ A.decorate = function () {
   const A_ = [], B_ = [], K_ = [];
   for (let k = 0; k < 150; k++) {
     const x = -78 + r() * 156, z = -72 + r() * 124;
-    if (z > -11 && z < 25 && Math.abs(x) < 48) continue;                       // Werk, Straßen
-    if (z < -10.5 && z > -28 && x > -20 && x < 26) continue;                    // Platz für Kraftwerk und Labor
+    if (z > -41 && z < 25 && x > -58 && x < 62) continue;                       // Werk, Straßen, Hof
     (k % 3 === 0 ? A_ : B_).push({ x, z, r: r() * 6.28, s: .9 + r() * .6 });
   }
-  for (let k = 0; k < 70; k++) K_.push({ x: -44 + r() * 90, z: -11.5 - r() * 2.5, r: r() * 6.28, s: .8 + r() * .7 });
+  for (let k = 0; k < 70; k++) K_.push({ x: -56 + r() * 116, z: -40.5 - r() * 2.5, r: r() * 6.28, s: .8 + r() * .7 });
   inst('tree_a', A_); inst('tree_b', B_); inst('bush', K_);
   if (A.vegG) { sc.remove(A.vegG); A.vegG = null; }
   if (A.glb.lamp && A.lampG) { sc.remove(A.lampG); inst('lamp', A.lampPos.map(x => ({ x, z: .45, r: 0, s: 1 }))); }
   const put = (name, x, z, ry) => { const m = A.glb[name]; if (!m) return null; const g = new T.Group(); g.add(prep(m.clone(true))); g.position.set(x, 0, z); g.rotation.y = ry || 0; sc.add(g); return g; };
-  const gb = put('bhkw', -6, -19, 0), gl = put('labor', 15, -17.5, 0);
-  if (gb) A.extra.push({ g: gb, i: 5, x: -6, y: 13.2, z: -19 }); if (gl) A.extra.push({ g: gl, i: 6, x: 15, y: 13, z: -17.5 });
+  const PL = root.Plant, gb = put('bhkw', PL.KW.x, PL.KW.z, 0), gl = put('labor', PL.LAB.x, PL.LAB.z, 0); put('s_filter', PL.FI.x, PL.FI.z, 0);
+  if (gb) A.extra.push({ g: gb, i: 5, x: PL.KW.x, y: 13.2, z: PL.KW.z }); if (gl) A.extra.push({ g: gl, i: 6, x: PL.LAB.x, y: 13, z: PL.LAB.z });
   // Rauch am Schornstein des Kraftwerks (Mündung laut Modell bei x 2,25 / y 11,6 / z −1,9)
   const sm = new T.MeshStandardMaterial({ color: 0xf2f2f2, transparent: true, opacity: .6, roughness: 1, depthWrite: false });
   for (let k = 0; k < 14; k++) { const s2 = new T.Mesh(new T.SphereGeometry(.7, 8, 6), sm.clone()); s2.userData.ph = (k % 7) / 7; s2.userData.k = k; sc.add(s2); A.puffs.push(s2); }
 };
 A.tick = function (time, lvl) {
-  for (const s2 of A.puffs) { s2.visible = s2.userData.k < 3 + (lvl || 1) * 1.5; if (!s2.visible) continue; const u = (time * 0.12 + s2.userData.ph) % 1; s2.position.set(-6 + 2.25 + u * 5, 11.6 + u * 9, -19 - 1.9 + u * 2); s2.scale.setScalar(.6 + u * 2.4); s2.material.opacity = .55 * (1 - u); }
+  for (const s2 of A.puffs) { s2.visible = s2.userData.k < 3 + (lvl || 1) * 1.5; if (!s2.visible) continue; const u = (time * 0.12 + s2.userData.ph) % 1; s2.position.set(root.Plant.KW.x + 2.25 + u * 5, 11.6 + u * 9, root.Plant.KW.z - 1.9 + u * 2); s2.scale.setScalar(.6 + u * 2.4); s2.material.opacity = .55 * (1 - u); }
 };
 A.loadModels = function (done) {
   const data = root.MODELDATA || {}, names = Object.keys(data); let left = names.length; if (!left) return done && done(0);
   const ld = new T.GLTFLoader(); let ok = 0;
   names.forEach(n => {
     const bin = atob(data[n]), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
-    ld.parse(u.buffer, '', gl => { A.glb[n] = gl.scene; ok++; if (--left === 0) done && done(ok); }, err => { console.warn('Modell fehlgeschlagen', n, err); if (--left === 0) done && done(ok); });
+    ld.parse(u.buffer, '', gl => { gl.scene.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (m && m.metalness > .3) m.metalness = .3; }); }); A.glb[n] = gl.scene; ok++; if (--left === 0) done && done(ok); }, err => { console.warn('Modell fehlgeschlagen', n, err); if (--left === 0) done && done(ok); });
   });
 };
 A.box = box;

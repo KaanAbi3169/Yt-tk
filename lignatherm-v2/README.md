@@ -1,7 +1,7 @@
 # Lignatherm Werk 2 (Neuaufbau)
 
 Komplett neu gebaut, das alte Spiel in `../lignatherm-idle` bleibt unverändert.
-Ein Werk für Holzfaser-Dämmplatten: Rundholz → Hackschnitzel → Holzfaser → Platten → Versand.
+Ein Werk für Holzfaser-Dämmplatten: Hackschnitzel-Annahme → Siebung & Silos → Refiner & Trockner → Leim, Form & Presse → Säge, Profil & Lager (nach dem echten Trockenverfahren).
 
 ## Warum so gebaut (Recherche, Kurzfassung)
 - Idle-/Tycoon-Schleife: erzeugen → investieren → schneller erzeugen; Kosten wachsen exponentiell, Erträge linear.
@@ -30,6 +30,17 @@ Ein Werk für Holzfaser-Dämmplatten: Rundholz → Hackschnitzel → Holzfaser �
 Gemessen/geprüft: Logik-Invarianten, Speichern/Laden, Klick-Angriffe, Fahrzeugbewegung im Browser (Software-Rendering).
 Nicht geprüft: echte iPhone-Leistung und Touch-Gefühl, Balancing über Stunden hinaus (Bot-Simulation zeigt nur eine Richtung).
 
+## Das Werk (nach den echten Unterlagen)
+Vorlage sind die Leitwarten-Fließbilder (Dieffenbacher ProGuide), das Anlagenhandbuch Druckzerfaserung und die Gesamtanlage REV E. Fünf Spielstufen bilden den Trockenverfahren-Prozess ab:
+1. **Hackschnitzel-Annahme** – Abkippstelle mit Schubboden-Bunker, Walzensieb, Band zur Rohrbrücke
+2. **Siebung & Silos** – Silos 1–3 mit Kopfband und Austragsband
+3. **Refiner & Trockner** – Vordämpfbehälter, Kocher, Refiner mit Hauptmotor, Blowline, Rohrstromtrockner, Zyklone
+4. **Leim, Form & Presse** – Faserbunker, Beleimung (EVOjet), Formstation, Presse
+5. **Säge, Profil & Lager** – Halle mit Verladetoren, Hochregallager, Absaugung
+
+Dazu Kraftwerk (Dampf), Gewebefilter F1–F4 und Labor. `src/plant.js` zeichnet die **Rohrbrücke** (Dampf, pneumatische Faserleitung, Absaugung zu den Filtern, Hackschnitzelbänder, Rohplatten-Rollenbahn) mit Materialströmen, die nur laufen, wenn die Stufe wirklich läuft, und die **Mitarbeiter** (je Stufe 2–4, nach Ausbaustufe). Bei einer Störung laufen zwei Leute zur betroffenen Anlage und arbeiten dort, bis sie wieder läuft. Das ist reine Optik und ändert nie den Spielstand. Nicht nachgebildet: Maße und Maschinenlayout 1:1 (die PDFs sind Pläne/Handbücher, die Modelle sind spielgerechte Vereinfachungen).
+Modelle: `tools/blender/buildings3.py` (`annahme silos refiner form ship filter`), `truck_in` in `buildings.py`.
+
 ## 3D-Modelle (Blender)
 Die Gebäude und LKW sind echte Blender-Modelle (Geometrie, keine Bildtricks): `models/*.glb`, eingebettet in `index.html`.
 Quelle: `tools/blender/lib.py` + `buildings.py`, headless mit dem pip-Modul `bpy` (Blender 5.1):
@@ -52,5 +63,5 @@ Rückfall: lädt ein Modell nicht, bleibt die prozedurale Variante aus `src/art.
 - Ton: live erzeugt (WebAudio), abschaltbar unter System. Grafik reduziert sich automatisch, wenn die Bildrate dauerhaft unter ~28 fps fällt.
 
 ## Tests (`./run_tests.sh`, groß: `FUZZ=20000 ./run_tests.sh`)
-Kern (22 Tests inkl. Fuzz mit Bilanzprüfung nach jedem Schritt) · UI-Angriffe (Dauerklick, doppelte Belohnung, Neuladen, manipulierter Spielstand) · Fahrzeuge im echten Renderer (kein Rückwärtsfahren, keine Überlappung, kein Ruckeln) · Kamera per Touch · Dauertest (≈10 h Spielzeit mit Bot, Bilanz, Objekt- und Speicherwachstum).
+Werk (Modelle, Materialströme, Mitarbeiter, Störungseinsatz, Draw-Calls) · Kern (22 Tests inkl. Fuzz mit Bilanzprüfung nach jedem Schritt) · UI-Angriffe (Dauerklick, doppelte Belohnung, Neuladen, manipulierter Spielstand) · Fahrzeuge im echten Renderer (kein Rückwärtsfahren, keine Überlappung, kein Ruckeln) · Kamera per Touch · Dauertest (≈10 h Spielzeit mit Bot, Bilanz, Objekt- und Speicherwachstum).
 Alle Browser-Tests laufen mit Software-Rendering: sie prüfen Logik und relative Werte, **keine** iPhone-Bildraten.

@@ -48,16 +48,16 @@ function buildPath(pts, r) {
   return { pts: out, cum, len, dockS, at };
 }
 const PATHS = {
-  in: buildPath([{ x: -40, z: 2 }, { x: -20, z: 2, d: 1 }, { x: -15, z: 2 }, { x: -15, z: 9 }, { x: -40, z: 9 }], 3.5),
-  out: buildPath([{ x: 40, z: 2 }, { x: 22, z: 2, d: 1 }, { x: 16, z: 2 }, { x: 16, z: 9 }, { x: 40, z: 9 }], 3.5)
+  in: buildPath([{ x: -52, z: 2 }, { x: -26, z: 2, d: 1 }, { x: -21, z: 2 }, { x: -21, z: 9 }, { x: -52, z: 9 }], 3.5),
+  out: buildPath([{ x: 56, z: 2 }, { x: 32, z: 2, d: 1 }, { x: 26, z: 2 }, { x: 26, z: 9 }, { x: 56, z: 9 }], 3.5)
 };
-const BX = [-20, -10, 0, 10, 22];            // x der fünf Gebäude (Reihe bei z = -4)
+const BX = [-26, -12, 2, 16, 32];            // x der fünf Gebäude (Reihe bei z = -4)
 const STAGES = [
-  { id: 'yard', name: 'Rundholzplatz', out: 'Rundholz' },
-  { id: 'chip', name: 'Hackerei', out: 'Hackschnitzel' },
-  { id: 'fiber', name: 'Faserwerk', out: 'Holzfaser' },
-  { id: 'press', name: 'Presse & Trockner', out: 'Dämmplatten' },
-  { id: 'ship', name: 'Versandlager', out: 'Dämmplatten' }
+  { id: 'yard', name: 'Hackschnitzel-Annahme', out: 'Hackschnitzel' },
+  { id: 'chip', name: 'Siebung & Silos', out: 'Siebgut' },
+  { id: 'fiber', name: 'Refiner & Trockner', out: 'Trockenfaser' },
+  { id: 'press', name: 'Leim, Form & Presse', out: 'Rohplatten' },
+  { id: 'ship', name: 'Säge, Profil & Lager', out: 'Dämmplatten' }
 ];
 
 /* ---------- Zufall (mulberry32, Zustand serialisierbar) ---------- */
@@ -81,7 +81,7 @@ function newGame(seed, now) {
     savedAt: now || 0, ev: []
   };
 }
-const STARTBUF = 20;   // Startvorrat Rundholz – zählt als „gekauft“, damit die Bilanz aufgeht
+const STARTBUF = 20;   // Startvorrat Hackschnitzel – zählt als „gekauft“, damit die Bilanz aufgeht
 function fresh(seed, now) { const S = newGame(seed, now); S.cnt.bought = STARTBUF; return S; }
 
 /* ---------- Geld: der einzige Weg ---------- */
@@ -130,11 +130,11 @@ const DRAWK = { yard: 3, chip: 8, fiber: 10, press: 14, ship: 3 };
 const power = S => { let d = 0; for (const k in DRAWK) d += DRAWK[k] * S.lvl[k]; return d; };            // kW
 const energyPerSec = S => power(S) * 2 * S.ep * (1 - 0.1 * (S.lvl.bhkw - 1)) * (boostOn(S) ? 2 : 1);   // Cent/s
 const UP = {
-  yard: { name: 'Rundholzplatz', base: 8000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
-  chip: { name: 'Hackerei', base: 12000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
-  fiber: { name: 'Faserwerk', base: 25000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'fiber').toFixed(2)} → ${RATE.fiber(S.lvl.fiber + 1).toFixed(2)} /s` },
-  press: { name: 'Presse & Trockner', base: 40000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'press').toFixed(2)} → ${RATE.press(S.lvl.press + 1).toFixed(2)} /s` },
-  ship: { name: 'Versandlager', base: 10000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
+  yard: { name: 'Hackschnitzel-Annahme', base: 8000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${yardCap(S)} → ${yardCap(S) + 20}` },
+  chip: { name: 'Siebung & Silos', base: 12000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'chip').toFixed(2)} → ${RATE.chip(S.lvl.chip + 1).toFixed(2)} /s` },
+  fiber: { name: 'Refiner & Trockner', base: 25000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'fiber').toFixed(2)} → ${RATE.fiber(S.lvl.fiber + 1).toFixed(2)} /s` },
+  press: { name: 'Leim, Form & Presse', base: 40000, g: 1.31, max: LVL_MAX, eff: S => `${stageRate(S, 'press').toFixed(2)} → ${RATE.press(S.lvl.press + 1).toFixed(2)} /s` },
+  ship: { name: 'Säge, Profil & Lager', base: 10000, g: 1.29, max: LVL_MAX, eff: S => `Lager ${shipCap(S)} → ${shipCap(S) + 20}` },
   inT: { name: 'Anlieferung: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.inT} → ${S.lvl.inT + 1} LKW` },
   outT: { name: 'Abtransport: LKW', base: 40000, g: 2, max: TRUCK_MAX, eff: S => `${S.lvl.outT} → ${S.lvl.outT + 1} LKW` },
   bhkw: { name: 'Biomasse-Kraftwerk', base: 30000, g: 1.7, max: 7, eff: S => `Stromkosten −${10 * (S.lvl.bhkw - 1)} % → −${10 * S.lvl.bhkw} %` },
@@ -317,8 +317,8 @@ function bottleneck(S) {
   const cap = truckCap(S);
   const c = [
     { k: 'inT', n: 'Anlieferung', r: S.lvl.inT * cap / cycle('in') },
-    { k: 'chip', n: 'Hackerei', r: stageRate(S, 'chip') },
-    { k: 'fiber', n: 'Faserwerk', r: stageRate(S, 'fiber') },
+    { k: 'chip', n: 'Siebung & Silos', r: stageRate(S, 'chip') },
+    { k: 'fiber', n: 'Refiner & Trockner', r: stageRate(S, 'fiber') },
     { k: 'press', n: 'Presse', r: stageRate(S, 'press') },
     { k: 'outT', n: 'Abtransport', r: S.lvl.outT * cap / cycle('out') }
   ];
