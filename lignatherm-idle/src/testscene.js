@@ -16,7 +16,7 @@ W3.assetTest=function(ox,oz){
   return grp;};
  // Boden/Asphalt-Platz
  const pad=new THREE.Mesh(new THREE.PlaneGeometry(64,46),new THREE.MeshStandardMaterial({color:0x4a4d52,roughness:.95}));pad.rotation.x=-Math.PI/2;pad.position.set(ox,.02,oz);pad.receiveShadow=true;W3.scene.add(pad);
- (W3.vegMeshes||[]).forEach(m=>m.visible=false);mk('factory',null,null,null,-12,-8,0,{L:30});
+ W3.vegOff=true;(W3.vegMeshes||[]).forEach(m=>m.visible=false);mk('factory',null,null,null,-12,-8,0,{L:30});
  mk('silo',null,null,12,12,-14,0);
  mk('truck',null,null,null,6,8,Math.PI/2,{L:6.2});mk('trailer',null,null,null,-9,8,0,{L:13.6});
  mk('forklift',null,null,null,-1,-1,Math.PI*.8,{L:3.1});

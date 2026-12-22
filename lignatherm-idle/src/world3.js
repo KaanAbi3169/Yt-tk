@@ -290,6 +290,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{W3.ctxLost=fals
 W3.setQuality=function(q){q=Math.max(0,Math.min(4,q));Q=q;const dpr=window.devicePixelRatio||1;
  renderer.setPixelRatio(Math.min(dpr,DPRQ[q]));
  {const f=[.3,.55,.8,1,1][q];(W3.vegMeshes||[]).forEach(m=>{m.count=Math.max(1,Math.floor((m.userData.n||m.count)*f));m.castShadow=q>=2&&!!m.userData.sh;});const ms=[512,1024,1024,2048,2048][q];if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
+ W3.vegNear=[30,45,70,85,120][q];   /* Detailbäume (≈1300 Dreiecke) nur im Umkreis des Kamerafokus; Rest vereinfachte Bäume */
  decorGrp.visible=q>=2;   /* kleine Bodenprops (Fässer, Kisten, Kästen) erst ab Qualität 'mittel' */
  W3.shadowEvery=SHQ[q];W3.shadowOn=q>=1;sun.castShadow=q>=1;W3.shadowDirty=true;
  renderer.setSize(window.innerWidth,window.innerHeight,false);W3.redrawNow();};
@@ -446,7 +447,11 @@ function updateWorkers(dt){
 }
 
 /* ---------- Rendern + adaptive Qualität ---------- */
-W3.render=function(rawDt){
+/* Vegetation: Sichtkegel-Test je Kachel + Nah/Fern-Wechsel nach Abstand zum Kamerafokus (alle 4 Frames) */
+const vFr=new THREE.Frustum(),vM=new THREE.Matrix4(),vS=new THREE.Sphere();let vTick=0;
+W3.vegCull=function(){if(W3.vegOff)return;const L=W3.vegMeshes;if(!L||!L.length)return;vM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);vFr.setFromProjectionMatrix(vM);const nd=W3.vegNear||120;
+ for(const m of L){const c=m.userData.cell;if(!c)continue;vS.center.set(c.x,0,c.z);vS.radius=c.r+14;const inF=vFr.intersectsSphere(vS);const dist=Math.hypot(c.x-CS.tx,c.z-CS.tz)-c.r*.7;const lod=m.userData.lod;m.visible=inF&&(lod==='n'?dist<nd:lod==='f'?dist>=nd:true);}};
+W3.render=function(rawDt){if((vTick++&3)===0)W3.vegCull();
  if(W3.shadowOn&&(W3.shadowDirty||frameN%W3.shadowEvery===0)){renderer.shadowMap.needsUpdate=true;W3.shadowDirty=false;}
  renderer.render(scene,cam);
  // adaptive Qualität: 1,5-s-Fenster, mittlere Frame-Zeit in ms

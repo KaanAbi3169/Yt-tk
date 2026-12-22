@@ -233,7 +233,7 @@ function buildVeg(){
  const SP=[{g:spruce(true,5),gl:spruce(false,6)},{g:broadleaf(true,9,0),gl:broadleaf(false,10,0)},{g:broadleaf(true,21,1),gl:broadleaf(false,22,1)},{g:broadleaf(true,31,2),gl:broadleaf(false,32,2)}];
  const lists=SP.map(()=>({near:[],far:[]}));const bush=[];
  const okTree=(x,z)=>{if(Math.hypot(Math.max(0,Math.abs(x)-62),Math.max(0,Math.abs(z)-60))<9)return false;if(roadD(x,z)<8||riverD(x,z)<13)return false;return true;};
- const place=(x,z,sp,s)=>{if(x>-70&&x<68&&z>-64&&z<62)return;if(inCampus(x,z))return;const y=hgt(x,z);if(y>48)return;const d=Math.hypot(x,z);(d<NEARD?lists[sp].near:lists[sp].far).push([x,y,z,s,r()*6.28]);};
+ const place=(x,z,sp,s)=>{if(x>-70&&x<68&&z>-64&&z<62)return;if(inCampus(x,z))return;const y=hgt(x,z);if(y>48)return;const d=Math.hypot(x,z);lists[sp].near.push([x,y,z,s,r()*6.28]);};
  // Wälder
  for(let i=0;i<26000;i++){const x=(r()-.5)*880,z=(r()-.5)*880;const d=forestDens(x,z);if(d<.12||r()>d*.55)continue;if(!okTree(x,z))continue;const y=hgt(x,z);
   const alt=y/40,n=fbm(x*.03,z*.03,2);const sp=(alt>.25||n>.55)?0:(n>.4?(r()<.5?1:3):2);place(x,z,r()<.18?1:sp,(.85+r()*.55)*(sp===0?1.15:1));}
@@ -249,12 +249,16 @@ function buildVeg(){
   const n=3+Math.floor(r()*5);for(let i=0;i<n;i++){const x=cx+(r()-.5)*9,z=cz+(r()-.5)*7;if(roadD(x,z)<8)continue;if(r()<.22)place(x,z,r()<.5?2:3,.7+r()*.5);else bush.push([x,hgt(x,z),z,.7+r()*.9,r()*6]);}}
  for(let i=bush.length-1;i>=0;i--)if(inCampus(bush[i][0],bush[i][2]))bush.splice(i,1);
  const dummy=new THREE.Object3D();const col=new THREE.Color();const made=[];
- const inst=(geo,arr,shadow)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.userData.n=arr.length;im.userData.sh=!!shadow;im.receiveShadow=false;
+ /* Kachel-Instanzierung (120 m): je Kachel und Art ein Detail-Mesh (Nähe, wirft Schatten) und ein einfaches Mesh (Ferne); W3.vegCull schaltet nach Sichtkegel und Abstand zum Kamerafokus (r128-InstancedMesh hat keine eigene Hüllkugel) */
+ const CELL=120;const mkInst=(geo,arr,shadow,cell,lod)=>{const im=new THREE.InstancedMesh(geo,tm,arr.length);im.castShadow=!!shadow;im.userData.n=arr.length;im.userData.sh=!!shadow;im.userData.cell=cell;im.userData.lod=lod;im.receiveShadow=false;
   arr.forEach((a,i)=>{dummy.position.set(a[0],a[1]-.15,a[2]);dummy.rotation.set(0,a[4],0);const s=a[3];dummy.scale.set(s,s*(.9+((i*7)%10)/50),s);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
    const t=.82+((i*13)%17)/17*.34;col.setRGB(t*(.95+((i*5)%9)/90),t,t*(.92+((i*11)%7)/70));im.setColorAt(i,col);});
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;scene.add(im);made.push(im);return im;};
- lists.forEach((l,i)=>{inst(SP[i].g,l.near,true);inst(SP[i].gl,l.far,false);});
- inst(bushG(5,true),bush,false);W3.vegN=lists.reduce((a,l)=>a+l.near.length+l.far.length,0)+bush.length;W3.vegMeshes=made;}
+ const cellsOf=arr=>{const m=new Map();arr.forEach(a=>{const k=Math.floor(a[0]/CELL)+','+Math.floor(a[2]/CELL);if(!m.has(k))m.set(k,[]);m.get(k).push(a);});return m;};
+ const addCells=(arr,geoNear,geoFar)=>{cellsOf(arr).forEach((list,k)=>{const [ix,iz]=k.split(',').map(Number);const cell={x:(ix+.5)*CELL,z:(iz+.5)*CELL,r:CELL*.71+28};if(geoNear)mkInst(geoNear,list,true,cell,'n');if(geoFar)mkInst(geoFar,list,false,cell,'f');});};
+ lists.forEach((l,i)=>addCells(l.near,SP[i].g,SP[i].gl));
+ {const bg=bushG(5,true);cellsOf(bush).forEach((list,k)=>{const [ix,iz]=k.split(',').map(Number);mkInst(bg,list,false,{x:(ix+.5)*CELL,z:(iz+.5)*CELL,r:CELL*.71+28},'b');});}
+ W3.vegN=lists.reduce((a,l)=>a+l.near.length,0)+bush.length;W3.vegMeshes=made;if(W3.vegNear==null)W3.vegNear=NEARD;}
 /* ---------- Höfe, Wohnhäuser, Stromleitung ---------- */
 function house(mb,x,z,w,d,ry,wall,roof,h){h=h||3.2;const c=Math.cos(ry),s=Math.sin(ry);
  mb.B(x,0,z,w,h,d,wall,ry);mb.B(x,0,z,w+.2,.5,d+.2,'#8c8f95',ry);
