@@ -57,19 +57,25 @@ function pan(dx, dy) {
   cam.tx += -rx * dx * k + fx * dy * k * 1.5; cam.tz += -rz * dx * k + fz * dy * k * 1.5;
 }
 function bindInput() {
-  const pts = new Map(); let moved = 0, pinch = 0, mid = null, downBtn = 0;
-  const midOf = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
-  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; downBtn = e.button; if (pts.size === 2) { mid = midOf(); pinch = mid.d; } });
+  // 1 Finger = über die Karte fahren · 2 Finger = drehen (Drehbewegung), neigen (beide hoch/runter), zoomen (spreizen)
+  const pts = new Map(); let moved = 0, pinch = 0, ang = 0, mid = null, downBtn = 0;
+  const midOf = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
+  canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; downBtn = e.button; if (pts.size === 2) { mid = midOf(); pinch = mid.d; ang = mid.a; } });
   canvas.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
     if (pts.size === 1) {
-      if (downBtn === 2 || downBtn === 1 || e.shiftKey) pan(dx, dy);
-      else { cam.az -= dx * 0.008; cam.taz = cam.az; cam.pol -= dy * 0.006; }               // Wischen = drehen und neigen
-    } else if (pts.size === 2) { const m = midOf(); pan(m.x - mid.x, m.y - mid.y); if (pinch > 0 && m.d > 0) cam.dist *= pinch / m.d; mid = m; pinch = m.d; }
+      if (downBtn === 2 || e.shiftKey) { cam.az -= dx * 0.008; cam.taz = cam.az; cam.pol -= dy * 0.006; }   // Maus: rechte Taste/Shift = drehen
+      else pan(dx, dy);                                                                                 // Finger / linke Taste = fahren
+    } else if (pts.size === 2) {
+      const m = midOf(); let da = m.a - ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      cam.az -= da; cam.taz = cam.az; cam.pol -= (m.y - mid.y) * 0.006;
+      if (pinch > 0 && m.d > 0) cam.dist *= pinch / m.d;
+      mid = m; pinch = m.d; ang = m.a;
+    }
     clampCam();
   });
-  const up = e => { const had = pts.delete(e.pointerId); if (had && moved < 8 && pts.size === 0) pick(e.clientX, e.clientY); if (pts.size < 2) pinch = 0; };
+  const up = e => { const had = pts.delete(e.pointerId); if (had && moved < 8 && pts.size === 0) pick(e.clientX, e.clientY); if (pts.size < 2) pinch = 0; if (pts.size === 1) { /* verbleibender Finger fährt weiter, ohne Sprung */ } };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = 0; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist *= Math.exp(e.deltaY * 0.001); clampCam(); }, { passive: false });

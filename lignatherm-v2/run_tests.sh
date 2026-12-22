@@ -6,3 +6,4 @@ node tests/core.test.js "${FUZZ:-2000}"
 export NODE_PATH="$(npm root -g)"
 node tests/ui.js
 node tests/vehicles.js
+node tests/camera.js
