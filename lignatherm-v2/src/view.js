@@ -31,6 +31,7 @@ V.init = function (cv, state, lab, fx) {
   const ig = new T.BoxGeometry(.75, .5, .75);
   for (let k = 0; k < 80; k++) { const m = new T.Mesh(ig, itemMat[0]); m.visible = false; m.castShadow = true; scene.add(m); items.push({ m, t: 1, i: 0 }); }
   V.setQuality(V.quality); V.resize(); bindInput();
+  Art.loadModels(n => { Art.infos.forEach(Art.swap); V.models = n; });
 };
 V.setQuality = function (q) {
   V.quality = q; const dpr = root.devicePixelRatio || 1;

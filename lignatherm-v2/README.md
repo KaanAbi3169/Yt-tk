@@ -29,3 +29,13 @@ Ein Werk für Holzfaser-Dämmplatten: Rundholz → Hackschnitzel → Holzfaser �
 ## Stand ehrlich
 Gemessen/geprüft: Logik-Invarianten, Speichern/Laden, Klick-Angriffe, Fahrzeugbewegung im Browser (Software-Rendering).
 Nicht geprüft: echte iPhone-Leistung und Touch-Gefühl, Balancing über Stunden hinaus (Bot-Simulation zeigt nur eine Richtung).
+
+## 3D-Modelle (Blender)
+Die Gebäude und LKW sind echte Blender-Modelle (Geometrie, keine Bildtricks): `models/*.glb`, eingebettet in `index.html`.
+Quelle: `tools/blender/lib.py` + `buildings.py`, headless mit dem pip-Modul `bpy` (Blender 5.1):
+```
+python3 -m venv /tmp/bv && /tmp/bv/bin/pip install bpy==5.1.2
+PREVIEW_DIR=/tmp /tmp/bv/bin/python tools/blender/buildings.py            # alle; oder einzeln: hackerei faserwerk presse versand platz truck_in truck_out
+node build.js
+```
+Rückfall: lädt ein Modell nicht, bleibt die prozedurale Variante aus `src/art.js` sichtbar. Dynamische Teile (Holzstapel, Paletten, Dampf, Ausbaustufen) bleiben im Spiel erzeugt, weil sie vom Spielstand abhängen.

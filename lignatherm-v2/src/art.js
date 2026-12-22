@@ -94,6 +94,9 @@ function fence(p, x0, z0, x1, z1) { const d = Math.hypot(x1 - x0, z1 - z0), n = 
 function pallet(p, x, y, z) { box(p, 1.5, .14, 1.1, mat(0xb88a52), x, y, z, false); }
 
 /* ---------- Gebäude ---------- */
+A.infos = [];
+const BNAME = ['platz', 'hackerei', 'faserwerk', 'presse', 'versand'];
+A.glb = {};
 A.makeBuilding = function (i, parent) {
   const g = new T.Group(); g.position.set(C.BX[i], 0, -4); parent.add(g);
   const info = { g, annex: [], dyn: null, steam: [] }; const W = 7, D = 6;
@@ -104,7 +107,7 @@ A.makeBuilding = function (i, parent) {
     const bark = new T.MeshStandardMaterial({ map: tex(barkTex()), roughness: .9 }), ring = new T.MeshStandardMaterial({ map: tex(ringTex()), roughness: .8 });
     const lg = new T.CylinderGeometry(.4, .4, 5.4, 14), logs = [];
     const rows = [6, 5, 4, 3, 2];
-    rows.forEach((n, row) => { for (let k = 0; k < n; k++) { const m = new T.Mesh(lg, [bark, ring, ring]); m.rotation.z = Math.PI / 2; m.position.set(-.2, .65 + row * .7, -1.2 + (k - (n - 1) / 2) * .8); m.castShadow = true; m.receiveShadow = true; g.add(m); logs.push(m); } });
+    rows.forEach((n, row) => { for (let k = 0; k < n; k++) { const m = new T.Mesh(lg, [bark, ring, ring]); m.rotation.z = Math.PI / 2; m.position.set(-.2, .65 + row * .7, -.4 + (k - (n - 1) / 2) * .8); m.castShadow = true; m.receiveShadow = true; g.add(m); logs.push(m); } });
     info.dyn = logs;
     [[-3.9, -3.5], [-3.9, 3.5], [3.9, -3.5], [3.9, 3.5]].forEach(q => box(g, .4, 6, .4, red, q[0], .2, q[1]));
     box(g, .6, .6, 7.6, red, -3.9, 6.2, 0); box(g, .6, .6, 7.6, red, 3.9, 6.2, 0); box(g, 8.4, .5, .7, red, 0, 6.5, 0);
@@ -158,12 +161,19 @@ A.makeBuilding = function (i, parent) {
   const a3 = new T.Group(); a3.visible = false; g.add(a3); box(a3, W - 1.4, .12, 2.4, mat(0x16275a, { metalness: .6, roughness: .25 }), 0, 4.9 + (i === 3 || i === 2 ? .2 : 0), D / 2 - 1.8 - (i === 3 ? 2.5 : 0), false).rotation.x = -.18;
   const a4 = new T.Group(); a4.visible = false; g.add(a4); [-1.6, 0, 1.6].forEach(x => box(a4, 1, .15, 1, mat(0x16275a, { metalness: .6, roughness: .25 }), x, .25, -D / 2 - 1.8, false));
   info.annex = [[5, a1], [10, a2], [15, a3], [20, a4]];
+  info.keep = new Set([bl, ax, a2, a3, a4].concat(info.dyn || [], info.dyn2 || [], info.steam, info.pile ? [info.pile] : []));
+  info.idx = i; A.infos.push(info);
   return info;
 };
 
 /* ---------- Fahrzeuge ---------- */
 const sideCache = {};
 A.makeTruck = function (dir) {
+  const tm = A.glb['truck_' + dir];
+  if (tm) { const g = new T.Group(); g.add(prep(tm.clone(true))); const cargo = new T.Group(); cargo.position.set(0, 1.1, .85 * 0 - .85); g.add(cargo);
+    if (dir === 'in') { const lg = new T.CylinderGeometry(.3, .3, 3.2, 10), bark = new T.MeshStandardMaterial({ map: tex(barkTex()), roughness: .9 }), ring = new T.MeshStandardMaterial({ map: tex(ringTex()), roughness: .8 });
+      for (let k = 0; k < 6; k++) { const l = new T.Mesh(lg, [bark, ring, ring]); l.rotation.x = Math.PI / 2; l.position.set(-.6 + (k % 3) * .6, .3 + Math.floor(k / 3) * .55, 0); l.castShadow = true; cargo.add(l); } }
+    g.userData.cargo = cargo; return g; }
   const g = new T.Group(), body = dir === 'in' ? 0x2f6fa8 : 0xc9372a, M = c => mat(c);
   const cab = box(g, 2.0, 1.55, 1.5, M(body), 0, .55, 1.65); box(g, 1.95, .5, 1.3, M(body), 0, .35, 2.05);
   box(g, 1.7, .75, .06, mat(0x9fd0ea, { metalness: .5, roughness: .15 }), 0, 1.35, 2.43, false); box(g, 1.9, .06, .9, mat(body), 0, 2.1, 1.9, false);
@@ -219,6 +229,20 @@ A.makeWorld = function (scene) {
   // Himmel (Verlauf)
   const sc = cv(16, 256), g = sc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#6fb2e8'); gr.addColorStop(.55, '#bfe0f3'); gr.addColorStop(1, '#e8f2f6'); g.fillStyle = gr; g.fillRect(0, 0, 16, 256);
   const st = new T.CanvasTexture(sc); st.encoding = T.sRGBEncoding; scene.background = st;
+};
+function prep(o) { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
+A.swap = function (info) {
+  const t = A.glb[BNAME[info.idx]]; if (!t || info.swapped) return; info.swapped = true;
+  info.g.children.slice().forEach(c => { if (!info.keep.has(c)) info.g.remove(c); });
+  info.g.add(prep(t.clone(true)));
+};
+A.loadModels = function (done) {
+  const data = root.MODELDATA || {}, names = Object.keys(data); let left = names.length; if (!left) return done && done(0);
+  const ld = new T.GLTFLoader(); let ok = 0;
+  names.forEach(n => {
+    const bin = atob(data[n]), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+    ld.parse(u.buffer, '', gl => { A.glb[n] = gl.scene; ok++; if (--left === 0) done && done(ok); }, err => { console.warn('Modell fehlgeschlagen', n, err); if (--left === 0) done && done(ok); });
+  });
 };
 A.box = box;
 root.Art = A;
