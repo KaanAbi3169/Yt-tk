@@ -37,7 +37,7 @@ function page(withGlb) { const f = path.join(OUT, 'world-test.html'); const md =
   const frame = async (adv, dt, skip) => { const r = await p.evaluate(([adv, dt, skip]) => { Sim.advance(S, adv); World.update(S, dt, skip); const evs = S.ev.length; S.ev.length = 0; return { st: World.stats(), tr: World.trucks(), evs }; }, [adv, dt, !!skip]);
     maxCalls.v = Math.max(maxCalls.v, r.st.calls); maxCalls.tri = Math.max(maxCalls.tri, r.st.triangles); truckMax = Math.max(truckMax, r.tr.length);
     for (const t of r.tr) { seenTrucks.add(t.id); const o = trk.get(t.id); if (o) { const dx = t.x - o.x, dz = t.z - o.z, dot = dx * Math.sin(t.h) + dz * Math.cos(t.h); steps++; if (dot < -1e-4) backwards++; } trk.set(t.id, t); } return r; };
-  const QUICK = !!process.env.QUICK; for (let i = 0; i < (QUICK ? 20 : 300); i++) await frame(1, 0.016, i % 15 !== 0); // 300 s Spielzeit
+  const QUICK = !!process.env.QUICK; for (let i = 0; i < (QUICK ? 100 : 300); i++) await frame(1, 0.016, i % 15 !== 0); // 300 s Spielzeit
   await p.evaluate(() => { World.fixedPr = true; });
   ok(errs.length === 0, 'keine JS-Fehler nach 5 Min.', errs.slice(0, 3).join('|'));
   const dbg = await p.evaluate(() => ({ d: World.debug(), nm: S.machines.length, nl: S.links.length, ns: S.staff.length, audit: Sim.audit(S), packs: S.stats.packs, st: S.machines.map(m => m.type + ':' + m.state).join(' ') }));
