@@ -1,0 +1,4 @@
+const Sim = require('../src/sim.js'), { factory } = require('./factory.js');
+const { S, m } = factory({}); const c0 = S.money; console.log('Bau + Personal kosten', ((S.m0 - S.money) / 1e6).toFixed(2), 'Mio €');
+let last = { e: 0, s: 0 }; for (let h = 1; h <= 6; h++) { Sim.advance(S, 3600); console.log('h' + h, 'Geld', (S.money / 100 / 1e6).toFixed(3), 'Mio | Einnahmen/h', ((S.earned - last.e) / 100) | 0, 'Ausgaben/h', ((S.spent - last.s) / 100) | 0, '| Strom', (S.stats.energy / 100) | 0, 'Löhne', (S.stats.wages / 100) | 0, 'Einkauf', (S.stats.bought / 100) | 0, '| Paletten', S.stats.packs, 'Lager', S.stock.n, 'Störungen', S.stats.faults); last = { e: S.earned, s: S.spent }; }
+console.log('Presse', m.press.state, 'Refiner', m.refiner.state, 'Kessel', m.boiler.state, 'q', (S.batches.at(-1) || {}).q);

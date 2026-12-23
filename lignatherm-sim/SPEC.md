@@ -50,7 +50,7 @@ Auftrag: `{id, qty, price (Cent/Stück), due (s), minQ}`.
 `hire(S,role)`, `fire(S,staffId)`, `assign(S,staffId,machineId|null)`,
 `acceptOrder(S,id)`, `labTest(S,batchId)` (Labor + Laborant),
 `audit(S)`→`[]` oder Fehlerliste (Geld- und Stoffbilanz, Zellen ohne Überlappung, Links gültig), `serialize/deserialize` (Prüfsumme + Schema).
-Preise/Parameter: START_MONEY 2.000.000 €, Lieferung Hackschnitzel 12 €/Einheit, Brennstoff 6 €/Einheit, Plattenpreis ~ 90 €/Stück, Strom 0,18 €/kWh.
+Preise/Parameter: START_MONEY 3.000.000 €, Lieferung Hackschnitzel 12 €/Einheit, Brennstoff 6 €/Einheit, Palettenpreis 1.200 €, Strom 0,18 €/kWh.
 
 ## Dateien/Verantwortung
 - `src/sim.js` Kern (Lead). `tests/sim.test.js` Kerntests + Fuzz.

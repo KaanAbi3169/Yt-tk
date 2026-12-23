@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const DT = 0.1, GW = 48, GH = 36, DAY = 600, MONEY_CAP = 1e15;
-const START_MONEY = 200000000;   // 2.000.000 €
+const START_MONEY = 300000000;   // 3.000.000 €
 const SIDES = ['N', 'E', 'S', 'W'], SV = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 const LINKV = { belt: 1.6, pipe: 3.0, plate: 1.2, steam: 0 }, LINKCOST = { belt: 2500, pipe: 6000, plate: 4000, steam: 5000 };
 const ST = ['fuel', 'chips', 'fiber', 'dry', 'glued', 'mat', 'raw', 'cut', 'board', 'pack'];
@@ -32,7 +32,7 @@ const TYPES = {
 };
 const ALWAYS_ON = { silo: 1, warehouse: 1, filter: 1, lab: 1, control: 1, canteen: 1 };   // laufen ohne Start-Befehl
 const ROLES = { operator: { name: 'Bediener', wage: 20000 }, mech: { name: 'Instandhalter', wage: 24000 }, lab: { name: 'Laborant', wage: 26000 }, driver: { name: 'Fahrer', wage: 17000 } };
-const PRICE_PACK = 4500, PRICE_CHIP = 1200, PRICE_FUEL = 600, KWH = 18;      // Cent
+const PRICE_PACK = 120000, PRICE_CHIP = 1200, PRICE_FUEL = 600, KWH = 18;      // Cent
 const NAMES = ['Anna Keller', 'Jonas Roth', 'Selin Graf', 'Paul Weber', 'Hanna Brandt', 'Luca Vogel', 'Mia Schuster', 'Tim Arnold', 'Lea Hoffmann', 'Ben Wagner', 'Nora Fuchs', 'Emil Kraus', 'Zoe Lang', 'Finn Maier', 'Ida Sommer', 'Max Peters'];
 
 /* ---------- Hilfen ---------- */

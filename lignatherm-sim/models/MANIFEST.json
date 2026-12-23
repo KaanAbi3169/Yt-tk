@@ -1,0 +1,652 @@
+{
+ "fuel_in": {
+  "file": "fuel_in.glb",
+  "w": 3,
+  "d": 3,
+  "height": 6.4,
+  "ports": [
+   {
+    "kind": "belt",
+    "x": 1,
+    "z": 0,
+    "side": "N",
+    "dir": "out",
+    "h": 1.0
+   }
+  ],
+  "parts": [
+   {
+    "name": "belt",
+    "anim": "slide",
+    "dir": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "pitch": 0.65
+   }
+  ],
+  "desc": "Brennstoff-Annahme: Bunker mit Schubboden, Rinde/Holzhaufen, Abzugsband",
+  "tris": 3004,
+  "materials": 15
+ },
+ "chip_in": {
+  "file": "chip_in.glb",
+  "w": 3,
+  "d": 3,
+  "height": 6.4,
+  "ports": [
+   {
+    "kind": "belt",
+    "x": 1,
+    "z": 0,
+    "side": "N",
+    "dir": "out",
+    "h": 1.0
+   }
+  ],
+  "parts": [
+   {
+    "name": "belt",
+    "anim": "slide",
+    "dir": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "pitch": 0.65
+   }
+  ],
+  "desc": "Hackschnitzel-Annahme: Bunker, Walzensieb, Abzugsband",
+  "tris": 2968,
+  "materials": 14
+ },
+ "silo": {
+  "file": "silo.glb",
+  "w": 2,
+  "d": 2,
+  "height": 11.4,
+  "ports": [
+   {
+    "kind": "belt",
+    "x": 1,
+    "z": 0,
+    "side": "N",
+    "dir": "in",
+    "h": 1.0
+   },
+   {
+    "kind": "belt",
+    "x": 0,
+    "z": 1,
+    "side": "S",
+    "dir": "out",
+    "h": 1.0
+   }
+  ],
+  "parts": [],
+  "desc": "Hackschnitzel-Silo mit Becherwerk, Austragsschnecke",
+  "tris": 1856,
+  "materials": 10
+ },
+ "boiler": {
+  "file": "boiler.glb",
+  "w": 4,
+  "d": 3,
+  "height": 12.1,
+  "ports": [
+   {
+    "kind": "belt",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 1.0
+   },
+   {
+    "kind": "steam",
+    "x": 3,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 3.5
+   }
+  ],
+  "parts": [
+   {
+    "name": "fan",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 200
+   }
+  ],
+  "desc": "Energieanlage: Rostfeuerung, Kessel mit Dampftrommel, Saugzug, Schornstein",
+  "tris": 3124,
+  "materials": 16
+ },
+ "refiner": {
+  "file": "refiner.glb",
+  "w": 4,
+  "d": 3,
+  "height": 7.2,
+  "ports": [
+   {
+    "kind": "belt",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 1.0
+   },
+   {
+    "kind": "steam",
+    "x": 2,
+    "z": 0,
+    "side": "N",
+    "dir": "in",
+    "h": 3.5
+   },
+   {
+    "kind": "pipe",
+    "x": 3,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 2.5
+   }
+  ],
+  "parts": [
+   {
+    "name": "flywheel",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 90
+   }
+  ],
+  "desc": "Refiner: Vordämpfer, Kocher (Digester), Refiner mit Motor, Blowline",
+  "tris": 5000,
+  "materials": 15
+ },
+ "dryer": {
+  "file": "dryer.glb",
+  "w": 3,
+  "d": 3,
+  "height": 9.1,
+  "ports": [
+   {
+    "kind": "pipe",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 2.5
+   },
+   {
+    "kind": "steam",
+    "x": 1,
+    "z": 0,
+    "side": "N",
+    "dir": "in",
+    "h": 3.5
+   },
+   {
+    "kind": "pipe",
+    "x": 2,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 2.5
+   }
+  ],
+  "parts": [
+   {
+    "name": "fan",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 200
+   }
+  ],
+  "desc": "Rohrstromtrockner: Wärmetauscher, Steigrohre, Zyklone, Gebläse",
+  "tris": 4196,
+  "materials": 11
+ },
+ "glue": {
+  "file": "glue.glb",
+  "w": 2,
+  "d": 3,
+  "height": 3.9,
+  "ports": [
+   {
+    "kind": "pipe",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 2.5
+   },
+   {
+    "kind": "pipe",
+    "x": 1,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 2.5
+   }
+  ],
+  "parts": [],
+  "desc": "Beleimung EVOjet: Mischrohr mit Leimdüsen, Leim-IBC, Pumpen",
+  "tris": 3004,
+  "materials": 12
+ },
+ "former": {
+  "file": "former.glb",
+  "w": 4,
+  "d": 3,
+  "height": 4.3,
+  "ports": [
+   {
+    "kind": "pipe",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 2.5
+   },
+   {
+    "kind": "belt",
+    "x": 3,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 1.0
+   }
+  ],
+  "parts": [
+   {
+    "name": "belt",
+    "anim": "slide",
+    "dir": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "pitch": 0.6
+   },
+   {
+    "name": "rollT2",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 40
+   },
+   {
+    "name": "rollB2",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 40
+   },
+   {
+    "name": "rollT3",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 40
+   },
+   {
+    "name": "rollB3",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 40
+   }
+  ],
+  "desc": "Formstation mit Streuköpfen, Formband, Vorpresse",
+  "tris": 3708,
+  "materials": 12
+ },
+ "press": {
+  "file": "press.glb",
+  "w": 5,
+  "d": 3,
+  "height": 7.2,
+  "ports": [
+   {
+    "kind": "belt",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 1.0
+   },
+   {
+    "kind": "steam",
+    "x": 2,
+    "z": 0,
+    "side": "N",
+    "dir": "in",
+    "h": 3.5
+   },
+   {
+    "kind": "plate",
+    "x": 4,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 0.85
+   }
+  ],
+  "parts": [
+   {
+    "name": "belt",
+    "anim": "slide",
+    "dir": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "pitch": 0.7
+   },
+   {
+    "name": "ram",
+    "anim": "bob",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "amp": 0.25,
+    "period": 3
+   }
+  ],
+  "desc": "Hauptpresse: roter Pressenrahmen, Hydraulikzylinder, Heizplatten, Dampfleitungen",
+  "tris": 5120,
+  "materials": 13
+ },
+ "saw": {
+  "file": "saw.glb",
+  "w": 3,
+  "d": 3,
+  "height": 4.7,
+  "ports": [
+   {
+    "kind": "plate",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 0.85
+   },
+   {
+    "kind": "plate",
+    "x": 2,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 0.85
+   }
+  ],
+  "parts": [
+   {
+    "name": "blade",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 600
+   }
+  ],
+  "desc": "Ablängsäge: Rollenbahn, Sägebrücke mit Kreissägeblatt, Absaughaube",
+  "tris": 3768,
+  "materials": 10
+ },
+ "profiler": {
+  "file": "profiler.glb",
+  "w": 4,
+  "d": 3,
+  "height": 4.1,
+  "ports": [
+   {
+    "kind": "plate",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 0.85
+   },
+   {
+    "kind": "plate",
+    "x": 3,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 0.85
+   }
+  ],
+  "parts": [
+   {
+    "name": "belt",
+    "anim": "slide",
+    "dir": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "pitch": 0.5
+   },
+   {
+    "name": "cutterS-2",
+    "anim": "rotate",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "rpm": 500
+   },
+   {
+    "name": "cutterN-2",
+    "anim": "rotate",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "rpm": 500
+   },
+   {
+    "name": "cutterS2",
+    "anim": "rotate",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "rpm": 500
+   },
+   {
+    "name": "cutterN2",
+    "anim": "rotate",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "rpm": 500
+   }
+  ],
+  "desc": "Profilieranlage Nut & Feder: Kettenbahn, Fräsaggregate, Absaugung",
+  "tris": 3748,
+  "materials": 11
+ },
+ "packer": {
+  "file": "packer.glb",
+  "w": 3,
+  "d": 3,
+  "height": 2.0,
+  "ports": [
+   {
+    "kind": "plate",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 0.85
+   },
+   {
+    "kind": "plate",
+    "x": 2,
+    "z": 1,
+    "side": "E",
+    "dir": "out",
+    "h": 0.85
+   }
+  ],
+  "parts": [
+   {
+    "name": "arm",
+    "anim": "swing",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "deg": 55,
+    "period": 6
+   }
+  ],
+  "desc": "Verpackung: Folien-/Stapelstation mit Roboter-Palettierer",
+  "tris": 3344,
+  "materials": 10
+ },
+ "warehouse": {
+  "file": "warehouse.glb",
+  "w": 5,
+  "d": 4,
+  "height": 6.9,
+  "ports": [
+   {
+    "kind": "plate",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 0.85
+   }
+  ],
+  "parts": [],
+  "desc": "Fertigwarenlager: Halle mit Verladetoren (Front S), Dachrippen",
+  "tris": 5200,
+  "materials": 14
+ },
+ "filter": {
+  "file": "filter.glb",
+  "w": 3,
+  "d": 3,
+  "height": 8.0,
+  "ports": [
+   {
+    "kind": "pipe",
+    "x": 0,
+    "z": 1,
+    "side": "W",
+    "dir": "in",
+    "h": 2.5
+   }
+  ],
+  "parts": [
+   {
+    "name": "fan",
+    "anim": "rotate",
+    "axis": [
+     0,
+     0,
+     -1
+    ],
+    "rpm": 220
+   }
+  ],
+  "desc": "Gewebefilter: Filtergehäuse mit Trichtern, Druckluftbehälter, Ventilator, Abluftkamin",
+  "tris": 3164,
+  "materials": 11
+ },
+ "lab": {
+  "file": "lab.glb",
+  "w": 3,
+  "d": 2,
+  "height": 5.1,
+  "ports": [],
+  "parts": [
+   {
+    "name": "fan",
+    "anim": "rotate",
+    "axis": [
+     0,
+     1,
+     0
+    ],
+    "rpm": 120
+   }
+  ],
+  "desc": "Labor: flaches Gebäude mit Fensterband, Abzugshaube, Klimagerät",
+  "tris": 3616,
+  "materials": 13
+ },
+ "control": {
+  "file": "control.glb",
+  "w": 4,
+  "d": 3,
+  "height": 6.4,
+  "ports": [],
+  "parts": [],
+  "desc": "Leitwarte: erhöhter Bau mit Panoramafenster, Bildschirmwand, Pult",
+  "tris": 2084,
+  "materials": 13
+ },
+ "canteen": {
+  "file": "canteen.glb",
+  "w": 3,
+  "d": 2,
+  "height": 4.2,
+  "ports": [],
+  "parts": [],
+  "desc": "Sozialgebäude/Kantine: Gebäude mit Satteldach, Terrasse mit Tischen",
+  "tris": 1328,
+  "materials": 12
+ },
+ "truck_in": {
+  "file": "truck_in.glb",
+  "height": 3.0,
+  "length": 6.8,
+  "parts": [],
+  "desc": "Hackschnitzel-Mulde (Front -Y)",
+  "tris": 4848,
+  "materials": 10
+ }
+}
