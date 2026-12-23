@@ -73,9 +73,9 @@ function boot() {
   S = load() || Sim.newGame(12345);
   World.init($('#world'), { Sim, S,
     onSelect: id => select(id),
-    onPlace: (t, gx, gz, rot) => { const r = R(Sim.place(S, t, gx, gz, rot)); return r; },
-    onConnect: (kind, path, a, b) => R(Sim.connect(S, kind, path, a, b)),
-    onRemove: id => R(Sim.remove(S, id)),
+    onPlace: (t, gx, gz, rot) => Sim.place(S, t, gx, gz, rot),
+    onConnect: (kind, path, a, b) => Sim.connect(S, kind, path, a, b),
+    onRemove: id => Sim.remove(S, id),
     onToast: toast,
     onAction: (id, cmd) => { if (cmd === 'unlink') R(Sim.disconnect(S, id)); else R(Sim.command(S, id, cmd)); } });
   HMI.init($('#hmi'), { Sim, getS: () => S, act, close: () => { hmiOpen = false; $('#hmi').hidden = true; } });

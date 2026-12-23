@@ -70,34 +70,47 @@ PH.generic = (b, W, D) => { plinth(b, W, D); b.box(0, .14, 0, W - .4, 2.4, D - .
 const SMOKE = { boiler: [(W, D) => [W / 2 - 1.1, 11.5, -D / 2 + 1.0], 0x4a4f55], refiner: [(W, D) => [-W / 2 + 1.3, 5.0, 0], 0xffffff], dryer: [(W, D) => [W / 2 - 1.0, 5.4, .2], 0xffffff], press: [(W, D) => [0, 7.6, 0], 0xffffff] };
 const NAMEC = { fuel_in: 0x8a5a2e, chip_in: 0xc9a46a, silo: 0x6d7b8a };
 function placeholder(type) {
-  if (phCache[type]) return phCache[type]; const t = Sim.TYPES[type] || { w: 2, d: 2, name: type }, W = t.w * CELL - .3, D = t.d * CELL - .3, b = new GB(); (PH[type] || PH.generic)(b, W, D);
+  if (phCache[type]) return phCache[type]; const dm = Sim.TYPES[type] ? Sim.dims(type, 0) : [2, 2], W = dm[0] * CELL - .3, D = dm[1] * CELL - .3, b = new GB(); (PH[type] || PH.generic)(b, W, D);
   const g = b.build(), r = { geo: g, h: g.boundingBox.max.y, smoke: SMOKE[type] ? { p: SMOKE[type][0](W, D), c: SMOKE[type][1] } : null }; return (phCache[type] = r);
 }
 
 /* ---------- GLB-Modelle ---------- */
-function makeProto(sceneRoot) {
-  sceneRoot.updateMatrixWorld(true); const groups = new Map(); let any = false;
+const ANIM = {
+  fuel_in: [{ n: 'belt', a: 'slide', dir: [0, 0, -1], pitch: .65 }], chip_in: [{ n: 'belt', a: 'slide', dir: [0, 0, -1], pitch: .65 }], boiler: [{ n: 'fan', a: 'rotate', axis: [0, 0, -1], rpm: 200 }], refiner: [{ n: 'flywheel', a: 'rotate', axis: [0, 0, -1], rpm: 90 }], dryer: [{ n: 'fan', a: 'rotate', axis: [0, 0, -1], rpm: 200 }],
+  former: [{ n: 'belt', a: 'slide', dir: [1, 0, 0], pitch: .6 }, { n: 'rollT2', a: 'rotate', axis: [0, 0, -1], rpm: 40 }, { n: 'rollB2', a: 'rotate', axis: [0, 0, -1], rpm: 40 }, { n: 'rollT3', a: 'rotate', axis: [0, 0, -1], rpm: 40 }, { n: 'rollB3', a: 'rotate', axis: [0, 0, -1], rpm: 40 }],
+  press: [{ n: 'belt', a: 'slide', dir: [1, 0, 0], pitch: .675 }, { n: 'ram', a: 'bob', axis: [0, 1, 0], amp: .25, period: 3 }], saw: [{ n: 'blade', a: 'rotate', axis: [0, 0, -1], rpm: 600 }],
+  profiler: [{ n: 'belt', a: 'slide', dir: [1, 0, 0], pitch: .52 }, { n: 'cutterS-2', a: 'rotate', axis: [0, 1, 0], rpm: 500 }, { n: 'cutterN-2', a: 'rotate', axis: [0, 1, 0], rpm: 500 }, { n: 'cutterS2', a: 'rotate', axis: [0, 1, 0], rpm: 500 }, { n: 'cutterN2', a: 'rotate', axis: [0, 1, 0], rpm: 500 }],
+  packer: [{ n: 'arm', a: 'swing', axis: [0, 1, 0], deg: 55, period: 6 }], filter: [{ n: 'fan', a: 'rotate', axis: [0, 0, -1], rpm: 220 }], lab: [{ n: 'fan', a: 'rotate', axis: [0, 1, 0], rpm: 120 }],
+  worker: [{ n: 'legL', a: 'swing', axis: [1, 0, 0], deg: 28 }, { n: 'armL', a: 'swing', axis: [1, 0, 0], deg: 25 }, { n: 'legR', a: 'swing', axis: [1, 0, 0], deg: 28 }, { n: 'armR', a: 'swing', axis: [1, 0, 0], deg: 25 }] };
+const vcDull = new T.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: .05 }), vcMetal = new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .3 });
+function makeProto(sceneRoot, type) {
+  sceneRoot.updateMatrixWorld(true); const groups = new Map(), anims = ANIM[type] || [], animByName = {}; anims.forEach(a => { animByName[a.n] = a; }); const apart = new Map(); let any = false;
   sceneRoot.traverse(o => { if (!o.isMesh || !o.geometry || o.isSkinnedMesh) return; const ms = [].concat(o.material); ms.forEach(m => { if (m && m.metalness > 0.3) m.metalness = 0.3; });
     let g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g = g.index ? g.toNonIndexed() : g; if (!g.attributes.normal) g.computeVertexNormals();
-    const mat = ms[0]; if (!mat) return; let gr = groups.get(mat.uuid); if (!gr) groups.set(mat.uuid, gr = { mat, gs: [] }); gr.gs.push(g); any = true; });
+    let mat = ms[0]; if (!mat) return; any = true; let an = null, pv = null;
+    if (!mat.map && !mat.transparent && mat.color && (!mat.emissive || mat.emissive.getHex() === 0) && !mat.alphaMap) { const n = g.attributes.position.count, ca = new Float32Array(n * 3); for (let k = 0; k < n; k++) { ca[k * 3] = mat.color.r; ca[k * 3 + 1] = mat.color.g; ca[k * 3 + 2] = mat.color.b; } g.setAttribute('color', new T.BufferAttribute(ca, 3)); mat = mat.metalness > .15 ? vcMetal : vcDull; } for (let q = o; q && q !== sceneRoot; q = q.parent) if (animByName[q.name]) { an = animByName[q.name]; pv = q; break; }
+    if (an) { const pw = new T.Vector3().setFromMatrixPosition(pv.matrixWorld); g.translate(-pw.x, -pw.y, -pw.z); const k = an.n + '|' + mat.uuid; let ap = apart.get(k); if (!ap) apart.set(k, ap = { an, mat, pivot: [pw.x, pw.y, pw.z], gs: [] }); ap.gs.push(g); return; }
+    let gr = groups.get(mat.uuid); if (!gr) groups.set(mat.uuid, gr = { mat, gs: [] }); gr.gs.push(g); });
   if (!any) throw new Error('leer');
-  const parts = [], box = new T.Box3();
-  groups.forEach(gr => { let n = 0; gr.gs.forEach(g => { n += g.attributes.position.count; }); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let k = 0;
-    gr.gs.forEach(g => { const c = g.attributes.position.count; P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, k * 2); k += c; g.dispose(); });
-    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('normal', new T.BufferAttribute(N, 3)); geo.setAttribute('uv', new T.BufferAttribute(U, 2)); geo.computeBoundingBox(); box.union(geo.boundingBox); parts.push({ geo, mat: gr.mat }); });
-  return { parts, box };
+  const merge = gs => { let n = 0; gs.forEach(g => { n += g.attributes.position.count; }); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), C = gs[0].attributes.color ? new Float32Array(n * 3) : null; let k = 0;
+    gs.forEach(g => { const c = g.attributes.position.count; P.set(g.attributes.position.array, k * 3); N.set(g.attributes.normal.array, k * 3); if (g.attributes.uv) U.set(g.attributes.uv.array, k * 2); if (C) C.set(g.attributes.color.array, k * 3); k += c; g.dispose(); });
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('normal', new T.BufferAttribute(N, 3)); geo.setAttribute('uv', new T.BufferAttribute(U, 2)); if (C) geo.setAttribute('color', new T.BufferAttribute(C, 3)); geo.computeBoundingBox(); return geo; };
+  const parts = [], aparts = [], box = new T.Box3();
+  groups.forEach(gr => { const geo = merge(gr.gs); box.union(geo.boundingBox); parts.push({ geo, mat: gr.mat }); });
+  apart.forEach(ap => { const geo = merge(ap.gs), bb = geo.boundingBox.clone().translate(new T.Vector3(...ap.pivot)); box.union(bb); aparts.push({ geo, mat: ap.mat, pivot: ap.pivot, an: ap.an }); });
+  return { parts, aparts, box };
 }
 function loadModels(cb) {
   const data = root.MODELDATA || {}, names = Object.keys(data); if (!names.length || !T.GLTFLoader) { World.modelsReady = true; return cb && cb(0); }
   let left = names.length, ok = 0; const ld = new T.GLTFLoader(); const done = () => { if (--left === 0) { World.modelsReady = true; cb && cb(ok); } };
   names.forEach(n => { try { const bin = atob(data[n]), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
-    ld.parse(u.buffer, '', gl => { try { protos[n] = makeProto(gl.scene); ok++; } catch (e) { warn('Modell leer', n, e); } done(); }, err => { warn('Modell fehlgeschlagen', n, err); done(); }); } catch (e) { warn('Modell defekt', n, e); done(); } });
+    ld.parse(u.buffer, '', gl => { try { protos[n] = makeProto(gl.scene, n); ok++; } catch (e) { warn('Modell leer', n, e); } done(); }, err => { warn('Modell fehlgeschlagen', n, err); done(); }); } catch (e) { warn('Modell defekt', n, e); done(); } });
 }
 // Modellgruppe (Footprint-Mitte = Ursprung, unrotiert) für Typ; ghost = durchscheinendes Material
 function modelGroup(type, ghostMat) {
-  const g = new T.Group(), t = Sim.TYPES[type], W = t.w * CELL, D = t.d * CELL, pr = protos[type]; let h;
+  const g = new T.Group(), dm = Sim.dims(type, 0), W = dm[0] * CELL, D = dm[1] * CELL, pr = protos[type]; let h;
   if (pr) { const b = pr.box, sx = b.max.x - b.min.x, sz = b.max.z - b.min.z, sc = Math.min(1, W * 1.12 / Math.max(sx, 1e-3), D * 1.12 / Math.max(sz, 1e-3)); const grp = new T.Group(); grp.scale.setScalar(sc); if (Math.abs(b.min.y) > 0.05) grp.position.y = -b.min.y * sc;
-    pr.parts.forEach(p => grp.add(meshOf(p.geo, ghostMat || p.mat, !ghostMat, !ghostMat))); g.add(grp); h = b.max.y * sc; g.userData.smoke = { p: [0, h * 0.95, 0], c: 0xffffff }; if (SMOKE[type]) { const sp = SMOKE[type][0](W - .3, D - .3); g.userData.smoke = { p: [sp[0] * .5, h * .97, sp[2] * .5], c: SMOKE[type][1] }; } }
+    pr.parts.forEach(p => grp.add(meshOf(p.geo, ghostMat || p.mat, !ghostMat, !ghostMat))); const am = []; pr.aparts.forEach(p => { const me = meshOf(p.geo, ghostMat || p.mat, !ghostMat, !ghostMat); me.position.set(p.pivot[0], p.pivot[1], p.pivot[2]); me.userData.an = p.an; me.userData.p0 = me.position.clone(); grp.add(me); am.push(me); }); g.userData.anim = am; g.add(grp); h = b.max.y * sc; g.userData.smoke = { p: [0, h * 0.95, 0], c: 0xffffff }; if (SMOKE[type]) { const sp = SMOKE[type][0](W - .3, D - .3); g.userData.smoke = { p: [sp[0] * .5, h * .97, sp[2] * .5], c: SMOKE[type][1] }; } }
   else { const ph = placeholder(type); g.add(meshOf(ph.geo, ghostMat || vcMat, !ghostMat, !ghostMat)); h = ph.h; g.userData.smoke = ph.smoke; }
   g.userData.h = h; g.userData.placeholder = !pr; return g;
 }
@@ -107,7 +120,7 @@ function findPath(start, startDir, goalFn, costFn, turnCost) {
   const NS = GW * GH * 5, dist = new Float32Array(NS).fill(1e9), par = new Int32Array(NS).fill(-1), D4 = [[0, -1], [1, 0], [0, 1], [-1, 0]], heap = [];
   const push = (c, i) => { heap.push([c, i]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; const t = heap[p]; heap[p] = heap[k]; heap[k] = t; k = p; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { let l = 2 * k + 1, r = l + 1, m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; const t = heap[m]; heap[m] = heap[k]; heap[k] = t; k = m; } } return top; };
-  const si = (start[1] * GW + start[0]) * 5 + (startDir < 0 ? 4 : startDir); dist[si] = 0; push(0, si);
+  (Array.isArray(start[0]) ? start : [start]).forEach(st0 => { const si = (st0[1] * GW + st0[0]) * 5 + (startDir < 0 ? 4 : startDir); dist[si] = 0; push(0, si); });
   while (heap.length) { const [c, i] = pop(); if (c > dist[i]) continue; const d = i % 5, cell = (i - d) / 5, x = cell % GW, z = (cell - x) / GW;
     if (goalFn(x, z)) { const p = []; let k = i; while (k >= 0) { const dd = k % 5, cc = (k - dd) / 5; p.unshift([cc % GW, Math.floor(cc / GW)]); k = par[k]; } return p; }
     for (let nd = 0; nd < 4; nd++) { if (d < 4 && nd === (d + 2) % 4) continue; const nx = x + D4[nd][0], nz = z + D4[nd][1]; if (nx < 0 || nz < 0 || nx >= GW || nz >= GH) continue; const cc = costFn(nx, nz); if (cc < 0) continue;
@@ -118,6 +131,10 @@ const ckey = (x, z) => z * GW + x;
 World.findPath = findPath;
 function freeCostFn() { const occ = Sim.occupancy(S); return (x, z) => occ.has(ckey(x, z)) ? -1 : 0; }
 // Weg zwischen Ausgang a (Port pa) und Eingang b (Port pb) – Zellenliste für Sim.connect oder null
+World.routeSteam = function (aId, bId) {
+  const a = S.machines.find(m => m.id === aId), b = S.machines.find(m => m.id === bId); if (!a || !b || !Sim.steamStarts) return null; const sa = Sim.steamStarts(S, a), sb = new Set(Sim.steamStarts(S, b).map(c => ckey(c[0], c[1]))); if (!sa.length || !sb.size) return null;
+  return findPath(sa, -1, (x, z) => sb.has(ckey(x, z)), freeCostFn(), 3);
+};
 World.route = function (aId, pa, bId, pb) {
   const a = S.machines.find(m => m.id === aId), b = S.machines.find(m => m.id === bId); if (!a || !b) return null;
   const A = Sim.portsOf(a)[pa], B = Sim.portsOf(b)[pb]; if (!A || !B) return null; const cf = freeCostFn(), s = A.out, t = B.out;
@@ -206,7 +223,7 @@ function syncMachines() {
   for (const [id, o] of objs) if (!ids.has(id)) { disposeMachine(o); objs.delete(id); if (World.sel === id) World.sel = null; }
   World._initial = false;
 }
-const camDist = () => cam.dist;
+const AX = new T.Vector3();
 function updateMachines(dt) {
   const ls = clamp(cam.dist * 0.03, 1.3, 5);
   for (const m of S.machines) { const o = objs.get(m.id); if (!o) continue; const st = m.state || 'off';
@@ -214,6 +231,11 @@ function updateMachines(dt) {
     const blink = st === 'fault' ? (Math.sin(time * 9) > 0 ? 1 : .35) : st === 'starting' ? (Math.sin(time * 5) > 0 ? 1 : .55) : 1; o.lamp.material.opacity = blink;
     o.lamp.scale.set(ls, ls, 1); o.lamp.position.y = o.h + 1.4 + ls * .4 + Math.sin(time * 2 + m.id) * .12;
     if (o.nm) { o.nm.position.y = o.h + .4; const k = clamp(cam.dist / 60, .8, 2.4); o.nm.scale.set(7 * k * .6, 1.3 * k * .6, 1); }
+    const an = o.model.userData.anim; if (an && an.length) { if (st === 'run') o.at = (o.at || 0) + dt; const at = o.at || 0;
+      for (const me of an) { const a = me.userData.an, p0 = me.userData.p0; if (a.a === 'rotate') me.rotation.set(0, 0, 0), me.rotateOnAxis(AX.set(a.axis[0], a.axis[1], a.axis[2]).normalize(), at * a.rpm / 60 * Math.PI * 2 % (Math.PI * 2));
+        else if (a.a === 'slide') { const off = (at * .8) % a.pitch; me.position.set(p0.x + a.dir[0] * off, p0.y + a.dir[1] * off, p0.z + a.dir[2] * off); }
+        else if (a.a === 'bob') { const v = Math.sin(at * Math.PI * 2 / (a.period || 3)) * a.amp; me.position.set(p0.x + a.axis[0] * v, p0.y + a.axis[1] * v, p0.z + a.axis[2] * v); }
+        else if (a.a === 'swing') { me.rotation.set(0, 0, 0); me.rotateOnAxis(AX.set(a.axis[0], a.axis[1], a.axis[2]).normalize(), Math.sin(at * Math.PI * 2 / (a.period || 6)) * a.deg * Math.PI / 180); } } }
     const age = time - o.born; let sc = 1; if (age < .5) { const u = age / .5; sc = 1 + (1 - u) * (-.6) + Math.sin(u * Math.PI) * .12; } o.g.scale.setScalar(Math.max(.05, sc));
     const run = st === 'run' && o.smoke; o.puffs.forEach(p => { if (!run) { if (p.visible) { p.visible = false; } return; } const u = (time * .22 + p.userData.ph) % 1, f = footprint(m); const lp = o.smoke.p, c = Math.cos(-m.rot * Math.PI / 2), s2 = Math.sin(-m.rot * Math.PI / 2); // lokale Rauchquelle in Weltkoordinaten (Drehung um y)
       const wx = f.cx + lp[0] * c + lp[2] * s2, wz = f.cz - lp[0] * s2 + lp[2] * c; p.visible = true; p.position.set(wx + u * 3.0, lp[1] + u * 5.5, wz + u * 1.2); const z = .9 + u * 3.2; p.scale.set(z, z, 1); p.material.opacity = .62 * (1 - u) * Math.min(1, u * 6); }); }
@@ -277,14 +299,30 @@ function buildStaffMeshes() {
     lg.box(0, -.52 * K, 0, .2 * K, .52 * K, .22 * K, 0x2f3b4a); const mk = (gb) => { const im = new T.InstancedMesh(gb.build(), vcMat, 60); im.count = 0; im.frustumCulled = false; im.castShadow = false; scene.add(im); return im; };
     staffMeshes[r] = { up: mk(up), l: mk(lg), r: mk(lg) }; staffMeshes[r].up.geometry.translate(0, 0, 0); }
 }
+let wk = null; const _b = new T.Matrix4(), _t = new T.Matrix4(), _r = new T.Matrix4(), _X = new T.Vector3(1, 0, 0);
+function buildWorkerGlb() {
+  const pr = protos.worker; if (!pr || wk) return; wk = { sc: 1.15, sta: [], parts: [], marks: {} }; const mk = (geo, mat) => { const im = new T.InstancedMesh(geo, mat, 80); im.count = 0; im.frustumCulled = false; scene.add(im); return im; };
+  pr.parts.forEach(p => wk.sta.push(mk(p.geo, p.mat))); pr.aparts.forEach(p => wk.parts.push({ im: mk(p.geo, p.mat), pivot: p.pivot, name: p.an.n, deg: p.an.deg }));
+  for (const r in ROLEC) { const g = new GB(); g.cyl(0, 0, 0, .001, .3, .55, ROLEC[r].vest, 8); g.cyl(0, .55, 0, .3, .3, .06, 0x2d3640, 8); wk.marks[r] = mk(g.build(), vcMat); }
+  const tg = new GB(); tg.box(0, 0, 0, .32, .26, .42, 0x333a42); tg.box(0, .26, 0, .12, .05, .2, 0xff7a1a); wk.tool = mk(tg.build(), vcMat);
+  for (const r in staffMeshes) { const M = staffMeshes[r]; M.up.visible = M.l.visible = M.r.visible = false; }
+}
 function updateStaff(dt) {
+  if (protos.worker && !wk) buildWorkerGlb(); let gi = 0, ti = 0; const gm = {}; for (const r in ROLEC) gm[r] = 0;
   const idx = {}; for (const r in ROLEC) idx[r] = 0; const alive = new Set(); const K = 1.25, hip = .52 * K + .05;
   for (const s of S.staff) { const role = ROLEC[s.role] ? s.role : 'operator', M = staffMeshes[role]; if (idx[role] >= 60) continue; alive.add(s.id); const tx = s.x * CELL, tz = s.z * CELL; let st = stState.get(s.id);
     if (!st) { st = { x: tx, z: tz, h: Math.PI, ph: rnd() * 6 }; stState.set(s.id, st); } const dx = tx - st.x, dz = tz - st.z, d = Math.hypot(dx, dz), k = 1 - Math.exp(-dt * 12); st.x += dx * k; st.z += dz * k; const moving = d > 0.03 || s.task === 'walk';
     let tgt = st.h; if (d > 0.05 && moving) tgt = Math.atan2(dx, dz); else tgt = Math.PI; let dh = tgt - st.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; st.h += dh * (1 - Math.exp(-dt * 10));
     let swing = 0, bob = 0, lean = 0; if (moving && d > 0.02) { st.ph += dt * 11; swing = Math.sin(st.ph) * .75; bob = Math.abs(Math.sin(st.ph)) * .06; } else if (s.task === 'work') { st.ph += dt * 5; lean = .12 + Math.sin(st.ph) * .08; } else if (s.task === 'repair') { st.ph += dt * 14; lean = .55 + Math.sin(st.ph) * .12; } else { st.ph += dt * 1.5; bob = Math.sin(st.ph) * .01; }
+    if (wk) { if (gi >= 80) continue; const amp = moving && d > .02 ? 1 : 0, wa = amp ? Math.sin(st.ph) : 0, arm = s.task === 'repair' ? Math.sin(st.ph) * 1.4 : s.task === 'work' ? Math.sin(st.ph) * .6 : wa;
+      _o.position.set(st.x, bob, st.z); _o.rotation.set(lean, st.h, 0, 'YXZ'); _o.scale.setScalar(wk.sc); _o.updateMatrix(); _b.copy(_o.matrix); _o.scale.setScalar(1); wk.sta.forEach(im => im.setMatrixAt(gi, _b));
+      wk.parts.forEach(pt => { const sgn = pt.name.endsWith('L') ? 1 : -1, isArm = pt.name.startsWith('arm'), ang = (isArm ? -sgn * arm : sgn * wa) * pt.deg * Math.PI / 180; _t.makeTranslation(pt.pivot[0], pt.pivot[1], pt.pivot[2]); _r.makeRotationAxis(_X, ang); _t.multiply(_r); _t.premultiply(_b); pt.im.setMatrixAt(gi, _t); });
+      _o.position.set(st.x, 2.55 * wk.sc / 1.15 + bob, st.z); _o.rotation.set(0, st.h, 0); _o.updateMatrix(); wk.marks[role].setMatrixAt(gm[role]++, _o.matrix);
+      if (role === 'mech') { _o.position.set(st.x + Math.cos(st.h) * .5, .45 + bob, st.z - Math.sin(st.h) * .5); _o.rotation.set(0, st.h, 0); _o.updateMatrix(); wk.tool.setMatrixAt(ti++, _o.matrix); }
+      gi++; idx[role]++; continue; }
     const i = idx[role]++; _o.position.set(st.x, hip + bob, st.z); _o.rotation.set(lean, st.h, 0, 'YXZ'); _o.updateMatrix(); M.up.setMatrixAt(i, _o.matrix);
     for (const side of [-1, 1]) { const im = side < 0 ? M.l : M.r; _o.position.set(st.x + Math.cos(st.h) * side * .13 * K, hip + bob, st.z - Math.sin(st.h) * side * .13 * K); _o.rotation.set(swing * side, st.h, 0, 'YXZ'); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); } }
+  if (wk) { wk.sta.forEach(im => { im.count = gi; im.instanceMatrix.needsUpdate = true; }); wk.parts.forEach(p => { p.im.count = gi; p.im.instanceMatrix.needsUpdate = true; }); for (const r in wk.marks) { wk.marks[r].count = gm[r]; wk.marks[r].instanceMatrix.needsUpdate = true; } wk.tool.count = ti; wk.tool.instanceMatrix.needsUpdate = true; }
   for (const r in ROLEC) { const M = staffMeshes[r]; M.up.count = M.l.count = M.r.count = idx[r]; M.up.instanceMatrix.needsUpdate = M.l.instanceMatrix.needsUpdate = M.r.instanceMatrix.needsUpdate = true; }
   for (const id of stState.keys()) if (!alive.has(id)) stState.delete(id); World._staff = alive.size; void wkProto;
 }
@@ -299,11 +337,11 @@ function truckGeo(kind) {
   return b.build();
 }
 function truckObj(kind, mtype) {
-  const g = new T.Group(), proto = protos['truck_' + kind]; let geo;
+  const pk = kind === 'out' ? 'truck_out' : mtype === 'fuel_in' ? 'truck_fuel' : 'truck_in', g = new T.Group(), proto = protos[pk] || (kind === 'in' ? protos.truck_in : null); let geo; g.userData.glb = !!proto;
   if (proto) { const b = proto.box, len = Math.max(b.max.z - b.min.z, b.max.x - b.min.x), sc = len > 14 || len < 3 ? 9 / len : 1; const gg = new T.Group(); gg.scale.setScalar(sc); proto.parts.forEach(p => gg.add(meshOf(p.geo, p.mat, true, true))); g.add(gg); }
   else { geo = truckGeo(kind); g.add(meshOf(geo, vcMat, true, true)); }
   const cb = new GB(); if (kind === 'in') { if (mtype === 'fuel_in') { for (let i = 0; i < 6; i++) cb.cyl(-.7 + (i % 3) * .7, 1.0 + Math.floor(i / 3) * .45, -.4 + (i % 2) * .3, .3, .3, 4.8, i % 2 ? 0x6b4423 : 0x8a5a2e, 8, 'z'); } else { cb.sphere(0, 1.9, -.4, 1.1, 0xd2a679, .7, 2.9); } } else { for (let k = 0; k < 4; k++) cb.box(-.5 + (k % 2) * 1.0, 3.0 + Math.floor(k / 2) * .0, -.4 + (k < 2 ? -1.2 : 1.2), .9, .7, .9, 0xf2f6f8); }
-  const cargo = meshOf(cb.build(), vcMat, false, false); g.add(cargo); g.userData.cargo = cargo; scene.add(g); return g;
+  const cargo = meshOf(cb.build(), vcMat, false, false); cargo.visible = !proto; g.add(cargo); g.userData.cargo = cargo; scene.add(g); return g;
 }
 function smoothPath(raw, r) {
   const out = [raw[0]]; for (let i = 1; i < raw.length - 1; i++) { const A = raw[i - 1], B = raw[i], C = raw[i + 1], d1 = Math.hypot(B[0] - A[0], B[1] - A[1]), d2 = Math.hypot(C[0] - B[0], C[1] - B[1]); if (d1 < 1e-6 || d2 < 1e-6) continue; const cr = (B[0] - A[0]) * (C[1] - B[1]) - (B[1] - A[1]) * (C[0] - B[0]);
@@ -333,8 +371,8 @@ function updateTrucks(dt) {
     if (t.wait > 0) { t.wait -= dt; if (t.wait <= 0) { t.docked = true; t.s += .01; } } else { const sp = t.s < R.dockS - 6 || t.s > R.dockS + 1 ? 9 : 4; adv = Math.min(sp * dt, R.len - t.s); if (!t.docked && t.s + adv >= R.dockS) { adv = R.dockS - t.s; t.wait = 2.6; } t.s += adv; }
     let k = 0; while (k < R.cum.length - 2 && R.cum[k + 1] < t.s) k++; const a = R.pts[k], b = R.pts[k + 1], L = R.cum[k + 1] - R.cum[k] || 1, u = clamp((t.s - R.cum[k]) / L, 0, 1);
     t.x = a[0] + (b[0] - a[0]) * u; t.z = a[1] + (b[1] - a[1]) * u; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6) t.h = Math.atan2(b[0] - a[0], b[1] - a[1]);
-    t.obj.position.set(t.x, 0, t.z); t.obj.rotation.y = t.h; t.obj.userData.cargo.visible = t.kind === 'in' ? !t.docked : t.docked;
-    if (t.s >= R.len - 1e-3) { scene.remove(t.obj); t.obj.traverse(o => { if (o.isMesh && !protos['truck_' + t.kind]) { o.geometry.dispose(); } }); trucks.splice(i, 1); } }
+    t.obj.position.set(t.x, 0, t.z); t.obj.rotation.y = t.h; if (!t.obj.userData.glb) t.obj.userData.cargo.visible = t.kind === 'in' ? !t.docked : t.docked;
+    if (t.s >= R.len - 1e-3) { scene.remove(t.obj); if (!t.obj.userData.glb) t.obj.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); trucks.splice(i, 1); } }
 }
 World.trucks = () => trucks.map(t => ({ id: t.id, kind: t.kind, x: t.x, z: t.z, h: t.h, s: t.s, docked: t.docked }));
 
@@ -377,9 +415,11 @@ function rebuildPorts() {
   const arrow = (b, x, z, dx, dz, s, y, c) => { const px = -dz, pz = dx, P = (a, w) => [x + dx * a * s + px * w * s, z + dz * a * s + pz * w * s]; const [a1, a2, a3, a4, a5, a6, a7] = [P(-.75, -.26), P(-.75, .26), P(.05, .26), P(.05, -.26), P(.05, -.62), P(.05, .62), P(.8, 0)]; tri(b, ...a1, ...a2, ...a3, y, c); tri(b, ...a1, ...a3, ...a4, y, c); tri(b, ...a5, ...a6, ...a7, y, c); };
   for (const m of S.machines) for (const p of Sim.portsOf(m)) { if (p.out[0] < 0 || p.out[1] < 0 || p.out[0] >= GW || p.out[1] >= GH) continue; const v = SV[p.side], inb = p.dir === 'in', dx = inb ? -v[0] : v[0], dz = inb ? -v[1] : v[1], x = p.out[0] * CELL + 1 - v[0] * .1, z = p.out[1] * CELL + 1 - v[1] * .1;
     const isUsed = used.has(m.id + '|' + p.i), match = p.k === World.linkKind; let valid = !isUsed && match; if (conFrom) valid = valid && m.id !== conFrom.mid && (p.k === 'steam' || p.dir === 'in'); else valid = valid && (p.k === 'steam' || p.dir === 'out');
-    const isSel = conFrom && conFrom.mid === m.id && conFrom.port === p.i, hov = portHover && portHover.mid === m.id && portHover.port === p.i, s = hov ? 1.35 : valid || isSel ? 1.1 : .8;
+    const isSel = conFrom && conFrom.mid === m.id && conFrom.port === p.i, hov = portHover && portHover.mid === m.id && portHover.port === p.i, s = (hov ? 1.35 : valid || isSel ? 1.1 : .8) * 1.4;
     let c = KCOL[p.k] || 0xffffff; if (isUsed) c = 0x6b7480; else if (!match) c = (new T.Color(c).multiplyScalar(.55)).getHex(); if (isSel) c = 0xffffff;
     arrow(gb, x, z, dx, dz, s * 1.18, .14, hov || isSel ? 0xffffff : 0x1b2229); arrow(gb, x, z, dx, dz, s, .16, c); portList.push({ mid: m.id, port: p.i, k: p.k, dir: p.dir, used: isUsed, valid, x, z, cell: p.cell, out: p.out }); }
+  if (World.linkKind === 'steam' && Sim.steamStarts) { const sq = (cc, c) => { const x = cc[0] * CELL + 1, z = cc[1] * CELL + 1, q = (r, y, cl) => { tri(gb, x - r, z - r, x + r, z - r, x + r, z + r, y, cl); tri(gb, x - r, z - r, x + r, z + r, x - r, z + r, y, cl); }; q(.5, .15, 0x1b2229); q(.38, .17, c); };
+    [[conFrom && conFrom.mid, 0xffffff], [World._hm && (!conFrom || World._hm !== conFrom.mid) ? World._hm : null, 0xff4d6d]].forEach(([id, c]) => { const m = id && S.machines.find(x => x.id === id); if (m) Sim.steamStarts(S, m).forEach(cc => sq(cc, c)); }); }
   portMesh.geometry.dispose(); portMesh.geometry = gb.p.length ? gb.build() : new T.BufferGeometry();
 }
 function portAt(wx, wz) { let best = null, bd = 2.3; for (const p of portList) { const d = Math.hypot(p.x - wx, p.z - wz); if (d < bd) { bd = d; best = p; } } return best; }
@@ -411,6 +451,7 @@ function pickMachine(cx, cy) {
 function hover(cx, cy) {
   const g = ground(cx, cy); if (!g) return; World.hoverPt = g;
   if (World.mode === 'build') World.ghost.cell = g;
+  else if (World.mode === 'connect' && World.linkKind === 'steam') { const mid = machineAtCell(Math.floor(g[0] / CELL), Math.floor(g[1] / CELL)) || (portAt(g[0], g[1]) || {}).mid || null; if (mid !== World._hm) { World._hm = mid; World._portDirty = true; if (conFrom && mid && mid !== conFrom.mid) setPreview(World.routeSteam(conFrom.mid, mid), KCOL.steam); else setPreview(null); } }
   else if (World.mode === 'connect') { const p = portAt(g[0], g[1]), k = p ? p.mid + '|' + p.port : ''; if ((portHover ? portHover.mid + '|' + portHover.port : '') !== k) { portHover = p; World._portDirty = true; if (conFrom && p && p.valid) { const path = World.route(conFrom.mid, conFrom.port, p.mid, p.port); setPreview(path, KCOL[World.linkKind]); } else setPreview(null); } }
   else if (World.mode === 'remove') { const cx2 = Math.floor(g[0] / CELL), cz2 = Math.floor(g[1] / CELL), l = cellLink.get(ckey(cx2, cz2)); if (l) setHi(cx2, cz2, 1, 1, 0xff4444); else { const mid = machineAtCell(cx2, cz2); const m = mid && S.machines.find(x => x.id === mid); if (m) { const f = footprint(m); setHi(m.gx, m.gz, f.w, f.d, 0xff4444); } else setHi(null); } }
 }
@@ -418,6 +459,7 @@ function tap(cx, cy) {
   if (!S) return; const g = ground(cx, cy);
   if (World.mode === 'view') { const id = pickMachine(cx, cy); World.select(id, true); }
   else if (World.mode === 'build') { if (!g || !World.buildType) return; World.ghost.cell = g; updateGhost(); const gh = World.ghost; if (!gh.ok) { opts.onToast && opts.onToast(!gh.visible ? 'Nicht möglich' : 'Hier ist kein Platz'); return; } const r = opts.onPlace && opts.onPlace(gh.type, gh.gx, gh.gz, gh.rot); if (r && !r.ok) opts.onToast && opts.onToast(r.why || 'Nicht möglich'); }
+  else if (World.mode === 'connect' && World.linkKind === 'steam') tapSteam(cx, cy, g);
   else if (World.mode === 'connect') { if (!g) return; rebuildPorts(); const p = portAt(g[0], g[1]);
     if (!p) { if (conFrom) { conFrom = null; setPreview(null); World._portDirty = true; opts.onToast && opts.onToast('Verbindung abgebrochen'); } return; }
     if (!conFrom) { if (p.used) { opts.onToast && opts.onToast('Dieser Anschluss ist schon belegt'); return; } if (p.k !== World.linkKind) { opts.onToast && opts.onToast('Das ist ein Anschluss für ' + ({ belt: 'Band', pipe: 'Rohr', plate: 'Rollenbahn', steam: 'Dampfrohr' }[p.k]) + ' – oben die Art wechseln'); return; } if (p.k !== 'steam' && p.dir !== 'out') { opts.onToast && opts.onToast('Zuerst einen Ausgang (Pfeil nach außen) antippen'); return; }
@@ -428,6 +470,15 @@ function tap(cx, cy) {
     setPreview(path, KCOL[World.linkKind]); const from = conFrom; World.lastPath = path; const r = opts.onConnect && opts.onConnect(World.linkKind, path, from.mid, p.mid);
     if (r && !r.ok) { opts.onToast && opts.onToast(r.why || 'Nicht möglich'); } else { conFrom = null; World._portDirty = true; World._prevT = .8; } }
   else if (World.mode === 'remove') { if (!g) return; const cx2 = Math.floor(g[0] / CELL), cz2 = Math.floor(g[1] / CELL), l = cellLink.get(ckey(cx2, cz2)); if (l) { opts.onAction && opts.onAction(l, 'unlink'); return; } const mid = pickMachine(cx, cy); if (mid) opts.onRemove && opts.onRemove(mid); }
+}
+function tapSteam(cx, cy, g) {
+  const T_ = opts.onToast || (() => {}); let mid = null; if (g) { rebuildPorts(); const p = portAt(g[0], g[1]); if (p) mid = p.mid; } if (!mid) mid = pickMachine(cx, cy);
+  if (!mid) { if (conFrom) { conFrom = null; setPreview(null); World._portDirty = true; T_('Verbindung abgebrochen'); } return; } const m = S.machines.find(x => x.id === mid);
+  if (!conFrom) { if (!Sim.steamStarts(S, m).length) { T_('Diese Anlage hat keinen freien Dampfanschluss'); return; } conFrom = { mid }; World._portDirty = true; T_('Dampf: erste Anlage gewählt – jetzt die zweite Anlage antippen'); return; }
+  if (conFrom.mid === mid) { conFrom = null; setPreview(null); World._portDirty = true; return; }
+  const path = World.routeSteam(conFrom.mid, mid); if (!path) { T_('Kein freier Weg (Dampfanschluss zugebaut?)'); setPreview(null); return; }
+  setPreview(path, KCOL.steam); World.lastPath = path; const from = conFrom, r = opts.onConnect && opts.onConnect('steam', path, from.mid, mid);
+  if (r && !r.ok) T_(r.why || 'Nicht möglich'); else { conFrom = null; World._portDirty = true; World._prevT = .8; }
 }
 function bindInput() {
   const pts = new Map(); let moved = 0, pinch = 0, ang = 0, mid = null, downBtn = 0, multi = false;
