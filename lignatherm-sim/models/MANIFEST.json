@@ -369,7 +369,7 @@
      0.0,
      -0.0
     ],
-    "pitch": 0.7
+    "pitch": 0.675
    },
    {
     "name": "ram",
@@ -458,7 +458,7 @@
      0.0,
      -0.0
     ],
-    "pitch": 0.5
+    "pitch": 0.52
    },
    {
     "name": "cutterS-2",
@@ -502,7 +502,7 @@
    }
   ],
   "desc": "Profilieranlage Nut & Feder: Kettenbahn, Fräsaggregate, Absaugung",
-  "tris": 3748,
+  "tris": 3736,
   "materials": 11
  },
  "packer": {
@@ -648,5 +648,77 @@
   "desc": "Hackschnitzel-Mulde (Front -Y)",
   "tris": 4848,
   "materials": 10
+ },
+ "truck_fuel": {
+  "file": "truck_fuel.glb",
+  "height": 3.0,
+  "length": 6.8,
+  "parts": [],
+  "desc": "Rundholz-/Brennstoff-LKW",
+  "tris": 2528,
+  "materials": 9
+ },
+ "truck_out": {
+  "file": "truck_out.glb",
+  "height": 3.1,
+  "length": 6.8,
+  "parts": [],
+  "desc": "Kofferauflieger für Fertigware",
+  "tris": 3568,
+  "materials": 9
+ },
+ "worker": {
+  "file": "worker.glb",
+  "height": 2.0,
+  "length": 0.5,
+  "parts": [
+   {
+    "name": "legL",
+    "anim": "swing",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "deg": 28,
+    "period": 1.0
+   },
+   {
+    "name": "armL",
+    "anim": "swing",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "deg": 25,
+    "period": 1.0
+   },
+   {
+    "name": "legR",
+    "anim": "swing",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "deg": 28,
+    "period": 1.0
+   },
+   {
+    "name": "armR",
+    "anim": "swing",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "deg": 25,
+    "period": 1.0
+   }
+  ],
+  "desc": "Mitarbeiter, Helm+Weste, Nodes legL legR armL armR",
+  "tris": 824,
+  "materials": 7
  }
 }
