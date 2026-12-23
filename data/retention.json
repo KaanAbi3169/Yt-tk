@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "videos": [
     {
       "yt_id": "lduGxFDmlIQ",
@@ -132,16 +132,6 @@
       "avg_pct": 136.4
     },
     {
-      "yt_id": "hPe3UuBCZ6Y",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 37,
-      "avg_s": 42.0,
-      "avg_pct": 68.0
-    },
-    {
       "yt_id": "9mh8mQ_esDo",
       "id": "–",
       "format": "–",
@@ -192,14 +182,14 @@
       "avg_pct": 37.3
     },
     {
-      "yt_id": "uX5CWBsnF20",
+      "yt_id": "hPe3UuBCZ6Y",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 18,
-      "avg_s": 24.0,
-      "avg_pct": 59.6
+      "views": 23,
+      "avg_s": 35.0,
+      "avg_pct": 58.1
     },
     {
       "yt_id": "6vsrPS2q0z4",
@@ -272,16 +262,6 @@
       "avg_pct": 40.1
     },
     {
-      "yt_id": "LbDLZw0tG70",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 5,
-      "avg_s": 7.0,
-      "avg_pct": 19.1
-    },
-    {
       "yt_id": "Xs6T7Z0GDcQ",
       "id": "–",
       "format": "–",
@@ -292,14 +272,14 @@
       "avg_pct": 4.1
     },
     {
-      "yt_id": "vX09wkjSaL8",
+      "yt_id": "LbDLZw0tG70",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 5,
-      "avg_s": 4.0,
-      "avg_pct": 15.0
+      "views": 3,
+      "avg_s": 7.0,
+      "avg_pct": 19.1
     },
     {
       "yt_id": "vt7UasBfnQc",
@@ -310,6 +290,16 @@
       "views": 3,
       "avg_s": 356.0,
       "avg_pct": 50.0
+    },
+    {
+      "yt_id": "vX09wkjSaL8",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 2,
+      "avg_s": 4.0,
+      "avg_pct": 14.7
     },
     {
       "yt_id": "wZ9Cx01OoTw",
@@ -350,16 +340,6 @@
       "views": 1,
       "avg_s": 5.0,
       "avg_pct": 8.2
-    },
-    {
-      "yt_id": "BibnA5CKqjE",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 1,
-      "avg_s": 0.0,
-      "avg_pct": 0.0
     },
     {
       "yt_id": "Xq0z4czxIjI",
