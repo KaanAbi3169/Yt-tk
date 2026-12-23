@@ -30,6 +30,9 @@ const TYPES = {
   control: { name: 'Leitwarte', w: 2, d: 2, cost: 10000000, power: 20, steam: 0, staff: 1, cycle: 1, startT: 3, cap: 0, ports: [], sp: {}, spLimits: {}, wear: 0.0 },
   canteen: { name: 'Sozialgebäude', w: 2, d: 2, cost: 5000000, power: 10, steam: 0, staff: 0, cycle: 1, startT: 1, cap: 0, ports: [], sp: {}, spLimits: {}, wear: 0.0 }
 };
+/* Footprints und Anschlüsse stammen aus den Blender-Modellen (models/MANIFEST.json) */
+const MODEL = {"fuel_in":[3,3,[["belt",1,0,"N","out"]]],"chip_in":[3,3,[["belt",1,0,"N","out"]]],"silo":[2,2,[["belt",1,0,"N","in"],["belt",0,1,"S","out"]]],"boiler":[4,3,[["belt",0,1,"W","in"],["steam",3,1,"E","out"]]],"refiner":[4,3,[["belt",0,1,"W","in"],["steam",2,0,"N","in"],["pipe",3,1,"E","out"]]],"dryer":[3,3,[["pipe",0,1,"W","in"],["steam",1,0,"N","in"],["pipe",2,1,"E","out"]]],"glue":[2,3,[["pipe",0,1,"W","in"],["pipe",1,1,"E","out"]]],"former":[4,3,[["pipe",0,1,"W","in"],["belt",3,1,"E","out"]]],"press":[5,3,[["belt",0,1,"W","in"],["steam",2,0,"N","in"],["plate",4,1,"E","out"]]],"saw":[3,3,[["plate",0,1,"W","in"],["plate",2,1,"E","out"]]],"profiler":[4,3,[["plate",0,1,"W","in"],["plate",3,1,"E","out"]]],"packer":[3,3,[["plate",0,1,"W","in"],["plate",2,1,"E","out"]]],"warehouse":[5,4,[["plate",0,1,"W","in"]]],"filter":[3,3,[["pipe",0,1,"W","in"]]],"lab":[3,2,[]],"control":[4,3,[]],"canteen":[3,2,[]]};
+for (const k in MODEL) { const t = TYPES[k]; t.w = MODEL[k][0]; t.d = MODEL[k][1]; t.ports = MODEL[k][2].map(p => P(p[0], p[1], p[2], p[3], p[4])); }
 const ALWAYS_ON = { silo: 1, warehouse: 1, filter: 1, lab: 1, control: 1, canteen: 1 };   // laufen ohne Start-Befehl
 const ROLES = { operator: { name: 'Bediener', wage: 20000 }, mech: { name: 'Instandhalter', wage: 24000 }, lab: { name: 'Laborant', wage: 26000 }, driver: { name: 'Fahrer', wage: 17000 } };
 const PRICE_PACK = 120000, PRICE_CHIP = 1200, PRICE_FUEL = 600, KWH = 18;      // Cent
@@ -89,15 +92,25 @@ function remove(S, id) {
   S.staff.forEach(s => { if (s.assigned === id) s.assigned = null; });
   S.machines.splice(S.machines.indexOf(m), 1); earn(S, Math.floor(t.cost / 2), 'refund'); return { ok: true };
 }
+function steamNet(S, id) {            // alle Anlagen, die über Dampfrohre mit id zusammenhängen
+  const set = new Set([id]); let ch = true; while (ch) { ch = false; for (const l of S.links) if (l.kind === 'steam' && (set.has(l.from) !== set.has(l.to))) { set.add(l.from); set.add(l.to); ch = true; } } return set;
+}
+function steamStarts(S, m) {          // freie Zellen, an denen ein Dampfrohr dieser Anlage beginnen/enden darf
+  const occ = occupancy(S), net = steamNet(S, m.id), res = new Map(), add = (x, z) => { if (x >= 0 && z >= 0 && x < GW && z < GH && !occ.has(key(x, z))) res.set(key(x, z), [x, z]); };
+  portsOf(m).filter(p => p.k === 'steam').forEach(p => add(p.out[0], p.out[1]));
+  for (const l of S.links) if (l.kind === 'steam' && (net.has(l.from) || net.has(l.to))) for (const c of l.path) for (const v of Object.values(SV)) add(c[0] + v[0], c[1] + v[1]);
+  return Array.from(res.values());
+}
 function connect(S, kind, path, fromId, toId) {
   const a = byId(S.machines, fromId), b = byId(S.machines, toId); if (!a || !b || a === b) return { ok: false, why: 'Anlagen fehlen' };
   if (!LINKCOST[kind]) return { ok: false, why: 'Unbekannte Verbindung' };
   if (!Array.isArray(path) || !path.length || path.length > 200) return { ok: false, why: 'Kein Weg' };
   const used = new Set(S.links.filter(l => l.from === fromId || l.to === fromId || l.to === toId || l.from === toId).map(l => l.fromPort + '|' + l.from).concat(S.links.filter(l => l.from === fromId || l.to === fromId || l.to === toId || l.from === toId).map(l => l.toPort + '|' + l.to)));
   const portsA = portsOf(a).filter(p => p.k === kind && (kind === 'steam' || p.dir === 'out')), portsB = portsOf(b).filter(p => p.k === kind && (kind === 'steam' || p.dir === 'in'));
+  const steam = kind === 'steam';
   const first = path[0], last = path[path.length - 1];
-  const pa = portsA.find(p => p.out[0] === first[0] && p.out[1] === first[1] && !used.has(p.i + '|' + a.id)); if (!pa) return { ok: false, why: 'Am Start passt kein freier Ausgang' };
-  const pb = portsB.find(p => p.out[0] === last[0] && p.out[1] === last[1] && !used.has(p.i + '|' + b.id)); if (!pb) return { ok: false, why: 'Am Ziel passt kein freier Eingang' };
+  let pa, pb; if (steam) { if (!steamStarts(S, a).some(c => c[0] === first[0] && c[1] === first[1])) return { ok: false, why: 'Am Start ist kein Dampfanschluss' }; pa = portsA[0] || { i: 0 }; } else { pa = portsA.find(p => p.out[0] === first[0] && p.out[1] === first[1] && !used.has(p.i + '|' + a.id)); if (!pa) return { ok: false, why: 'Am Start passt kein freier Ausgang' }; }
+  if (steam) { if (!steamStarts(S, b).some(c => c[0] === last[0] && c[1] === last[1])) return { ok: false, why: 'Am Ziel ist kein Dampfanschluss' }; pb = portsB[0] || { i: 0 }; } else { pb = portsB.find(p => p.out[0] === last[0] && p.out[1] === last[1] && !used.has(p.i + '|' + b.id)); if (!pb) return { ok: false, why: 'Am Ziel passt kein freier Eingang' }; }
   if (kind !== 'steam') { const ta = TYPES[a.type], tb = TYPES[b.type]; if (!ta.out || ta.out !== tb.in) return { ok: false, why: 'Stoff passt nicht (' + (ta.out ? STNAME[ta.out] : '–') + ' → ' + (tb.in ? STNAME[tb.in] : '–') + ')' }; if (KIND_OF[ta.out] !== kind) return { ok: false, why: STNAME[ta.out] + ' braucht ' + ({ belt: 'ein Band', pipe: 'eine Rohrleitung', plate: 'eine Rollenbahn' })[KIND_OF[ta.out]] }; }
   const occ = occupancy(S), seen = new Set();
   for (let i = 0; i < path.length; i++) {
@@ -328,6 +341,6 @@ function deserialize(txt) {
   try { const i = txt.indexOf(':'); if (i < 1) return null; const j = txt.slice(i + 1); if (fnv(j) !== txt.slice(0, i)) return null; const S = JSON.parse(j); if (S.v !== 1 || !Array.isArray(S.machines) || !Array.isArray(S.links) || !Number.isInteger(S.m0) || S.m0 < 0) return null; S.ev = []; if (audit(S).length) return null; return S; } catch (e) { return null; }
 }
 
-root.Sim = { DT, GW, GH, DAY, START_MONEY, TYPES, ROLES, ST, STNAME, KIND_OF, LINKCOST, LINKV, PRICE_PACK, newGame, step, advance, place, remove, connect, disconnect, hire, fire, assign, command, setSp, acceptOrder, labTest, audit, serialize, deserialize, portsOf, dims, occupancy, manned, controlManned, qPenalty, stockOut, countStuff };
+root.Sim = { DT, GW, GH, DAY, START_MONEY, TYPES, ROLES, ST, STNAME, KIND_OF, LINKCOST, LINKV, PRICE_PACK, newGame, step, advance, place, remove, connect, disconnect, hire, fire, assign, command, setSp, acceptOrder, labTest, audit, serialize, deserialize, portsOf, dims, occupancy, steamStarts, manned, controlManned, qPenalty, stockOut, countStuff };
 if (typeof module !== 'undefined') module.exports = root.Sim;
 })(typeof window !== 'undefined' ? window : globalThis);

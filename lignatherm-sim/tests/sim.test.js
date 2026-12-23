@@ -1,38 +1,14 @@
 'use strict';
 const Sim = require('../src/sim.js'); let fails = 0;
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
-// Hilfsfunktion: Weg zwischen zwei Ports per Breitensuche
-function route(S, a, pa, b, pb) {
-  const A = Sim.portsOf(a)[pa], B = Sim.portsOf(b)[pb]; if (!A || !B) return null; const occ = Sim.occupancy(S), key = (x, z) => z * Sim.GW + x;
-  const free = (x, z) => x >= 0 && z >= 0 && x < Sim.GW && z < Sim.GH && !occ.has(key(x, z));
-  const s = A.out, t = B.out; if (!free(...s) || !free(...t)) return null;
-  const prev = new Map([[key(...s), null]]), q = [s];
-  while (q.length) { const c = q.shift(); if (c[0] === t[0] && c[1] === t[1]) { const p = []; let k = key(...c); while (k !== null) { p.unshift([k % Sim.GW, Math.floor(k / Sim.GW)]); k = prev.get(k); } return p; }
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c[0] + dx, z = c[1] + dz, k = key(x, z); if (free(x, z) && !prev.has(k)) { prev.set(k, key(...c)); q.push([x, z]); } } }
-  return null;
-}
-function link(S, kind, a, pa, b, pb) { const p = route(S, a, pa, b, pb); if (!p) return { ok: false, why: 'kein Weg' }; return Sim.connect(S, kind, p, a.id, b.id); }
-function build() {
-  const S = Sim.newGame(7); S.money = S.m0 = 2e10; const P = (t, x, z, r) => { const r2 = Sim.place(S, t, x, z, r || 0); if (!r2.ok) throw new Error(t + ': ' + r2.why); return S.machines.find(m => m.id === r2.id); };
-  const m = {}; m.fuel = P('fuel_in', 0, 0); m.boiler = P('boiler', 6, 0); m.chip = P('chip_in', 0, 8); m.refiner = P('refiner', 8, 8); m.dryer = P('dryer', 14, 8); m.glue = P('glue', 20, 8); m.former = P('former', 24, 8); m.press = P('press', 30, 8);
-  m.saw = P('saw', 30, 14); m.prof = P('profiler', 26, 14); m.pack = P('packer', 22, 14); m.wh = P('warehouse', 16, 14); P('control', 40, 2); P('lab', 40, 6); P('canteen', 40, 10); P('filter', 40, 14);
-  return { S, m };
-}
-{ const { S, m } = build(); const L = [];
-  L.push(link(S, 'belt', m.fuel, 0, m.boiler, 0), link(S, 'belt', m.chip, 0, m.refiner, 0), link(S, 'pipe', m.refiner, 3, m.dryer, 0), link(S, 'pipe', m.dryer, 3, m.glue, 0), link(S, 'pipe', m.glue, 1, m.former, 0), link(S, 'belt', m.former, 1, m.press, 0), link(S, 'plate', m.press, 3, m.saw, 0), link(S, 'plate', m.saw, 1, m.prof, 0), link(S, 'plate', m.prof, 1, m.pack, 0), link(S, 'plate', m.pack, 1, m.wh, 0));
-  ok(L.every(x => x.ok), 'Linie verbindbar ' + JSON.stringify(L.filter(x => !x.ok)));
-  const st = link(S, 'steam', m.boiler, 1, m.refiner, 1); ok(st.ok, 'Dampf Kessel→Refiner ' + (st.why || '')); const st2 = link(S, 'steam', m.refiner, 2, m.dryer, 1); ok(st2.ok, 'Dampf Refiner→Trockner ' + (st2.why || '')); const st3 = link(S, 'steam', m.dryer, 2, m.press, 1); ok(st3.ok, 'Dampf Trockner→Presse ' + (st3.why || ''));
-  ok(Sim.audit(S).length === 0, 'Bilanz nach dem Bauen');
-  ok(!Sim.command(S, m.press.id, 'start').ok, 'Start ohne Leitwarte/Personal wird abgelehnt');
-  const ctl = S.machines.find(x => x.type === 'control'), lab = S.machines.find(x => x.type === 'lab');
-  const ops = []; for (let i = 0; i < 14; i++) ops.push(Sim.hire(S, 'operator').id); const mech = Sim.hire(S, 'mech').id, lt = Sim.hire(S, 'lab').id; Sim.assign(S, lt, lab.id);
-  Sim.assign(S, ops.pop(), ctl.id); [m.boiler, m.refiner, m.dryer, m.glue, m.former, m.saw, m.prof, m.pack].forEach(x => Sim.assign(S, ops.pop(), x.id)); Sim.assign(S, ops.pop(), m.press.id); Sim.assign(S, ops.pop(), m.press.id);
-  for (const x of [m.fuel, m.chip, m.boiler, m.refiner, m.dryer, m.glue, m.former, m.press, m.saw, m.prof, m.pack]) { const r = Sim.command(S, x.id, 'start'); if (!r.ok) console.log('start', x.type, r.why); }
-  let bad = 0, t = 0; const money0 = S.money; for (let i = 0; i < 3600 * 10; i++) { Sim.step(S); if (i % 200 === 0) { const a = Sim.audit(S); if (a.length) { bad++; if (bad < 3) console.log(a); } } }
+const { route, factory } = require('./factory.js');
+{ const { S, m } = factory({ run: true }); const money0 = S.money;
+  ok(Sim.audit(S).length === 0, 'Bilanz nach dem Bauen'); ok(S.links.length === 13, 'Linie vollständig verbunden (' + S.links.length + ' Verbindungen)');
+  { const S0 = factory({ run: false }); ok(!Sim.command(S0.S, S0.m.press.id, 'start').ok, 'Start ohne Leitwarte/Personal wird abgelehnt'); }
+  let bad = 0; for (let i = 0; i < 36000; i++) { Sim.step(S); if (i % 200 === 0) { const a = Sim.audit(S); if (a.length) { bad++; if (bad < 3) console.log(a); } } }
   ok(bad === 0, 'Bilanz hält über 1 h Spielzeit');
-  ok(S.stats.packs > 0, 'Paletten im Lager: ' + S.stats.packs + ' (Status Presse ' + m.press.state + ', Kessel ' + m.boiler.state + ', Refiner ' + m.refiner.state + ')');
+  ok(S.stats.packs > 100, 'Paletten im Lager: ' + S.stats.packs + ' (Presse ' + m.press.state + ', Kessel ' + m.boiler.state + ', Refiner ' + m.refiner.state + ')');
   ok(S.stats.sold > 0 || S.stock.n > 0, 'Verkauf/Lager ' + S.stats.sold + '/' + S.stock.n);
-  console.log('Geld', (S.money / 100) | 0, 'Start', (money0 / 100) | 0, 'Störungen', S.stats.faults, 'Alarme', S.alarms.length, 'Qualität Charge', (S.batches[0] || {}).q);
   const s = Sim.serialize(S), S2 = Sim.deserialize(s); ok(!!S2 && Sim.audit(S2).length === 0, 'Speichern/Laden');
   ok(Sim.deserialize(s.replace('"money":', '"money":9')) === null, 'Manipulierter Spielstand abgelehnt');
 }
