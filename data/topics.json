@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -127,17 +127,8 @@
       "avg": 140
     }
   ],
-  "open": 57,
+  "open": 50,
   "items": [
-    {
-      "title": "Thüringen",
-      "signal": "Wikipedia-Aufrufe 8351 gestern, Faktor 7.2 gegen Schnitt 1153",
-      "kind": "steigend",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "gut"
-    },
     {
       "title": "Teil 2 zu: Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrpla",
       "signal": "eigener Bestwert 1080 Aufrufe (N020)",
@@ -173,105 +164,6 @@
       "status": "candidate",
       "source": "eigene-zahlen",
       "fit": "gut"
-    },
-    {
-      "title": "Alternative für Deutschland",
-      "signal": "Wikipedia-Aufrufe 16003 gestern, Faktor 13.2 gegen Schnitt 1210",
-      "kind": "steigend",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Niedersachsen",
-      "signal": "Wikipedia-Aufrufe 5301 gestern, Faktor 4.2 gegen Schnitt 1262",
-      "kind": "steigend",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Bayern",
-      "signal": "Wikipedia-Aufrufe 5809 gestern, Faktor 3.7 gegen Schnitt 1554",
-      "kind": "steigend",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Kabinett Siegmund",
-      "signal": "neu in den Top 1000 mit 111790 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Tangermünde",
-      "signal": "neu in den Top 1000 mit 23036 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Ministerpräsident des Landes Sachsen-Anhalt",
-      "signal": "neu in den Top 1000 mit 21173 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Die Prinzen",
-      "signal": "neu in den Top 1000 mit 18848 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Ministerpräsident",
-      "signal": "neu in den Top 1000 mit 11819 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Landesregierung von Sachsen-Anhalt",
-      "signal": "neu in den Top 1000 mit 11699 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Wriezen",
-      "signal": "neu in den Top 1000 mit 10761 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Kabinett Schulze",
-      "signal": "neu in den Top 1000 mit 10495 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-09",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
     },
     {
       "title": "Handball-Europameisterschaft der Frauen 2026",
@@ -602,6 +494,51 @@
       "signal": "neu in den Top 1000 mit 18113 Aufrufen",
       "kind": "neu",
       "added": "2026-12-23",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Cholera",
+      "signal": "Wikipedia-Aufrufe 49279 gestern, Faktor 9.4 gegen Schnitt 5234",
+      "kind": "steigend",
+      "added": "2026-12-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Charité",
+      "signal": "Wikipedia-Aufrufe 9242 gestern, Faktor 5.5 gegen Schnitt 1686",
+      "kind": "steigend",
+      "added": "2026-12-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "St. Anton am Arlberg",
+      "signal": "neu in den Top 1000 mit 14524 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "American-Airlines-Flug 63",
+      "signal": "neu in den Top 1000 mit 12498 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Sissinghurst Castle",
+      "signal": "neu in den Top 1000 mit 10779 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-24",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
