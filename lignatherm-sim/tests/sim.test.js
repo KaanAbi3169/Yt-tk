@@ -12,6 +12,9 @@ const { route, factory } = require('./factory.js');
   const s = Sim.serialize(S), S2 = Sim.deserialize(s); ok(!!S2 && Sim.audit(S2).length === 0, 'Speichern/Laden');
   ok(Sim.deserialize(s.replace('"money":', '"money":9')) === null, 'Manipulierter Spielstand abgelehnt');
 }
+{ // Filterpflicht: ohne Filter Bußgeld, mit Filter keins
+  const A = factory({ run: true }); const noF = A.S.machines.find(m => m.type === 'filter'); Sim.remove(A.S, noF.id); Sim.advance(A.S, 600); ok(A.S.stats.fines > 0 && A.S.dustMiss > 0, 'ohne Filter: Bußgeld (' + Math.round(A.S.stats.fines / 100) + ' €)');
+  const B = factory({ run: true }); Sim.advance(B.S, 600); ok(!B.S.stats.fines, 'mit Filter: kein Bußgeld'); ok(Sim.audit(A.S).length + Sim.audit(B.S).length === 0, 'Bilanz mit Bußgeld'); }
 { const S = Sim.newGame(1); ok(!Sim.place(S, 'refiner', 1000, 0, 0).ok, 'außerhalb abgelehnt'); S.money = 100; ok(!Sim.place(S, 'press', 0, 0, 0).ok && S.money === 100, 'zu wenig Geld ändert nichts'); }
 { // Fuzz
   let n = 0; for (let seed = 1; seed <= 300; seed++) { const S = Sim.newGame(seed); let r = seed; const rn = () => (r = (r * 1664525 + 1013904223) >>> 0) / 4294967296;

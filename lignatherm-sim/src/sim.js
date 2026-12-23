@@ -66,7 +66,7 @@ function newGame(seed) {
   const S = { v: 1, rng: (seed >>> 0) || 1, t: 0, acc: 0, nextId: 1, money: START_MONEY, m0: START_MONEY, earned: 0, spent: 0,
     machines: [], links: [], staff: [], batches: [], orders: [], alarms: [], ev: [],
     led: {}, stock: { n: 0, lots: [] }, ctl: { autoLab: true, speed: 1 }, eAcc: 0, wAcc: 0, oT: 20, steamNets: 0,
-    stats: { bought: 0, sold: 0, packs: 0, scrap: 0, complaints: 0, faults: 0, energy: 0, wages: 0, late: 0 }, goals: {} };
+    stats: { bought: 0, sold: 0, packs: 0, scrap: 0, complaints: 0, fines: 0, faults: 0, energy: 0, wages: 0, late: 0 }, goals: {} };
   ST.forEach(s => { S.led[s] = { made: 0, used: 0 }; });
   return S;
 }
@@ -229,7 +229,7 @@ function stepMachines(S) {
     if (haveIn < 1) { m.state = 'starved'; kw += t.power * 0.25; continue; }
     if (m.out >= t.cap) { m.state = 'blocked'; kw += t.power * 0.25; continue; }
     m.state = 'run'; kw += t.power * (0.5 + 0.5 * (m.sp.rate / 100));
-    const skill = Math.min(1.2, 0.85 + 0.1 * (S.staff.filter(s => s.assigned === m.id).reduce((a, s) => a + s.skill, 0) / Math.max(1, t.staff)));
+    const crew = S.staff.filter(s => s.assigned === m.id), mood = crew.length ? crew.reduce((a, s) => a + s.mood, 0) / crew.length : 1, skill = Math.min(1.2, 0.85 + 0.1 * (crew.reduce((a, s) => a + s.skill, 0) / Math.max(1, t.staff))) * (0.8 + 0.2 * mood);
     const eff = (m.sp.rate / 100) * (t.steam ? m.steamF : 1) * skill * (1 - m.wear * 0.4) * (0.8 + 0.2 * m.level);
     m.prog += DT * eff / t.cycle;
     if (m.prog >= 1) {
@@ -239,6 +239,9 @@ function stepMachines(S) {
       if (m.type === 'press') { S.pressN = (S.pressN || 0) + 1; }
     }
   }
+  // Staubgrenzwert: je 5 staubende Anlagen wird ein laufender Gewebefilter benötigt, sonst Bußgeld
+  const dusty = S.machines.filter(m => ['refiner', 'dryer', 'press', 'saw', 'profiler'].includes(m.type) && m.state === 'run').length, filters = S.machines.filter(m => m.type === 'filter' && m.state === 'run').length, miss = Math.max(0, Math.ceil(dusty / 5) - filters);
+  S.dustMiss = miss; if (miss) { S.fineAcc = (S.fineAcc || 0) + miss * 2500000 / 3600 * DT; if (S.fineAcc >= 1) { const c = Math.floor(S.fineAcc); S.fineAcc -= c; S.stats.fines = (S.stats.fines || 0) + spendUpTo(S, c); } alarm(S, 2, 'Staubgrenzwert überschritten – Gewebefilter fehlt (Bußgeld)'); }
   const price = KWH * (0.8 + 0.4 * (0.5 + 0.5 * Math.sin(S.t / 300)));
   S.eAcc += kw * DT / 3600 * price; if (S.eAcc >= 1) { const c = Math.floor(S.eAcc); S.eAcc -= c; S.stats.energy += spendUpTo(S, c); }
   S.kw = kw;

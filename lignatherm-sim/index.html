@@ -3914,7 +3914,7 @@ function newGame(seed) {
   const S = { v: 1, rng: (seed >>> 0) || 1, t: 0, acc: 0, nextId: 1, money: START_MONEY, m0: START_MONEY, earned: 0, spent: 0,
     machines: [], links: [], staff: [], batches: [], orders: [], alarms: [], ev: [],
     led: {}, stock: { n: 0, lots: [] }, ctl: { autoLab: true, speed: 1 }, eAcc: 0, wAcc: 0, oT: 20, steamNets: 0,
-    stats: { bought: 0, sold: 0, packs: 0, scrap: 0, complaints: 0, faults: 0, energy: 0, wages: 0, late: 0 }, goals: {} };
+    stats: { bought: 0, sold: 0, packs: 0, scrap: 0, complaints: 0, fines: 0, faults: 0, energy: 0, wages: 0, late: 0 }, goals: {} };
   ST.forEach(s => { S.led[s] = { made: 0, used: 0 }; });
   return S;
 }
@@ -4077,7 +4077,7 @@ function stepMachines(S) {
     if (haveIn < 1) { m.state = 'starved'; kw += t.power * 0.25; continue; }
     if (m.out >= t.cap) { m.state = 'blocked'; kw += t.power * 0.25; continue; }
     m.state = 'run'; kw += t.power * (0.5 + 0.5 * (m.sp.rate / 100));
-    const skill = Math.min(1.2, 0.85 + 0.1 * (S.staff.filter(s => s.assigned === m.id).reduce((a, s) => a + s.skill, 0) / Math.max(1, t.staff)));
+    const crew = S.staff.filter(s => s.assigned === m.id), mood = crew.length ? crew.reduce((a, s) => a + s.mood, 0) / crew.length : 1, skill = Math.min(1.2, 0.85 + 0.1 * (crew.reduce((a, s) => a + s.skill, 0) / Math.max(1, t.staff))) * (0.8 + 0.2 * mood);
     const eff = (m.sp.rate / 100) * (t.steam ? m.steamF : 1) * skill * (1 - m.wear * 0.4) * (0.8 + 0.2 * m.level);
     m.prog += DT * eff / t.cycle;
     if (m.prog >= 1) {
@@ -4087,6 +4087,9 @@ function stepMachines(S) {
       if (m.type === 'press') { S.pressN = (S.pressN || 0) + 1; }
     }
   }
+  // Staubgrenzwert: je 5 staubende Anlagen wird ein laufender Gewebefilter benötigt, sonst Bußgeld
+  const dusty = S.machines.filter(m => ['refiner', 'dryer', 'press', 'saw', 'profiler'].includes(m.type) && m.state === 'run').length, filters = S.machines.filter(m => m.type === 'filter' && m.state === 'run').length, miss = Math.max(0, Math.ceil(dusty / 5) - filters);
+  S.dustMiss = miss; if (miss) { S.fineAcc = (S.fineAcc || 0) + miss * 2500000 / 3600 * DT; if (S.fineAcc >= 1) { const c = Math.floor(S.fineAcc); S.fineAcc -= c; S.stats.fines = (S.stats.fines || 0) + spendUpTo(S, c); } alarm(S, 2, 'Staubgrenzwert überschritten – Gewebefilter fehlt (Bußgeld)'); }
   const price = KWH * (0.8 + 0.4 * (0.5 + 0.5 * Math.sin(S.t / 300)));
   S.eAcc += kw * DT / 3600 * price; if (S.eAcc >= 1) { const c = Math.floor(S.eAcc); S.eAcc -= c; S.stats.energy += spendUpTo(S, c); }
   S.kw = kw;
@@ -4192,6 +4195,37 @@ function deserialize(txt) {
 root.Sim = { DT, GW, GH, DAY, START_MONEY, TYPES, ROLES, ST, STNAME, KIND_OF, LINKCOST, LINKV, PRICE_PACK, newGame, step, advance, place, remove, connect, disconnect, hire, fire, assign, command, setSp, acceptOrder, labTest, audit, serialize, deserialize, portsOf, dims, occupancy, steamStarts, manned, controlManned, qPenalty, stockOut, countStuff };
 if (typeof module !== 'undefined') module.exports = root.Sim;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* Klänge: alles live mit WebAudio erzeugt (keine Dateien). Stumm-Schalter wird gespeichert. */
+(function (root) {
+'use strict';
+const Sfx = { on: true, ctx: null };
+try { Sfx.on = localStorage.getItem('lignatherm.sim.mute') !== '1'; } catch (e) {}
+function ac() {
+  if (!Sfx.ctx) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return null; try { Sfx.ctx = new A(); } catch (e) { return null; } }
+  if (Sfx.ctx.state === 'suspended') Sfx.ctx.resume().catch(() => {});
+  return Sfx.ctx;
+}
+let last = {};
+function tone(name, f0, f1, dur, type, vol, delay, minGap) {
+  if (!Sfx.on) return; const now = performance.now(); if (last[name] && now - last[name] < (minGap || 60)) return; last[name] = now;
+  const c = ac(); if (!c) return; const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .08, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
+}
+Sfx.coin = () => { tone('coin', 880, 1320, .12, 'triangle', .07, 0, 120); tone('coin2', 1320, 1760, .16, 'triangle', .05, .07, 120); };
+Sfx.buy = () => { tone('buy', 330, 660, .14, 'square', .045, 0, 80); tone('buy2', 660, 990, .16, 'square', .035, .08, 80); };
+Sfx.no = () => tone('no', 180, 120, .18, 'sawtooth', .05, 0, 150);
+Sfx.alarm = () => { tone('al', 520, 380, .22, 'sawtooth', .06, 0, 500); tone('al2', 520, 380, .22, 'sawtooth', .06, .28, 500); };
+Sfx.fix = () => { tone('fix', 440, 880, .12, 'triangle', .06, 0, 200); tone('fix2', 660, 1320, .16, 'triangle', .05, .1, 200); };
+Sfx.turbo = () => tone('tb', 200, 900, .5, 'sawtooth', .05, 0, 300);
+Sfx.horn = () => { tone('hn', 196, 0, .25, 'square', .03, 0, 2000); tone('hn2', 247, 0, .25, 'square', .025, 0, 2000); };
+Sfx.win = () => [523, 659, 784, 1046].forEach((f, i) => tone('w' + i, f, 0, .2, 'triangle', .06, i * .1, 50));
+Sfx.set = on => { Sfx.on = on; try { localStorage.setItem('lignatherm.sim.mute', on ? '0' : '1'); } catch (e) {} if (on) ac(); };
+['pointerdown', 'keydown'].forEach(e => document.addEventListener(e, () => { if (Sfx.on) ac(); }, { once: false, passive: true }));
+root.Sfx = Sfx;
+})(window);
 
 /* Lignatherm Werk-Simulation – 3D-Welt (Three.js r128): Raster, Bau-/Verbinden-/Abriss-Modus, Maschinen, Förderbild, Personal, LKW, Kamera.
    Liest nur den Spielzustand S – verändert ihn nie (Änderungen laufen über die Callbacks). Global: World */
@@ -5237,7 +5271,7 @@ let S = null, mode = 'view', buildType = null, linkKind = 'belt', speed = 1, sel
 function toast(t) { const d = document.createElement('div'); d.textContent = t; $('#toast').appendChild(d); setTimeout(() => d.remove(), 2600); }
 function load() { try { const t = localStorage.getItem(KEY); if (t) { const s = Sim.deserialize(t); if (s) return s; } } catch (e) {} return null; }
 function save() { try { localStorage.setItem(KEY, Sim.serialize(S)); } catch (e) {} }
-const R = r => { if (!r.ok && r.why) toast(r.why); return r; };
+const R = r => { if (!r.ok && r.why) { toast(r.why); window.Sfx && Sfx.no(); } return r; };
 
 /* ---- Ziele (geführter Einstieg) ---- */
 const has = t => S.machines.some(m => m.type === t), linked = (a, b, kind) => S.links.some(l => l.kind === kind && S.machines.find(m => m.id === l.from).type === a && S.machines.find(m => m.id === l.to).type === b);
@@ -5294,8 +5328,8 @@ const act = {
 
 /* ---- Menü ---- */
 function menu() {
-  const m = $('#menu'); m.hidden = false; m.innerHTML = '<div><h3 style="margin-top:0">Lignatherm Werk-Simulation</h3><div class="stat">Spielzeit ' + Math.floor(S.t / 60) + ' min · ' + S.machines.length + ' Anlagen · ' + S.staff.length + ' Mitarbeiter</div><button id="mC">Weiter spielen</button><button id="mN" style="background:#8a3b34">Neues Spiel (löscht den Stand)</button></div>';
-  $('#mC').onclick = () => { m.hidden = true; }; $('#mN').onclick = () => { if (confirm('Wirklich neu anfangen? Der Spielstand geht verloren.')) { S = Sim.newGame((Date.now() & 0xffffff) | 1); save(); World.setS(S); select(null); setMode('view'); m.hidden = true; goalUpdate(); } };
+  const m = $('#menu'); m.hidden = false; m.innerHTML = '<div><h3 style="margin-top:0">Lignatherm Werk-Simulation</h3><div class="stat">Spielzeit ' + Math.floor(S.t / 60) + ' min · ' + S.machines.length + ' Anlagen · ' + S.staff.length + ' Mitarbeiter</div><button id="mS">Ton: ' + (Sfx.on ? 'an' : 'aus') + '</button><button id="mC">Weiter spielen</button><button id="mN" style="background:#8a3b34">Neues Spiel (löscht den Stand)</button></div>';
+  $('#mS').onclick = () => { Sfx.set(!Sfx.on); menu(); }; $('#mC').onclick = () => { m.hidden = true; }; $('#mN').onclick = () => { if (confirm('Wirklich neu anfangen? Der Spielstand geht verloren.')) { S = Sim.newGame((Date.now() & 0xffffff) | 1); save(); World.setS(S); select(null); setMode('view'); m.hidden = true; goalUpdate(); } };
 }
 
 /* ---- Start ---- */
@@ -5303,8 +5337,8 @@ function boot() {
   S = load() || Sim.newGame(12345);
   World.init($('#world'), { Sim, S,
     onSelect: id => select(id),
-    onPlace: (t, gx, gz, rot) => Sim.place(S, t, gx, gz, rot),
-    onConnect: (kind, path, a, b) => Sim.connect(S, kind, path, a, b),
+    onPlace: (t, gx, gz, rot) => { const r = Sim.place(S, t, gx, gz, rot); window.Sfx && (r.ok ? Sfx.buy() : Sfx.no()); return r; },
+    onConnect: (kind, path, a, b) => { const r = Sim.connect(S, kind, path, a, b); window.Sfx && (r.ok ? Sfx.buy() : Sfx.no()); return r; },
     onRemove: id => Sim.remove(S, id),
     onToast: toast,
     onAction: (id, cmd) => { if (cmd === 'unlink') R(Sim.disconnect(S, id)); else R(Sim.command(S, id, cmd)); } });
@@ -5321,7 +5355,7 @@ function boot() {
   function frame(now) {
     const dt = Math.min(0.25, (now - last) / 1000); last = now;
     if (speed) { const n = Sim.advance(S, dt * speed); if (n > 400) S.acc = 0; }
-    World.update(S, dt); S.ev.length = 0;
+    World.update(S, dt); if (window.Sfx) for (const e of S.ev) { if (e.k === 'alarm' && e.sev >= 2) Sfx.alarm(); else if (e.k === 'fixed') Sfx.fix(); else if (e.k === 'ship') Sfx.coin(); } S.ev.length = 0;
     hmiT += dt; if (hmiT > 0.25) { hmiT = 0; if (hmiOpen) HMI.update(); }
     uiT += dt; if (uiT > 0.5) { uiT = 0; $('#money').textContent = eur(S.money); const day = Math.floor(S.t / Sim.DAY) + 1; $('#sub').innerHTML = 'Tag ' + day + ' · ' + Math.round(S.kw || 0) + ' kW · Lager ' + S.stock.n + (S.alarms.length && S.alarms[0].t > S.t - 30 ? '<br><span style="color:#ff9b8a">⚠ ' + S.alarms[0].text + '</span>' : ''); goalUpdate(); if (mode === 'view' && selId && !$('#sheet').hidden) showSheet(machineSheetHtml(), machineBind); }
     if (now - lastSave > 10000) { lastSave = now; save(); }
