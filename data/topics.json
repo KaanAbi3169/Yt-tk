@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -127,26 +127,8 @@
       "avg": 140
     }
   ],
-  "open": 50,
+  "open": 54,
   "items": [
-    {
-      "title": "Teil 2 zu: Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrpla",
-      "signal": "eigener Bestwert 1080 Aufrufe (N020)",
-      "kind": "fortsetzung",
-      "added": "2026-12-10",
-      "status": "candidate",
-      "source": "eigene-zahlen",
-      "fit": "gut"
-    },
-    {
-      "title": "Teil 2 zu: Fiona, das Frühchen-Flusspferd: 13 kg Geburtsgewicht",
-      "signal": "eigener Bestwert 997 Aufrufe (N009)",
-      "kind": "fortsetzung",
-      "added": "2026-12-10",
-      "status": "candidate",
-      "source": "eigene-zahlen",
-      "fit": "gut"
-    },
     {
       "title": "Eisgrab – Das Haus am Gletscher",
       "signal": "neu in den Top 1000 mit 12803 Aufrufen",
@@ -163,6 +145,33 @@
       "added": "2026-12-18",
       "status": "candidate",
       "source": "eigene-zahlen",
+      "fit": "gut"
+    },
+    {
+      "title": "Teil 2 zu: Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrpla",
+      "signal": "eigener Bestwert 1090 Aufrufe (N020)",
+      "kind": "fortsetzung",
+      "added": "2026-12-25",
+      "status": "candidate",
+      "source": "eigene-zahlen",
+      "fit": "gut"
+    },
+    {
+      "title": "Teil 2 zu: Fiona, das Frühchen-Flusspferd: 13 kg Geburtsgewicht",
+      "signal": "eigener Bestwert 1019 Aufrufe (N009)",
+      "kind": "fortsetzung",
+      "added": "2026-12-25",
+      "status": "candidate",
+      "source": "eigene-zahlen",
+      "fit": "gut"
+    },
+    {
+      "title": "Rutan Voyager",
+      "signal": "neu in den Top 1000 mit 12254 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-25",
+      "status": "candidate",
+      "source": "radar",
       "fit": "gut"
     },
     {
@@ -539,6 +548,33 @@
       "signal": "neu in den Top 1000 mit 10779 Aufrufen",
       "kind": "neu",
       "added": "2026-12-24",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Weihnachten",
+      "signal": "Wikipedia-Aufrufe 9709 gestern, Faktor 5.2 gegen Schnitt 1879",
+      "kind": "steigend",
+      "added": "2026-12-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Carmel-by-the-Sea",
+      "signal": "neu in den Top 1000 mit 33304 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Ford Focus",
+      "signal": "neu in den Top 1000 mit 13324 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-25",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
