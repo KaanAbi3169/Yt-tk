@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "videos": [
     {
       "yt_id": "lduGxFDmlIQ",
@@ -102,16 +102,6 @@
       "avg_pct": 34.6
     },
     {
-      "yt_id": "AC7jOPwEsRg",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 47,
-      "avg_s": 20.0,
-      "avg_pct": 44.8
-    },
-    {
       "yt_id": "IscKYh9UQtw",
       "id": "–",
       "format": "–",
@@ -140,16 +130,6 @@
       "views": 35,
       "avg_s": 297.0,
       "avg_pct": 44.4
-    },
-    {
-      "yt_id": "rndZejCndSw",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 31,
-      "avg_s": 337.0,
-      "avg_pct": 48.3
     },
     {
       "yt_id": "07OLL0jSOEA",
@@ -182,14 +162,14 @@
       "avg_pct": 37.3
     },
     {
-      "yt_id": "hPe3UuBCZ6Y",
+      "yt_id": "rndZejCndSw",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 23,
-      "avg_s": 35.0,
-      "avg_pct": 58.1
+      "views": 21,
+      "avg_s": 0.0,
+      "avg_pct": 0.0
     },
     {
       "yt_id": "6vsrPS2q0z4",
@@ -212,14 +192,14 @@
       "avg_pct": 60.2
     },
     {
-      "yt_id": "dxoQebLi_lM",
+      "yt_id": "AC7jOPwEsRg",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
-      "views": 13,
+      "views": 12,
       "avg_s": 21.0,
-      "avg_pct": 48.4
+      "avg_pct": 45.7
     },
     {
       "yt_id": "ZCBPtovT2BI",
@@ -252,6 +232,16 @@
       "avg_pct": 13.0
     },
     {
+      "yt_id": "dxoQebLi_lM",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 6,
+      "avg_s": 5.0,
+      "avg_pct": 11.6
+    },
+    {
       "yt_id": "FsDisott8XY",
       "id": "–",
       "format": "–",
@@ -272,6 +262,16 @@
       "avg_pct": 4.1
     },
     {
+      "yt_id": "hPe3UuBCZ6Y",
+      "id": "–",
+      "format": "–",
+      "hook": "–",
+      "title": "",
+      "views": 5,
+      "avg_s": 16.0,
+      "avg_pct": 26.0
+    },
+    {
       "yt_id": "LbDLZw0tG70",
       "id": "–",
       "format": "–",
@@ -290,16 +290,6 @@
       "views": 3,
       "avg_s": 356.0,
       "avg_pct": 50.0
-    },
-    {
-      "yt_id": "vX09wkjSaL8",
-      "id": "–",
-      "format": "–",
-      "hook": "–",
-      "title": "",
-      "views": 2,
-      "avg_s": 4.0,
-      "avg_pct": 14.7
     },
     {
       "yt_id": "wZ9Cx01OoTw",
@@ -392,14 +382,14 @@
       "avg_pct": 0.0
     },
     {
-      "yt_id": "uUYAAWBfID0",
+      "yt_id": "vX09wkjSaL8",
       "id": "–",
       "format": "–",
       "hook": "–",
       "title": "",
       "views": 1,
-      "avg_s": 0.0,
-      "avg_pct": 0.0
+      "avg_s": 4.0,
+      "avg_pct": 14.7
     },
     {
       "yt_id": "zKrJ1LMxy2E",
