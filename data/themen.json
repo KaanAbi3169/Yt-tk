@@ -1,294 +1,292 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "rising": [
     {
-      "title": "Cholera",
-      "views": 49279,
-      "avg_before": 5234,
-      "ratio": 9.4
-    },
-    {
-      "title": "Charité",
-      "views": 9242,
-      "avg_before": 1686,
-      "ratio": 5.5
+      "title": "Weihnachten",
+      "views": 9709,
+      "avg_before": 1879,
+      "ratio": 5.2
     }
   ],
   "new": [
     {
-      "title": "St. Anton am Arlberg",
-      "views": 14524
+      "title": "Carmel-by-the-Sea",
+      "views": 33304
     },
     {
-      "title": "American-Airlines-Flug 63",
-      "views": 12498
+      "title": "Ford Focus",
+      "views": 13324
     },
     {
-      "title": "Sissinghurst Castle",
-      "views": 10779
+      "title": "Rutan Voyager",
+      "views": 12254
     },
     {
-      "title": "Fire Point FP-7",
-      "views": 5507
+      "title": "Markomannenkriege",
+      "views": 9271
     },
     {
-      "title": "Dilatative Kardiomyopathie",
-      "views": 5375
+      "title": "Osmanische Verfassung",
+      "views": 9016
     },
     {
-      "title": "Kessler-Zwillinge",
-      "views": 5162
+      "title": "Beklaute Frauen",
+      "views": 8632
+    },
+    {
+      "title": "Rauschgold",
+      "views": 8623
     }
   ],
   "evergreen": [
     {
       "title": "PDC World Darts Championship 2027",
-      "avg": 19151
+      "avg": 21128
     },
     {
       "title": "Handball-Europameisterschaft der Frauen 2026",
-      "avg": 11051
-    },
-    {
-      "title": "Rigaer 94",
-      "avg": 7614
+      "avg": 10388
     },
     {
       "title": "Deutschland",
-      "avg": 7345
+      "avg": 7135
     },
     {
       "title": "Figuren der Dune-Zyklen",
-      "avg": 5981
+      "avg": 6154
     },
     {
       "title": "James Bond",
-      "avg": 5858
-    },
-    {
-      "title": "ZDF",
-      "avg": 5649
+      "avg": 5968
     },
     {
       "title": "Dune",
-      "avg": 5498
-    },
-    {
-      "title": "PDC World Darts Championship",
-      "avg": 4838
+      "avg": 5668
     },
     {
       "title": "Raunacht",
-      "avg": 4698
+      "avg": 5484
     },
     {
-      "title": "Berlin",
-      "avg": 4690
+      "title": "ZDF",
+      "avg": 5364
     },
     {
-      "title": "Sachsen-Anhalt",
-      "avg": 4520
+      "title": "PDC World Darts Championship",
+      "avg": 5107
     },
     {
       "title": "Marvel Cinematic Universe",
-      "avg": 4509
+      "avg": 4639
+    },
+    {
+      "title": "Rigaer 94",
+      "avg": 4178
     },
     {
       "title": "Sonnenwende",
-      "avg": 4111
+      "avg": 4176
     },
     {
       "title": "Figuren aus dem Marvel-Universum",
-      "avg": 3773
+      "avg": 3842
     },
     {
-      "title": "ChatGPT",
-      "avg": 3471
+      "title": "Sachsen-Anhalt",
+      "avg": 3726
     },
     {
       "title": "PDC World Darts Championship 2026",
-      "avg": 3467
+      "avg": 3608
+    },
+    {
+      "title": "ChatGPT",
+      "avg": 3343
+    },
+    {
+      "title": "Epstein-Akten",
+      "avg": 3323
     },
     {
       "title": "YouTube",
-      "avg": 2935
+      "avg": 2926
     },
     {
-      "title": "Kabinett Siegmund",
-      "avg": 2899
+      "title": "Weihnachten",
+      "avg": 2858
+    },
+    {
+      "title": "Berlin",
+      "avg": 2827
     },
     {
       "title": "Vereinigte Staaten",
-      "avg": 2801
-    },
-    {
-      "title": "Periodensystem",
-      "avg": 2699
-    },
-    {
-      "title": "ARD",
-      "avg": 2553
+      "avg": 2758
     },
     {
       "title": "Stille Nacht, heilige Nacht",
-      "avg": 2379
+      "avg": 2744
     },
     {
-      "title": "Alternative für Deutschland",
-      "avg": 2313
+      "title": "Kabinett Siegmund",
+      "avg": 2476
     },
     {
-      "title": "Doctor Doom (Comic)",
-      "avg": 2297
+      "title": "ARD",
+      "avg": 2447
+    },
+    {
+      "title": "Periodensystem",
+      "avg": 2374
     }
   ],
-  "blocked": 12,
+  "blocked": 11,
   "days": 8,
-  "people_removed": 157,
+  "people_removed": 185,
   "youtube": [
     {
       "title": "DON XHONI - HARAM",
       "channel": "DON XHONI",
-      "views": 4263689,
+      "views": 5000537,
       "category": "24"
     },
     {
       "title": "The Legend of Zelda – Official Trailer",
       "channel": "Nintendo of America",
-      "views": 13907127,
+      "views": 15498619,
       "category": "1"
     },
     {
-      "title": "FREE FARM PASS! Already Have It? Get 3 FREE Crates!",
-      "channel": "Hay Day",
-      "views": 2421014,
+      "title": "A Brawlidays to Remember! (Brawl Stars Animation)",
+      "channel": "Brawl Stars",
+      "views": 7972110,
       "category": "20"
     },
     {
       "title": "Adri & Iliriana - Evladi Jem (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 4064926,
+      "views": 4351049,
       "category": "24"
     },
     {
       "title": "THE LEGEND OF ZELDA Trailer German Deutsch (2027)",
       "channel": "KinoCheck",
-      "views": 652511,
+      "views": 849245,
       "category": "24"
+    },
+    {
+      "title": "FREE FARM PASS! Already Have It? Get 3 FREE Crates!",
+      "channel": "Hay Day",
+      "views": 4581816,
+      "category": "20"
     },
     {
       "title": "Bujar Mustafa - JORGAN",
       "channel": "BM Official",
-      "views": 2407149,
+      "views": 2556950,
       "category": "10"
     },
     {
       "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
       "channel": "Warner Bros.",
-      "views": 20462178,
+      "views": 20942724,
       "category": "1"
-    },
-    {
-      "title": "100,000 Player Minecraft War: Nether VS Overworld",
-      "channel": "Parrot",
-      "views": 12022791,
-      "category": "20"
     },
     {
       "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
       "channel": "MEDA",
-      "views": 1275658,
+      "views": 1483995,
       "category": "10"
     },
     {
       "title": "Hollow Knight: Silksong - Steelslayer Teaser",
       "channel": "Team Cherry",
-      "views": 3851862,
+      "views": 4955736,
       "category": "20"
+    },
+    {
+      "title": "100,000 Player Minecraft War: Nether VS Overworld",
+      "channel": "Parrot",
+      "views": 12511357,
+      "category": "20"
+    },
+    {
+      "title": "Travis Scott - Burn This Shit Down (from GTAVI: The Album)",
+      "channel": "Travis Scott",
+      "views": 4876056,
+      "category": "1"
+    },
+    {
+      "title": "THE LEGEND OF ZELDA Bande Annonce VF (2027)",
+      "channel": "FilmsActu",
+      "views": 386846,
+      "category": "1"
     },
     {
       "title": "BASTIGHG SPIELT DIE NEUE MINECRAFT VERSION (NEUES BIOM)",
       "channel": "BastiGHG",
-      "views": 395859,
+      "views": 481109,
       "category": "20"
     },
     {
       "title": "2TON x FERO - PRIME TIME",
       "channel": "2TONoffical",
-      "views": 1813924,
-      "category": "10"
-    },
-    {
-      "title": "THE LEGEND OF ZELDA Bande Annonce VF (2027)",
-      "channel": "FilmsActu",
-      "views": 324305,
-      "category": "1"
-    },
-    {
-      "title": "Ruby and Rey Love Story! (Brawl Stars Animation)",
-      "channel": "Brawl Stars",
-      "views": 21591433,
-      "category": "20"
-    },
-    {
-      "title": "Dafina Zeqiri x Kidda - Sinner",
-      "channel": "Dafina Zeqiri",
-      "views": 1404716,
+      "views": 1963177,
       "category": "10"
     },
     {
       "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
       "channel": "Red Chillies Entertainment",
-      "views": 134182927,
+      "views": 136171778,
       "category": "24"
     },
     {
       "title": "GTA 6 - LE JEU LE PLUS SURNOTÉ DE L'HISTOIRE",
       "channel": "Sheshounet",
-      "views": 1791011,
+      "views": 1840344,
       "category": "20"
     },
     {
-      "title": "Durim Malaj - SOFRA (Official Music Video)",
-      "channel": "Durim Malaj",
-      "views": 2662040,
+      "title": "Dafina Zeqiri x Kidda - Sinner",
+      "channel": "Dafina Zeqiri",
+      "views": 1482260,
       "category": "10"
     },
     {
       "title": "3 Body Problem: Season 2 | Official Trailer | Netflix",
       "channel": "Netflix",
-      "views": 923618,
+      "views": 1958183,
       "category": "24"
     },
     {
       "title": "Minecraft Speedrunner VS 6 Hunters FINALE REMATCH",
       "channel": "Dream",
-      "views": 6305223,
+      "views": 6982293,
       "category": "20"
     },
     {
       "title": "Anxhelo Koci ft Franceska Rustem - Ndoshta",
       "channel": "Anxhelo Koci",
-      "views": 1187803,
+      "views": 1359020,
       "category": "10"
     },
     {
       "title": "Film The Legend of Zelda Direct – 22/12/2026",
       "channel": "Nintendo France",
-      "views": 187294,
+      "views": 189205,
       "category": "1"
     },
     {
       "title": "I Secretly Made a Viral Game",
       "channel": "Dani",
-      "views": 13742196,
+      "views": 14484491,
       "category": "24"
     },
     {
-      "title": "Rita & Fidan - Kush u Martue (Official Music Video)",
-      "channel": "FIDAN & RITA",
-      "views": 1659523,
-      "category": "24"
+      "title": "O Holy Night 🎄 | Beautiful Irish Celtic Christmas Carol | Gaelic Whispers",
+      "channel": "Gaelic Whispers",
+      "views": 3291663,
+      "category": "22"
     }
   ]
 }
