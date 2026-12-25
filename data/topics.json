@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -127,7 +127,7 @@
       "avg": 140
     }
   ],
-  "open": 54,
+  "open": 61,
   "items": [
     {
       "title": "Eisgrab – Das Haus am Gletscher",
@@ -175,22 +175,13 @@
       "fit": "gut"
     },
     {
-      "title": "Handball-Europameisterschaft der Frauen 2026",
-      "signal": "Wikipedia-Schnitt 5013 Aufrufe pro Tag (8 Tage)",
-      "kind": "dauerbrenner",
-      "added": "2026-12-11",
+      "title": "O Tannenbaum",
+      "signal": "Wikipedia-Aufrufe 11419 gestern, Faktor 7.1 gegen Schnitt 1615",
+      "kind": "steigend",
+      "added": "2026-12-26",
       "status": "candidate",
       "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Prinzessin Dianas „Rachekleid“",
-      "signal": "neu in den Top 1000 mit 14918 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-11",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
+      "fit": "gut"
     },
     {
       "title": "Immer wieder Weihnachten (2026)",
@@ -575,6 +566,78 @@
       "signal": "neu in den Top 1000 mit 13324 Aufrufen",
       "kind": "neu",
       "added": "2026-12-25",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "O du fröhliche",
+      "signal": "Wikipedia-Aufrufe 13039 gestern, Faktor 10.3 gegen Schnitt 1267",
+      "kind": "steigend",
+      "added": "2026-12-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Stille Nacht, heilige Nacht",
+      "signal": "Wikipedia-Aufrufe 24272 gestern, Faktor 8.5 gegen Schnitt 2855",
+      "kind": "steigend",
+      "added": "2026-12-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Ö3-Weihnachtswunder",
+      "signal": "Wikipedia-Aufrufe 12596 gestern, Faktor 4.8 gegen Schnitt 2643",
+      "kind": "steigend",
+      "added": "2026-12-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Der Nussknacker",
+      "signal": "Wikipedia-Aufrufe 6809 gestern, Faktor 3.0 gegen Schnitt 2274",
+      "kind": "steigend",
+      "added": "2026-12-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Michel aus Lönneberga",
+      "signal": "neu in den Top 1000 mit 16134 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Geschichte der Stadt Bethlehem",
+      "signal": "neu in den Top 1000 mit 14391 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Das ewige Lied",
+      "signal": "neu in den Top 1000 mit 10443 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-26",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "German tank problem",
+      "signal": "neu in den Top 1000 mit 10100 Aufrufen",
+      "kind": "neu",
+      "added": "2026-12-26",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
