@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-27",
+  "rising": [
+    {
+      "title": "Kuba",
+      "views": 5847,
+      "avg_before": 1387,
+      "ratio": 4.2
+    },
+    {
+      "title": "Figuren der Harry-Potter-Romane",
+      "views": 6032,
+      "avg_before": 1927,
+      "ratio": 3.1
+    },
+    {
+      "title": "James Bond",
+      "views": 15590,
+      "avg_before": 6948,
+      "ratio": 2.2
+    }
+  ],
+  "new": [
+    {
+      "title": "USS Hershel »Woody« Williams",
+      "views": 20219
+    },
+    {
+      "title": "Titanic (Schiff)",
+      "views": 15920
+    },
+    {
+      "title": "Faber-Castell",
+      "views": 8649
+    },
+    {
+      "title": "Demokratieindex (The Economist)",
+      "views": 8367
+    },
+    {
+      "title": "Boxing Day",
+      "views": 7632
+    },
+    {
+      "title": "Stefanitag",
+      "views": 7307
+    },
+    {
+      "title": "Pufferzone",
+      "views": 7022
+    },
+    {
+      "title": "Demokratische Republik Kongo",
+      "views": 6704
+    },
+    {
+      "title": "Ballauf und Schenk",
+      "views": 6058
+    },
+    {
+      "title": "Malediven",
+      "views": 5695
+    },
+    {
+      "title": "Ottilie von Faber-Castell – Eine mutige Frau",
+      "views": 5428
+    },
+    {
+      "title": "Faber-Castell (Adelsgeschlecht)",
+      "views": 5119
+    }
+  ],
+  "evergreen": [
+    {
+      "title": "PDC World Darts Championship 2027",
+      "avg": 17532
+    },
+    {
+      "title": "Ein Ort, der sich Zuhause nennt",
+      "avg": 13077
+    },
+    {
+      "title": "Cholera",
+      "avg": 11999
+    },
+    {
+      "title": "Raunacht",
+      "avg": 8536
+    },
+    {
+      "title": "James Bond",
+      "avg": 8028
+    },
+    {
+      "title": "Deutschland",
+      "avg": 7030
+    },
+    {
+      "title": "Stille Nacht, heilige Nacht",
+      "avg": 6935
+    },
+    {
+      "title": "Weihnachten",
+      "avg": 6821
+    },
+    {
+      "title": "Figuren der Dune-Zyklen",
+      "avg": 6239
+    },
+    {
+      "title": "Dune",
+      "avg": 5753
+    },
+    {
+      "title": "ZDF",
+      "avg": 4549
+    },
+    {
+      "title": "Marvel Cinematic Universe",
+      "avg": 4208
+    },
+    {
+      "title": "Figuren aus dem Marvel-Universum",
+      "avg": 3661
+    },
+    {
+      "title": "O du fröhliche",
+      "avg": 3567
+    },
+    {
+      "title": "Der Nussknacker",
+      "avg": 3416
+    },
+    {
+      "title": "O Tannenbaum",
+      "avg": 3371
+    },
+    {
+      "title": "YouTube",
+      "avg": 2884
+    },
+    {
+      "title": "ChatGPT",
+      "avg": 2818
+    },
+    {
+      "title": "Vereinigte Staaten",
+      "avg": 2747
+    },
+    {
+      "title": "Berlin",
+      "avg": 2556
+    },
+    {
+      "title": "Sachsen-Anhalt",
+      "avg": 2543
+    },
+    {
+      "title": "Figuren der Harry-Potter-Romane",
+      "avg": 2440
+    }
+  ],
+  "blocked": 5,
+  "days": 8,
+  "people_removed": 230,
+  "youtube": [
+    {
+      "title": "DON XHONI - HARAM",
+      "channel": "DON XHONI",
+      "views": 6506186,
+      "category": "24"
+    },
+    {
+      "title": "The Legend of Zelda – Official Trailer",
+      "channel": "Nintendo of America",
+      "views": 17241013,
+      "category": "1"
+    },
+    {
+      "title": "A FREE BRAWL PASS PLUS FOR EVERYONE!",
+      "channel": "Brawl Stars",
+      "views": 10414989,
+      "category": "20"
+    },
+    {
+      "title": "FERO FT. SARDI MNERI - TRANDOFILE",
+      "channel": "FERO",
+      "views": 1327549,
+      "category": "10"
+    },
+    {
+      "title": "THE LEGEND OF ZELDA Trailer German Deutsch (2027)",
+      "channel": "KinoCheck",
+      "views": 1107528,
+      "category": "24"
+    },
+    {
+      "title": "FREE FARM PASS! Already Have It? Get 3 FREE Crates!",
+      "channel": "Hay Day",
+      "views": 11097186,
+      "category": "20"
+    },
+    {
+      "title": "Adri & Iliriana - Evladi Jem (Official Music Video)",
+      "channel": "AINA Entertainment",
+      "views": 5010133,
+      "category": "24"
+    },
+    {
+      "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
+      "channel": "Warner Bros.",
+      "views": 21981593,
+      "category": "1"
+    },
+    {
+      "title": "😍😱ganzen PLANET voller KAROTTEN ERNTEN & VERARBEITEN! - ich LIEBE ES!",
+      "channel": "Trymacs",
+      "views": 638548,
+      "category": "20"
+    },
+    {
+      "title": "Travis Scott - Burn This Shit Down (from GTAVI: The Album)",
+      "channel": "Travis Scott",
+      "views": 11069954,
+      "category": "1"
+    },
+    {
+      "title": "Hollow Knight: Silksong - Steelslayer Teaser",
+      "channel": "Team Cherry",
+      "views": 5609040,
+      "category": "20"
+    },
+    {
+      "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
+      "channel": "MEDA",
+      "views": 2067623,
+      "category": "10"
+    },
+    {
+      "title": "THE LEGEND OF ZELDA Bande Annonce VF (2027)",
+      "channel": "FilmsActu",
+      "views": 469405,
+      "category": "1"
+    },
+    {
+      "title": "100,000 Player Minecraft War: Nether VS Overworld",
+      "channel": "Parrot",
+      "views": 14103266,
+      "category": "20"
+    },
+    {
+      "title": "Bujar Mustafa - JORGAN",
+      "channel": "BM Official",
+      "views": 2936763,
+      "category": "10"
+    },
+    {
+      "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
+      "channel": "Red Chillies Entertainment",
+      "views": 141993484,
+      "category": "24"
+    },
+    {
+      "title": "XXL MARIO PARTY #13",
+      "channel": "LUCREW",
+      "views": 178463,
+      "category": "24"
+    },
+    {
+      "title": "Anxhelo Koci ft Franceska Rustem - Ndoshta",
+      "channel": "Anxhelo Koci",
+      "views": 1863609,
+      "category": "10"
+    },
+    {
+      "title": "3 Body Problem: Season 2 | Official Trailer | Netflix",
+      "channel": "Netflix",
+      "views": 2466418,
+      "category": "24"
+    },
+    {
+      "title": "BASTIGHG SPIELT DIE NEUE MINECRAFT VERSION (NEUES BIOM)",
+      "channel": "BastiGHG",
+      "views": 623006,
+      "category": "20"
+    },
+    {
+      "title": "Tuna & Armend Rexhepagiqi - Epoka e Tjetërkujt",
+      "channel": "TUNA",
+      "views": 518819,
+      "category": "10"
+    },
+    {
+      "title": "Film The Legend of Zelda Direct – 22/12/2026",
+      "channel": "Nintendo France",
+      "views": 191833,
+      "category": "1"
+    },
+    {
+      "title": "FUNNIEST GUESS THE ELO OF ALL TIME",
+      "channel": "GothamChess",
+      "views": 3620104,
+      "category": "24"
+    },
+    {
+      "title": "2TON x FERO - PRIME TIME",
+      "channel": "2TONoffical",
+      "views": 2475186,
+      "category": "10"
+    }
+  ]
+}

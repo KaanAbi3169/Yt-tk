@@ -1,0 +1,154 @@
+{
+ "files": [
+  {
+   "file": "whoosh_1.mp3",
+   "cat": "whoosh",
+   "title": "Swosh swoosh whoosh air sound, free, high quality",
+   "creator": "qubodup",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/qubodup/sounds/60026",
+   "duration": 0.49
+  },
+  {
+   "file": "whoosh_2.mp3",
+   "cat": "whoosh",
+   "title": "Swipe Whoosh",
+   "creator": "qubodup",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/qubodup/sounds/60007",
+   "duration": 0.45
+  },
+  {
+   "file": "whoosh_3.mp3",
+   "cat": "whoosh",
+   "title": "Cartoony whooshes",
+   "creator": "BranRainey",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/BranRainey/sounds/142348",
+   "duration": 2.34
+  },
+  {
+   "file": "pop_1.mp3",
+   "cat": "pop",
+   "title": "Pop Click",
+   "creator": "GameAudio",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/GameAudio/sounds/220175",
+   "duration": 0.5
+  },
+  {
+   "file": "pop_2.mp3",
+   "cat": "pop",
+   "title": "Click.wav",
+   "creator": "ecfike",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/ecfike/sounds/128918",
+   "duration": 0.31
+  },
+  {
+   "file": "pop_3.mp3",
+   "cat": "pop",
+   "title": "[Media] game sound sfx (short, generic, menu)",
+   "creator": "waveplaySFX",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/waveplaySFX/sounds/246420",
+   "duration": 0.34
+  },
+  {
+   "file": "tick_1.mp3",
+   "cat": "tick",
+   "title": "Ticking Clock.wav",
+   "creator": "Izkhanilov",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/Izkhanilov/sounds/54848",
+   "duration": 2.01
+  },
+  {
+   "file": "tick_2.mp3",
+   "cat": "tick",
+   "title": "Metal tick 1",
+   "creator": "kubawolanin",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/kubawolanin/sounds/185611",
+   "duration": 0.15
+  },
+  {
+   "file": "tick_3.mp3",
+   "cat": "tick",
+   "title": "Clock Tick (Tik Tak)",
+   "creator": "KaosMakinesi",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/KaosMakinesi/sounds/403001",
+   "duration": 2.0
+  },
+  {
+   "file": "ding_1.mp3",
+   "cat": "ding",
+   "title": "Ding 1",
+   "creator": "greenvwbeetle",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/greenvwbeetle/sounds/241288",
+   "duration": 0.52
+  },
+  {
+   "file": "ding_2.mp3",
+   "cat": "ding",
+   "title": "Elevator Ding",
+   "creator": "collierhs_colinlib",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/collierhs_colinlib/sounds/588718",
+   "duration": 0.67
+  },
+  {
+   "file": "ding_3.mp3",
+   "cat": "ding",
+   "title": "406243 stubb typewriter-ding-near-mono",
+   "creator": "_stubb",
+   "license": "cc0",
+   "source": "wikimedia_audio",
+   "url": "https://commons.wikimedia.org/w/index.php?curid=116915915",
+   "duration": 1.06
+  },
+  {
+   "file": "hit_1.mp3",
+   "cat": "hit",
+   "title": "door wood impact hit kick open sudden explode.wav",
+   "creator": "kyles",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/kyles/sounds/452596",
+   "duration": 1.92
+  },
+  {
+   "file": "hit_2.mp3",
+   "cat": "hit",
+   "title": "Impact Hit at soft but big material",
+   "creator": "doudar41",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/doudar41/sounds/728515",
+   "duration": 1.34
+  },
+  {
+   "file": "hit_3.mp3",
+   "cat": "hit",
+   "title": "door_knock.wav",
+   "creator": "wjtaylor",
+   "license": "cc0",
+   "source": "freesound",
+   "url": "https://freesound.org/people/wjtaylor/sounds/268500",
+   "duration": 2.08
+  }
+ ]
+}
