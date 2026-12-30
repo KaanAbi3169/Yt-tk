@@ -1,319 +1,335 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "rising": [
     {
       "title": "Kuba",
-      "views": 15417,
-      "avg_before": 2130,
-      "ratio": 7.2
+      "views": 83365,
+      "avg_before": 4493,
+      "ratio": 18.6
     },
     {
-      "title": "PDC World Darts Championship 2027",
-      "views": 39928,
-      "avg_before": 17714,
-      "ratio": 2.3
-    },
-    {
-      "title": "PDC World Darts Championship 2026",
-      "views": 7752,
-      "avg_before": 3583,
-      "ratio": 2.2
-    },
-    {
-      "title": "Figuren der Harry-Potter-Romane",
-      "views": 5442,
-      "avg_before": 2594,
-      "ratio": 2.1
+      "title": "Gefangenenlager der Guantanamo Bay Naval Base",
+      "views": 11457,
+      "avg_before": 3237,
+      "ratio": 3.5
     }
   ],
   "new": [
     {
-      "title": "Fort Union National Monument",
-      "views": 16744
+      "title": "US-amerikanischer Angriff auf Kuba 2026",
+      "views": 26490
+    },
+    {
+      "title": "Récamière",
+      "views": 18619
+    },
+    {
+      "title": "ABBA",
+      "views": 12817
+    },
+    {
+      "title": "Agats",
+      "views": 11906
+    },
+    {
+      "title": "Invasion in der Schweinebucht",
+      "views": 11668
+    },
+    {
+      "title": "Silberschwerter",
+      "views": 10614
+    },
+    {
+      "title": "Zweite Präsidentschaft von Donald Trump",
+      "views": 8882
+    },
+    {
+      "title": "Kubakrise",
+      "views": 8350
+    },
+    {
+      "title": "Deutsche Schiff- und Maschinenbau Aktiengesellschaft",
+      "views": 7495
+    },
+    {
+      "title": "Madlax",
+      "views": 6866
     },
     {
       "title": "Eisner und Fellner",
-      "views": 14491
-    },
-    {
-      "title": "Neundarter",
-      "views": 10457
+      "views": 6797
     },
     {
       "title": "Hershel \"Woody\" Williams (Schiff)",
-      "views": 9841
+      "views": 6559
     },
     {
-      "title": "Flugunfall bei Namzew",
-      "views": 9143
+      "title": "Geschirrspülmaschine",
+      "views": 5705
     },
     {
-      "title": "Zyklon B",
-      "views": 8018
+      "title": "Stockholmer Blutbad",
+      "views": 5578
     },
     {
-      "title": "Strausberg",
-      "views": 7630
+      "title": "Vierschanzentournee",
+      "views": 5193
     },
     {
-      "title": "Cyanea annasethe",
-      "views": 7271
+      "title": "Havanna",
+      "views": 5087
     },
     {
-      "title": "Mein Schwiegervater, der Camper",
-      "views": 6679
+      "title": "Beziehungen zwischen Kuba und den Vereinigten Staaten",
+      "views": 5083
     },
     {
-      "title": "Mutter, Kutter, Kind",
-      "views": 6361
-    },
-    {
-      "title": "USS Hershel »Woody« Williams",
-      "views": 6221
-    },
-    {
-      "title": "Präsidentschaftswahl in Serbien 2026",
-      "views": 5537
+      "title": "Guantánamo",
+      "views": 5059
     }
   ],
   "evergreen": [
     {
       "title": "PDC World Darts Championship 2027",
-      "avg": 20491
-    },
-    {
-      "title": "Ein Ort, der sich Zuhause nennt",
-      "avg": 13680
-    },
-    {
-      "title": "Cholera",
-      "avg": 11865
-    },
-    {
-      "title": "Raunacht",
-      "avg": 9359
-    },
-    {
-      "title": "James Bond",
-      "avg": 8495
-    },
-    {
-      "title": "Deutschland",
-      "avg": 7222
-    },
-    {
-      "title": "Weihnachten",
-      "avg": 6931
-    },
-    {
-      "title": "Stille Nacht, heilige Nacht",
-      "avg": 6886
-    },
-    {
-      "title": "Figuren der Dune-Zyklen",
-      "avg": 6235
-    },
-    {
-      "title": "Dune",
-      "avg": 5730
-    },
-    {
-      "title": "Marvel Cinematic Universe",
-      "avg": 4183
-    },
-    {
-      "title": "ZDF",
-      "avg": 4138
+      "avg": 22508
     },
     {
       "title": "Kuba",
-      "avg": 4028
+      "avg": 15761
+    },
+    {
+      "title": "Ein Ort, der sich Zuhause nennt",
+      "avg": 13860
+    },
+    {
+      "title": "Cholera",
+      "avg": 11550
+    },
+    {
+      "title": "Raunacht",
+      "avg": 9434
+    },
+    {
+      "title": "James Bond",
+      "avg": 8515
+    },
+    {
+      "title": "Weihnachten",
+      "avg": 7659
+    },
+    {
+      "title": "Stille Nacht, heilige Nacht",
+      "avg": 7380
+    },
+    {
+      "title": "Deutschland",
+      "avg": 7359
+    },
+    {
+      "title": "Figuren der Dune-Zyklen",
+      "avg": 6001
+    },
+    {
+      "title": "Dune",
+      "avg": 5456
+    },
+    {
+      "title": "ZDF",
+      "avg": 4098
+    },
+    {
+      "title": "Marvel Cinematic Universe",
+      "avg": 4057
     },
     {
       "title": "Figuren aus dem Marvel-Universum",
-      "avg": 3719
-    },
-    {
-      "title": "O Tannenbaum",
-      "avg": 3634
+      "avg": 3574
     },
     {
       "title": "Der Nussknacker",
-      "avg": 3497
+      "avg": 3332
     },
     {
       "title": "Figuren der Harry-Potter-Romane",
-      "avg": 2950
-    },
-    {
-      "title": "YouTube",
-      "avg": 2927
+      "avg": 3231
     },
     {
       "title": "Vereinigte Staaten",
-      "avg": 2861
+      "avg": 3035
+    },
+    {
+      "title": "YouTube",
+      "avg": 2867
     },
     {
       "title": "ChatGPT",
-      "avg": 2804
+      "avg": 2812
     },
     {
       "title": "Berlin",
-      "avg": 2580
+      "avg": 2663
+    },
+    {
+      "title": "Harry Potter",
+      "avg": 2607
+    },
+    {
+      "title": "Österreich",
+      "avg": 2450
     }
   ],
-  "blocked": 8,
+  "blocked": 9,
   "days": 8,
-  "people_removed": 207,
+  "people_removed": 188,
   "youtube": [
     {
       "title": "FERO FT. SARDI MNERI - TRANDOFILE",
       "channel": "FERO",
-      "views": 1810856,
+      "views": 2259328,
       "category": "10"
     },
     {
       "title": "The Legend of Zelda – Official Trailer",
       "channel": "Nintendo of America",
-      "views": 17673203,
+      "views": 17868236,
       "category": "1"
     },
     {
       "title": "A FREE BRAWL PASS PLUS FOR EVERYONE!",
       "channel": "Brawl Stars",
-      "views": 11684044,
+      "views": 12438118,
       "category": "20"
     },
     {
       "title": "DON XHONI - HARAM",
       "channel": "DON XHONI",
-      "views": 6995263,
+      "views": 7403806,
       "category": "24"
     },
     {
       "title": "THE LEGEND OF ZELDA Trailer German Deutsch (2027)",
       "channel": "KinoCheck",
-      "views": 1145116,
+      "views": 1163036,
       "category": "24"
     },
     {
-      "title": "LA QA: Les testeurs du Jeu Vidéo",
-      "channel": "Bazar du Grenier",
-      "views": 746815,
+      "title": "8 LEUTE = XXL BATTLE (NEUES 2v2v2v2 FORMAT)",
+      "channel": "BastiGHG",
+      "views": 471445,
       "category": "20"
     },
     {
       "title": "Adri & Iliriana - Evladi Jem (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 5207473,
+      "views": 5371724,
       "category": "24"
     },
     {
       "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
       "channel": "Warner Bros.",
-      "views": 22292665,
+      "views": 22502028,
       "category": "1"
     },
     {
-      "title": "FREE FARM PASS! Already Have It? Get 3 FREE Crates!",
+      "title": "Get Ready for a Frosty January in Hay Day!",
       "channel": "Hay Day",
-      "views": 12728701,
+      "views": 886571,
       "category": "20"
     },
     {
       "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
       "channel": "MEDA",
-      "views": 2246545,
+      "views": 2398711,
       "category": "10"
     },
     {
       "title": "Hollow Knight: Silksong - Steelslayer Teaser",
       "channel": "Team Cherry",
-      "views": 5724051,
+      "views": 5794750,
       "category": "20"
+    },
+    {
+      "title": "LA QA: Les testeurs du Jeu Vidéo",
+      "channel": "Bazar du Grenier",
+      "views": 912109,
+      "category": "20"
+    },
+    {
+      "title": "Anxhelo Koci ft Franceska Rustem - Ndoshta",
+      "channel": "Anxhelo Koci",
+      "views": 2198483,
+      "category": "10"
+    },
+    {
+      "title": "THE LEGEND OF ZELDA Bande Annonce VF (2027)",
+      "channel": "FilmsActu",
+      "views": 498173,
+      "category": "1"
     },
     {
       "title": "😍😱ganzen PLANET voller KAROTTEN ERNTEN & VERARBEITEN! - ich LIEBE ES!",
       "channel": "Trymacs",
-      "views": 722800,
+      "views": 760466,
       "category": "20"
     },
     {
       "title": "Travis Scott - Burn This Shit Down (from GTAVI: The Album)",
       "channel": "Travis Scott",
-      "views": 12760931,
+      "views": 13948473,
       "category": "1"
-    },
-    {
-      "title": "THE LEGEND OF ZELDA Bande Annonce VF (2027)",
-      "channel": "FilmsActu",
-      "views": 487733,
-      "category": "1"
-    },
-    {
-      "title": "ICH BIN DIE BESTE SPÜRNASE",
-      "channel": "LUCREW",
-      "views": 299383,
-      "category": "24"
-    },
-    {
-      "title": "Anxhelo Koci ft Franceska Rustem - Ndoshta",
-      "channel": "Anxhelo Koci",
-      "views": 2041197,
-      "category": "10"
     },
     {
       "title": "3 Body Problem: Season 2 | Official Trailer | Netflix",
       "channel": "Netflix",
-      "views": 2714229,
+      "views": 2825878,
       "category": "24"
     },
     {
-      "title": "Ich spiele Cozy Games, bis mein Puls unter 60 ist",
-      "channel": "HandOfBlood",
-      "views": 930464,
+      "title": "RAGEBAIT GAME MIT SCHRADIN! WER IST BESSER?! | ERSTES MAL HAPPY WHEELS SEIT 16 JAHREN! | UNCUT",
+      "channel": "zarbex Uncut",
+      "views": 193784,
       "category": "20"
     },
     {
       "title": "Bujar Mustafa - JORGAN",
       "channel": "BM Official",
-      "views": 3063896,
+      "views": 3173862,
       "category": "10"
     },
     {
       "title": "Film The Legend of Zelda Direct – 22/12/2026",
       "channel": "Nintendo France",
-      "views": 192404,
+      "views": 192778,
       "category": "1"
     },
     {
-      "title": "8 LEUTE = XXL BATTLE (NEUES 2v2v2v2 FORMAT)",
-      "channel": "BastiGHG",
-      "views": 190590,
-      "category": "20"
+      "title": "XXL LOCH GRABEN CHALLENGE 🫪 (REKORD)",
+      "channel": "LUCREW",
+      "views": 104066,
+      "category": "24"
     },
     {
       "title": "Tuna & Armend Rexhepagiqi - Epoka e Tjetërkujt",
       "channel": "TUNA",
-      "views": 637603,
+      "views": 728187,
       "category": "10"
     },
     {
       "title": "Lee Know \"KNOW\" Trailer",
       "channel": "JYP Entertainment",
-      "views": 2343494,
+      "views": 2390264,
       "category": "10"
     },
     {
-      "title": "ICH erreiche das ENDE von SNIPE FOR ANIMALS! 😳 | Mohi Plays",
-      "channel": "Mohi Plays",
-      "views": 185095,
-      "category": "22"
+      "title": "Testing SCARY Mario Myths You Should NEVER Try...",
+      "channel": "Manx Ninja Pig",
+      "views": 981448,
+      "category": "20"
     },
     {
       "title": "2TON x FERO - PRIME TIME",
       "channel": "2TONoffical",
-      "views": 2702500,
+      "views": 2903131,
       "category": "10"
     }
   ]
