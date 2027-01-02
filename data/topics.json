@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "test_share": 0.3,
   "slots_14d": {
     "proven": 20,
@@ -127,17 +127,8 @@
       "avg": 140
     }
   ],
-  "open": 61,
+  "open": 67,
   "items": [
-    {
-      "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
-      "signal": "eigener Bestwert 1030 Aufrufe (W002)",
-      "kind": "fortsetzung",
-      "added": "2026-12-18",
-      "status": "candidate",
-      "source": "eigene-zahlen",
-      "fit": "gut"
-    },
     {
       "title": "Teil 2 zu: Dezember 2026: fünf Termine (Wrapped-Vermutung, Nikolaus, Bahn-Fahrpla",
       "signal": "eigener Bestwert 1090 Aufrufe (N020)",
@@ -175,22 +166,13 @@
       "fit": "gut"
     },
     {
-      "title": "Rote und Blaue Mauritius",
-      "signal": "neu in den Top 1000 mit 13575 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-18",
+      "title": "Teil 2 zu: Mythos: Verschluckter Kaugummi bleibt 7 Jahre im Magen",
+      "signal": "eigener Bestwert 1030 Aufrufe (W002)",
+      "kind": "fortsetzung",
+      "added": "2027-01-02",
       "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
-    },
-    {
-      "title": "Nottebohm-Fall",
-      "signal": "neu in den Top 1000 mit 12434 Aufrufen",
-      "kind": "neu",
-      "added": "2026-12-18",
-      "status": "candidate",
-      "source": "radar",
-      "fit": "pruefen"
+      "source": "eigene-zahlen",
+      "fit": "gut"
     },
     {
       "title": "PDC World Darts Championship",
@@ -647,6 +629,78 @@
       "signal": "neu in den Top 1000 mit 12085 Aufrufen",
       "kind": "neu",
       "added": "2027-01-01",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Eagles",
+      "signal": "neu in den Top 1000 mit 44536 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Westlife",
+      "signal": "neu in den Top 1000 mit 22888 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Metallica",
+      "signal": "neu in den Top 1000 mit 22492 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Spice Girls",
+      "signal": "neu in den Top 1000 mit 19411 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Irene Oldendorff",
+      "signal": "neu in den Top 1000 mit 12337 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "Guten Rutsch",
+      "signal": "neu in den Top 1000 mit 11560 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "OutKast",
+      "signal": "neu in den Top 1000 mit 11498 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
+      "status": "candidate",
+      "source": "radar",
+      "fit": "pruefen"
+    },
+    {
+      "title": "The Kelly Family",
+      "signal": "neu in den Top 1000 mit 10154 Aufrufen",
+      "kind": "neu",
+      "added": "2027-01-02",
       "status": "candidate",
       "source": "radar",
       "fit": "pruefen"
