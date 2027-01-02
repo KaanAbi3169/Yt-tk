@@ -1,72 +1,116 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "rising": [],
   "new": [
     {
-      "title": "Der Kommissar und der See – Spätlese",
-      "views": 22937
+      "title": "Eagles",
+      "views": 44536
     },
     {
-      "title": "Al Bano & Romina Power",
-      "views": 12085
+      "title": "Westlife",
+      "views": 22888
     },
     {
-      "title": "Miss Marple",
-      "views": 7126
+      "title": "Metallica",
+      "views": 22492
     },
     {
-      "title": "Siegfried und Roy",
-      "views": 6991
+      "title": "Spice Girls",
+      "views": 19411
     },
     {
-      "title": "Neokatechumenaler Weg",
-      "views": 6345
+      "title": "Irene Oldendorff",
+      "views": 12337
     },
     {
-      "title": "Wolpertinger",
-      "views": 5314
+      "title": "Guten Rutsch",
+      "views": 11560
     },
     {
-      "title": "Rotkappen-Dickichtschlüpfer",
-      "views": 5291
+      "title": "OutKast",
+      "views": 11498
+    },
+    {
+      "title": "The Kelly Family",
+      "views": 10154
+    },
+    {
+      "title": "Zwölf Weintrauben",
+      "views": 9608
+    },
+    {
+      "title": "Four Candles",
+      "views": 7593
+    },
+    {
+      "title": "Foo Fighters",
+      "views": 7135
+    },
+    {
+      "title": "Depeche Mode",
+      "views": 6976
+    },
+    {
+      "title": "Zeitzone",
+      "views": 6924
+    },
+    {
+      "title": "Kiribati",
+      "views": 6857
+    },
+    {
+      "title": "Christmas Card from a Hooker in Minneapolis",
+      "views": 6579
+    },
+    {
+      "title": "Boney M.",
+      "views": 5978
+    },
+    {
+      "title": "Auld Lang Syne",
+      "views": 5940
+    },
+    {
+      "title": "Modern Talking",
+      "views": 5639
+    },
+    {
+      "title": "Feuerwerksverbot",
+      "views": 5428
     }
   ],
   "evergreen": [
     {
       "title": "PDC World Darts Championship 2027",
-      "avg": 26185
+      "avg": 23834
     },
     {
       "title": "Kuba",
-      "avg": 22676
+      "avg": 23499
     },
     {
       "title": "Ein Ort, der sich Zuhause nennt",
-      "avg": 14843
+      "avg": 14723
     },
     {
       "title": "James Bond",
-      "avg": 8893
+      "avg": 8871
     },
     {
       "title": "Raunacht",
-      "avg": 8583
+      "avg": 8211
     },
     {
       "title": "Deutschland",
-      "avg": 7617
+      "avg": 7732
     },
     {
       "title": "Figuren der Dune-Zyklen",
-      "avg": 5901
-    },
-    {
-      "title": "Cholera",
-      "avg": 5455
+      "avg": 5649
     },
     {
       "title": "Dune",
-      "avg": 5270
+      "avg": 5109
     },
     {
       "title": "Gefangenenlager der Guantanamo Bay Naval Base",
@@ -74,201 +118,209 @@
     },
     {
       "title": "ZDF",
-      "avg": 3895
-    },
-    {
-      "title": "Marvel Cinematic Universe",
-      "avg": 3850
+      "avg": 3839
     },
     {
       "title": "Figuren der Harry-Potter-Romane",
-      "avg": 3686
+      "avg": 3781
     },
     {
-      "title": "Figuren aus dem Marvel-Universum",
-      "avg": 3441
+      "title": "Cholera",
+      "avg": 3691
+    },
+    {
+      "title": "Marvel Cinematic Universe",
+      "avg": 3688
     },
     {
       "title": "Der Nussknacker",
-      "avg": 3270
+      "avg": 3413
+    },
+    {
+      "title": "Figuren aus dem Marvel-Universum",
+      "avg": 3307
     },
     {
       "title": "Vereinigte Staaten",
-      "avg": 3126
+      "avg": 3152
     },
     {
       "title": "Berlin",
-      "avg": 2776
-    },
-    {
-      "title": "YouTube",
-      "avg": 2733
+      "avg": 2770
     },
     {
       "title": "Harry Potter",
+      "avg": 2761
+    },
+    {
+      "title": "YouTube",
       "avg": 2681
     },
     {
       "title": "ChatGPT",
-      "avg": 2653
+      "avg": 2581
     },
     {
       "title": "Österreich",
-      "avg": 2500
+      "avg": 2513
+    },
+    {
+      "title": "Order of the British Empire",
+      "avg": 2396
     }
   ],
-  "blocked": 11,
+  "blocked": 8,
   "days": 8,
-  "people_removed": 214,
+  "people_removed": 230,
   "youtube": [
     {
       "title": "FERO FT. SARDI MNERI - TRANDOFILE",
       "channel": "FERO",
-      "views": 3419350,
+      "views": 3840646,
       "category": "10"
     },
     {
       "title": "The Legend of Zelda – Official Trailer",
       "channel": "Nintendo of America",
-      "views": 18094235,
+      "views": 18217447,
       "category": "1"
     },
     {
       "title": "ISHOWSPEED ENTERS BRAWL STARS!",
       "channel": "Brawl Stars",
-      "views": 4839869,
+      "views": 7889728,
       "category": "20"
     },
     {
-      "title": "DON XHONI - HARAM",
-      "channel": "DON XHONI",
-      "views": 8238180,
-      "category": "24"
+      "title": "NRW ALLSTARS [OFFICIAL VIDEO]",
+      "channel": "BOJAN",
+      "views": 602054,
+      "category": "10"
     },
     {
       "title": "THE LEGEND OF ZELDA Trailer German Deutsch (2027)",
       "channel": "KinoCheck",
-      "views": 1188134,
+      "views": 1198947,
       "category": "24"
     },
     {
       "title": "Dieses 7€ Indie-Game hat mich komplett abgeholt | Here Comes The Horde",
       "channel": "HandOfUncut",
-      "views": 717978,
+      "views": 833466,
+      "category": "20"
+    },
+    {
+      "title": "DON XHONI - HARAM",
+      "channel": "DON XHONI",
+      "views": 8523552,
+      "category": "24"
+    },
+    {
+      "title": "Ahsoka Season 2 | Official Trailer | Streaming January 20 on Disney+",
+      "channel": "Star Wars",
+      "views": 2769396,
+      "category": "24"
+    },
+    {
+      "title": "$10,000 Every Bank You Rob",
+      "channel": "MrBeast Gaming",
+      "views": 15490103,
       "category": "20"
     },
     {
       "title": "Adri & Iliriana - Evladi Jem (Official Music Video)",
       "channel": "AINA Entertainment",
-      "views": 5734229,
+      "views": 5853258,
       "category": "24"
     },
     {
       "title": "The Lord of the Rings: The Hunt for Gollum | Official Teaser Trailer",
       "channel": "Warner Bros.",
-      "views": 22834109,
+      "views": 23031766,
       "category": "1"
     },
     {
       "title": "8 LEUTE = XXL BATTLE (NEUES 2v2v2v2 FORMAT)",
       "channel": "BastiGHG",
-      "views": 656160,
+      "views": 726633,
       "category": "20"
     },
     {
       "title": "Don Omar - Danza Kuduro Remix",
       "channel": "Mohib Beats",
-      "views": 6466800,
-      "category": "10"
-    },
-    {
-      "title": "Hollow Knight: Silksong - Steelslayer Teaser",
-      "channel": "Team Cherry",
-      "views": 5898570,
-      "category": "20"
-    },
-    {
-      "title": "DAS ULTIMATIVE FUSSBALL QUIZ MIT BASTIGHG⚽🤔",
-      "channel": "EliasN97",
-      "views": 211422,
-      "category": "20"
-    },
-    {
-      "title": "Anxhelo Koci ft Franceska Rustem - Ndoshta",
-      "channel": "Anxhelo Koci",
-      "views": 2538112,
+      "views": 7642949,
       "category": "10"
     },
     {
       "title": "THE LEGEND OF ZELDA Bande Annonce VF (2027)",
       "channel": "FilmsActu",
-      "views": 514938,
+      "views": 524106,
       "category": "1"
     },
     {
-      "title": "MAGNUS CARLSEN WINS THE WORLD CHESS CHAMPIONSHIP!!!!!!!",
-      "channel": "GothamChess",
-      "views": 2225833,
-      "category": "24"
+      "title": "In diesem Spiel ist wirklich ALLES Kuchen...",
+      "channel": "Papaplatte Gaming",
+      "views": 261666,
+      "category": "20"
     },
     {
       "title": "Meda × Shyhrete Behluli - Nuse ma t’mire per sivjet",
       "channel": "MEDA",
-      "views": 2826454,
+      "views": 2990803,
       "category": "10"
     },
     {
       "title": "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
       "channel": "Red Chillies Entertainment",
-      "views": 142916369,
+      "views": 143366922,
       "category": "24"
     },
     {
-      "title": "Get Ready for a Frosty January in Hay Day!",
-      "channel": "Hay Day",
-      "views": 1141251,
+      "title": "Dieser XXL Böller zerstört eine ganze STADT",
+      "channel": "Paluten",
+      "views": 655279,
+      "category": "20"
+    },
+    {
+      "title": "Anxhelo Koci ft Franceska Rustem - Ndoshta",
+      "channel": "Anxhelo Koci",
+      "views": 2642925,
+      "category": "10"
+    },
+    {
+      "title": "3 Body Problem: Season 2 | Official Trailer | Netflix",
+      "channel": "Netflix",
+      "views": 3067487,
+      "category": "24"
+    },
+    {
+      "title": "DAS ULTIMATIVE FUSSBALL QUIZ MIT BASTIGHG⚽🤔",
+      "channel": "EliasN97",
+      "views": 277289,
       "category": "20"
     },
     {
       "title": "Travis Scott - Burn This Shit Down (from GTAVI: The Album)",
       "channel": "Travis Scott",
-      "views": 16262238,
+      "views": 17120412,
       "category": "1"
-    },
-    {
-      "title": "3 Body Problem: Season 2 | Official Trailer | Netflix",
-      "channel": "Netflix",
-      "views": 3000166,
-      "category": "24"
-    },
-    {
-      "title": "Testing SCARY Mario Myths You Should NEVER Try...",
-      "channel": "Manx Ninja Pig",
-      "views": 3260115,
-      "category": "20"
-    },
-    {
-      "title": "Bujar Mustafa - JORGAN",
-      "channel": "BM Official",
-      "views": 3412434,
-      "category": "10"
     },
     {
       "title": "Lee Know \"KNOW\" Trailer",
       "channel": "JYP Entertainment",
-      "views": 2480278,
+      "views": 2518918,
       "category": "10"
     },
     {
-      "title": "LA QA: Les testeurs du Jeu Vidéo",
-      "channel": "Bazar du Grenier",
-      "views": 1069551,
-      "category": "20"
+      "title": "MAGNUS CARLSEN WINS THE WORLD CHESS CHAMPIONSHIP!!!!!!!",
+      "channel": "GothamChess",
+      "views": 2555217,
+      "category": "24"
     },
     {
-      "title": "LEDRI VULA x MC KRESHA - RREH SHUPLAKA",
-      "channel": "Ledri Vula",
-      "views": 263494,
+      "title": "Bujar Mustafa - JORGAN",
+      "channel": "BM Official",
+      "views": 3492630,
       "category": "10"
     }
   ]
